@@ -564,21 +564,21 @@ test('a call is put together, checked, told for every surface, and kept in the a
   const form = page.getByRole('form', { name: 'The input' });
   const call = page.getByLabel('The call');
   const says = (hasText) => call.filter({ hasText }).waitFor();
-  await says('"ports":"80"');
+  await says('"ports": "80"');
   assert.ok(!(await call.textContent()).includes('nonsense'));
   const write = async (name, value) => { await form.getByLabel(name, { exact: true }).fill(value); await form.getByLabel(name, { exact: true }).blur(); };
   const add = (name) => form.getByLabel('Add an input').selectOption(name);
   await add('range');
   await write('range', '10.20.0.0/24, 10.20.1.0/24');
-  await says('"range":["10.20.0.0/24","10.20.1.0/24"]');
+  await says('"range": [ "10.20.0.0/24", "10.20.1.0/24" ]');
   await add('rate');
   await write('rate', 'fast');
   await form.getByRole('alert').filter({ hasText: 'The server would refuse it' }).waitFor();
   await write('rate', '500');
-  await says('"rate":500');
+  await says('"rate": 500');
   await add('offline');
   await form.getByLabel('offline', { exact: true }).selectOption('true');
-  await says('"offline":true');
+  await says('"offline": true');
   await form.getByRole('button', { name: 'Remove rate' }).click();
   assert.match(decodeURIComponent(page.url()), /"offline":true/);
   for (const [surface, hasText] of [['MCP', 'masscan_scan_plan'], ['WebMCP', 'modelContext'], ['GraphQL', 'scanPlan'], ['Command line', 'scan plan']]) {
