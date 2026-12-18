@@ -16,7 +16,7 @@ export function operations({ matrix, openapi, mcp, webmcp, graphql, reference, v
     const seen = verified['by-operation'][op.id]?.surfaces ?? [];
     const cost = bench.operations[op.id];
     const work = verified.endpoints?.operations[op.id];
-    const whole = work && ['stdio', 'graphql', 'cli'].every((s) => s in work.surfaces) && ['http', 'mcp', 'webmcp'].every((s) => work.surfaces[s] === work.parameters);
+    const whole = work && ['stdio', 'graphql', 'cli'].every((s) => work.surfaces[s] >= 0 && work.surfaces[s] !== null) && ['http', 'mcp', 'webmcp'].every((s) => work.surfaces[s] === work.parameters);
     return {
       id: op.id,
       openapi: given ? op.http : null,

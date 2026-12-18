@@ -1,5 +1,5 @@
 {
-  "fingerprint": "6537e6b369e098a7591c17c4246a3014223c067ef0fa447744c4c8112be6cc4d",
+  "fingerprint": "8b7805028d9b7f53c8a83b71ad2ec54d298d89a49dedc519629db8d24e849937",
   "options": [
     {
       "name": "range",
@@ -2045,16 +2045,52 @@
       "reason": "nmap switches masscan refuses."
     },
     {
-      "name": "serve",
+      "name": "api",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Starts this server; it is the first argument of masscan and takes the operator's switches."
+      "reason": "Starts this server with its HTTP API. How a server starts is never a tool of that server."
     },
     {
       "name": "mcp",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Starts this server on standard input and output, as the first argument of masscan."
+      "reason": "Starts this server with MCP, over HTTP or on standard streams."
+    },
+    {
+      "name": "webmcp",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Starts this server with its web page and the WebMCP tools in it."
+    },
+    {
+      "name": "mcp-transport",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Says how the server it starts speaks MCP, http or stdio."
+    },
+    {
+      "name": "server-config",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Names the server's own configuration file. The configuration of a scan is -c."
+    },
+    {
+      "name": "check-server-config",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Checks the server's settings and ends. system.status shows those of a running one."
+    },
+    {
+      "name": "systemd-unit",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Prints the systemd unit of a server for whoever installs it, and ends."
+    },
+    {
+      "name": "service-executable",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Names the program that a printed systemd unit starts."
     },
     {
       "name": "call",
@@ -2065,95 +2101,270 @@
   ],
   "switches": [
     {
-      "name": "listen",
-      "value": "ADDRESS",
-      "default": "127.0.0.1:8765",
+      "name": "api",
+      "role": "surface",
+      "value": null,
+      "schema": {
+        "type": "boolean"
+      },
+      "default": null,
       "repeat": false,
-      "summary": "Address to serve on. Anything but loopback needs --token-file."
+      "summary": "Serve the HTTP API under /api/v1 with OpenAPI, GraphQL, Swagger UI and GraphiQL."
+    },
+    {
+      "name": "mcp",
+      "role": "surface",
+      "value": null,
+      "schema": {
+        "type": "boolean"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Serve MCP at /mcp (Streamable HTTP), or on standard streams with --mcp-transport=stdio."
+    },
+    {
+      "name": "webmcp",
+      "role": "surface",
+      "value": null,
+      "schema": {
+        "type": "boolean"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Serve the web page, which offers every operation to the browser's agent as a WebMCP tool."
+    },
+    {
+      "name": "mcp-transport",
+      "role": "start",
+      "value": "http|stdio",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "http",
+          "stdio"
+        ]
+      },
+      "default": "http",
+      "repeat": false,
+      "summary": "How MCP is spoken. A client starts stdio by itself, so it goes with no other surface."
+    },
+    {
+      "name": "server-config",
+      "role": "start",
+      "value": "PATH",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "A YAML file with any of these settings and with job-defaults. The command line counts more."
+    },
+    {
+      "name": "check-server-config",
+      "role": "start",
+      "value": null,
+      "schema": {
+        "type": "boolean"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Say what would be in effect, or what is wrong with it, and end. Nothing is opened."
+    },
+    {
+      "name": "systemd-unit",
+      "role": "start",
+      "value": "user|system",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "user",
+          "system"
+        ]
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Print the systemd unit of this very service and end. Nothing is installed or started."
+    },
+    {
+      "name": "service-executable",
+      "role": "start",
+      "value": "PATH",
+      "schema": {
+        "type": "string",
+        "pattern": "^/"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "The program the unit starts. Default: the masscand that prints it."
+    },
+    {
+      "name": "listen",
+      "role": "setting",
+      "value": "ADDRESS",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": "127.0.0.1:8080",
+      "repeat": false,
+      "summary": "The one address of every surface. Anything but loopback needs --token-file."
+    },
+    {
+      "name": "shutdown-timeout",
+      "role": "setting",
+      "value": "SECONDS",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 600
+      },
+      "default": "10",
+      "repeat": false,
+      "summary": "How long running scans may take to write down where they stopped when the server stops."
     },
     {
       "name": "allow",
+      "role": "setting",
       "value": "RANGE",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
       "default": null,
       "repeat": true,
       "summary": "Addresses a scan may transmit to, CIDR or first-last. Without it only offline work runs."
     },
     {
       "name": "max-rate",
+      "role": "setting",
       "value": "PPS",
+      "schema": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
       "default": "1000",
       "repeat": false,
       "summary": "Packets per second over all running jobs together."
     },
     {
       "name": "max-packets",
+      "role": "setting",
       "value": "N",
+      "schema": {
+        "type": "integer",
+        "minimum": 0
+      },
       "default": "10000000",
       "repeat": false,
       "summary": "Most probes one scan may plan."
     },
     {
       "name": "max-duration",
+      "role": "setting",
       "value": "SECONDS",
+      "schema": {
+        "type": "integer",
+        "minimum": 1
+      },
       "default": "3600",
       "repeat": false,
       "summary": "Deadline of every job; the rest of the scan is cut and marked interrupted."
     },
     {
       "name": "max-jobs",
+      "role": "setting",
       "value": "N",
+      "schema": {
+        "type": "integer",
+        "minimum": 1
+      },
       "default": "2",
       "repeat": false,
       "summary": "Jobs running at once; the others wait in the queue."
     },
     {
       "name": "max-output",
+      "role": "setting",
       "value": "BYTES",
+      "schema": {
+        "type": "integer",
+        "minimum": 1
+      },
       "default": "268435456",
       "repeat": false,
       "summary": "Most bytes one job may write."
     },
     {
       "name": "keep-jobs",
+      "role": "setting",
       "value": "N",
+      "schema": {
+        "type": "integer",
+        "minimum": 0
+      },
       "default": "200",
       "repeat": false,
       "summary": "Finished jobs kept; the oldest are removed."
     },
     {
       "name": "allow-scripts",
+      "role": "setting",
       "value": null,
+      "schema": {
+        "type": "boolean"
+      },
       "default": null,
       "repeat": false,
       "summary": "Accept Lua scripts. They run as the server's user."
     },
     {
       "name": "token-file",
+      "role": "setting",
       "value": "PATH",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
       "default": null,
       "repeat": false,
       "summary": "File with the bearer token every request must carry."
     },
     {
       "name": "public-host",
+      "role": "setting",
       "value": "NAME",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
       "default": null,
       "repeat": true,
       "summary": "Further Host names to answer to, behind a proxy."
     },
     {
       "name": "state-dir",
+      "role": "setting",
       "value": "PATH",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
       "default": null,
       "repeat": false,
       "summary": "Where jobs are kept. Default: $XDG_STATE_HOME/masscand, or ~/.local/state/masscand."
     },
     {
       "name": "masscan",
+      "role": "setting",
       "value": "PATH",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
       "default": null,
       "repeat": false,
-      "summary": "The masscan executable. Default: beside masscand, then PATH."
+      "summary": "The masscan executable. Default: beside masscand, then PATH. One that is named must work."
     }
   ],
   "operations": [

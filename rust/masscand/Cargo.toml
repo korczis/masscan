@@ -25,6 +25,10 @@ sha2 = "0.10"
 tokio = { version = "1", features = ["fs", "io-std", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
 ureq = { version = "3", default-features = false }
 
+# Whether masscan's file carries the right to send raw packets.
+[target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1", default-features = false, features = ["fs", "std"] }
+
 [lints.rust]
 unsafe_code = "forbid"
 

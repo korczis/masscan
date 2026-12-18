@@ -1,7 +1,7 @@
 #!/bin/sh
 # 1. Synchronous HTTP: what would this scan do? Sends nothing.
 set -eu
-url=${MASSCAND_URL:-http://127.0.0.1:8765}
+url=${MASSCAND_URL:-http://127.0.0.1:8080}
 
 curl -sS --fail-with-body "$url/api/v1/scans/plan" \
   -H "authorization: Bearer ${MASSCAND_TOKEN:-}" \

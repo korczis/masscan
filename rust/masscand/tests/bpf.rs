@@ -32,7 +32,7 @@ fn packet(dice: &mut Dice, link: Link) -> Vec<u8> {
     let mut p = Vec::new();
     let kind = dice.pick(&[4, 4, 4, 4, 6, 6, 6, 1, 2, 3]);
     if link == Link::Ethernet {
-        p.extend([2, 0, 0, 0, 0, dice.pick(&[1, 2, 3])]);
+        p.extend([dice.pick(&[2, 2, 2, 3]), 0, 0, 0, 0, dice.pick(&[1, 2, 3])]);
         p.extend([dice.pick(&[2, 2, 3]), 0, 0, 0, 0, dice.pick(&[1, 2])]);
         p.extend(match kind {
             4 => [0x08, 0x00],
@@ -105,6 +105,7 @@ fn a_filter_decides_as_libpcap_s_own_program_does() {
     let text = std::fs::read_to_string(root().join("tests/fixtures/filters.json")).unwrap();
     let known: Value = serde_json::from_str(&text).unwrap();
     let (mut ours, mut theirs, mut checked) = (0, 0, 0);
+    let mut never = Vec::new();
     for (name, link) in [("ethernet", Link::Ethernet), ("raw", Link::Raw)] {
         let mut dice = Dice(0x9E37_79B9_7F4A_7C15);
         let corpus: Vec<_> = (0..4000).map(|_| packet(&mut dice, link)).collect();
@@ -119,13 +120,15 @@ fn a_filter_decides_as_libpcap_s_own_program_does() {
                 let (got, want) = (passes(&own, packet), passes(&code, packet));
                 assert_eq!(got, want, "{name} {expression}: {packet:02x?}");
             }
-            let hits = corpus.iter().filter(|p| passes(&own, p)).count();
-            assert!(hits > 0, "no packet here passes {name} {expression}");
+            if !corpus.iter().any(|p| passes(&own, p)) {
+                never.push(format!("{name} {expression}"));
+            }
             ours += own.len();
             theirs += code.len();
             checked += 1;
         }
     }
+    assert!(never.is_empty(), "no packet here passes {never:#?}");
     assert!(checked > 190, "{checked} filters were compared");
     assert!(ours * 10 < theirs * 11, "{ours} instructions where libpcap needs {theirs}");
 }
@@ -173,7 +176,7 @@ fn what_a_filter_may_not_say_is_refused_where_it_stands() {
         ("tcp[13]", Link::Ethernet, "1:8: a number is compared"),
         ("tcp[0:3] = 1", Link::Ethernet, "1:7: a header is read by 1, 2 or 4 bytes"),
         ("len / 0 = 1", Link::Ethernet, "1:7: division by zero"),
-        ("len = tcp", Link::Ethernet, "tcp"),
+        ("len = tcp", Link::Ethernet, "1:10: [ is missing"),
         ("len = (", Link::Ethernet, "a number, len or a header"),
         ("ip[4294967295] = 1", Link::Ethernet, "an index beyond any packet"),
         (&deep, Link::Ethernet, "nested deeper than 64"),

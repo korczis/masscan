@@ -13,7 +13,7 @@ tags: [surfaces, safety]
 
 # Rationale
 
-adr-0009. A surface written by hand forgets an option or a check sooner or later.
+adr-0009, adr-0011. A surface written by hand forgets an option or a check sooner or later.
 
 # Required behaviour
 
@@ -25,6 +25,8 @@ adr-0009. A surface written by hand forgets an option or a check sooner or later
   contract.
 - No operation takes arguments masscan would receive unread.
 - The server never links masscan, never runs as root and never lets a caller name a path.
+- All surfaces of a service run in one process with one engine and one budget (adr-0011). A start begins
+  no scan, and a stop leaves none running.
 - An operation has, on every surface that applies, its types, an example, a call by
   `tests/surfaces/parity.test.mjs`, a benchmark, and a page of the site; and at least one test that names
   it. `web/existence.mjs` computes this matrix, and no gap in it can be listed as an exception.

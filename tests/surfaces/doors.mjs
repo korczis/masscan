@@ -35,8 +35,21 @@ const ended = (text, back = 1) => JSON.parse(text.trim().split('\n\n').at(-back)
 /** An MCP client of its own; with `args` it starts a masscand that speaks over standard streams. */
 export async function agent(url, args) {
   const client = new Client({ name: 'tests', version: '1' });
-  await client.connect(args ? new StdioClientTransport({ command: masscand, args: ['mcp', ...args] }) : new StreamableHTTPClientTransport(new URL('/mcp', url)));
+  await client.connect(args ? new StdioClientTransport({ command: masscand, args: ['--mcp', '--mcp-transport=stdio', ...args] }) : new StreamableHTTPClientTransport(new URL('/mcp', url)));
   return client;
+}
+
+/**
+ * What `used` does not show: an operation no answered call reached over a surface, also one that takes
+ * nothing, and a parameter none carried. `shown` is [operation, its parameters]; `whole` are the
+ * surfaces that have to carry every parameter.
+ */
+export function left(shown, used, surfaces, whole = surfaces) {
+  return surfaces.flatMap((surface) => shown.flatMap(([id, names]) => {
+    const seen = used[surface]?.[id];
+    if (!seen) return [`${id} was not called over ${surface}`];
+    return whole.includes(surface) ? names.filter((n) => !seen.has(n)).map((n) => `${id} ${n} over ${surface}`) : [];
+  }));
 }
 
 /** Opens every door of `server`. `standard` are the arguments of the masscand behind standard streams. */

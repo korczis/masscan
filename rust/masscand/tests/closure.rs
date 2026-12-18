@@ -44,7 +44,9 @@ fn a_new_option_in_the_source_is_refused() {
         gaps,
         [
             "masscan parses grpc, the contract does not name it",
-            "the contract names mcp, masscan does not parse it"
+            "the contract names mcp, masscan does not parse it",
+            "--grpc starts the server here or in masscan's front door, not in both",
+            "--mcp starts the server here or in masscan's front door, not in both",
         ]
     );
 }

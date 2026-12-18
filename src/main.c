@@ -20,7 +20,7 @@
 #include "masscan-status.h"     /* open or closed */
 #include "massip-parse.h"
 #include "massip-port.h"
-#include "main-surfaces.h"          /* --serve, --mcp, --call */
+#include "main-surfaces.h"          /* --api, --mcp, --webmcp, --call */
 #include "main-status.h"        /* printf() regular status updates */
 #include "main-throttle.h"      /* rate limit */
 #include "main-dedup.h"         /* ignore duplicate responses */

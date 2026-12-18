@@ -25,7 +25,11 @@ writeFileSync(flow, licensed('cytoscape', 'Cytoscape.js', 'LICENSE') + licensed(
 const version = (library) => `${library} ${JSON.parse(from(`${library}/package.json`)).version}`;
 const unmapped = (text) => text.replace(/\n\/[/*]# sourceMappingURL=.*/g, '');
 const apache = `/*! ${version('swagger-ui-dist')}, Apache-2.0. ${from('swagger-ui-dist/NOTICE').trim().replaceAll(/\s+/g, ' ')} */\n`;
-writeFileSync(join(out, 'swagger-ui.js'), apache + unmapped(from('swagger-ui-dist/swagger-ui-bundle.js')));
+// The bundle hangs itself on `this`, which a module does not have; the server's page loads it as one.
+const bundle = unmapped(from('swagger-ui-dist/swagger-ui-bundle.js'));
+const named = bundle.replace('.SwaggerUIBundle=o()}(this,', '.SwaggerUIBundle=o()}(globalThis,');
+if (named === bundle) throw new Error('swagger-ui-bundle.js no longer starts the way this build knows');
+writeFileSync(join(out, 'swagger-ui.js'), apache + named);
 writeFileSync(join(out, 'swagger-ui.css'), apache + unmapped(from('swagger-ui-dist/swagger-ui.css')));
 
 // The page's security policy lets no library load a font from a data: address, so none is shipped.

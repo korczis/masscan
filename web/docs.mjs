@@ -55,7 +55,7 @@ if (at > 0) {
     refused: Object.entries(operations).filter(([, o]) => o.refused).map(([id, o]) => `${id}: ${o.refused}`),
     options: { sent: Object.keys(options).length, understood: Object.values(options).filter((n) => n === Object.keys(surfaces).length).length,
       blocked: Object.entries(options).filter(([, n]) => typeof n === 'string').map(([name, why]) => `--${name}: ${why.replace('blocked: ', '')}`) },
-    webmcp: read('webmcp.json'), functions: read('functions.json'), endpoints: read('endpoints.json'), examples: ran('examples'), lan: read('lan.json'),
+    webmcp: read('webmcp.json'), functions: read('functions.json'), endpoints: read('endpoints.json'), examples: ran('examples'), lan: read('lan.json'), systemd: read('systemd.json'),
     'by-operation': operations, 'by-option': options,
   }, null, 2)}\n`);
 }
@@ -125,11 +125,13 @@ const regions = {
       const sum = (key) => tests[id].coverage.reduce((n, f) => n + f[key], 0);
       return [`Lines of ${what} that a test ran`, `${number(sum('covered'))} of ${number(sum('lines'))}`, `${by}, ${tests[id].tests.length} tests`];
     }),
+    ['Tools that did their real work in a successful call over HTTP, MCP on both transports, WebMCP, GraphQL and the command line', `${Object.values(verified.endpoints.operations).filter((o) => Object.values(o.surfaces).every((n) => n !== null)).length} of ${total}`, '`tests/lan/endpoints.test.mjs`, against the lists the running server gives'],
     ['Parameters of the OpenAPI document that did their work in a real request, over HTTP, MCP and WebMCP alike', `${sum('least')} of ${sum('parameters')}`, '`tests/lan/endpoints.test.mjs`, where a refusal is a failure'],
     ['Options of a scan whose effect was seen on the wire or in the answer', `${shown.length} of ${effects.length}${hidden.length ? `; only accepted: ${hidden.join(', ')}` : ''}`, 'the same'],
     ['Public functions of the C code that the command line reaches', `${verified.functions.reached} of ${verified.functions.public}; the others are listed with a reason`, '`tests/surfaces/functions.test.mjs`'],
     ['Examples run as written', `${verified.examples} of ${examples.length}`, '`tests/surfaces/examples.test.mjs`'],
     [`Open ports that a real scan of ${verified.lan.network} found`, `${Math.min(verified.lan.found, verified.lan.expected)} of ${verified.lan.expected}, with ${number(verified.lan.probes)} probes`, '`tests/lan/lan.test.mjs`, against ordinary TCP connections'],
+    ['As a systemd service, for the machine and for a user', `installed, started, stopped during a scan, killed, restarted and removed under systemd ${verified.systemd.systemd}; ready in ${number(verified.systemd['start-ms'])} ms, stopped in ${number(verified.systemd['stop-ms'])} ms${verified.systemd['scanned-for-real'] ? '; a real scan through it' : ''}`, '`tests/service/systemd.test.mjs`'],
   ]);
   },
   verified: () => `Measured on ${verified.date}. Answered with a refusal, the same on every surface: ${verified.refused.map((r) => `\`${r}\``).join(', ') || 'none'}.`,
@@ -146,9 +148,12 @@ const regions = {
     `- An offline scan of ${number(bench.scan.probes)} probes at ${number(bench.scan.rate)} per second takes ${number(bench.scan.masscan.p50)} ms in masscan and ${number(bench.scan.job.p50)} ms as a job.`,
     `- A stream carried ${number(bench.stream.records)} of ${number(bench.stream.sent)} records at ${number(bench.stream['per-second'])} per second. A stand-in printed them, so this is the server's pace and not a scan's.`,
     `- The first event of that stream arrived after ${bench.stream['first-event-ms']} ms.`,
+    `- The service answers ${number(bench.service.ready.p50)} ms after it was started. It ends ${number(bench.service.stop.p50)} ms after SIGTERM, and ${number(bench.service['stop-during-a-scan'].p50)} ms when a scan has to write down its place first.`,
+    `- \`--check-server-config\` takes ${number(bench.service.check.p50)} ms and \`--systemd-unit\` ${number(bench.service.unit.p50)} ms.`,
     `- masscand is ${(bench.size['masscand-bytes'] / 1e6).toFixed(1)} MB and held ${Math.round(bench.size['resident-bytes'] / 1e6)} MB of memory after the run; the page loads ${Math.round(bench.size['first-load-bytes'] / 1000)} KB.`,
     `- The full tool list is ${Math.round(bench.size['tools-list-bytes'] / 1000)} KB of JSON, which an agent pays for in its context.`,
   ].join('\n'),
+  'example masscand.yaml': () => `\`\`\`yaml\n${text('examples/surfaces/masscand.yaml').trim()}\n\`\`\``,
   ...Object.fromEntries([...examples, 'two-steps.rhai'].map((f) => [`example ${f}`, () => {
     const kind = kinds[f.split('.').pop()];
     return `\`\`\`${kind}\n${text(`examples/${kind === 'rhai' ? 'scripts' : 'surfaces'}/${f}`).replace(/^#!.*\n/, '').trim()}\n\`\`\``;

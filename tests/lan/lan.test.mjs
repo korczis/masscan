@@ -70,7 +70,7 @@ test('a scan finds the ports that accept a connection, and no other', { skip }, 
 });
 
 test('a derived filter loses no answer, and one that fits nothing finds nothing', { skip }, async () => {
-  const scan = { range: [range], ...options, 'adapter-port': [61000] };
+  const scan = { range: [range], ...options, 'adapter-port': ['61000'] };
   const derivable = Object.fromEntries(Object.entries(scan).filter(([name]) => name !== 'bpf'));
   const { expression, error } = await ask('/api/v1/bpf/derive', derivable);
   assert.ok(expression, JSON.stringify(error));

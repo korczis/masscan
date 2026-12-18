@@ -2928,6 +2928,18 @@ type Status {
 	Where the source of this server is (AGPL-3.0).
 	"""
 	source: String!
+	"""
+	What this process serves; null when the command line carries out one operation.
+	"""
+	service: StatusService
+	"""
+	The masscan that does the scans, a process of its own for each.
+	"""
+	worker: StatusWorker!
+	"""
+	Options of a scan that apply when the caller leaves them out.
+	"""
+	jobDefaults: JSON!
 }
 
 """
@@ -2970,6 +2982,84 @@ type StatusPolicy {
 	SHA-256 of this policy.
 	"""
 	fingerprint: String!
+}
+
+"""
+What this process serves; null when the command line carries out one operation.
+"""
+type StatusService {
+	"""
+	The surfaces switched on.
+	"""
+	surfaces: [StatusServiceSurfaces!]!
+	"""
+	How they are reached.
+	"""
+	transport: StatusServiceTransport!
+	"""
+	The one address of all of them; null on standard streams.
+	"""
+	address: String
+	"""
+	The server was told to stop and takes no new scan.
+	"""
+	stopping: Boolean!
+	"""
+	SHA-256 of the contract this build carries.
+	"""
+	contract: String!
+}
+
+enum StatusServiceSurfaces {
+	"""
+	`api`
+	"""
+	api
+	"""
+	`mcp`
+	"""
+	mcp
+	"""
+	`webmcp`
+	"""
+	webmcp
+}
+
+enum StatusServiceTransport {
+	"""
+	`http`
+	"""
+	http
+	"""
+	`stdio`
+	"""
+	stdio
+}
+
+"""
+The masscan that does the scans, a process of its own for each.
+"""
+type StatusWorker {
+	"""
+	It answers and this server can drive it.
+	"""
+	available: Boolean!
+	"""
+	Why it cannot be used.
+	"""
+	reason: String
+	"""
+	The operator named it, so the server is not ready without it.
+	"""
+	required: Boolean!
+	"""
+	Whether it may send raw packets, which every scan that transmits needs. null when this system gives no way to tell.
+	"""
+	rawPackets: Boolean
+	"""
+	What gives it that right, or what is missing.
+	"""
+	how: String!
 }
 
 type Subscription {

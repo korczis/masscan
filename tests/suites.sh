@@ -13,7 +13,8 @@ export SHOTS="${SHOTS:-$EVIDENCE/shots}"
 failed=
 for suite in "$@"; do
   file=$(ls tests/*/"$suite".test.mjs)
-  node --test --test-reporter spec --test-reporter-destination stdout \
+  # A test that waits for ever is a failure too, and says so before the job's own limit hides it.
+  node --test --test-timeout=900000 --test-reporter spec --test-reporter-destination stdout \
     --test-reporter ./web/evidence.mjs --test-reporter-destination "$EVIDENCE/suite-$suite.json" "$file" || failed="$failed $suite"
 done
 [ -z "$failed" ] || { echo "suites: failed:$failed" >&2; exit 1; }

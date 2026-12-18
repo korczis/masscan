@@ -25,7 +25,7 @@ async fn a_script_calls_operations_and_answers_with_its_value() {
     let dir = Dir::new();
     let e = offline(&dir).await;
     let source = "
-        let plan = scan_plan(#{ range: params.range, ports: \"80\", max_rate: 50 });
+        let plan = scan_plan(#{ range: params.range, ports: \"80\", rate: 50, adapter_port: [\"40000\"] });
         print(`${plan.probes} probes`);
         debug(plan.rate);
         sleep(1);
@@ -50,7 +50,7 @@ async fn a_script_calls_operations_and_answers_with_its_value() {
 async fn a_refusal_can_be_caught_and_says_what_every_surface_says() {
     let dir = Dir::new();
     let e = offline(&dir).await;
-    let caught = "try { jobs_get(#{ job: \"0000000000000000\" }) } catch (e) { e.code }";
+    let caught = "let code = (); try { jobs_get(#{ job: \"0000000000000000\" }); } catch (e) { code = e.code; } code";
     let done = ran(&e, caught, json!({})).await;
     assert_eq!(done["calls"][0]["ok"], false, "{done}");
     assert_eq!(done["value"], done["calls"][0]["error"]);
@@ -175,7 +175,7 @@ async fn a_stream_shows_a_script_at_work() {
 fn a_check_finds_what_would_only_fail_at_run_time() {
     let c = Contract::get();
     let source = "
-fn mine(x) { scan_plan(#{ rnage: x, max_rate: 5 }) }
+fn mine(x) { scan_plan(#{ rnage: x, adapter_port: [] }) }
 mine(1);
 nobody_has(2);
 let f = Fn(\"mine\");
@@ -214,7 +214,7 @@ fn every_operation_is_a_function() {
         c.operations.iter().map(|o| o.id.as_str()).filter(|o| !named.contains(o)).collect();
     assert_eq!(left, ["script.run", "script.stream"], "a script does not start another");
     let plan = all.iter().find(|f| f["name"] == "scan_plan").unwrap();
-    let rate = plan["inputs"].as_array().unwrap().iter().find(|i| i["name"] == "max-rate").unwrap();
+    let rate = plan["inputs"].as_array().unwrap().iter().find(|i| i["name"] == "rate").unwrap();
     assert_eq!((&rate["type"], &rate["required"]), (&json!("number"), &json!(false)));
     assert!(!rate["description"].as_str().unwrap().is_empty());
     let text = definitions(c);

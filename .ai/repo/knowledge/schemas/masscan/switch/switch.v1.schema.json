@@ -1,17 +1,31 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "x-majordomus-schema": "masscan.switch/v1",
-  "title": "masscand switch",
-  "description": "One operator switch of the server.",
+  "title": "Switch of the service",
+  "description": "One switch of masscan as a service.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "name",
+    "role",
+    "schema",
     "summary"
   ],
   "properties": {
     "name": {
       "type": "string"
+    },
+    "role": {
+      "enum": [
+        "surface",
+        "setting",
+        "start"
+      ],
+      "description": "What is served; a setting, also in the settings file; or what one start does."
+    },
+    "schema": {
+      "type": "object",
+      "description": "The JSON Schema of one value."
     },
     "value": {
       "type": "string"

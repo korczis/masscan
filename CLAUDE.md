@@ -18,6 +18,7 @@ bin/masscan -p80 10.0.0.0/30 --echo       # parse options and print them as a co
 bin/masscan -sL 10.0.0.0/29 --seed 1      # list targets in scan order, sends nothing
 
 make surfaces             # bin/masscand, the HTTP/MCP/WebMCP/GraphQL server; needs Rust
+bin/masscan --api --mcp --webmcp    # run it; sends nothing without --allow
 cargo test --manifest-path rust/Cargo.toml --test engine some_name    # one Rust test
 node --test tests/surfaces/parity.test.mjs    # all surfaces agree; needs yarn --cwd web install
 node web/site/build.mjs && node --test tests/web/site.test.mjs    # the public site, into web/public

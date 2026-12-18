@@ -26,9 +26,12 @@ node --test tests/surfaces/*.test.mjs                   # one answer everywhere,
 node web/site/build.mjs && node --test tests/web/site.test.mjs   # the public site
 LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs     # a real scan of the network you name
 sh tests/net/namespaces.sh && . tests/net/env.sh && node --test tests/lan/endpoints.test.mjs   # Linux: every endpoint and parameter
+SYSTEMD=1 node --test tests/service/systemd.test.mjs    # installs, runs and removes real services
 ```
 
-Only the last two transmit, and only where you name a network you are authorised to scan. The first of them asks every
+The last one needs sudo and a machine made for it, so CI runs it and nobody's own machine should.
+
+The two before it transmit, and only where you name a network you are authorised to scan. The first of them asks every
 address and port with an ordinary TCP connection before and after, and expects the scan to agree. CI
 runs it between two network namespaces of one machine. What it saves has counts and no addresses.
 
@@ -52,8 +55,10 @@ altered, which is how a removed operation or a changed schema shows (`cli.rs`).
 - each option of a scan is set in a real scan over HTTP, MCP and WebMCP, and `tcpdump` or the answer shows
   that it did what it says: a TTL in the packet, a header in the request, a port that was left out;
 - each option also reaches every other operation that takes it, and gives the same configuration there;
-- at the end, what was sent is compared with the `/openapi.json` the server serves. A parameter without a
-  successful request fails the build, and a refusal counts as a failure.
+- at the end, the calls are compared with what the running server offers: `/openapi.json`, the tool list of
+  both MCP transports and the tools registered in the browser. A tool without a successful call on any one
+  surface fails the build, and so does a parameter that HTTP, MCP or WebMCP never carried. A refusal counts
+  as a failure.
 
 `pfring` and `sendq` choose drivers the test machine does not have, so for them only the request is tested.
 

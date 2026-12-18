@@ -12,7 +12,7 @@ Run one through a server:
 ```sh
 jq -n --rawfile source examples/scripts/two-steps.rhai \
   '{source: $source, params: {range: ["10.0.0.0/30"], ports: "80,443", offline: true}}' |
-  curl -sS http://127.0.0.1:8765/api/v1/scripts/run -H 'content-type: application/json' -d @-
+  curl -sS http://127.0.0.1:8080/api/v1/scripts/run -H 'content-type: application/json' -d @-
 ```
 
 Or open the page of the server, choose *Editor*, and pick it from the list.

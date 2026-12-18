@@ -65,4 +65,5 @@ unreached:
   - name: rawsock_win_name
     reason: Called on Windows only, where masscand does not run.
   - name: PFRING_is_installed
-    reason: A stand-in for the PF_RING library, replaced when the real one is loaded.
+    except: linux
+    reason: PF_RING is a driver of Linux, so only there does the program ask for it.

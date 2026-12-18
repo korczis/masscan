@@ -199,16 +199,50 @@ impl Operation {
     }
 }
 
+/// What a switch of the operator is about.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Role {
+    /// What is served.
+    Surface,
+    /// How, and within which limits; also in the configuration file.
+    Setting,
+    /// What this one start does; on the command line only.
+    Start,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Switch {
     pub name: String,
+    pub role: Role,
     pub value: Option<String>,
+    /// The JSON Schema of one value.
+    pub schema: Value,
     pub default: Option<String>,
     #[serde(default)]
     pub repeat: bool,
     pub summary: String,
 }
+
+impl Switch {
+    /// A word of the command line as this switch's type. A switch without a value is simply on.
+    pub fn typed(&self, word: &str) -> Result<Value, Fault> {
+        let value = scalar(&self.schema, word);
+        if jsonschema::is_valid(&self.schema, &value) {
+            return Ok(value);
+        }
+        let takes = self.value.as_deref().unwrap_or("true|false");
+        Err(Fault::invalid(format!("--{} takes {takes}, not {word:?}", self.name)))
+    }
+
+    pub fn is_path(&self) -> bool {
+        self.value.as_deref() == Some("PATH")
+    }
+}
+
+/// Where every operation is in the HTTP API.
+pub const API: &str = "/api/v1/";
 
 #[derive(Deserialize)]
 struct OptionFile {
@@ -295,6 +329,10 @@ impl Contract {
                     out.push(format!("operation {key} is declared twice"));
                 }
             }
+            // The web page reaches the same operation under a prefix of its own.
+            if !p.path.starts_with(API) {
+                out.push(format!("operation {} has a path outside {API}", p.id));
+            }
             for r in &p.required {
                 if !p.input.contains_key(r) {
                     out.push(format!("operation {} requires {r}, which it does not declare", p.id));
@@ -307,6 +345,17 @@ impl Contract {
                         p.id
                     ));
                 }
+            }
+        }
+        for s in &self.switches {
+            if !seen.insert(format!("--{}", s.name)) {
+                out.push(format!("switch {} is declared twice", s.name));
+            }
+            if s.default.as_ref().is_some_and(|d| s.typed(d).is_err()) {
+                out.push(format!("the default of switch {} is not one of its values", s.name));
+            }
+            if s.value.is_some() == (s.schema["type"] == "boolean") {
+                out.push(format!("switch {} takes a value, or it is true or false", s.name));
             }
         }
         let mut refs = BTreeSet::new();
@@ -569,12 +618,21 @@ pub fn sha256(bytes: &[u8]) -> String {
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// The words that make masscan's front door start the server, read from its source.
+fn service_words(front_door: &str) -> BTreeSet<String> {
+    let list = front_door.split("service_words[] = {").nth(1).unwrap_or_default();
+    let list = list.split('}').next().unwrap_or_default();
+    let words = list.split('"').skip(1).step_by(2);
+    words.map(|w| w.trim_start_matches('-').to_owned()).collect()
+}
+
 /// The names masscan's source parses, read from the source itself: the inventory the contract is
 /// measured against, made without looking at the contract.
 pub fn source_names(main_conf: &str, front_door: &str) -> BTreeSet<String> {
-    let doors =
+    let first =
         front_door.split("strcmp(argv[1], \"--").skip(1).filter_map(|s| s.split('"').next());
-    let mut names: BTreeSet<String> = doors.map(str::to_owned).collect();
+    let mut names: BTreeSet<String> = first.map(str::to_owned).collect();
+    names.extend(service_words(front_door));
     let between = |from: &str, to: &str| -> &str {
         let start = main_conf.find(from).map_or(main_conf.len(), |i| i + from.len());
         let rest = &main_conf[start..];
@@ -680,6 +738,14 @@ pub fn closure(contract: &Contract, main_conf: &str, front_door: &str) -> (usize
             .difference(&source)
             .map(|n| format!("the contract names {n}, masscan does not parse it")),
     );
+    let doors = service_words(front_door);
+    let starts = contract.switches.iter().filter(|s| s.role != Role::Setting);
+    let starts: BTreeSet<String> = starts.map(|s| s.name.clone()).collect();
+    for name in doors.symmetric_difference(&starts) {
+        gaps.push(format!(
+            "--{name} starts the server here or in masscan's front door, not in both"
+        ));
+    }
     for (names, takes) in &rows {
         // An artifact is a yes or no here and a file name there; the server chooses the file.
         let held = contract.options.iter().find(|o| o.name == names[0] && o.reach == Use::Input);

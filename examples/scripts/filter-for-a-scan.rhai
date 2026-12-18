@@ -1,6 +1,6 @@
 // The filter for a scan
 // Derives the filter that lets only a scan's answers through, and scans with it.
-// params: {"range": ["10.0.0.0/30"], "ports": "80,443", "port": 61000, "offline": true}
+// params: {"range": ["10.0.0.0/30"], "ports": "80,443", "port": "61000", "offline": true}
 
 let scan = #{ range: params.range, ports: params.ports, adapter_port: [params.port] };
 let filter = bpf_derive(scan);

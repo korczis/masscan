@@ -9,7 +9,7 @@ Rust. Every operation of the server is a function. `scan.plan` is `scan_plan`, a
 input as everywhere else:
 
 ```rhai
-let plan = scan_plan(#{ range: params.range, ports: "80,443", max_rate: 500 });
+let plan = scan_plan(#{ range: params.range, ports: "80,443", rate: 500 });
 print(`${plan.probes} probes, ${plan.seconds} s`);
 plan.admitted
 ```
@@ -17,7 +17,7 @@ plan.admitted
 The value of the last expression is the answer. `params` holds what the caller sent along.
 
 ```sh
-masscan --call script run --server http://127.0.0.1:8765 \
+masscan --call script run --server http://127.0.0.1:8080 \
   --json '{"source": "scan_plan(#{ range: params.range, ports: \"80\" }).probes", "params": {"range": ["10.0.0.0/30"]}}'
 ```
 
@@ -66,7 +66,12 @@ try {
 A script that fails answers with `state: "failed"` and the line and column. One that does not parse is an
 `invalid_input` and never starts.
 
-Inputs may be written with an underscore instead of a dash: `max_rate` is `max-rate`.
+## Worth knowing
+
+- Inputs have masscan's names, and a dash may be written as an underscore: `adapter_port` is `adapter-port`.
+- `try` is a statement and has no value. Give a variable its value inside `catch`.
+- A closure cannot use the value its method was called on: `params.rates.map(|r| params.range)` fails with
+  "data race detected". Use a `for` loop there.
 
 ## The library
 

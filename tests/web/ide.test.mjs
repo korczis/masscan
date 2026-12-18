@@ -85,9 +85,9 @@ test('the editor completes functions, their keys and the words of a filter, and 
   await page.waitForTimeout(100);
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => document.querySelector('.cm-content').textContent === 'targets_cidr(#{  })');
-  await type(page, 'Script', 'let x = [1, "a"]; /* c\n */ `t\n${x}` 0x1f "\\"" scan_plan(#{ range: [(1)], ma');
+  await type(page, 'Script', 'let x = [1, "a"]; /* c\n */ `t\n${x}` 0x1f "\\"" scan_plan(#{ range: [(1)], adapter_p');
   await page.keyboard.press('Control+Space');
-  await options.filter({ hasText: 'max_rate' }).waitFor();
+  await options.filter({ hasText: 'adapter_port' }).waitFor();
   await page.keyboard.press('Escape');
   await type(page, 'Script', '[1, ');
   await page.keyboard.press('Control+Space');

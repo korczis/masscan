@@ -153,5 +153,24 @@ install: bin/masscan
 
 install-surfaces: surfaces
 	install $(INSTALL_DATA) bin/masscand $(DESTDIR)$(BINDIR)/masscand
-	
+
+# masscan as a service under systemd, for the machine or for yourself, after
+# the two above. SERVICE holds its switches. Nothing is started.
+#   sudo make install install-surfaces install-service SERVICE="--api --allow 10.20.0.0/16"
+LIBEXECDIR ?= $(PREFIX)/libexec
+SERVICE ?= --api --mcp --webmcp
+SERVICE_SH = BINDIR=$(BINDIR) LIBEXECDIR=$(LIBEXECDIR) sh scripts/service.sh
+
+install-service:
+	$(SERVICE_SH) install system $(SERVICE)
+
+install-service-user:
+	$(SERVICE_SH) install user $(SERVICE)
+
+uninstall-service:
+	$(SERVICE_SH) uninstall system
+
+uninstall-service-user:
+	$(SERVICE_SH) uninstall user
+
 default: bin/masscan

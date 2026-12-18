@@ -16,7 +16,7 @@ import { after, before, test } from 'node:test';
 import { root, save, serve } from '../web/harness.mjs';
 import { connect } from 'node:net';
 import { listen, packets, decode, pcap } from '../net/wire.mjs';
-import { doors, tool, tools } from '../surfaces/doors.mjs';
+import { doors, left, tool, tools } from '../surfaces/doors.mjs';
 
 const { LAN: range, LAN_FREE_IP: free, LAN_HOST: own } = process.env;
 const skip = range && free ? false : 'LAN and LAN_FREE_IP name no network';
@@ -316,8 +316,6 @@ for (const surface of journeys) {
       assert.ok(!answer.error || 'state' in answer, `${id}: ${JSON.stringify(answer.error)}`);
       return answer;
     };
-    // GraphQL spells names its own way; a check reads both.
-    const at = (o, name) => o[name] ?? o[name.replace(/-(.)/g, (_, c) => c.toUpperCase())];
     const base = { range: [host], ports: '80,81', rate: 200, wait: 1, retries: 0, ...net };
     const done = [];
     const step = (ids, run) => t.test(ids.join(', '), async () => { await run(); done.push(...ids); });
@@ -448,7 +446,6 @@ for (const surface of journeys) {
       assert.deepEqual((await ask('contract.options', { name: 'rate' })).options.map((o) => o.name), ['rate']);
       assert.ok((await ask('contract.options', { use: 'inert' })).options.every((o) => o.use === 'inert'));
       assert.equal((await ask('contract.operations')).operations.length, tools.length);
-      assert.ok(at({ a: 1 }, 'a'));
     });
     assert.deepEqual(done.sort(), tools.map((o) => o.route.id).sort());
   });
@@ -475,18 +472,25 @@ test('every address of the server that is no operation answers', { skip }, async
   }
 });
 
-test('nothing the OpenAPI document shows was left out', { skip }, async () => {
+test('no tool, endpoint or parameter the server shows was left out', { skip }, async () => {
   const { paths, components } = await (await fetch(`${server.url}/openapi.json`)).json();
   const follow = (s) => (s?.$ref ? components.schemas[s.$ref.split('/').pop()] : s);
   const shown = Object.values(paths).flatMap((path) => Object.values(path)).map((call) => {
     const body = follow(call.requestBody?.content['application/json'].schema);
     return [call.operationId, [...(call.parameters ?? []).map((p) => p.name), ...Object.keys(body?.properties ?? {})]];
   });
-  assert.equal(shown.length, tools.length);
-  const left = main.flatMap((surface) => shown.flatMap(([id, names]) => names.filter((n) => !open.used[surface][id]?.has(n)).map((n) => `${id} ${n} over ${surface}`)));
+  // What has to be called is what this server offers, each surface asked for its own list.
+  const ids = shown.map(([id]) => id).sort();
+  const named = (names) => names.map((name) => tools.find((t) => t.name === name)?.route.id ?? name).sort();
+  const offers = {
+    mcp: (await open.client.listTools()).tools.map((t) => t.name),
+    stdio: (await open.child.listTools()).tools.map((t) => t.name),
+    webmcp: await open.page.evaluate(async () => (await document.modelContext.getTools()).map((t) => t.name)),
+  };
+  for (const [surface, names] of Object.entries(offers)) assert.deepEqual(named(names), ids, surface);
   save('endpoints.json', {
-    operations: Object.fromEntries(shown.map(([id, names]) => [id, { parameters: names.length, surfaces: Object.fromEntries(journeys.map((s) => [s, names.filter((n) => open.used[s][id]?.has(n)).length])) }])),
+    operations: Object.fromEntries(shown.map(([id, names]) => [id, { parameters: names.length, surfaces: Object.fromEntries(journeys.map((s) => [s, open.used[s]?.[id] ? names.filter((n) => open.used[s][id].has(n)).length : null])) }])),
     effects: Object.fromEntries(Object.keys(shows).map((name) => [name, { surfaces: unique(effects[name] ?? []), ...(drivers[name] ? { only: `accepted: it ${drivers[name]}` } : {}) }])),
   });
-  assert.deepEqual(left, []);
+  assert.deepEqual(left(shown, open.used, journeys, main), []);
 });

@@ -40,7 +40,7 @@ Bitcoin wallet address: 1MASSCANaHUiyTtR3bJ2sLGuMw5kDBaj4T
 
 ```sh
 make -j4 && make surfaces      # the second needs Rust; masscan alone still needs only a C compiler
-bin/masscan --serve            # then open http://127.0.0.1:8765
+bin/masscan --api --mcp --webmcp   # then open http://127.0.0.1:8080
 ```
 
 Nothing is transmitted until the operator names a network with `--allow`.
@@ -75,7 +75,8 @@ network may be scanned and how fast, and only masscan itself sends packets.
 
 | Added | Where |
 |---|---|
-| `masscan --serve`, `--mcp` and `--call`, which hand over to the server program | `src/main-surfaces.c` |
+| `masscan --api`, `--mcp`, `--webmcp` and `--call`, which hand over to the server program | `src/main-surfaces.c` |
+| One service in the foreground for any of them, its settings file and its systemd unit | `rust/masscand/src/service.rs`, `scripts/service.sh` |
 | The server `masscand`, in Rust: HTTP API, MCP, GraphQL, command line, jobs, policy | `rust/masscand/` |
 | The web page, on Flowbite, which is also the WebMCP provider, with Swagger UI at `/swagger` and GraphiQL at `/graphiql` | `web/src/` |
 | Scripts in Rhai whose functions are the operations | `rust/masscand/src/script.rs`, `examples/scripts/` |
@@ -86,8 +87,9 @@ network may be scanned and how fast, and only masscan itself sends packets.
 | Documents, figures, schemas and benchmarks derived from it | `docs/` |
 | Examples, parity tests, browser tests and a test that scans a network you name | `examples/surfaces/`, `tests/` |
 
-The way masscan scans is untouched, and `make` without Rust builds it as before. Its C code changed where
-it had defects, and where `--bpf` is now applied.
+How masscan scans is unchanged, and `make` without Rust builds it as before. Defects the tests found in
+its C code are fixed here: offline scans on Linux, the banner parsers of IMAP4, SSH, memcached and VNC,
+`--badsum`, `--banner-types` and `--oprotos` among them. `--bpf` is now applied.
 
 ```mermaid
 flowchart LR
@@ -104,22 +106,23 @@ flowchart LR
 Ask what a scan would do, then run it. Any of the surfaces can do both:
 
 ```sh
-bin/masscan --serve --allow 10.20.0.0/24 --max-rate 1000
+bin/masscan --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
 
-curl -sS http://127.0.0.1:8765/api/v1/scans/plan -H 'content-type: application/json' \
+curl -sS http://127.0.0.1:8080/api/v1/scans/plan -H 'content-type: application/json' \
   -d '{"range": ["10.20.0.0/24"], "ports": "80,443", "rate": 500}'
 
-bin/masscan --call scan stream 10.20.0.0/24 -p80,443 --rate 500 --server http://127.0.0.1:8765
+bin/masscan --call scan stream 10.20.0.0/24 -p80,443 --rate 500 --server http://127.0.0.1:8080
 
-curl -sS http://127.0.0.1:8765/graphql -H 'content-type: application/json' \
+curl -sS http://127.0.0.1:8080/graphql -H 'content-type: application/json' \
   -d '{"query": "{ scanPlan(input: {range: \"10.20.0.0/24\", ports: \"80\"}) { probes admitted } }"}'
 
-claude mcp add masscan -- $PWD/bin/masscan --mcp --allow 10.20.0.0/24
+claude mcp add masscan -- $PWD/bin/masscan --mcp --mcp-transport=stdio --allow 10.20.0.0/24
 ```
 
 Scan only networks you are authorised to scan. An address outside `--allow` is refused on every
 surface, the rate limit is shared by all jobs, and no request can change either.
-[operate.md](docs/surfaces/operate.md) has tokens, limits and the rights masscan needs.
+[operate.md](docs/surfaces/operate.md) has tokens, limits and the rights masscan needs, and
+[service.md](docs/surfaces/service.md) keeps it running with systemd.
 
 ## Script it
 

@@ -4,7 +4,8 @@
 #   current    what is committed is what is derived, and this repository still publishes its site
 #   rust       lints and tests of the server, and no line they leave out
 #   surfaces   every surface, the page, native WebMCP and the examples
-#   network    a real scan between two network namespaces, the only job that transmits
+#   network    a real scan between two network namespaces, and the service under a real systemd;
+#              the only job that transmits, installs or starts anything
 #   bench      what every operation costs on every surface, on a machine that does nothing else
 #   site       the public site, built from the results of this very run and used in a real Chrome
 #   deploy     master only, and only after all of them: the branch gh-pages
@@ -120,7 +121,7 @@ jobs:
           path: evidence
 
   network:
-    name: A real scan between two network namespaces
+    name: A real scan, and a real systemd service
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -131,6 +132,18 @@ jobs:
         run: sh tests/net/namespaces.sh
       - name: Scan it, with every parameter over every surface
         run: . tests/net/env.sh && sh tests/suites.sh lan endpoints
+      - name: Install it, run it and remove it, for the machine and for a user
+        env:
+          SYSTEMD: 1
+          LAN: 10.77.0.0/28
+          LAN_OPEN: 10.77.0.2:8080
+          LAN_OPTIONS: '{"adapter": ["scan0"], "router-ip": ["10.77.0.2"]}'
+        run: sh tests/suites.sh systemd
+      - name: What the service said
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -n 200 -u masscan.service
+          journalctl --no-pager -n 200 --user -u masscan.service || true
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

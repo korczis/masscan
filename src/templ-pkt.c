@@ -359,10 +359,16 @@ struct TemplateSet templ_copy(const struct TemplateSet *templset)
     for (i=0; i<templset->count; i++) {
         const struct TemplatePacket *p1 = &templset->pkts[i];
         struct TemplatePacket *p2 = &result.pkts[i];
+
+        /* A protocol that only one IP version has (ARP, ICMP echo) has no
+         * packet for the other, and memcpy() takes no null pointer, not
+         * even for zero bytes. */
         p2->ipv4.packet = MALLOC(2048+p2->ipv4.length);
-        memcpy(p2->ipv4.packet, p1->ipv4.packet, p2->ipv4.length);
+        if (p2->ipv4.length)
+            memcpy(p2->ipv4.packet, p1->ipv4.packet, p2->ipv4.length);
         p2->ipv6.packet = MALLOC(2048+p2->ipv6.length);
-        memcpy(p2->ipv6.packet, p1->ipv6.packet, p2->ipv6.length);
+        if (p2->ipv6.length)
+            memcpy(p2->ipv6.packet, p1->ipv6.packet, p2->ipv6.length);
     }
 
     return result;
