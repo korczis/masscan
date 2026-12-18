@@ -492,8 +492,12 @@ fn a_masscand_started_by_a_relative_path_finds_the_masscan_beside_it() {
     for (name, program) in [("masscand", Path::new(PROGRAM)), ("masscan", &real())] {
         std::os::unix::fs::symlink(program, bin.join(name)).unwrap();
     }
-    let mut command = Command::new("sh");
-    command.args(["-c", "cd \"$1\" && shift && exec bin/masscand \"$@\"", "sh"]).arg(&dir.0);
+    // Nothing is on the path, so no other masscan can stand in for it.
+    let mut command = Command::new("/bin/sh");
+    command
+        .env("PATH", "")
+        .args(["-c", "cd \"$1\" && shift && exec bin/masscand \"$@\"", "sh"])
+        .arg(&dir.0);
     command.args(["scan", "plan", "10.0.0.0/30", "-p80", "--offline", "--state-dir", "state"]);
     let Output { status, stdout, stderr } = command.output().unwrap();
     assert!(status.success(), "{}", String::from_utf8_lossy(&stderr));
