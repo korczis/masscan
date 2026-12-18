@@ -69,6 +69,12 @@ it, at seven widths from 360 to 1920 px. It refuses a page wider than the window
 a scroll bar for a pixel or two, and a button that lies over text. One test puts each of these faults on a page
 to show that the check finds it. `axe` checks the same pages for accessibility, light and dark.
 
+### Dependencies
+
+The versions of the crates, the packages of `web/`, Rust and Node are pinned, and every job reads the same
+pins. Dependabot proposes the next versions of everything but Node once a month, one pull request for each kind,
+and the suites decide. What is held back on purpose has its reason in `.github/dependabot.yml`.
+
 ### Packet filters
 
 Packet filters are compared with libpcap: `node tests/fixtures/filters.mjs` writes what `tcpdump -ddd` makes of

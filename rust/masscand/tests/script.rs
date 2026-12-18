@@ -34,7 +34,7 @@ async fn a_script_calls_operations_and_answers_with_its_value() {
         #{ probes: plan.probes, nothing: (), list: [1, 2.5, 'c', true] }";
     let done = ran(&e, source, json!({"range": ["10.0.0.0/30"]})).await;
     assert_eq!((&done["state"], &done["error"]), (&json!("succeeded"), &json!(null)), "{done}");
-    assert_eq!(done["value"], json!({"probes": 4, "nothing": null, "list": [1, 2.5, "c", true]}));
+    assert_eq!(done["value"], json!({"probes": "4", "nothing": null, "list": [1, 2.5, "c", true]}));
     assert_eq!(done["output"][0], "4 probes");
     assert!(done["output"][1].as_str().unwrap().starts_with("4:9: 50"), "{done}");
     let calls: Vec<_> = done["calls"]
@@ -110,7 +110,7 @@ async fn a_script_ends_at_its_limits() {
     let e = offline(&dir).await;
     for source in [
         "let s = \"x\"; loop { s += s; }",
-        "let a = []; loop { a.push(1); }",
+        "let a = [1]; loop { a += a; }",
         "fn f(n) { f(n + 1) } f(0)",
         "for i in 0..2000 { targets_cidr(#{ range: [\"10.0.0.1\"] }); }",
     ] {

@@ -266,10 +266,6 @@
           "type": "boolean",
           "description": "Report open ports only."
         },
-        "reason": {
-          "type": "boolean",
-          "description": "Keep the reason a port was judged open or closed."
-        },
         "stylesheet": {
           "type": "string",
           "format": "uri",
@@ -537,18 +533,6 @@
           "type": "boolean",
           "description": "Send wrong checksums."
         },
-        "data-length": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1459,
-          "description": "Random bytes appended to each packet."
-        },
-        "min-packet": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1514,
-          "description": "Smallest frame to send."
-        },
         "tcp-mss": {
           "anyOf": [
             {
@@ -600,7 +584,7 @@
           "type": "string",
           "pattern": "^[!-~]([ -~]*[!-~])?$",
           "maxLength": 4096,
-          "description": "BPF filter for PF_RING."
+          "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING."
         },
         "adapter": {
           "type": "array",
@@ -706,11 +690,6 @@
           "type": "string",
           "maxLength": 4194304,
           "description": "The content of an nmap-payloads file."
-        },
-        "nmap-service-probes": {
-          "type": "string",
-          "maxLength": 8388608,
-          "description": "The content of an nmap-service-probes file."
         },
         "pcap-payloads": {
           "type": "string",

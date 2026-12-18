@@ -339,7 +339,7 @@ impl Run {
         let each = run.clone();
         lang.on_print(move |line| each.print(line));
         let each = run.clone();
-        lang.on_debug(move |line, _, at| each.print(&format!("{at}: {line}")));
+        lang.on_debug(move |line, _, at| each.print(&format!("{at:?}: {line}")));
         let each = run.clone();
         lang.on_progress(move |_| each.over().then_some(Dynamic::UNIT));
         let each = run.clone();

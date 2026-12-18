@@ -137,7 +137,7 @@ fn a_filter_decides_as_libpcap_s_own_program_does() {
 fn what_a_filter_may_not_say_is_refused_where_it_stands() {
     let deep = "(".repeat(70) + "tcp" + ")".repeat(70).as_str();
     let sums = format!("{}1{} = 1", "(".repeat(70), ")".repeat(70));
-    let cells = format!("{}ip[0]{} = 1", "ip[0] - (".repeat(17), ")".repeat(17));
+    let cells = format!("{}ip[0]{} = 1", "(".repeat(17), " - ip[0])".repeat(17));
     let long = (0..1500).map(|i| format!("host 10.0.{}.{}", i / 250, i % 250)).collect::<Vec<_>>();
     let long = long.join(" or ");
     for (expression, link, says) in [
