@@ -895,7 +895,9 @@ fn the_settings_that_need_a_new_unit_are_the_documented_ones() {
         let print = |value: &str| {
             let token = if name == "token-file" { "" } else { "token-file: first\n" };
             let file = write(&dir, "server.yaml", &format!("{name}: {value}\n{token}"));
-            unit(&dir, &["--api", "--systemd-unit=system", "--server-config", &file]).0
+            // The notes as well: where this very program lies in a home or a temporary directory,
+            // as on CI, the unit opens those anyway, and only the notes tell one path from another.
+            unit(&dir, &["--api", "--systemd-unit=system", "--server-config", &file])
         };
         if print(one) != print(other) {
             followed.insert(name);
