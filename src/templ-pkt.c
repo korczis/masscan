@@ -640,13 +640,16 @@ udp_payload_fixup(struct TemplatePacket *tmpl, unsigned port, unsigned seqno)
                     &xsum2,
                     &set_cookie);
 
-    /* Copy over the payloads */
-    memcpy( tmpl->ipv4.packet + tmpl->ipv4.offset_app,
-            px2,
-            length2);
-    memcpy( tmpl->ipv6.packet + tmpl->ipv6.offset_app,
-            px2,
-            length2);
+    /* Copy over the payloads. Most ports have none, and memcpy() takes no
+     * null pointer, not even for zero bytes. */
+    if (length2) {
+        memcpy( tmpl->ipv4.packet + tmpl->ipv4.offset_app,
+                px2,
+                length2);
+        memcpy( tmpl->ipv6.packet + tmpl->ipv6.offset_app,
+                px2,
+                length2);
+    }
 
     /* Change the cookie values */
     if (set_cookie) {
