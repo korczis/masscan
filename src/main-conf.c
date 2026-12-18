@@ -3146,6 +3146,13 @@ masscan_help()
 "about. I suggest you try it now:\n"
 "\n"
 "    masscan -p1234 --echo\n"
+"\n"
+"The same functions are there as an HTTP API with a web page, as an MCP\n"
+"server, and one by one. These hand over to masscand, when it is built:\n"
+"\n"
+"    masscan --serve --allow 10.0.0.0/8\n"
+"    masscan --mcp\n"
+"    masscan --call scan plan 10.0.0.0/24 -p80\n"
 "\n");
     exit(1);
 }

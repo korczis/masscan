@@ -1,0 +1,328 @@
+// The web interface. Every form, table and example is drawn from the contract the server sends;
+// no operation, option or limit is written here.
+import { Refused, call, register, request, token } from '/webmcp.js';
+
+const state = { tools: [], options: [], operations: [], status: null, webmcp: null, calls: 0, leave: new AbortController() };
+const main = document.getElementById('main');
+
+/** An element: h('p', { id }, ...children). Text is always text, never markup. */
+function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith('on')) el.addEventListener(key.slice(2), value);
+    else el[key] = value;
+  }
+  el.append(...children.flat().filter((c) => c !== null));
+  return el;
+}
+
+const ui = {
+  card: (title, ...body) => h('section', { className: 'mb-4 rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs sm:p-6' },
+    h('h2', { className: 'mb-4 text-lg font-semibold text-heading' }, title), ...body),
+  button: (label, onclick, kind = 'plain') => h('button', { type: 'button', onclick, className: `inline-flex min-h-11 items-center rounded-base px-5 py-2.5 text-sm font-medium focus:ring-4 ${{
+    brand: 'bg-brand text-white hover:bg-brand-strong focus:ring-brand-medium',
+    danger: 'bg-danger text-white hover:bg-danger-strong focus:ring-danger-medium',
+    plain: 'border border-default bg-neutral-primary-soft text-heading hover:bg-neutral-tertiary focus:ring-neutral-tertiary',
+  }[kind]}` }, label),
+  badge: (label, kind) => h('span', { className: `rounded-sm px-2 py-0.5 text-sm font-medium ${{
+    good: 'bg-success-soft text-fg-success-strong', bad: 'bg-danger-soft text-fg-danger-strong',
+    busy: 'bg-brand-softer text-fg-brand-strong', none: 'bg-neutral-tertiary text-heading',
+  }[kind]}` }, label),
+  code: (value) => h('pre', { tabIndex: 0, className: 'max-h-96 overflow-auto rounded-base bg-neutral-tertiary p-4 text-sm text-heading' },
+    typeof value === 'string' ? value : JSON.stringify(value, null, 2)),
+  table: (caption, head, rows) => h('div', { className: 'relative overflow-x-auto rounded-base border border-default', tabIndex: 0, role: 'region', ariaLabel: caption },
+    h('table', { className: 'w-full text-left text-sm' }, h('caption', { className: 'sr-only' }, caption),
+      h('thead', { className: 'bg-neutral-secondary-medium text-heading' }, h('tr', {}, head.map((c) => h('th', { scope: 'col', className: 'px-4 py-3 font-medium' }, c)))),
+      h('tbody', {}, rows.map((r) => h('tr', { className: 'border-t border-default' }, r.map((c) => h('td', { className: 'px-4 py-3 align-top' }, c))))))),
+  link: (href, label) => h('a', { href, className: 'font-medium text-fg-brand underline' }, label),
+  alert: (error) => h('div', { role: 'alert', className: 'mb-4 rounded-base bg-danger-soft p-4 text-sm text-fg-danger-strong' },
+    h('p', { className: 'font-medium' }, `${error.code ?? 'error'}: ${error.message}`), h('ul', { className: 'list-inside list-disc' }, (error.details ?? []).map((d) => h('li', {}, d)))),
+};
+
+const tool = (id) => state.tools.find((t) => t.route.id === id);
+const ask = (id, input, options) => call(tool(id), input, { signal: state.leave.signal, ...options });
+const kinds = { queued: 'busy', running: 'busy', succeeded: 'good', failed: 'bad', cancelled: 'none', interrupted: 'bad' };
+const time = (ms) => (ms ? new Date(ms).toLocaleString() : '-');
+
+/** Shows a refusal in `box`; leaving the page is not one. */
+async function attempt(box, work) {
+  try {
+    box.replaceChildren();
+    await work();
+  } catch (error) {
+    if (error.name !== 'AbortError') box.replaceChildren(ui.alert(error));
+  }
+}
+
+const field = 'block w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 py-2.5 text-base text-heading focus:border-brand focus:ring-brand';
+
+async function fileText(input, base64) {
+  const bytes = new Uint8Array(await input.files[0].arrayBuffer());
+  return base64 ? btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join('')) : new TextDecoder().decode(bytes);
+}
+
+/** One input from its schema, with `read()` giving the typed value or undefined. */
+function control(name, schema, required, asFile) {
+  const id = `f-${name}`;
+  const hint = schema.examples ? `Example: ${typeof schema.examples[0] === 'string' ? schema.examples[0] : JSON.stringify(schema.examples[0])}` : '';
+  const types = (schema.anyOf ?? [schema]).map((s) => s.type);
+  const items = schema.items ?? {};
+  let input;
+  let read;
+  if (schema.type === 'boolean') {
+    input = h('select', { id, className: field }, h('option', { value: '' }, 'not set'), h('option', { value: 'true' }, 'yes'), h('option', { value: 'false' }, 'no'));
+    read = () => JSON.parse(input.value || 'null') ?? undefined;
+  } else if (schema.enum ?? items.enum) {
+    const many = !schema.enum;
+    input = h('select', { id, className: field, multiple: many }, many ? [] : h('option', { value: '' }, 'not set'), (schema.enum ?? items.enum).map((v) => h('option', { value: v }, v)));
+    read = () => { const picked = [...input.selectedOptions].map((o) => o.value).filter(Boolean); return picked.length ? (many ? picked : picked[0]) : undefined; };
+  } else if (asFile) {
+    input = h('input', { id, type: 'file', className: field });
+    read = () => (input.files.length ? fileText(input, schema.contentEncoding) : undefined);
+  } else {
+    const lines = schema.type === 'array';
+    const long = lines || schema.maxLength > 1000;
+    input = h(long ? 'textarea' : 'input', { id, className: field, placeholder: hint, ...(long ? { rows: 2 } : { type: 'text' }) });
+    const one = (text) => {
+      if (items.type === 'object') return JSON.parse(text);
+      const numeric = [...types, items.type].some((t) => t === 'integer' || t === 'number');
+      if (numeric && text !== '' && !Number.isNaN(Number(text))) return Number(text);
+      return types.includes('boolean') && /^(true|false)$/.test(text) ? text === 'true' : text;
+    };
+    read = () => {
+      const text = input.value.trim();
+      if (!text) return undefined;
+      return lines ? text.split('\n').map((l) => one(l.trim())) : one(text);
+    };
+  }
+  const set = (value) => {
+    const texts = [value].flat().map((v) => (typeof v === 'string' ? v : JSON.stringify(v)));
+    if (input.options) for (const o of input.options) o.selected = texts.includes(o.value);
+    else input.value = texts.join('\n');
+  };
+  input.setAttribute('aria-describedby', `${id}-about`);
+  const el = h('div', {}, h('label', { htmlFor: id, className: 'mb-2 block text-sm font-medium text-heading' }, name, required ? ' (required)' : ''),
+    input, h('p', { id: `${id}-about`, className: 'mt-1 text-sm text-body' }, schema.description ?? ''));
+  return { name, el, read, set };
+}
+
+/** A whole form; options beyond the operation's own are folded by group. */
+function form(t) {
+  const { properties, required = [], examples: [start] = [{}] } = t.inputSchema;
+  // What the example sets comes first, then the options by group, then what is about the request.
+  const groups = new Map([['', []]]);
+  const option = (name) => state.options.find((o) => o.name === name && o.use !== 'operation');
+  const scans = Object.keys(properties).filter(option).length > 5;
+  const controls = Object.entries(properties).map(([name, schema]) => {
+    const asFile = Boolean(schema.contentEncoding) || (schema.type === 'string' && option(name)?.use === 'content');
+    const c = control(name, schema, required.includes(name), asFile);
+    if (name in start && !asFile) c.set(start[name]);
+    const group = name in start || !scans ? '' : option(name)?.group ?? 'request';
+    groups.set(group, [...(groups.get(group) ?? []), c.el]);
+    return c;
+  });
+  const grid = (els) => h('div', { className: 'grid gap-4 md:grid-cols-2' }, els);
+  const el = h('div', {}, [...groups].map(([group, els]) => (group
+    ? h('details', { className: 'mt-4 rounded-base border border-default p-4' }, h('summary', { className: 'min-h-6 cursor-pointer font-medium text-heading' }, `${group} (${els.length})`), h('div', { className: 'mt-4' }, grid(els)))
+    : grid(els))));
+  const read = async () => {
+    const pairs = await Promise.all(controls.map(async (c) => [c.name, await c.read()]));
+    return Object.fromEntries(pairs.filter(([, v]) => v !== undefined));
+  };
+  return { el, read };
+}
+
+const pages = {
+  async scan() {
+    const { el, read } = form(tool('scan.start'));
+    const notice = h('div', { ariaLive: 'polite' });
+    const shown = h('div', { ariaLive: 'polite' });
+    const plan = () => attempt(notice, async () => {
+      const p = await ask('scan.plan', Object.fromEntries(Object.entries(await read()).filter(([k]) => k in tool('scan.plan').inputSchema.properties)));
+      shown.replaceChildren(ui.card('Plan', h('p', { className: 'mb-4' }, ui.badge(p.admitted ? 'admitted' : 'refused', p.admitted ? 'good' : 'bad'), ` ${p.refusal ?? `${p.probes} probes to ${p.addresses} addresses, at least ${p.seconds.toFixed(1)} s${p.transmits ? '' : ', nothing is transmitted'}`}`), ui.code(p)));
+    });
+    const start = () => attempt(notice, async () => { location.hash = `#/jobs/${(await ask('scan.start', await read())).id}`; });
+    main.append(ui.card('New scan', notice, el, h('div', { className: 'mt-6 flex flex-wrap gap-3' }, ui.button('Plan', plan), ui.button('Start', start, 'brand'))), shown);
+  },
+
+  async jobs(id) {
+    if (id) return job(id);
+    const { jobs } = await ask('jobs.list', {});
+    main.append(ui.card('Jobs', jobs.length ? ui.table('Jobs', ['Job', 'State', 'Records', 'Asked by', 'Created'], jobs.map((j) => [
+      ui.link(`#/jobs/${j.id}`, j.label || j.id), ui.badge(j.state, kinds[j.state]), String(j.records), j.caller, time(j.created)]))
+      : h('p', {}, 'No job yet. ', ui.link('#/scan', 'Start a scan'), '.')));
+  },
+
+  async operations(id) {
+    if (id) return operation(tool(id));
+    main.append(ui.card('Operations', ui.table('Operations', ['Operation', 'HTTP', 'MCP and WebMCP', 'Command', 'Effect'], state.operations.map((o) => [
+      h('div', {}, ui.link(`#/operations/${o.id}`, o.title), h('p', {}, o.summary)), o.http, o.mcp, o.cli, o['offline-only'] ? `${o.effect}, offline only here` : o.effect]))));
+  },
+
+  async options() {
+    const box = h('div');
+    const draw = (want) => {
+      const hits = state.options.filter((o) => JSON.stringify(o).toLowerCase().includes(want.toLowerCase()));
+      box.replaceChildren(h('p', { className: 'my-3', role: 'status' }, `${hits.length} of ${state.options.length} options`), ui.table('Options', ['Option', 'Also', 'Use', 'Meaning'], hits.map((o) => [
+        o.name, [...(o.aliases ?? []), ...(o.short ?? [])].join(' '), o.use, o.operation ? ui.link(`#/operations/${o.operation}`, o.operation) : o.summary ?? o.reason])));
+    };
+    main.append(ui.card('Options', h('label', { htmlFor: 'search', className: 'mb-2 block text-sm font-medium text-heading' }, 'Search'),
+      h('input', { id: 'search', type: 'search', className: field, oninput: (e) => draw(e.target.value) }), box));
+    draw('');
+  },
+
+  async status() {
+    const s = state.status;
+    const { api, registered, failed } = state.webmcp;
+    const secret = h('input', { id: 'token', type: 'password', autocomplete: 'off', className: field });
+    main.append(
+      ui.card('This server', h('ul', { className: 'mb-4 list-inside list-disc' }, s.missing.map((m) => h('li', {}, m))), ui.code(s)),
+      ui.card('WebMCP', h('p', { id: 'webmcp' }, api === 'none' ? 'This browser has no WebMCP. The page, the HTTP API and MCP work without it.'
+        : `${registered} tools registered with ${api}, ${state.calls} calls.`), ui.code(failed.join('\n') || 'no registration failed')),
+      ui.card('Access', h('label', { htmlFor: 'token', className: 'mb-2 block text-sm font-medium text-heading' }, "The operator's token, kept in this tab"), secret,
+        h('div', { className: 'mt-4 flex gap-3' }, ui.button('Use', () => { token.set(secret.value); boot(); }, 'brand'), ui.button('Forget', () => { token.set(''); boot(); }))));
+  },
+};
+
+/** The same call on every surface, from the same input. */
+function examples(t, input) {
+  const { method, url, body } = request(t, input);
+  const about = state.operations.find((o) => o.id === t.route.id);
+  const quote = (s) => `'${s.replaceAll("'", "'\\''")}'`;
+  return [
+    ['curl', `curl -${t.route.mode === 'stream' ? 'N' : 's'}X ${method} ${location.origin}${url}${body ? ` -H 'content-type: application/json' -d ${quote(body)}` : ''}`],
+    ['Command line', `${about.cli} --server ${location.origin} --json ${quote(JSON.stringify(input))}`],
+    ['MCP', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: t.name, arguments: input } })],
+    ['WebMCP', `const tool = (await document.modelContext.getTools()).find((t) => t.name === '${t.name}');\nawait document.modelContext.executeTool(tool, ${JSON.stringify(input)});`],
+  ];
+}
+
+async function operation(t) {
+  const { el, read } = form(t);
+  const answer = h('div', { ariaLive: 'polite', id: 'answer' });
+  const shown = h('div');
+  const draw = async () => shown.replaceChildren(...examples(t, await read()).flatMap(([name, text]) => [h('h3', { className: 'my-2 font-medium text-heading' }, name), ui.code(text)]));
+  const run = () => attempt(answer, async () => {
+    const seen = [];
+    const value = await ask(t.route.id, await read(), { onEvent: (e) => { seen.push(e); answer.replaceChildren(ui.code(seen)); } });
+    answer.replaceChildren(ui.code(value));
+  });
+  el.addEventListener('change', draw);
+  await draw();
+  main.append(ui.card(t.title, h('p', { className: 'mb-4' }, t.description), el, h('div', { className: 'my-4' }, ui.button('Run', run, t.annotations.consequentialHint ? 'danger' : 'brand')), answer), ui.card('The same call elsewhere', shown));
+}
+
+/** Records per port; ECharts is fetched when the first chart is drawn. */
+async function portChart(box, records) {
+  const { ecInit } = await import('/echarts.js');
+  const counts = new Map();
+  for (const r of records) counts.set(`${r.proto}/${r.port}`, (counts.get(`${r.proto}/${r.port}`) ?? 0) + 1);
+  const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 15).reverse();
+  const ink = getComputedStyle(box).color;
+  box.chart ??= ecInit(box);
+  box.chart.setOption({
+    animation: !matchMedia('(prefers-reduced-motion: reduce)').matches, aria: { enabled: true, label: { description: `Records per port: ${top.map(([k, n]) => `${k} ${n}`).join(', ')}` } }, color: ['#2a78d6'], textStyle: { color: ink },
+    grid: { left: 80, right: 24, top: 8, bottom: 32 }, tooltip: {},
+    xAxis: { type: 'value', minInterval: 1, axisLabel: { color: ink } }, yAxis: { type: 'category', data: top.map(([k]) => k), axisLabel: { color: ink } },
+    series: [{ type: 'bar', name: 'records', data: top.map(([, n]) => n), barMaxWidth: 22 }],
+  });
+}
+
+async function job(id) {
+  const head = h('div');
+  const notice = h('div', { ariaLive: 'polite' });
+  const chart = h('div', { className: 'h-72 text-heading', role: 'img', ariaLabel: 'Records per port' });
+  const found = h('div');
+  const opened = h('div');
+  const log = h('div');
+  const lines = [];
+  let drawn;
+  const act = (what, then = () => {}) => () => attempt(notice, async () => then(await ask(what, { job: id })));
+  const file = (name) => ui.button(name, () => attempt(notice, async () => {
+    const a = await ask('jobs.artifact', { job: id, name });
+    opened.replaceChildren(ui.card(name, ui.code(a.content)));
+  }));
+  const draw = async () => {
+    const j = await ask('jobs.get', { job: id });
+    const { records, total } = await ask('jobs.results', { job: id, limit: 500 });
+    const over = j.finished !== null;
+    // Drawn again only when something changed: a button replaced under a click would lose it.
+    const now = JSON.stringify([j, records]);
+    if (now === drawn) return;
+    drawn = now;
+    head.replaceChildren(
+      h('p', { className: 'mb-4', id: 'state' }, ui.badge(j.state, kinds[j.state]), j.reason ? ` ${j.reason}` : '', j.partial ? ' (partial)' : ''),
+      h('div', { className: 'mb-1 flex justify-between text-sm font-medium text-heading' }, h('span', {}, `${j.progress.sent} of ${j.progress.total} probes, ${j.progress.phase}`), h('span', {}, `${j.progress.percent} %`)),
+      h('progress', { className: 'h-2.5 w-full accent-brand', max: 100, value: j.progress.percent, ariaLabel: 'Progress' }),
+      h('div', { className: 'mt-4 flex flex-wrap gap-3' },
+        over ? ui.button('Delete', act('jobs.delete', () => { location.hash = '#/jobs'; }), 'danger') : ui.button('Cancel', act('jobs.cancel', draw), 'danger'),
+        j.resumable ? ui.button('Resume', act('scan.resume', (next) => { location.hash = `#/jobs/${next.id}`; }), 'brand') : null, j.artifacts.map(file)));
+    found.replaceChildren(ui.card(`Records (${total})`, total ? ui.table('Records', ['Address', 'Port', 'What', 'Detail'], records.map((r) => [
+      r.ip, `${r.proto}/${r.port}`, r.status ?? r.service, r.banner ?? `${r.reason}, ttl ${r.ttl}`])) : h('p', {}, over ? 'Nothing answered.' : 'Nothing yet.')));
+    chart.parentElement.hidden = !total;
+    if (total) await portChart(chart, records);
+  };
+  main.append(ui.card(`Job ${id}`, notice, head), opened, ui.card('Records per port', chart), found, ui.card('Events', log));
+  await draw();
+  await ask('jobs.stream', { job: id }, { onEvent: (e) => {
+    lines.push(`${new Date(e.time).toISOString().slice(11, 19)} ${e.type} ${JSON.stringify(e.data)}`);
+    log.replaceChildren(ui.code(lines.slice(-200).join('\n')));
+  } });
+  await draw();
+}
+
+const menu = { scan: 'New scan', jobs: 'Jobs', operations: 'Operations', options: 'Options', status: 'Status' };
+
+async function route() {
+  state.leave.abort();
+  state.leave = new AbortController();
+  const [, page = 'scan', id] = (location.hash || '#/scan').split('/');
+  main.replaceChildren();
+  document.title = `${menu[page] ?? 'Not found'} - masscand`;
+  document.getElementById('menu').replaceChildren(...Object.entries(menu).map(([key, label]) => h('li', {}, h('a', {
+    href: `#/${key}`, className: `flex min-h-11 items-center rounded-base px-3 ${key === page ? 'bg-neutral-tertiary font-semibold text-heading' : 'text-body hover:bg-neutral-tertiary'}`, ...(key === page ? { ariaCurrent: 'page' } : {}),
+  }, label))));
+  const box = h('div');
+  main.append(box);
+  await attempt(box, () => (pages[page] ?? (() => { throw new Refused({ code: 'not_found', message: `no page ${page}`, details: [] }); }))(id));
+}
+
+let registration = new AbortController();
+
+/** Loads the contract, offers the tools to the browser, and draws. Also after a change of token. */
+async function boot() {
+  registration.abort();
+  registration = new AbortController();
+  const badge = document.getElementById('readiness');
+  const show = (text, kind) => { badge.className = `ms-auto ${ui.badge('', kind).className}`; badge.textContent = text; };
+  try {
+    const { tools } = await call({ route: { method: 'GET', path: '/webmcp.json', mode: 'sync' } }, {});
+    Object.assign(state, { tools, status: await call(tools.find((t) => t.route.id === 'system.status'), {}) });
+    state.options = (await ask('contract.options', {})).options;
+    state.operations = (await ask('contract.operations', {})).operations;
+    state.webmcp = await register(tools, { signal: registration.signal, onCall: () => { state.calls += 1; } });
+    show(state.status.ready ? 'ready' : 'offline only', state.status.ready ? 'good' : 'none');
+  } catch (error) {
+    show(error.code ?? 'unreachable', 'bad');
+    Object.assign(state, { tools: [], webmcp: { api: 'none', registered: 0, failed: [] }, status: { missing: [error.message] } });
+    if (location.hash !== '#/status') { location.hash = '#/status'; return; }
+  }
+  await route();
+}
+
+document.getElementById('theme').addEventListener('click', () => {
+  localStorage.setItem('color-theme', document.documentElement.classList.toggle('dark') ? 'dark' : 'light');
+});
+
+// Flowbite's drawer hides the sidebar from assistive technology on every width; only a closed
+// drawer on a phone is really hidden, and then its links may not take the focus either.
+const sidebar = document.getElementById('sidebar');
+const wide = matchMedia('(min-width: 640px)');
+const reveal = () => {
+  if (wide.matches && sidebar.hasAttribute('aria-hidden')) sidebar.removeAttribute('aria-hidden');
+  sidebar.inert = sidebar.hasAttribute('aria-hidden');
+};
+new MutationObserver(reveal).observe(sidebar, { attributeFilter: ['aria-hidden'] });
+wide.addEventListener('change', reveal);
+addEventListener('hashchange', route);
+await boot();

@@ -1,0 +1,1245 @@
+{
+  "fingerprint": "2303659afb25ee3bf67d935ddc1540c9a6b3411990af27a917b131af7cb40dee",
+  "use": {
+    "input": 79,
+    "content": 7,
+    "inert": 7,
+    "managed": 12,
+    "refused": 19,
+    "artifact": 1,
+    "operation": 17
+  },
+  "options": [
+    {
+      "name": "range",
+      "group": "targets",
+      "use": "input",
+      "names": 9
+    },
+    {
+      "name": "ports",
+      "group": "targets",
+      "use": "input",
+      "names": 7
+    },
+    {
+      "name": "tcp-ports",
+      "group": "targets",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "udp-ports",
+      "group": "targets",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "oprotos",
+      "group": "targets",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "top-ports",
+      "group": "targets",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "exclude",
+      "group": "targets",
+      "use": "input",
+      "names": 5
+    },
+    {
+      "name": "exclude-ports",
+      "group": "targets",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "includefile",
+      "group": "targets",
+      "use": "content",
+      "names": 2
+    },
+    {
+      "name": "excludefile",
+      "group": "targets",
+      "use": "content",
+      "names": 1
+    },
+    {
+      "name": "scan-types",
+      "group": "type",
+      "use": "input",
+      "names": 7
+    },
+    {
+      "name": "ping",
+      "group": "type",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "arpscan",
+      "group": "type",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "vuln",
+      "group": "type",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "heartbleed",
+      "group": "type",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "ticketbleed",
+      "group": "type",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "rate",
+      "group": "rate",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "wait",
+      "group": "rate",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "retries",
+      "group": "rate",
+      "use": "input",
+      "names": 4
+    },
+    {
+      "name": "seed",
+      "group": "rate",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "shard",
+      "group": "rate",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "resume-index",
+      "group": "rate",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "resume-count",
+      "group": "rate",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "infinite",
+      "group": "rate",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "blackrock-rounds",
+      "group": "rate",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "randomize-hosts",
+      "group": "rate",
+      "use": "inert",
+      "names": 1
+    },
+    {
+      "name": "offline",
+      "group": "rate",
+      "use": "input",
+      "names": 4
+    },
+    {
+      "name": "output-format",
+      "group": "output",
+      "use": "input",
+      "names": 10
+    },
+    {
+      "name": "output-show",
+      "group": "output",
+      "use": "input",
+      "names": 3
+    },
+    {
+      "name": "output-noshow",
+      "group": "output",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "output-show-open",
+      "group": "output",
+      "use": "input",
+      "names": 3
+    },
+    {
+      "name": "reason",
+      "group": "output",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "stylesheet",
+      "group": "output",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "no-stylesheet",
+      "group": "output",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "webxml",
+      "group": "output",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "rotate",
+      "group": "output",
+      "use": "input",
+      "names": 4
+    },
+    {
+      "name": "rotate-offset",
+      "group": "output",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "rotate-size",
+      "group": "output",
+      "use": "input",
+      "names": 3
+    },
+    {
+      "name": "redis",
+      "group": "output",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "redis-pwd",
+      "group": "output",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "output-filename",
+      "group": "output",
+      "use": "managed",
+      "names": 2
+    },
+    {
+      "name": "output-append",
+      "group": "output",
+      "use": "managed",
+      "names": 2
+    },
+    {
+      "name": "output-flush",
+      "group": "output",
+      "use": "managed",
+      "names": 1
+    },
+    {
+      "name": "rotate-dir",
+      "group": "output",
+      "use": "managed",
+      "names": 3
+    },
+    {
+      "name": "ndjson-status",
+      "group": "output",
+      "use": "managed",
+      "names": 2
+    },
+    {
+      "name": "status",
+      "group": "output",
+      "use": "managed",
+      "names": 1
+    },
+    {
+      "name": "nostatus",
+      "group": "output",
+      "use": "managed",
+      "names": 1
+    },
+    {
+      "name": "interactive",
+      "group": "output",
+      "use": "managed",
+      "names": 1
+    },
+    {
+      "name": "nointeractive",
+      "group": "output",
+      "use": "managed",
+      "names": 1
+    },
+    {
+      "name": "json-status",
+      "group": "output",
+      "use": "refused",
+      "names": 2
+    },
+    {
+      "name": "banners",
+      "group": "banner",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "nobanners",
+      "group": "banner",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "rawudp",
+      "group": "banner",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "banner-types",
+      "group": "banner",
+      "use": "input",
+      "names": 4
+    },
+    {
+      "name": "capture",
+      "group": "banner",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "nocapture",
+      "group": "banner",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "connection-timeout",
+      "group": "banner",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "hello",
+      "group": "banner",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "hello-string",
+      "group": "banner",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "hello-file",
+      "group": "banner",
+      "use": "content",
+      "names": 2
+    },
+    {
+      "name": "hello-timeout",
+      "group": "banner",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "http-method",
+      "group": "http",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "http-url",
+      "group": "http",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "http-version",
+      "group": "http",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "http-host",
+      "group": "http",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "http-user-agent",
+      "group": "http",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "http-header",
+      "group": "http",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "http-cookie",
+      "group": "http",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "http-payload",
+      "group": "http",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "ttl",
+      "group": "packet",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "badsum",
+      "group": "packet",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "data-length",
+      "group": "packet",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "min-packet",
+      "group": "packet",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "tcp-mss",
+      "group": "packet",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "tcp-wscale",
+      "group": "packet",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "tcp-tsecho",
+      "group": "packet",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "tcp-sackok",
+      "group": "packet",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "noreset",
+      "group": "packet",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "bpf",
+      "group": "packet",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "adapter",
+      "group": "adapter",
+      "use": "input",
+      "names": 5
+    },
+    {
+      "name": "adapter-ip",
+      "group": "adapter",
+      "use": "input",
+      "names": 7
+    },
+    {
+      "name": "adapter-port",
+      "group": "adapter",
+      "use": "input",
+      "names": 5
+    },
+    {
+      "name": "adapter-mac",
+      "group": "adapter",
+      "use": "input",
+      "names": 4
+    },
+    {
+      "name": "vlan",
+      "group": "adapter",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "router-mac",
+      "group": "adapter",
+      "use": "input",
+      "names": 6
+    },
+    {
+      "name": "router-mac-ipv4",
+      "group": "adapter",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "router-mac-ipv6",
+      "group": "adapter",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "router-ip",
+      "group": "adapter",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "pfring",
+      "group": "adapter",
+      "use": "input",
+      "names": 1
+    },
+    {
+      "name": "sendq",
+      "group": "adapter",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "nmap-payloads",
+      "group": "payload",
+      "use": "content",
+      "names": 2
+    },
+    {
+      "name": "nmap-service-probes",
+      "group": "payload",
+      "use": "content",
+      "names": 2
+    },
+    {
+      "name": "pcap-payloads",
+      "group": "payload",
+      "use": "content",
+      "names": 2
+    },
+    {
+      "name": "pcap-filename",
+      "group": "payload",
+      "use": "artifact",
+      "names": 2
+    },
+    {
+      "name": "script",
+      "group": "payload",
+      "use": "content",
+      "names": 1
+    },
+    {
+      "name": "verbosity",
+      "group": "run",
+      "use": "input",
+      "names": 3
+    },
+    {
+      "name": "packet-trace",
+      "group": "run",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "debug-tcp",
+      "group": "run",
+      "use": "input",
+      "names": 2
+    },
+    {
+      "name": "conf",
+      "group": "run",
+      "use": "operation",
+      "names": 3
+    },
+    {
+      "name": "resume",
+      "group": "run",
+      "use": "operation",
+      "names": 1
+    },
+    {
+      "name": "readscan",
+      "group": "run",
+      "use": "operation",
+      "names": 1
+    },
+    {
+      "name": "readrange",
+      "group": "run",
+      "use": "operation",
+      "names": 2
+    },
+    {
+      "name": "list-scan",
+      "group": "run",
+      "use": "operation",
+      "names": 2
+    },
+    {
+      "name": "echo",
+      "group": "run",
+      "use": "operation",
+      "names": 1
+    },
+    {
+      "name": "echo-all",
+      "group": "run",
+      "use": "operation",
+      "names": 1
+    },
+    {
+      "name": "echo-cidr",
+      "group": "run",
+      "use": "operation",
+      "names": 1
+    },
+    {
+      "name": "iflist",
+      "group": "run",
+      "use": "operation",
+      "names": 2
+    },
+    {
+      "name": "debug",
+      "group": "run",
+      "use": "operation",
+      "names": 1
+    },
+    {
+      "name": "selftest",
+      "group": "run",
+      "use": "operation",
+      "names": 3
+    },
+    {
+      "name": "benchmark",
+      "group": "run",
+      "use": "operation",
+      "names": 1
+    },
+    {
+      "name": "banner1",
+      "group": "run",
+      "use": "operation",
+      "names": 1
+    },
+    {
+      "name": "version",
+      "group": "run",
+      "use": "operation",
+      "names": 2
+    },
+    {
+      "name": "help",
+      "group": "run",
+      "use": "operation",
+      "names": 3
+    },
+    {
+      "name": "nmap",
+      "group": "run",
+      "use": "operation",
+      "names": 1
+    },
+    {
+      "name": "datadir",
+      "group": "run",
+      "use": "inert",
+      "names": 1
+    },
+    {
+      "name": "backtrace",
+      "group": "run",
+      "use": "inert",
+      "names": 2
+    },
+    {
+      "name": "test",
+      "group": "run",
+      "use": "operation",
+      "names": 2
+    },
+    {
+      "name": "send-eth",
+      "group": "nmap",
+      "use": "inert",
+      "names": 1
+    },
+    {
+      "name": "release-memory",
+      "group": "nmap",
+      "use": "inert",
+      "names": 1
+    },
+    {
+      "name": "min-rate",
+      "group": "nmap",
+      "use": "inert",
+      "names": 1
+    },
+    {
+      "name": "nmap-defaults",
+      "group": "nmap",
+      "use": "inert",
+      "names": 4
+    },
+    {
+      "name": "send-ip",
+      "group": "nmap",
+      "use": "refused",
+      "names": 1
+    },
+    {
+      "name": "dns-servers",
+      "group": "nmap",
+      "use": "refused",
+      "names": 1
+    },
+    {
+      "name": "system-dns",
+      "group": "nmap",
+      "use": "refused",
+      "names": 1
+    },
+    {
+      "name": "host-timeout",
+      "group": "nmap",
+      "use": "refused",
+      "names": 1
+    },
+    {
+      "name": "ip-options",
+      "group": "nmap",
+      "use": "refused",
+      "names": 1
+    },
+    {
+      "name": "log-errors",
+      "group": "nmap",
+      "use": "refused",
+      "names": 1
+    },
+    {
+      "name": "min-hostgroup",
+      "group": "nmap",
+      "use": "refused",
+      "names": 2
+    },
+    {
+      "name": "min-parallelism",
+      "group": "nmap",
+      "use": "refused",
+      "names": 2
+    },
+    {
+      "name": "min-rtt-timeout",
+      "group": "nmap",
+      "use": "refused",
+      "names": 3
+    },
+    {
+      "name": "scan-delay",
+      "group": "nmap",
+      "use": "refused",
+      "names": 2
+    },
+    {
+      "name": "mtu",
+      "group": "nmap",
+      "use": "refused",
+      "names": 1
+    },
+    {
+      "name": "osscan-limit",
+      "group": "nmap",
+      "use": "refused",
+      "names": 2
+    },
+    {
+      "name": "privileged",
+      "group": "nmap",
+      "use": "refused",
+      "names": 2
+    },
+    {
+      "name": "port-ratio",
+      "group": "nmap",
+      "use": "refused",
+      "names": 1
+    },
+    {
+      "name": "scanflags",
+      "group": "nmap",
+      "use": "refused",
+      "names": 1
+    },
+    {
+      "name": "traceroute",
+      "group": "nmap",
+      "use": "refused",
+      "names": 1
+    },
+    {
+      "name": "version-intensity",
+      "group": "nmap",
+      "use": "refused",
+      "names": 4
+    },
+    {
+      "name": "nmap-refused",
+      "group": "nmap",
+      "use": "refused",
+      "names": 22
+    },
+    {
+      "name": "serve",
+      "group": "surfaces",
+      "use": "managed",
+      "names": 1
+    },
+    {
+      "name": "mcp",
+      "group": "surfaces",
+      "use": "managed",
+      "names": 1
+    },
+    {
+      "name": "call",
+      "group": "surfaces",
+      "use": "managed",
+      "names": 1
+    }
+  ],
+  "operations": [
+    {
+      "id": "scan.run",
+      "title": "Scan and wait",
+      "summary": "Runs one scan and answers with its records. Closing the request cancels the scan.",
+      "effect": "network",
+      "mode": "sync",
+      "http": "POST /api/v1/scans/run",
+      "mcp": "masscan_scan_run",
+      "webmcp": "masscan_scan_run",
+      "cli": "masscand scan run",
+      "resource": null,
+      "options": 87
+    },
+    {
+      "id": "scan.start",
+      "title": "Start a scan",
+      "summary": "Queues a scan and answers at once with its job. The job outlives the request.",
+      "effect": "network",
+      "mode": "job",
+      "http": "POST /api/v1/scans",
+      "mcp": "masscan_scan_start",
+      "webmcp": "masscan_scan_start",
+      "cli": "masscand scan start",
+      "resource": null,
+      "options": 87
+    },
+    {
+      "id": "scan.stream",
+      "title": "Scan and stream",
+      "summary": "Runs one scan and streams its events while it runs. Closing the stream cancels the scan.",
+      "effect": "network",
+      "mode": "stream",
+      "http": "POST /api/v1/scans/stream",
+      "mcp": "masscan_scan_stream",
+      "webmcp": "masscan_scan_stream",
+      "cli": "masscand scan stream",
+      "resource": null,
+      "options": 87
+    },
+    {
+      "id": "scan.plan",
+      "title": "Plan a scan",
+      "summary": "Says what a scan would do, and whether this server would admit it, without sending anything.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/scans/plan",
+      "mcp": "masscan_scan_plan",
+      "webmcp": "masscan_scan_plan",
+      "cli": "masscand scan plan",
+      "resource": null,
+      "options": 87
+    },
+    {
+      "id": "scan.resume",
+      "title": "Resume a scan",
+      "summary": "Continues a cancelled or interrupted scan from where masscan paused it, as a new job.",
+      "effect": "network",
+      "mode": "job",
+      "http": "POST /api/v1/jobs/{job}/resume",
+      "mcp": "masscan_scan_resume",
+      "webmcp": "masscan_scan_resume",
+      "cli": "masscand scan resume",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "targets.list",
+      "title": "List targets",
+      "summary": "The first address and port pairs, in the order a scan would probe them.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/targets/list",
+      "mcp": "masscan_targets_list",
+      "webmcp": "masscan_targets_list",
+      "cli": "masscand targets list",
+      "resource": null,
+      "options": 87
+    },
+    {
+      "id": "targets.ranges",
+      "title": "Normalise ranges",
+      "summary": "The targets as masscan merged them, after exclusions.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/targets/ranges",
+      "mcp": "masscan_targets_ranges",
+      "webmcp": "masscan_targets_ranges",
+      "cli": "masscand targets ranges",
+      "resource": null,
+      "options": 87
+    },
+    {
+      "id": "targets.cidr",
+      "title": "Ranges as CIDR",
+      "summary": "The targets after exclusions, as the fewest CIDR blocks.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/targets/cidr",
+      "mcp": "masscan_targets_cidr",
+      "webmcp": "masscan_targets_cidr",
+      "cli": "masscand targets cidr",
+      "resource": null,
+      "options": 87
+    },
+    {
+      "id": "config.echo",
+      "title": "Echo the configuration",
+      "summary": "The configuration masscan understood, in its own file format. Secrets are left out.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/config/echo",
+      "mcp": "masscan_config_echo",
+      "webmcp": "masscan_config_echo",
+      "cli": "masscand config echo",
+      "resource": null,
+      "options": 87
+    },
+    {
+      "id": "config.parse",
+      "title": "Read a configuration",
+      "summary": "Turns the text of a masscan configuration file into typed options, and says which lines it left out and why.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "POST /api/v1/config/parse",
+      "mcp": "masscan_config_parse",
+      "webmcp": "masscan_config_parse",
+      "cli": "masscand config parse",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "results.convert",
+      "title": "Convert saved results",
+      "summary": "Reads a binary scan file, a job's or one sent along, and writes it in another format.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/results/convert",
+      "mcp": "masscan_results_convert",
+      "webmcp": "masscan_results_convert",
+      "cli": "masscand results convert",
+      "resource": null,
+      "options": 12
+    },
+    {
+      "id": "jobs.list",
+      "title": "List jobs",
+      "summary": "The jobs this server knows, newest first.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/jobs",
+      "mcp": "masscan_jobs_list",
+      "webmcp": "masscan_jobs_list",
+      "cli": "masscand jobs list",
+      "resource": "masscan://jobs/list",
+      "options": 0
+    },
+    {
+      "id": "jobs.get",
+      "title": "Show a job",
+      "summary": "One job with its state, plan and progress.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/jobs/{job}",
+      "mcp": "masscan_jobs_get",
+      "webmcp": "masscan_jobs_get",
+      "cli": "masscand jobs get",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.results",
+      "title": "Read records",
+      "summary": "The records of a job, page by page, also while it runs.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/jobs/{job}/results",
+      "mcp": "masscan_jobs_results",
+      "webmcp": "masscan_jobs_results",
+      "cli": "masscand jobs results",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.events",
+      "title": "Read events",
+      "summary": "A job's events after a cursor; with wait-ms the answer is held until there is one.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/jobs/{job}/events",
+      "mcp": "masscan_jobs_events",
+      "webmcp": "masscan_jobs_events",
+      "cli": "masscand jobs events",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.stream",
+      "title": "Follow a job",
+      "summary": "Streams a job's events from a cursor until it ends. Closing the stream leaves the job alone.",
+      "effect": "read",
+      "mode": "stream",
+      "http": "GET /api/v1/jobs/{job}/stream",
+      "mcp": "masscan_jobs_stream",
+      "webmcp": "masscan_jobs_stream",
+      "cli": "masscand jobs stream",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.artifact",
+      "title": "Read an artifact",
+      "summary": "A file a job kept, in pieces.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/jobs/{job}/artifacts/{name}",
+      "mcp": "masscan_jobs_artifact",
+      "webmcp": "masscan_jobs_artifact",
+      "cli": "masscand jobs artifact",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.cancel",
+      "title": "Cancel a job",
+      "summary": "Stops the job's whole process group; what was found so far stays, marked partial.",
+      "effect": "state",
+      "mode": "sync",
+      "http": "POST /api/v1/jobs/{job}/cancel",
+      "mcp": "masscan_jobs_cancel",
+      "webmcp": "masscan_jobs_cancel",
+      "cli": "masscand jobs cancel",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.delete",
+      "title": "Delete a job",
+      "summary": "Removes a finished job and its files.",
+      "effect": "state",
+      "mode": "sync",
+      "http": "DELETE /api/v1/jobs/{job}",
+      "mcp": "masscan_jobs_delete",
+      "webmcp": "masscan_jobs_delete",
+      "cli": "masscand jobs delete",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.status",
+      "title": "Server status",
+      "summary": "What this server is, what it may do, and what it is missing.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/system/status",
+      "mcp": "masscan_system_status",
+      "webmcp": "masscan_system_status",
+      "cli": "masscand system status",
+      "resource": "masscan://system/status",
+      "options": 0
+    },
+    {
+      "id": "system.adapters",
+      "title": "List adapters",
+      "summary": "The network adapters masscan can see.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "GET /api/v1/system/adapters",
+      "mcp": "masscan_system_adapters",
+      "webmcp": "masscan_system_adapters",
+      "cli": "masscand system adapters",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.adapter_check",
+      "title": "Check an adapter",
+      "summary": "Opens the adapter and says what masscan detects on it. It resolves the gateway by ARP, so it needs an allowed scope.",
+      "effect": "network",
+      "mode": "sync",
+      "http": "POST /api/v1/system/adapter-check",
+      "mcp": "masscan_system_adapter_check",
+      "webmcp": "masscan_system_adapter_check",
+      "cli": "masscand system adapter-check",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.version",
+      "title": "masscan's version",
+      "summary": "Version, compiler and platform of the masscan this server drives.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "GET /api/v1/system/version",
+      "mcp": "masscan_system_version",
+      "webmcp": "masscan_system_version",
+      "cli": "masscand system version",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.selftest",
+      "title": "Run the self-test",
+      "summary": "masscan's own regression test.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/system/selftest",
+      "mcp": "masscan_system_selftest",
+      "webmcp": "masscan_system_selftest",
+      "cli": "masscand system selftest",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.benchmark",
+      "title": "Run the benchmark",
+      "summary": "masscan's own benchmark of its permutation and pattern matcher.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/system/benchmark",
+      "mcp": "masscan_system_benchmark",
+      "webmcp": "masscan_system_benchmark",
+      "cli": "masscand system benchmark",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.help",
+      "title": "masscan's help",
+      "summary": "The help text of the command line.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "GET /api/v1/system/help",
+      "mcp": "masscan_system_help",
+      "webmcp": "masscan_system_help",
+      "cli": "masscand system help",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.capture_parse",
+      "title": "Parse a capture",
+      "summary": "Feeds a capture through masscan's frame parser (--banner1) and says whether it survived.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/system/capture-parse",
+      "mcp": "masscan_system_capture_parse",
+      "webmcp": "masscan_system_capture_parse",
+      "cli": "masscand system capture-parse",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "contract.options",
+      "title": "Describe the options",
+      "summary": "Every name masscan's command line knows, and how it is reached here.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/contract/options",
+      "mcp": "masscan_contract_options",
+      "webmcp": "masscan_contract_options",
+      "cli": "masscand contract options",
+      "resource": "masscan://contract/options",
+      "options": 0
+    },
+    {
+      "id": "contract.operations",
+      "title": "Describe the operations",
+      "summary": "Every operation with its name on each surface, its effect and its availability on this server.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/contract/operations",
+      "mcp": "masscan_contract_operations",
+      "webmcp": "masscan_contract_operations",
+      "cli": "masscand contract operations",
+      "resource": "masscan://contract/operations",
+      "options": 0
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+// One operation, four ways to ask for it, one answer. Every operation, and then every option of a
+// scan, is sent over HTTP, MCP (the official SDK), native WebMCP and the command line of a running
+// server; the answers must agree. Nothing here transmits: scans are offline, options are echoed.
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+import { browser, load, masscand, root, save, serve } from '../web/harness.mjs';
+
+const sdk = (path) => import(pathToFileURL(load.resolve(`@modelcontextprotocol/sdk/${path}`)));
+const { Client } = await sdk('client/index.js');
+const { StreamableHTTPClientTransport } = await sdk('client/streamableHttp.js');
+const { StdioClientTransport } = await sdk('client/stdio.js');
+const run = promisify(execFile);
+
+const { tools } = JSON.parse(readFileSync(join(root, 'docs/generated/webmcp.json'), 'utf8'));
+const big = { maxBuffer: 1 << 26 };
+let server;
+let chrome;
+let page;
+let client;
+let options;
+
+const json = { 'content-type': 'application/json' };
+async function overHttp({ route }, input) {
+  const rest = { ...input };
+  const path = route.path.replace(/\{(.+?)\}/g, (_, k) => { const v = rest[k]; delete rest[k]; return v; });
+  const response = route.method === 'POST'
+    ? await fetch(server.url + path, { method: 'POST', headers: json, body: JSON.stringify(rest) })
+    : await fetch(`${server.url}${path}?${new URLSearchParams(rest)}`, { method: route.method });
+  if (route.mode !== 'stream' || !response.ok) return response.json();
+  const last = (await response.text()).trim().split('\n\n').pop();
+  return JSON.parse(last.match(/^data: (.*)$/m)[1]);
+}
+async function overMcp({ name }, input) {
+  const { structuredContent, content } = await client.callTool({ name, arguments: input }, undefined, { timeout: 120_000 });
+  return structuredContent ?? JSON.parse(content[0].text);
+}
+const overWebMcp = ({ name }, input) => page.evaluate(async ([n, i]) => {
+  const found = (await document.modelContext.getTools()).find((t) => t.name === n);
+  return JSON.parse(await document.modelContext.executeTool(found, i));
+}, [name, input]);
+async function program(...args) {
+  try {
+    return (await run(masscand, args, big)).stdout;
+  } catch (error) {
+    if (!error.stderr) throw error;
+    return error.stderr;
+  }
+}
+async function overCommandLine({ route }, input) {
+  const [group, name] = route.id.split('.');
+  const said = await program(group, name.replaceAll('_', '-'), '--server', server.url, '--json', JSON.stringify(input));
+  return JSON.parse(route.mode === 'stream' ? said.trim().split('\n').pop() : said);
+}
+const surfaces = { http: overHttp, mcp: overMcp, webmcp: overWebMcp, cli: overCommandLine };
+
+/** An answer without what differs between two equal requests. */
+const masks = new Set(['id', 'caller', 'created', 'started', 'finished', 'time', 'label', 'deleted', 'jobs', 'events', 'cursor', 'fingerprint', 'progress', 'adapter-port', 'next']);
+const plain = (value, key) => {
+  if (masks.has(key)) return typeof value;
+  if (Array.isArray(value)) return value.map((v) => plain(v));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, plain(v, k)]));
+  return typeof value === 'string' ? value.replace(/(adapter-port|seed|adapter-ip) = .*/g, '$1 = x') : value;
+};
+
+before(async () => {
+  [server, chrome] = await Promise.all([serve('--allow-scripts'), browser()]);
+  page = await chrome.newPage();
+  await page.goto(server.url);
+  await page.waitForFunction(async (n) => (await document.modelContext.getTools()).length === n, tools.length);
+  client = new Client({ name: 'parity', version: '1' });
+  await client.connect(new StreamableHTTPClientTransport(new URL('/mcp', server.url)));
+  ({ options } = await overHttp(tools.find((t) => t.route.id === 'contract.options'), {}));
+});
+after(async () => { await client?.close(); await chrome?.close(); await server?.stop(); });
+
+const offline = { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0, seed: 1 };
+async function finished(input) {
+  const { job } = await overHttp(tools.find((t) => t.route.id === 'scan.run'), input);
+  return job.id;
+}
+
+test('every operation answers the same on every surface', async (t) => {
+  const seen = {};
+  for (const tool of tools) {
+    const { id } = tool.route;
+    await t.test(id, async () => {
+      const answers = {};
+      for (const [surface, ask] of Object.entries(surfaces)) {
+        const input = { ...(tool.inputSchema.examples?.[0] ?? {}) };
+        if (tool.inputSchema.required?.includes('job')) input.job = await finished({ ...offline, 'output-format': 'binary' });
+        if (id === 'jobs.artifact') input.name = 'scan.binary';
+        answers[surface] = plain(await ask(tool, input));
+      }
+      // What a machine measures or lists is not the same twice; that it answers is the point.
+      const loose = ['system.benchmark', 'system.selftest'].includes(id);
+      for (const [surface, answer] of Object.entries(answers)) {
+        if (loose) assert.deepEqual(Object.keys(answer), Object.keys(answers.http), surface);
+        else assert.deepEqual(answer, answers.http, surface);
+      }
+      seen[id] = { surfaces: Object.keys(answers), refused: answers.http.error?.code ?? null };
+    });
+  }
+  assert.equal(Object.keys(seen).length, tools.length);
+  save('parity-operations.json', seen);
+});
+
+/** The option as a person would type it. */
+function typed(option, value) {
+  const name = `--${option.name}`;
+  const file = (data) => {
+    const path = join(server.dir, `given-${option.name}`);
+    writeFileSync(path, option.content ? Buffer.from(data, 'base64') : data);
+    return path;
+  };
+  if (value === true) return option.schema.anyOf ? [name, 'true'] : [name];
+  if (option.encode === 'indexed-port') return value.flatMap(({ port, data }) => [`${name}[${port}]`, option.use === 'content' ? file(data) : data]);
+  if (option.use === 'content') return [name, file(value)];
+  return [value].flat().flatMap((v) => [name, String(v)]);
+}
+
+test('every option of a scan arrives the same from every surface', async () => {
+  const echo = tools.find((t) => t.route.id === 'config.echo');
+  const inputs = options.filter((o) => ['input', 'content', 'artifact'].includes(o.use));
+  const declared = Object.keys(echo.inputSchema.properties).filter((name) => name !== 'all');
+  assert.deepEqual(inputs.map((o) => o.name).sort(), declared.sort());
+  const wrong = [];
+  const understood = {};
+  for (const option of inputs) {
+    const value = typeof option.example === 'boolean' ? true : option.example;
+    const input = { range: ['10.0.0.0/30'], [option.name]: value };
+    const answers = await Promise.all([overHttp(echo, input), overMcp(echo, input), overWebMcp(echo, input),
+      program('config', 'echo', '--server', server.url, ...(option.name === 'range' ? [] : ['10.0.0.0/30']), ...typed(option, value)).then(JSON.parse)]);
+    const [http, ...others] = answers.map((a) => JSON.stringify(plain(a)).replaceAll(/\/tmp\/[0-9a-f]{16}\//g, '/tmp/x/'));
+    // A masscan that finds no Lua library cannot be asked about a script; tests/lab has one.
+    const blocked = option.name === 'script' && answers[0].error?.code === 'prerequisite_missing';
+    if (others.some((o) => o !== http) || (answers[0].error && !blocked)) wrong.push({ option: option.name, value, answers: [http, ...others] });
+    understood[option.name] = blocked ? 'blocked: no Lua 5.3 library on this host' : answers.filter((a) => !a.error).length;
+  }
+  save('parity-options.json', understood);
+  assert.deepEqual(wrong, []);
+});
+
+test('the official client works over standard streams too', async () => {
+  const child = new Client({ name: 'parity', version: '1' });
+  await child.connect(new StdioClientTransport({ command: masscand, args: ['mcp', '--masscan', join(root, 'bin/masscan'), '--state-dir', join(server.dir, 'stdio')] }));
+  const listed = await child.listTools();
+  assert.deepEqual(listed.tools.map((t) => t.name), tools.map((t) => t.name));
+  const steps = [];
+  const result = await child.callTool({ name: 'masscan_scan_stream', arguments: offline }, undefined, { onprogress: (p) => steps.push(p.progress) });
+  assert.equal(result.structuredContent.job.state, 'succeeded');
+  assert.ok(steps.length > 3);
+  const { contents } = await child.readResource({ uri: 'masscan://system/status' });
+  assert.equal(JSON.parse(contents[0].text).name, 'masscand');
+  await child.close();
+});

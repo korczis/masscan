@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-majordomus-schema": "masscan.option/v1",
+  "title": "masscan option",
+  "description": "One command-line or configuration name of masscan and how the derived surfaces reach it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "group",
+    "use"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "short": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pseudo": {
+      "type": "boolean"
+    },
+    "group": {
+      "enum": [
+        "targets",
+        "type",
+        "rate",
+        "output",
+        "banner",
+        "http",
+        "packet",
+        "adapter",
+        "payload",
+        "nmap",
+        "run"
+      ]
+    },
+    "use": {
+      "enum": [
+        "input",
+        "content",
+        "artifact",
+        "operation",
+        "managed",
+        "refused",
+        "inert"
+      ]
+    },
+    "encode": {
+      "enum": [
+        "value",
+        "switch",
+        "list",
+        "csv",
+        "indexed",
+        "indexed-port",
+        "argv"
+      ]
+    },
+    "argv": {
+      "type": "object"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "schema": {
+      "type": "object"
+    },
+    "example": true,
+    "operation": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "convert": {
+      "type": "boolean"
+    },
+    "effect": {
+      "const": "network"
+    },
+    "secret": {
+      "type": "boolean"
+    },
+    "content": {
+      "const": "base64"
+    },
+    "file": {
+      "type": "string"
+    },
+    "requires": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "use": {
+            "enum": [
+              "input",
+              "content",
+              "artifact"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "encode",
+          "summary",
+          "schema",
+          "example"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "use": {
+            "enum": [
+              "operation"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "operation"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "use": {
+            "enum": [
+              "managed",
+              "refused",
+              "inert"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "use": {
+            "enum": [
+              "artifact"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "file"
+        ]
+      }
+    }
+  ]
+}

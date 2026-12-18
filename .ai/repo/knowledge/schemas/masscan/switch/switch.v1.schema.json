@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-majordomus-schema": "masscan.switch/v1",
+  "title": "masscand switch",
+  "description": "One operator switch of the server.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "summary"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "value": {
+      "type": "string"
+    },
+    "default": {
+      "type": "string"
+    },
+    "repeat": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string"
+    }
+  }
+}

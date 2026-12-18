@@ -1,4 +1,6 @@
 
 
 *.c text eol=lf
-
+# Visual Studio writes these with CRLF; git diff --check would call every line a fault.
+vs10/*.vcxproj* whitespace=cr-at-eol
+vs10/*.sln whitespace=cr-at-eol

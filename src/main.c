@@ -20,6 +20,7 @@
 #include "masscan-status.h"     /* open or closed */
 #include "massip-parse.h"
 #include "massip-port.h"
+#include "main-surfaces.h"          /* --serve, --mcp, --call */
 #include "main-status.h"        /* printf() regular status updates */
 #include "main-throttle.h"      /* rate limit */
 #include "main-dedup.h"         /* ignore duplicate responses */
@@ -1567,7 +1568,13 @@ int main(int argc, char *argv[])
     unsigned i;
     int has_target_addresses = 0;
     int has_target_ports = 0;
+    int surface;
     
+    /* The other surfaces are another program; nothing below concerns it */
+    surface = main_surfaces(argc, argv);
+    if (surface != -1)
+        return surface;
+
     usec_start = pixie_gettime();
 #if defined(WIN32)
     {WSADATA x; WSAStartup(0x101, &x);}

@@ -123,9 +123,17 @@ OBJ = $(addprefix tmp/, $(notdir $(addsuffix .o, $(basename $(SRC)))))
 bin/masscan: $(OBJ)
 	$(CC) $(CFLAGS) -o $@ $(OBJ) $(LDFLAGS) $(LIBS)
 
+# The HTTP, MCP, WebMCP and command-line surfaces (rust/masscand). They need
+# cargo; masscan itself does not need them.
+CARGO ?= cargo
+
+surfaces: bin/masscan
+	$(CARGO) build --release --locked --manifest-path rust/Cargo.toml --target-dir rust/target
+	cp rust/target/release/masscand bin/masscand
+
 clean:
 	rm -f tmp/*.o
-	rm -f bin/masscan
+	rm -f bin/masscan bin/masscand
 
 regress: bin/masscan
 	bin/masscan --selftest
@@ -134,5 +142,8 @@ test: regress
 
 install: bin/masscan
 	install $(INSTALL_DATA) bin/masscan $(DESTDIR)$(BINDIR)/masscan
+
+install-surfaces: surfaces
+	install $(INSTALL_DATA) bin/masscand $(DESTDIR)$(BINDIR)/masscand
 	
 default: bin/masscan

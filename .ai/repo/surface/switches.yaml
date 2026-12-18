@@ -1,0 +1,54 @@
+# The operator's switches: how the server starts and what it may ever do.
+#
+# Canonical for `masscand serve` / `masscand mcp`, for the `masscan --serve` and `masscan --mcp`
+# front door, for their help and for docs/generated/switches.md. A caller of the API can never set
+# one; a caller can only be refused by one.
+version: 1
+switches:
+  - name: listen
+    value: ADDRESS
+    default: 127.0.0.1:8765
+    summary: Address to serve on. Anything but loopback needs --token-file.
+  - name: allow
+    value: RANGE
+    repeat: true
+    summary: Addresses a scan may transmit to, CIDR or first-last. Without it only offline work runs.
+  - name: max-rate
+    value: PPS
+    default: '1000'
+    summary: Packets per second over all running jobs together.
+  - name: max-packets
+    value: N
+    default: '10000000'
+    summary: Most probes one scan may plan.
+  - name: max-duration
+    value: SECONDS
+    default: '3600'
+    summary: Deadline of every job; the rest of the scan is cut and marked interrupted.
+  - name: max-jobs
+    value: N
+    default: '2'
+    summary: Jobs running at once; the others wait in the queue.
+  - name: max-output
+    value: BYTES
+    default: '268435456'
+    summary: Most bytes one job may write.
+  - name: keep-jobs
+    value: N
+    default: '200'
+    summary: Finished jobs kept; the oldest are removed.
+  - name: allow-scripts
+    summary: "Accept Lua scripts. They run as the server's user."
+  - name: token-file
+    value: PATH
+    summary: File with the bearer token every request must carry.
+  - name: public-host
+    value: NAME
+    repeat: true
+    summary: Further Host names to answer to, behind a proxy.
+  - name: state-dir
+    value: PATH
+    summary: 'Where jobs are kept. Default: $XDG_STATE_HOME/masscand, or ~/.local/state/masscand.'
+  - name: masscan
+    value: PATH
+    summary: 'The masscan executable. Default: beside masscand, then PATH.'

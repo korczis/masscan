@@ -1,0 +1,323 @@
+// The web interface and the WebMCP tools in a real Chrome, against a real masscand and masscan.
+// Every scan here is offline. The last test refuses any line of the page's scripts nothing ran.
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { after, afterEach, before, test } from 'node:test';
+import { browser, closeAll, coverage, load, open, root, save, serve, shot } from './harness.mjs';
+
+const contract = JSON.parse(readFileSync(join(root, 'docs/generated/webmcp.json'), 'utf8'));
+// Options that take a switch or a word, one given each way.
+const eitherOr = Object.fromEntries(Object.entries(contract.tools.find((t) => t.name === 'masscan_config_echo').inputSchema.properties)
+  .filter(([, s]) => s.anyOf?.some((k) => k.type === 'boolean')).map(([name], i) => [name, i ? 'false' : 'true']));
+let server;
+let chrome;
+
+before(async () => { [server, chrome] = await Promise.all([serve(), browser()]); });
+afterEach(closeAll);
+after(async () => { await chrome?.close(); await server?.stop(); });
+
+const ready = (page) => page.waitForFunction(() => document.getElementById('readiness').textContent && document.querySelector('#main h2'));
+const visit = async (page, hash) => {
+  await page.evaluate((h) => { location.hash = h; }, hash);
+  await page.waitForFunction((h) => location.hash === h && document.querySelector('#main h2, #main [role=alert]'), hash);
+};
+const use = (page, name, input) => page.evaluate(async ([n, i]) => {
+  const tool = (await document.modelContext.getTools()).find((t) => t.name === n);
+  return JSON.parse(await document.modelContext.executeTool(tool, i));
+}, [name, input]);
+
+test('every tool of the contract is registered natively, and only those', async () => {
+  const { page, faults, close } = await open(chrome, server.url);
+  await ready(page);
+  const tools = await page.evaluate(async () => (await document.modelContext.getTools()).map(({ name, description, inputSchema }) => ({ name, description, inputSchema })));
+  assert.deepEqual(tools.map((t) => t.name).sort(), contract.tools.map((t) => t.name).sort());
+  const scan = tools.find((t) => t.name === 'masscan_scan_start');
+  const schema = typeof scan.inputSchema === 'string' ? JSON.parse(scan.inputSchema) : scan.inputSchema;
+  assert.deepEqual(schema.properties, contract.tools.find((t) => t.name === 'masscan_scan_start').inputSchema.properties);
+  await visit(page, '#/status');
+  assert.match(await page.locator('#webmcp').textContent(), new RegExp(`^${tools.length} tools registered with document.modelContext`));
+  save('webmcp.json', { browser: chrome.version(), registered: tools.length, contract: contract.tools.length });
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('a native call runs the operation, streams it and reports a refusal as an answer', async () => {
+  const { page, close } = await open(chrome, server.url);
+  await ready(page);
+  assert.deepEqual(await use(page, 'masscan_targets_cidr', { range: ['10.0.0.0/30'] }), { ranges: ['10.0.0.0/30'] });
+  const done = await use(page, 'masscan_scan_stream', { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0 });
+  assert.equal(done.job.state, 'succeeded');
+  assert.equal(done.job.caller, 'webmcp');
+  assert.equal((await use(page, 'masscan_jobs_get', { job: done.job.id })).id, done.job.id);
+  const refused = await use(page, 'masscan_scan_start', { range: ['10.0.0.0/30'], ports: '80' });
+  assert.equal(refused.error.code, 'scope_denied');
+  await close();
+});
+
+test('aborting a native call cancels its scan; a server that is gone is an error', async () => {
+  const { page, reload, close } = await open(chrome, server.url);
+  await ready(page);
+  const outcome = await page.evaluate(async () => {
+    const tool = (await document.modelContext.getTools()).find((t) => t.name === 'masscan_scan_stream');
+    const stop = new AbortController();
+    setTimeout(() => stop.abort(), 1500);
+    const input = { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 40, label: 'aborted' };
+    return document.modelContext.executeTool(tool, input, { signal: stop.signal }).then(() => 'answered', () => 'aborted');
+  });
+  assert.equal(outcome, 'aborted');
+  await page.waitForFunction(async () => {
+    const { jobs } = await (await fetch('/api/v1/jobs')).json();
+    return jobs.find((j) => j.label === 'aborted')?.state === 'cancelled';
+  });
+  await page.route('**/api/v1/jobs*', (route) => route.abort());
+  const gone = await page.evaluate(async () => {
+    const tool = (await document.modelContext.getTools()).find((t) => t.name === 'masscan_jobs_list');
+    return document.modelContext.executeTool(tool, {}).then(() => 'answered', () => 'failed');
+  });
+  assert.equal(gone, 'failed');
+  await visit(page, '#/jobs');
+  await page.getByRole('alert').filter({ hasText: 'error: Failed to fetch' }).waitFor();
+  await page.route('**/webmcp.json', (route) => route.abort());
+  await reload();
+  await page.locator('#readiness', { hasText: 'unreachable' }).waitFor();
+  await close();
+});
+
+test('a form becomes a plan, a job, progress and events', async () => {
+  const { page, faults, close } = await open(chrome, server.url);
+  await ready(page);
+  await shot(page, 'scan');
+  await page.getByRole('button', { name: 'Plan' }).click();
+  await page.getByText('nothing is transmitted').waitFor();
+  await page.getByLabel('offline').selectOption('');
+  await page.getByRole('button', { name: 'Plan' }).click();
+  await page.getByText('outside the scope').first().waitFor();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.getByRole('alert').filter({ hasText: 'scope_denied' }).waitFor();
+  await page.getByLabel('offline').selectOption('true');
+  await page.getByLabel('wait', { exact: true }).fill('2');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.waitForURL(/#\/jobs\/\d+/);
+  await page.locator('#state', { hasText: 'running' }).waitFor();
+  await page.getByText('"line":').first().waitFor();
+  await page.locator('#state', { hasText: 'succeeded' }).waitFor();
+  await page.getByText('Nothing answered.').waitFor();
+  await page.getByRole('button', { name: 'Delete' }).click();
+  await page.waitForURL(/#\/jobs$/);
+  assert.deepEqual(faults, ['console Failed to load resource: the server responded with a status of 403 (Forbidden)'], 'only the refusal asked for');
+  await close();
+});
+
+test('a job is cancelled, read and resumed', async () => {
+  const { page, close } = await open(chrome, `${server.url}/#/jobs`);
+  await ready(page);
+  const id = await page.evaluate(async () => {
+    const body = JSON.stringify({ range: ['10.0.0.0/22'], ports: '1-200', offline: true, rate: 1000, wait: 0, label: 'long' });
+    return (await (await fetch('/api/v1/scans', { method: 'POST', body, headers: { 'content-type': 'application/json' } })).json()).id;
+  });
+  await page.waitForTimeout(1500);
+  await visit(page, `#/jobs/${id}`);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.locator('#state', { hasText: 'cancelled' }).waitFor();
+  await page.getByRole('button', { name: 'paused.conf' }).click();
+  await page.getByText('seed = ').waitFor();
+  await page.getByRole('button', { name: 'Resume' }).click();
+  await page.waitForFunction((old) => location.hash.startsWith('#/jobs/') && !location.hash.endsWith(old), id);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.locator('#state', { hasText: 'cancelled' }).waitFor();
+  await visit(page, '#/jobs');
+  await page.getByRole('link', { name: 'long' }).first().waitFor();
+  await close();
+});
+
+test('records are tabled and charted; the chart is fetched only then', async () => {
+  const { page, faults, close } = await open(chrome, server.url);
+  await ready(page);
+  const asked = [];
+  page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+  const id = await page.evaluate(async () => {
+    const body = JSON.stringify({ range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0 });
+    return (await (await fetch('/api/v1/scans/run', { method: 'POST', body, headers: { 'content-type': 'application/json' } })).json()).job.id;
+  });
+  assert.ok(!asked.includes('/echarts.js'));
+  // Records as an earlier scan of tests/lab wrote them, put where this offline job keeps its own.
+  const record = { ip: '172.30.77.10', port: 80, proto: 'tcp', time: 1797606344, kind: 'status', status: 'open', reason: 'syn-ack', ttl: 64 };
+  const banner = { ip: '172.30.77.10', port: 80, proto: 'tcp', time: 1797606344, kind: 'banner', service: 'title', banner: '<img src=x onerror=alert(1)>' };
+  writeFileSync(join(server.dir, 'state/jobs', id, 'records.ndjson'), `${JSON.stringify(record)}\n${JSON.stringify(banner)}\n${JSON.stringify({ ...record, port: 443 })}\n`);
+  await visit(page, `#/jobs/${id}`);
+  await page.locator('[aria-label="Records per port: tcp/443 1, tcp/80 2"] svg').waitFor();
+  await page.getByText('<img src=x onerror=alert(1)>').waitFor();
+  assert.equal(await page.locator('#main img').count(), 0, 'a banner is text, never markup');
+  assert.ok(asked.includes('/echarts.js'));
+  await page.setViewportSize({ width: 800, height: 900 });
+  await shot(page, 'job');
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('every operation has a page whose form runs it and shows it on each surface', async () => {
+  const { page, faults, close } = await open(chrome, `${server.url}/#/operations`);
+  await ready(page);
+  assert.equal(await page.locator('tbody tr').count(), contract.tools.length);
+  for (const { route, title } of contract.tools) {
+    await visit(page, `#/operations/${route.id}`);
+    await page.getByRole('heading', { name: title, exact: true }).waitFor();
+    assert.equal(await page.locator('pre').filter({ hasText: /curl|masscand|tools\/call|modelContext/ }).count(), 4, route.id);
+  }
+  await visit(page, '#/operations/targets.list');
+  await page.getByLabel('ports', { exact: true }).fill('443');
+  await page.getByLabel('ports', { exact: true }).blur();
+  await page.locator('pre', { hasText: '"ports":"443"' }).first().waitFor();
+  await page.getByRole('button', { name: 'Run' }).click();
+  await page.locator('#answer', { hasText: '"port": 443' }).waitFor();
+  await shot(page, 'operation');
+  await visit(page, '#/operations/scan.stream');
+  await page.getByRole('button', { name: 'Run' }).click();
+  await page.locator('#answer', { hasText: '"truncated": false' }).waitFor();
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('a form reads files, choices, lists and typed values', async () => {
+  const { page, close } = await open(chrome, `${server.url}/#/operations/results.convert`);
+  await ready(page);
+  await page.getByLabel('data (', { exact: false }).or(page.getByLabel('data', { exact: true })).setInputFiles(join(root, 'tests/fixtures/lab.scan'));
+  await page.getByLabel('output-format').selectOption('xml');
+  await page.getByRole('button', { name: 'Run' }).click();
+  await page.locator('#answer', { hasText: 'lab target a' }).waitFor();
+  await visit(page, '#/operations/config.echo');
+  for (const group of await page.locator('details').all()) await group.evaluate((d) => { d.open = true; });
+  await page.getByLabel('hello-string').fill('{"port": 80, "data": "R0VU"}');
+  await page.getByLabel('excludefile').setInputFiles({ name: 'x', mimeType: 'text/plain', buffer: Buffer.from('10.0.0.1\n') });
+  await page.getByLabel('rate', { exact: true }).fill('12.5');
+  await page.getByLabel('scan-types').selectOption(['udp', 'tcp']);
+  for (const [name, text] of Object.entries(eitherOr)) await page.getByLabel(name, { exact: true }).fill(text);
+  await page.getByRole('button', { name: 'Run' }).click();
+  await page.locator('#answer', { hasText: 'hello-string[80]' }).waitFor();
+  await visit(page, '#/operations/system.version');
+  await page.getByRole('button', { name: 'Run' }).click();
+  await page.locator('#answer', { hasText: 'version' }).waitFor();
+  await close();
+});
+
+test('options are searched, the theme is kept, an unknown page says so', async () => {
+  const { page, reload, close } = await open(chrome, `${server.url}/#/options`, { colorScheme: 'dark' });
+  await ready(page);
+  const dark = () => page.evaluate(() => document.documentElement.classList.contains('dark'));
+  assert.equal(await dark(), true, 'the system asked for dark');
+  await page.getByLabel('Search').fill('max-rate');
+  await page.getByRole('status').filter({ hasText: /^1 of \d+ options$/ }).waitFor();
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  assert.equal(await dark(), false);
+  await reload();
+  await ready(page);
+  assert.equal(await dark(), false);
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  assert.equal(await dark(), true);
+  await visit(page, '#/nowhere');
+  await page.getByRole('alert').filter({ hasText: 'no page nowhere' }).waitFor();
+  await close();
+});
+
+test('a browser without WebMCP keeps the whole page and is told the truth', async () => {
+  const plain = await browser({ webmcp: false });
+  const { page, faults, close } = await open(plain, `${server.url}/#/status`);
+  await ready(page);
+  assert.equal(await page.evaluate(() => 'modelContext' in document), false, 'nothing is put in its place');
+  await page.getByText('This browser has no WebMCP.').waitFor();
+  assert.deepEqual(faults, []);
+  await close();
+  await plain.close();
+});
+
+test('registration is closed by its signal, and a failed one is reported', async () => {
+  const { page, close } = await open(chrome, server.url);
+  await ready(page);
+  const { twice, left } = await page.evaluate(async () => {
+    const { register } = await import('/webmcp.js');
+    const { tools } = await (await fetch('/webmcp.json')).json();
+    const again = await register(tools.slice(0, 2), { signal: new AbortController().signal });
+    const mine = new AbortController();
+    const one = { ...tools[0], name: 'masscan_of_this_test' };
+    await register([one], { signal: mine.signal });
+    mine.abort();
+    return { twice: again, left: (await document.modelContext.getTools()).some((t) => t.name === one.name) };
+  });
+  assert.equal(twice.registered, 0);
+  assert.match(twice.failed[0], /^masscan_/);
+  assert.equal(left, false);
+  await close();
+});
+
+test('a stream that breaks off or ends in an error is not a result', async () => {
+  const { page, close } = await open(chrome, server.url);
+  await ready(page);
+  const answers = [];
+  for (const body of ['id: 1\nevent: state\ndata: {}\n\n', ': still here\n\nevent: error\ndata: {"error":{"code":"internal","message":"x","retry":true,"details":[]}}\n\n']) {
+    await page.route('**/scans/stream', (route) => route.fulfill({ contentType: 'text/event-stream', body }));
+    answers.push(await use(page, 'masscan_scan_stream', { range: ['10.0.0.0/30'], ports: '80', offline: true }));
+    await page.unroute('**/scans/stream');
+  }
+  assert.deepEqual(answers.map((a) => a.error.code), ['failed', 'internal']);
+  await close();
+});
+
+test('a server with a token asks for it, uses it and forgets it', async () => {
+  const file = join(server.dir, 'token');
+  writeFileSync(file, 'a-token-for-the-tests');
+  const guarded = await serve('--token-file', file, '--allow', '10.0.0.0/24');
+  const { page, close } = await open(chrome, guarded.url);
+  await page.locator('#readiness', { hasText: 'unauthorized' }).waitFor();
+  await page.waitForURL(/#\/status/);
+  await page.getByLabel("The operator's token").fill('a-token-for-the-tests');
+  await page.getByRole('button', { name: 'Use' }).click();
+  await page.locator('#readiness', { hasText: 'ready' }).waitFor();
+  assert.ok(!page.url().includes('token-for'), 'the token is never in an address');
+  await visit(page, '#/jobs');
+  await page.getByText('No job yet.').waitFor();
+  await visit(page, '#/status');
+  await page.getByRole('button', { name: 'Forget' }).click();
+  await page.locator('#readiness', { hasText: 'unauthorized' }).waitFor();
+  assert.equal(await page.evaluate(async () => (await document.modelContext.getTools()).length), 0, 'the tools leave with the token');
+  await close();
+  await guarded.stop();
+});
+
+test('on a phone nothing overflows, targets are large and the menu opens', async () => {
+  const { page, close } = await open(chrome, server.url, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  await ready(page);
+  for (const hash of ['#/scan', '#/jobs', '#/operations', '#/operations/scan.start', '#/options', '#/status']) {
+    await visit(page, hash);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, hash);
+  }
+  await page.getByRole('button', { name: 'Open the menu' }).click();
+  await page.getByRole('link', { name: 'Jobs', exact: true }).waitFor();
+  const small = await page.evaluate(() => [...document.querySelectorAll('nav button, #menu a, main button')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim()));
+  assert.deepEqual(small, []);
+  await shot(page, 'phone');
+  await close();
+});
+
+test('axe finds nothing on any page, light or dark', async () => {
+  const axe = readFileSync(load.resolve('axe-core/axe.min.js'), 'utf8');
+  const found = [];
+  for (const colorScheme of ['light', 'dark']) {
+    const { page, close } = await open(chrome, server.url, { colorScheme, reducedMotion: 'reduce' });
+    await ready(page);
+    for (const hash of ['#/scan', '#/jobs', '#/operations', '#/operations/targets.list', '#/options', '#/status']) {
+      await visit(page, hash);
+      await page.evaluate(axe);
+      const { violations } = await page.evaluate(() => globalThis.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
+      found.push(...violations.map((v) => `${colorScheme} ${hash} ${v.id}: ${v.nodes[0].html.slice(0, 160)}`));
+    }
+    await close();
+  }
+  assert.deepEqual(found, []);
+});
+
+test('every line of the page was run by a test above', () => {
+  const c = coverage();
+  save('web-coverage.json', { lines: c.lines, covered: c.covered });
+  assert.deepEqual(c.missed, []);
+});

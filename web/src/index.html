@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="masscan over HTTP, MCP and WebMCP: plan, scan, follow and read results.">
+  <title>masscand</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/theme.js"></script>
+</head>
+<body class="bg-neutral-secondary-soft text-body antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-brand focus:p-3 focus:text-white">Skip to content</a>
+  <nav class="fixed top-0 z-40 w-full border-b border-default bg-neutral-primary-soft" aria-label="Top">
+    <div class="flex h-16 items-center gap-3 px-4">
+      <button type="button" data-drawer-target="sidebar" data-drawer-toggle="sidebar" aria-controls="sidebar" class="inline-flex size-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary focus:ring-4 focus:ring-neutral-tertiary sm:hidden">
+        <span class="sr-only">Open the menu</span>
+        <svg class="size-6" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10"/></svg>
+      </button>
+      <a href="#/scan" class="flex min-h-11 items-center gap-3"><img src="/icon.svg" class="size-8" alt=""><span class="text-xl font-semibold text-heading">masscand</span></a>
+      <span id="readiness" class="ms-auto rounded-sm px-2 py-0.5 text-sm font-medium" role="status"></span>
+      <button id="theme" type="button" class="inline-flex size-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary focus:ring-4 focus:ring-neutral-tertiary">
+        <span class="sr-only">Switch between light and dark</span>
+        <svg class="size-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 0 0 16V2Z"/><path fill-rule="evenodd" d="M10 1a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z"/></svg>
+      </button>
+    </div>
+  </nav>
+  <aside id="sidebar" class="fixed start-0 top-0 z-30 h-screen w-64 -translate-x-full border-e border-default bg-neutral-primary-soft pt-20 transition-transform sm:translate-x-0" aria-label="Sections">
+    <ul id="menu" class="space-y-2 px-3 font-medium"></ul>
+    <p class="absolute bottom-0 p-4 text-sm text-body">AGPL-3.0. <a id="source" class="font-medium text-fg-brand underline" href="https://github.com/korczis/masscan">Source code</a></p>
+  </aside>
+  <main id="main" tabindex="-1" class="px-4 pb-10 pt-20 focus:outline-none sm:ms-64"></main>
+  <script src="/flowbite.js" defer></script>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

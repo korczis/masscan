@@ -1,0 +1,1123 @@
+# Every operation of the masscan surfaces, once.
+#
+# Canonical for the HTTP routes and OpenAPI, the MCP tools and resources, the WebMCP tools, the
+# `masscand` command line, the web interface and docs/generated/. An entry without a handler, or
+# a handler without an entry, fails the tests (rust/masscand/tests/closure.rs).
+# Majordomus serves each entry as an object of kind `masscan-operation`.
+#
+# effect:  read      answers from the server's own state
+#          process   runs masscan on this host without transmitting
+#          state     changes the server's jobs
+#          network   may transmit; the operator's --allow and budgets apply
+# mode:    sync | job (answers 202 with a job) | stream (server-sent events, then a summary)
+# accepts: scan (every input option) | convert (options marked convert) - merged into `input`
+# `ref: X` stands for the schema X under `definitions`.
+# The name on each surface follows from the id: `scan.run` is the tool `masscan_scan_run` and the
+# command `masscand scan run`.
+version: 1
+operations:
+  - id: scan.run
+    title: Scan and wait
+    summary: Runs one scan and answers with its records. Closing the request cancels the scan.
+    method: POST
+    path: /api/v1/scans/run
+    effect: network
+    mode: sync
+    accepts: scan
+    input:
+      deadline-seconds:
+        ref: Deadline
+      label:
+        ref: Label
+    output:
+      ref: Finished
+    example:
+      range:
+        - 10.0.0.0/30
+      ports: 80,443
+      offline: true
+      wait: 0
+  - id: scan.start
+    title: Start a scan
+    summary: Queues a scan and answers at once with its job. The job outlives the request.
+    method: POST
+    path: /api/v1/scans
+    effect: network
+    mode: job
+    accepts: scan
+    input:
+      deadline-seconds:
+        ref: Deadline
+      label:
+        ref: Label
+      idempotency-key:
+        type: string
+        pattern: ^[A-Za-z0-9._:-]{1,128}$
+        description: The same key with the same input answers the same job; with another input it is a conflict. Secrets are not compared.
+    output:
+      ref: Job
+    example:
+      range:
+        - 10.0.0.0/30
+      ports: '80'
+      offline: true
+      wait: 0
+  - id: scan.stream
+    title: Scan and stream
+    summary: Runs one scan and streams its events while it runs. Closing the stream cancels the scan.
+    method: POST
+    path: /api/v1/scans/stream
+    effect: network
+    mode: stream
+    accepts: scan
+    input:
+      deadline-seconds:
+        ref: Deadline
+      label:
+        ref: Label
+    output:
+      ref: Finished
+    example:
+      range:
+        - 10.0.0.0/30
+      ports: '80'
+      offline: true
+      wait: 0
+  - id: scan.plan
+    title: Plan a scan
+    summary: Says what a scan would do, and whether this server would admit it, without sending anything.
+    method: POST
+    path: /api/v1/scans/plan
+    effect: process
+    mode: sync
+    accepts: scan
+    output:
+      ref: Plan
+    example:
+      range:
+        - 10.0.0.0/24
+      ports: 1-1024
+      exclude:
+        - 10.0.0.1
+  - id: scan.resume
+    title: Resume a scan
+    summary: Continues a cancelled or interrupted scan from where masscan paused it, as a new job.
+    method: POST
+    path: /api/v1/jobs/{job}/resume
+    effect: network
+    mode: job
+    input:
+      job:
+        ref: JobId
+    required:
+      - job
+    output:
+      ref: Job
+  - id: targets.list
+    title: List targets
+    summary: The first address and port pairs, in the order a scan would probe them.
+    method: POST
+    path: /api/v1/targets/list
+    effect: process
+    mode: sync
+    accepts: scan
+    input:
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 10000
+        default: 100
+        description: Most targets to return.
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - targets
+        - truncated
+      properties:
+        targets:
+          type: array
+          items:
+            ref: Target
+        truncated:
+          type: boolean
+          description: More targets follow.
+    example:
+      range:
+        - 10.0.0.0/30
+      ports: 80,U:53
+      seed: 7
+  - id: targets.ranges
+    title: Normalise ranges
+    summary: The targets as masscan merged them, after exclusions.
+    method: POST
+    path: /api/v1/targets/ranges
+    effect: process
+    mode: sync
+    accepts: scan
+    output:
+      ref: Ranges
+    example:
+      range:
+        - 10.0.0.0/25
+        - 10.0.0.128/25
+  - id: targets.cidr
+    title: Ranges as CIDR
+    summary: The targets after exclusions, as the fewest CIDR blocks.
+    method: POST
+    path: /api/v1/targets/cidr
+    effect: process
+    mode: sync
+    accepts: scan
+    output:
+      ref: Ranges
+    example:
+      range:
+        - 10.0.0.0/24
+      exclude:
+        - 10.0.0.0
+  - id: config.echo
+    title: Echo the configuration
+    summary: The configuration masscan understood, in its own file format. Secrets are left out.
+    method: POST
+    path: /api/v1/config/echo
+    effect: process
+    mode: sync
+    accepts: scan
+    input:
+      all:
+        type: boolean
+        default: false
+        description: Ask for every setting (--echo-all).
+    output:
+      ref: Text
+    example:
+      range:
+        - 10.0.0.0/30
+      ports: '80'
+      rate: 100
+  - id: config.parse
+    title: Read a configuration
+    summary: Turns the text of a masscan configuration file into typed options, and says which lines it left out and why.
+    method: POST
+    path: /api/v1/config/parse
+    effect: read
+    mode: sync
+    input:
+      text:
+        type: string
+        maxLength: 1048576
+        description: "The file's content."
+    required:
+      - text
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - options
+        - skipped
+      properties:
+        options:
+          type: object
+          description: Input for any operation that accepts scan options.
+        skipped:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - line
+              - name
+              - reason
+            properties:
+              line:
+                type: integer
+              name:
+                type: string
+              reason:
+                type: string
+    example:
+      text: "range = 10.0.0.0/30\nports = 80\nrate = 100\n"
+  - id: results.convert
+    title: Convert saved results
+    summary: "Reads a binary scan file, a job's or one sent along, and writes it in another format."
+    method: POST
+    path: /api/v1/results/convert
+    effect: process
+    mode: sync
+    accepts: convert
+    input:
+      job:
+        ref: JobId
+      data:
+        type: string
+        contentEncoding: base64
+        maxLength: 16777216
+        description: Base64 of a binary scan file.
+    output:
+      ref: Artifact
+    example:
+      data: bWFzc2Nhbi8xLjEKczoxNzk3NjA2MzQzCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABg1rJUvHrB5NCgYfkBJABg1rJUvIrB5NCgYAUBJABg1rJUvIrB5NCwYAUBJACS9rJUvIrB5NCgYfkAAEQEhUVFAvMS4wIDIwMCBPSw0KU2VydmVyOiBsYWItYg0KDQkZayVLyKweTQoGH5AAEUBzZWNvbmQgZG9vcgkTayVLyKweTQoGH5AAH0BsYWItYgkTayVLyKweTQoGAFAAH0BsYWItYQkaayVLyKweTQoGAFAAEUBsYWIgdGFyZ2V0IGEJL2slS8isHk0KBgBQAARASFRUUC8xLjAgMjAwIE9LDQpTZXJ2ZXI6IGxhYi1hDQoNCRNrJUvIrB5NCwYAUAAfQGxhYi1jCRprJUvIrB5NCwYAUAARQGxhYiB0YXJnZXQgYgkvayVLyKweTQsGAFAABEBIVFRQLzEuMCAyMDAgT0sNClNlcnZlcjogbGFiLWMNCg0=
+      output-format: list
+  - id: jobs.list
+    title: List jobs
+    summary: The jobs this server knows, newest first.
+    method: GET
+    path: /api/v1/jobs
+    effect: read
+    mode: sync
+    input:
+      state:
+        type: string
+        enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          - interrupted
+        description: Only jobs in this state.
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 500
+        default: 50
+        description: Page size.
+      after:
+        ref: JobId
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - jobs
+        - next
+      properties:
+        jobs:
+          type: array
+          items:
+            ref: Job
+        next:
+          type:
+            - string
+            - 'null'
+          description: Pass as `after` for the next page.
+    example: {}
+  - id: jobs.get
+    title: Show a job
+    summary: One job with its state, plan and progress.
+    method: GET
+    path: /api/v1/jobs/{job}
+    effect: read
+    mode: sync
+    input:
+      job:
+        ref: JobId
+    required:
+      - job
+    output:
+      ref: Job
+  - id: jobs.results
+    title: Read records
+    summary: The records of a job, page by page, also while it runs.
+    method: GET
+    path: /api/v1/jobs/{job}/results
+    effect: read
+    mode: sync
+    input:
+      job:
+        ref: JobId
+      offset:
+        type: integer
+        minimum: 0
+        default: 0
+        description: Records to skip.
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 10000
+        default: 1000
+        description: Page size.
+      port:
+        type: integer
+        minimum: 0
+        maximum: 65535
+        description: Only this port.
+      ip:
+        type: string
+        maxLength: 64
+        description: Only this address.
+    required:
+      - job
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - records
+        - total
+        - next
+      properties:
+        records:
+          type: array
+          items:
+            ref: Record
+        total:
+          type: integer
+          description: Records that match so far.
+        next:
+          type:
+            - integer
+            - 'null'
+          description: Pass as `offset` for the next page.
+  - id: jobs.events
+    title: Read events
+    summary: "A job's events after a cursor; with wait-ms the answer is held until there is one."
+    method: GET
+    path: /api/v1/jobs/{job}/events
+    effect: read
+    mode: sync
+    input:
+      job:
+        ref: JobId
+      after:
+        type: integer
+        minimum: 0
+        default: 0
+        description: The last sequence number already seen.
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 1000
+        default: 200
+        description: Page size.
+      wait-ms:
+        type: integer
+        minimum: 0
+        maximum: 30000
+        default: 0
+        description: Longest time to hold the answer.
+    required:
+      - job
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - events
+        - cursor
+        - missed
+        - finished
+      properties:
+        events:
+          type: array
+          items:
+            ref: Event
+        cursor:
+          type: integer
+          description: Pass as `after` next time.
+        missed:
+          type: integer
+          description: Events after the cursor that retention already dropped.
+        finished:
+          type: boolean
+          description: No further event will come.
+  - id: jobs.stream
+    title: Follow a job
+    summary: "Streams a job's events from a cursor until it ends. Closing the stream leaves the job alone."
+    method: GET
+    path: /api/v1/jobs/{job}/stream
+    effect: read
+    mode: stream
+    input:
+      job:
+        ref: JobId
+      after:
+        type: integer
+        minimum: 0
+        default: 0
+        description: The last sequence number already seen.
+    required:
+      - job
+    output:
+      ref: Finished
+  - id: jobs.artifact
+    title: Read an artifact
+    summary: A file a job kept, in pieces.
+    method: GET
+    path: /api/v1/jobs/{job}/artifacts/{name}
+    effect: read
+    mode: sync
+    input:
+      job:
+        ref: JobId
+      name:
+        type: string
+        pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$
+        description: "A name from the job's `artifacts`."
+      offset:
+        type: integer
+        minimum: 0
+        default: 0
+        description: Bytes to skip.
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 8388608
+        default: 1048576
+        description: Most bytes to return.
+    required:
+      - job
+      - name
+    output:
+      ref: Artifact
+  - id: jobs.cancel
+    title: Cancel a job
+    summary: "Stops the job's whole process group; what was found so far stays, marked partial."
+    method: POST
+    path: /api/v1/jobs/{job}/cancel
+    effect: state
+    destructive: true
+    mode: sync
+    input:
+      job:
+        ref: JobId
+    required:
+      - job
+    output:
+      ref: Job
+  - id: jobs.delete
+    title: Delete a job
+    summary: Removes a finished job and its files.
+    method: DELETE
+    path: /api/v1/jobs/{job}
+    effect: state
+    destructive: true
+    mode: sync
+    input:
+      job:
+        ref: JobId
+    required:
+      - job
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - deleted
+      properties:
+        deleted:
+          ref: JobId
+  - id: system.status
+    title: Server status
+    summary: What this server is, what it may do, and what it is missing.
+    method: GET
+    path: /api/v1/system/status
+    effect: read
+    mode: sync
+    output:
+      ref: Status
+    example: {}
+  - id: system.adapters
+    title: List adapters
+    summary: The network adapters masscan can see.
+    method: GET
+    path: /api/v1/system/adapters
+    effect: process
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - adapters
+      properties:
+        adapters:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - index
+              - name
+              - description
+            properties:
+              index:
+                type: integer
+              name:
+                type: string
+              description:
+                type: string
+    example: {}
+  - id: system.adapter_check
+    title: Check an adapter
+    summary: Opens the adapter and says what masscan detects on it. It resolves the gateway by ARP, so it needs an allowed scope.
+    method: POST
+    path: /api/v1/system/adapter-check
+    effect: network
+    mode: sync
+    input:
+      adapter:
+        type: string
+        pattern: ^[A-Za-z0-9][A-Za-z0-9._@-]{0,62}$
+        description: "Adapter to check; the default route's when absent."
+    output:
+      ref: Text
+    example: {}
+  - id: system.version
+    title: "masscan's version"
+    summary: Version, compiler and platform of the masscan this server drives.
+    method: GET
+    path: /api/v1/system/version
+    effect: process
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - version
+        - details
+      properties:
+        version:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+    example: {}
+  - id: system.selftest
+    title: Run the self-test
+    summary: "masscan's own regression test."
+    method: POST
+    path: /api/v1/system/selftest
+    effect: process
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - passed
+        - text
+      properties:
+        passed:
+          type: boolean
+        text:
+          type: string
+    example: {}
+  - id: system.benchmark
+    title: Run the benchmark
+    summary: "masscan's own benchmark of its permutation and pattern matcher."
+    method: POST
+    path: /api/v1/system/benchmark
+    effect: process
+    mode: sync
+    output:
+      ref: Text
+    example: {}
+  - id: system.help
+    title: "masscan's help"
+    summary: The help text of the command line.
+    method: GET
+    path: /api/v1/system/help
+    effect: process
+    mode: sync
+    input:
+      topic:
+        type: string
+        enum:
+          - help
+          - usage
+          - nmap
+        default: help
+        description: Which text.
+    output:
+      ref: Text
+    example:
+      topic: nmap
+  - id: system.capture_parse
+    title: Parse a capture
+    summary: "Feeds a capture through masscan's frame parser (--banner1) and says whether it survived."
+    method: POST
+    path: /api/v1/system/capture-parse
+    effect: process
+    mode: sync
+    input:
+      data:
+        type: string
+        contentEncoding: base64
+        maxLength: 16777216
+        description: Base64 of a pcap file.
+    required:
+      - data
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - parsed
+        - text
+      properties:
+        parsed:
+          type: boolean
+        text:
+          type: string
+    example:
+      data: 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
+  - id: contract.options
+    title: Describe the options
+    summary: "Every name masscan's command line knows, and how it is reached here."
+    method: GET
+    path: /api/v1/contract/options
+    effect: read
+    mode: sync
+    input:
+      use:
+        type: string
+        enum:
+          - input
+          - content
+          - artifact
+          - operation
+          - managed
+          - refused
+          - inert
+        description: Only options of this kind.
+      name:
+        type: string
+        maxLength: 64
+        description: Only the option with this name or alias.
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - options
+        - total
+      properties:
+        options:
+          type: array
+          items:
+            type: object
+        total:
+          type: integer
+    example:
+      name: rate
+  - id: contract.operations
+    title: Describe the operations
+    summary: Every operation with its name on each surface, its effect and its availability on this server.
+    method: GET
+    path: /api/v1/contract/operations
+    effect: read
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - operations
+        - fingerprint
+      properties:
+        fingerprint:
+          type: string
+          description: SHA-256 of the contract files.
+        operations:
+          type: array
+          items:
+            type: object
+    example: {}
+definitions:
+  JobId:
+    type: string
+    pattern: ^[0-9]{14}-[0-9a-f]{12}$
+    description: "A job's id."
+  Label:
+    type: string
+    maxLength: 200
+    description: A note kept with the job.
+  Deadline:
+    type: integer
+    minimum: 1
+    maximum: 604800
+    description: "Stop after this many seconds; never past the server's own limit."
+  Text:
+    type: object
+    additionalProperties: false
+    required:
+      - text
+    properties:
+      text:
+        type: string
+  Ranges:
+    type: object
+    additionalProperties: false
+    required:
+      - ranges
+    properties:
+      ranges:
+        type: array
+        items:
+          type: string
+  Target:
+    type: object
+    additionalProperties: false
+    required:
+      - ip
+      - port
+      - proto
+    properties:
+      ip:
+        type: string
+      port:
+        type: integer
+      proto:
+        type: string
+  Plan:
+    type: object
+    additionalProperties: false
+    required:
+      - ranges
+      - ports
+      - addresses
+      - probes
+      - rate
+      - seconds
+      - transmits
+      - admitted
+      - refusal
+      - fingerprint
+      - policy
+    properties:
+      ranges:
+        type: array
+        items:
+          type: string
+        description: What masscan will scan, after exclusions.
+      ports:
+        type: string
+      addresses:
+        type: string
+        description: Number of addresses, as a decimal string.
+      probes:
+        type: string
+        description: Addresses times ports times tries, as a decimal string.
+      rate:
+        type: number
+      seconds:
+        type: number
+        description: Least time the probes take at this rate.
+      transmits:
+        type: boolean
+      admitted:
+        type: boolean
+        description: Whether this server would run it.
+      refusal:
+        type:
+          - string
+          - 'null'
+        description: Why not.
+      fingerprint:
+        type: string
+        description: SHA-256 of the exact configuration.
+      policy:
+        type: string
+        description: "SHA-256 of the operator's policy it was judged by."
+  Job:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - operation
+      - state
+      - partial
+      - reason
+      - label
+      - caller
+      - created
+      - started
+      - finished
+      - records
+      - progress
+      - plan
+      - artifacts
+      - events
+      - resumable
+    properties:
+      id:
+        ref: JobId
+      operation:
+        type: string
+      state:
+        type: string
+        enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          - interrupted
+      partial:
+        type: boolean
+        description: Part of the plan was not carried out.
+      reason:
+        type:
+          - string
+          - 'null'
+        description: Why it did not succeed.
+      label:
+        type:
+          - string
+          - 'null'
+      caller:
+        type: string
+        description: Which surface asked.
+      created:
+        type: integer
+        description: Unix milliseconds.
+      started:
+        type:
+          - integer
+          - 'null'
+      finished:
+        type:
+          - integer
+          - 'null'
+      records:
+        type: integer
+      progress:
+        ref: Progress
+      plan:
+        ref: Plan
+      artifacts:
+        type: array
+        items:
+          type: string
+      events:
+        type: integer
+        description: Sequence number of the last event.
+      resumable:
+        type: boolean
+  Progress:
+    type: object
+    additionalProperties: false
+    required:
+      - percent
+      - sent
+      - total
+      - found
+      - pps
+      - phase
+    properties:
+      percent:
+        type: number
+      sent:
+        type: integer
+      total:
+        type: integer
+      found:
+        type: integer
+      pps:
+        type: number
+      phase:
+        type: string
+        description: waiting to start, running, or listening for late answers.
+  Record:
+    type: object
+    additionalProperties: false
+    required:
+      - ip
+      - port
+      - proto
+      - time
+      - kind
+    properties:
+      ip:
+        type: string
+      port:
+        type: integer
+      proto:
+        type: string
+      time:
+        type: integer
+        description: Unix seconds.
+      kind:
+        type: string
+        enum:
+          - status
+          - banner
+      status:
+        type: string
+      reason:
+        type: string
+      ttl:
+        type: integer
+      service:
+        type: string
+      banner:
+        type: string
+        description: Untrusted text sent by the scanned host.
+  Event:
+    type: object
+    additionalProperties: false
+    required:
+      - seq
+      - time
+      - type
+      - data
+    properties:
+      seq:
+        type: integer
+      time:
+        type: integer
+        description: Unix milliseconds.
+      type:
+        type: string
+        enum:
+          - state
+          - progress
+          - record
+          - log
+          - missed
+      data:
+        type: object
+  Finished:
+    type: object
+    additionalProperties: false
+    required:
+      - job
+      - records
+      - truncated
+    properties:
+      job:
+        ref: Job
+      records:
+        type: array
+        items:
+          ref: Record
+        description: The first 10000.
+      truncated:
+        type: boolean
+  Artifact:
+    type: object
+    additionalProperties: false
+    required:
+      - name
+      - size
+      - encoding
+      - content
+      - next
+    properties:
+      name:
+        type: string
+      size:
+        type: integer
+      encoding:
+        type: string
+        enum:
+          - utf-8
+          - base64
+      content:
+        type: string
+      next:
+        type:
+          - integer
+          - 'null'
+        description: Pass as `offset` for the next piece.
+  Status:
+    type: object
+    additionalProperties: false
+    required:
+      - name
+      - version
+      - masscan
+      - ready
+      - missing
+      - policy
+      - jobs
+      - source
+    properties:
+      name:
+        type: string
+      version:
+        type: string
+      masscan:
+        type:
+          - string
+          - 'null'
+        description: Version of the driven masscan.
+      ready:
+        type: boolean
+        description: Scans that transmit can be admitted.
+      missing:
+        type: array
+        items:
+          type: string
+        description: What is missing for that.
+      policy:
+        type: object
+        additionalProperties: false
+        required:
+          - allow
+          - max-rate
+          - max-packets
+          - max-duration
+          - max-jobs
+          - max-output
+          - allow-scripts
+          - token
+          - fingerprint
+        properties:
+          allow:
+            type: array
+            items:
+              type: string
+          max-rate:
+            type: number
+          max-packets:
+            type: integer
+          max-duration:
+            type: integer
+          max-jobs:
+            type: integer
+          max-output:
+            type: integer
+          allow-scripts:
+            type: boolean
+          token:
+            type: boolean
+            description: A bearer token is required.
+          fingerprint:
+            type: string
+      jobs:
+        type: object
+        additionalProperties:
+          type: integer
+      source:
+        type: string
+        description: Where the source of this server is (AGPL-3.0).
+  Error:
+    type: object
+    additionalProperties: false
+    required:
+      - error
+    properties:
+      error:
+        type: object
+        additionalProperties: false
+        required:
+          - code
+          - message
+          - retry
+          - details
+        properties:
+          code:
+            type: string
+            enum:
+              - invalid_input
+              - unauthorized
+              - scope_denied
+              - not_found
+              - conflict
+              - prerequisite_missing
+              - failed
+              - internal
+          message:
+            type: string
+          retry:
+            type: boolean
+            description: The same request may succeed later.
+          details:
+            type: array
+            items:
+              type: string

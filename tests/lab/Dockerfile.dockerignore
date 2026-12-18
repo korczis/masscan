@@ -1,0 +1,8 @@
+*
+!Makefile
+!src
+!rust
+rust/target
+!web/src
+!web/dist
+!.ai/repo/surface

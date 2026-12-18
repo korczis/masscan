@@ -79,6 +79,7 @@
     <ClCompile Include="..\src\proto-ssl.c" />
     <ClCompile Include="..\src\proto-tcp-rdp.c" />
     <ClCompile Include="..\src\main-conf.c" />
+    <ClCompile Include="..\src\main-surfaces.c" />
     <ClCompile Include="..\src\main-dedup.c" />
     <ClCompile Include="..\src\main-initadapter.c" />
     <ClCompile Include="..\src\main-status.c" />
@@ -149,6 +150,7 @@
     <ClInclude Include="..\src\main-ptrace.h" />
     <ClInclude Include="..\src\main-readrange.h" />
     <ClInclude Include="..\src\main-status.h" />
+    <ClInclude Include="..\src\main-surfaces.h" />
     <ClInclude Include="..\src\main-throttle.h" />
     <ClInclude Include="..\src\masscan-app.h" />
     <ClInclude Include="..\src\masscan-version.h" />

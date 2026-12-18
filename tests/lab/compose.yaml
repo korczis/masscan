@@ -1,0 +1,32 @@
+# An isolated network with known targets, so that a real scan has one right answer:
+# 172.30.77.10 serves HTTP on 80 and 8080, 172.30.77.11 on 80, and nothing else listens.
+# The network is internal and the scanner has no other, so no packet of a scan can leave it. The
+# API is reached through `door`, a relay on both networks that has no right to send raw packets.
+name: masscan-lab
+networks:
+  lab: {internal: true, ipam: {config: [{subnet: 172.30.77.0/24}]}}
+  door: {}
+services:
+  scanner:
+    image: masscand:lab
+    build: {context: ../.., dockerfile: tests/lab/Dockerfile}
+    cap_drop: [ALL]
+    cap_add: [NET_RAW, NET_ADMIN]
+    tmpfs: ["/home/masscand/state:uid=10001,mode=0700"]
+    command: [serve, --listen, "0.0.0.0:8765", --allow, 172.30.77.0/24, --max-rate, "2000", --max-jobs, "2", --allow-scripts, --state-dir, /home/masscand/state, --token-file, /run/lab-token]
+    volumes: ["./token:/run/lab-token:ro"]
+    networks: {lab: {ipv4_address: 172.30.77.5}}
+  door:
+    image: alpine:latest
+    cap_drop: [ALL]
+    command: [nc, -lk, -p, "8765", -e, nc, 172.30.77.5, "8765"]
+    networks: {lab: {ipv4_address: 172.30.77.6}, door: {}}
+    ports: ["127.0.0.1:18765:8765"]
+  web-a:
+    image: alpine:latest
+    command: [sh, -c, "mkdir /w && echo '<title>lab target a</title>' > /w/index.html && (nc -lk -p 8080 -e sh -c 'printf \"HTTP/1.0 200 OK\\r\\nServer: lab-b\\r\\n\\r\\n<title>second door</title>\"' &) ; while true; do printf 'HTTP/1.0 200 OK\\r\\nServer: lab-a\\r\\n\\r\\n<title>lab target a</title>' | nc -l -p 80 -w 2; done"]
+    networks: {lab: {ipv4_address: 172.30.77.10}}
+  web-b:
+    image: alpine:latest
+    command: [sh, -c, "while true; do printf 'HTTP/1.0 200 OK\\r\\nServer: lab-c\\r\\n\\r\\n<title>lab target b</title>' | nc -l -p 80 -w 2; done"]
+    networks: {lab: {ipv4_address: 172.30.77.11}}
