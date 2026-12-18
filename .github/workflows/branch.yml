@@ -1,0 +1,94 @@
+# Temporary, for feature/scripting-and-ide alone: one job that compiles, tests and derives, while the
+# branch has no pull request. Removed before it gets one.
+name: branch
+
+on:
+  push:
+    branches: [feature/scripting-and-ide]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: branch-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EVIDENCE: ${{ github.workspace }}/evidence
+  OUT: ${{ github.workspace }}/out
+
+jobs:
+  all:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: branch-${{ hashFiles('rust/Cargo.lock', 'rust-toolchain.toml') }}-${{ github.run_id }}
+          restore-keys: branch-${{ hashFiles('rust/Cargo.lock', 'rust-toolchain.toml') }}-
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - name: What does not need the server
+        run: |
+          mkdir -p "$OUT" "$EVIDENCE"
+          (yarn --cwd web install --frozen-lockfile --ignore-scripts > "$OUT/yarn.log" 2>&1) & web=$!
+          (sudo apt-get update -q && sudo apt-get install -yq libpcap0.8 liblua5.3-0 librsvg2-bin) > "$OUT/apt.log" 2>&1
+          make -j4 > "$OUT/make.log" 2>&1 && bin/masscan --selftest
+          wait $web
+      - name: Compiles, and lints
+        id: compiles
+        run: |
+          set -o pipefail
+          cargo fmt --manifest-path rust/Cargo.toml --check > "$OUT/fmt.log" 2>&1 || echo "::warning::not formatted"
+          cargo clippy --manifest-path rust/Cargo.toml --locked --all-targets 2>&1 | tee "$OUT/clippy.log"
+      - name: The server, and what it derives
+        run: make surfaces 2>&1 | tee "$OUT/surfaces.log" && bin/masscand closure && bin/masscand generate
+      - name: Tests and coverage
+        if: ${{ !cancelled() && steps.compiles.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          cargo llvm-cov --manifest-path rust/Cargo.toml --locked --no-fail-fast --json --output-path "$RUNNER_TEMP/coverage.json" 2>&1 | tee "$OUT/cargo.log" || failed=1
+          node web/evidence.mjs cargo "$OUT/cargo.log" "$RUNNER_TEMP/coverage.json" > "$EVIDENCE/suite-rust.json"
+          cargo llvm-cov report --manifest-path rust/Cargo.toml --fail-uncovered-lines 0 --show-missing-lines 2>&1 | tee "$OUT/coverage.log"
+          [ -z "${failed:-}" ]
+      - name: Every surface, the page and the editor
+        if: ${{ !cancelled() && steps.compiles.outcome == 'success' }}
+        run: SHOTS="$OUT/shots" sh tests/suites.sh functions types examples parity page ide 2>&1 | tee "$OUT/suites.log"; exit "${PIPESTATUS[0]}"
+      - name: A real scan between two network namespaces
+        if: ${{ !cancelled() && steps.compiles.outcome == 'success' }}
+        env:
+          LAN: 10.77.0.0/28
+          LAN_FREE_IP: 10.77.0.9
+          LAN_OPTIONS: '{"adapter": ["scan0"], "router-ip": ["10.77.0.2"]}'
+          LAN_IS: two network namespaces of one Linux machine
+        run: |
+          sudo ip netns add other
+          sudo ip link add scan0 type veth peer name host0 netns other
+          sudo ip addr add 10.77.0.1/24 dev scan0
+          sudo ip link set scan0 up
+          sudo ip -n other addr add 10.77.0.2/24 dev host0
+          sudo ip -n other link set host0 up
+          for port in 80 8080; do
+            sudo ip netns exec other python3 -m http.server $port --directory docs/generated > /dev/null 2>&1 &
+          done
+          timeout 20 sh -c 'until curl -sf http://10.77.0.2:80/ && curl -sf http://10.77.0.2:8080/; do sleep 0.2; done' > /dev/null
+          sudo setcap cap_net_raw,cap_net_admin+ep bin/masscan
+          sh tests/suites.sh lan 2>&1 | tee "$OUT/lan.log"; exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: branch
+          path: |
+            out
+            evidence
+            docs/generated
