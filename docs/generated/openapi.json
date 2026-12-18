@@ -22,6 +22,7 @@
           "effect": "network",
           "mode": "sync",
           "mcp": "masscan_scan_run",
+          "graphql": "mutation scanRun",
           "cli": "masscand scan run"
         },
         "parameters": [],
@@ -92,10 +93,17 @@
                     ]
                   },
                   "top-ports": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 65535,
-                    "description": "The N most common ports.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "description": "The N most common ports; true means 20.",
                     "examples": [
                       20
                     ]
@@ -1051,6 +1059,14 @@
                     "wait": 0
                   }
                 ]
+              },
+              "example": {
+                "range": [
+                  "10.0.0.0/30"
+                ],
+                "ports": "80,443",
+                "offline": true,
+                "wait": 0
               }
             }
           }
@@ -1091,6 +1107,7 @@
           "effect": "network",
           "mode": "job",
           "mcp": "masscan_scan_start",
+          "graphql": "mutation scanStart",
           "cli": "masscand scan start"
         },
         "parameters": [],
@@ -1166,10 +1183,17 @@
                     ]
                   },
                   "top-ports": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 65535,
-                    "description": "The N most common ports.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "description": "The N most common ports; true means 20.",
                     "examples": [
                       20
                     ]
@@ -2125,6 +2149,14 @@
                     "wait": 0
                   }
                 ]
+              },
+              "example": {
+                "range": [
+                  "10.0.0.0/30"
+                ],
+                "ports": "80",
+                "offline": true,
+                "wait": 0
               }
             }
           }
@@ -2165,6 +2197,7 @@
           "effect": "network",
           "mode": "stream",
           "mcp": "masscan_scan_stream",
+          "graphql": "subscription scanStream",
           "cli": "masscand scan stream"
         },
         "parameters": [],
@@ -2235,10 +2268,17 @@
                     ]
                   },
                   "top-ports": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 65535,
-                    "description": "The N most common ports.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "description": "The N most common ports; true means 20.",
                     "examples": [
                       20
                     ]
@@ -3194,6 +3234,14 @@
                     "wait": 0
                   }
                 ]
+              },
+              "example": {
+                "range": [
+                  "10.0.0.0/30"
+                ],
+                "ports": "80",
+                "offline": true,
+                "wait": 0
               }
             }
           }
@@ -3234,6 +3282,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_scan_plan",
+          "graphql": "query scanPlan",
           "cli": "masscand scan plan"
         },
         "parameters": [],
@@ -3298,10 +3347,17 @@
                     ]
                   },
                   "top-ports": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 65535,
-                    "description": "The N most common ports.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "description": "The N most common ports; true means 20.",
                     "examples": [
                       20
                     ]
@@ -4258,6 +4314,15 @@
                     ]
                   }
                 ]
+              },
+              "example": {
+                "range": [
+                  "10.0.0.0/24"
+                ],
+                "ports": "1-1024",
+                "exclude": [
+                  "10.0.0.1"
+                ]
               }
             }
           }
@@ -4298,6 +4363,7 @@
           "effect": "network",
           "mode": "job",
           "mcp": "masscan_scan_resume",
+          "graphql": "mutation scanResume",
           "cli": "masscand scan resume"
         },
         "parameters": [
@@ -4307,7 +4373,8 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/JobId"
-            }
+            },
+            "example": "20261218120000-0123456789ab"
           }
         ],
         "responses": {
@@ -4346,6 +4413,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_targets_list",
+          "graphql": "query targetsList",
           "cli": "masscand targets list"
         },
         "parameters": [],
@@ -4417,10 +4485,17 @@
                     ]
                   },
                   "top-ports": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 65535,
-                    "description": "The N most common ports.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "description": "The N most common ports; true means 20.",
                     "examples": [
                       20
                     ]
@@ -5375,6 +5450,13 @@
                     "seed": 7
                   }
                 ]
+              },
+              "example": {
+                "range": [
+                  "10.0.0.0/30"
+                ],
+                "ports": "80,U:53",
+                "seed": 7
               }
             }
           }
@@ -5432,6 +5514,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_targets_ranges",
+          "graphql": "query targetsRanges",
           "cli": "masscand targets ranges"
         },
         "parameters": [],
@@ -5496,10 +5579,17 @@
                     ]
                   },
                   "top-ports": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 65535,
-                    "description": "The N most common ports.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "description": "The N most common ports; true means 20.",
                     "examples": [
                       20
                     ]
@@ -6453,6 +6543,12 @@
                     ]
                   }
                 ]
+              },
+              "example": {
+                "range": [
+                  "10.0.0.0/25",
+                  "10.0.0.128/25"
+                ]
               }
             }
           }
@@ -6493,6 +6589,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_targets_cidr",
+          "graphql": "query targetsCidr",
           "cli": "masscand targets cidr"
         },
         "parameters": [],
@@ -6557,10 +6654,17 @@
                     ]
                   },
                   "top-ports": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 65535,
-                    "description": "The N most common ports.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "description": "The N most common ports; true means 20.",
                     "examples": [
                       20
                     ]
@@ -7516,6 +7620,14 @@
                     ]
                   }
                 ]
+              },
+              "example": {
+                "range": [
+                  "10.0.0.0/24"
+                ],
+                "exclude": [
+                  "10.0.0.0"
+                ]
               }
             }
           }
@@ -7556,6 +7668,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_config_echo",
+          "graphql": "query configEcho",
           "cli": "masscand config echo"
         },
         "parameters": [],
@@ -7625,10 +7738,17 @@
                     ]
                   },
                   "top-ports": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 65535,
-                    "description": "The N most common ports.",
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 65535
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ],
+                    "description": "The N most common ports; true means 20.",
                     "examples": [
                       20
                     ]
@@ -8583,6 +8703,13 @@
                     "rate": 100
                   }
                 ]
+              },
+              "example": {
+                "range": [
+                  "10.0.0.0/30"
+                ],
+                "ports": "80",
+                "rate": 100
               }
             }
           }
@@ -8623,6 +8750,7 @@
           "effect": "read",
           "mode": "sync",
           "mcp": "masscan_config_parse",
+          "graphql": "query configParse",
           "cli": "masscand config parse"
         },
         "parameters": [],
@@ -8648,6 +8776,9 @@
                     "text": "range = 10.0.0.0/30\nports = 80\nrate = 100\n"
                   }
                 ]
+              },
+              "example": {
+                "text": "range = 10.0.0.0/30\nports = 80\nrate = 100\n"
               }
             }
           }
@@ -8722,6 +8853,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_results_convert",
+          "graphql": "query resultsConvert",
           "cli": "masscand results convert"
         },
         "parameters": [],
@@ -8924,6 +9056,10 @@
                     "output-format": "list"
                   }
                 ]
+              },
+              "example": {
+                "data": "bWFzc2Nhbi8xLjEKczoxNzk3NjA2MzQzCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABg1rJUvHrB5NCgYfkBJABg1rJUvIrB5NCgYAUBJABg1rJUvIrB5NCwYAUBJACS9rJUvIrB5NCgYfkAAEQEhUVFAvMS4wIDIwMCBPSw0KU2VydmVyOiBsYWItYg0KDQkZayVLyKweTQoGH5AAEUBzZWNvbmQgZG9vcgkTayVLyKweTQoGH5AAH0BsYWItYgkTayVLyKweTQoGAFAAH0BsYWItYQkaayVLyKweTQoGAFAAEUBsYWIgdGFyZ2V0IGEJL2slS8isHk0KBgBQAARASFRUUC8xLjAgMjAwIE9LDQpTZXJ2ZXI6IGxhYi1hDQoNCRNrJUvIrB5NCwYAUAAfQGxhYi1jCRprJUvIrB5NCwYAUAARQGxhYiB0YXJnZXQgYgkvayVLyKweTQsGAFAABEBIVFRQLzEuMCAyMDAgT0sNClNlcnZlcjogbGFiLWMNCg0=",
+                "output-format": "list"
               }
             }
           }
@@ -8964,6 +9100,7 @@
           "effect": "read",
           "mode": "sync",
           "mcp": "masscan_jobs_list",
+          "graphql": "query jobsList",
           "cli": "masscand jobs list"
         },
         "parameters": [
@@ -9061,6 +9198,7 @@
           "effect": "read",
           "mode": "sync",
           "mcp": "masscan_jobs_get",
+          "graphql": "query jobsGet",
           "cli": "masscand jobs get"
         },
         "parameters": [
@@ -9070,7 +9208,8 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/JobId"
-            }
+            },
+            "example": "20261218120000-0123456789ab"
           }
         ],
         "responses": {
@@ -9107,6 +9246,7 @@
           "effect": "state",
           "mode": "sync",
           "mcp": "masscan_jobs_delete",
+          "graphql": "mutation jobsDelete",
           "cli": "masscand jobs delete"
         },
         "parameters": [
@@ -9116,7 +9256,8 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/JobId"
-            }
+            },
+            "example": "20261218120000-0123456789ab"
           }
         ],
         "responses": {
@@ -9164,6 +9305,7 @@
           "effect": "read",
           "mode": "sync",
           "mcp": "masscan_jobs_results",
+          "graphql": "query jobsResults",
           "cli": "masscand jobs results"
         },
         "parameters": [
@@ -9173,7 +9315,8 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/JobId"
-            }
+            },
+            "example": "20261218120000-0123456789ab"
           },
           {
             "name": "offset",
@@ -9196,7 +9339,8 @@
               "maximum": 10000,
               "default": 1000,
               "description": "Page size."
-            }
+            },
+            "example": 100
           },
           {
             "name": "port",
@@ -9281,6 +9425,7 @@
           "effect": "read",
           "mode": "sync",
           "mcp": "masscan_jobs_events",
+          "graphql": "query jobsEvents",
           "cli": "masscand jobs events"
         },
         "parameters": [
@@ -9290,7 +9435,8 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/JobId"
-            }
+            },
+            "example": "20261218120000-0123456789ab"
           },
           {
             "name": "after",
@@ -9301,7 +9447,8 @@
               "minimum": 0,
               "default": 0,
               "description": "The last sequence number already seen."
-            }
+            },
+            "example": 0
           },
           {
             "name": "limit",
@@ -9325,7 +9472,8 @@
               "maximum": 30000,
               "default": 0,
               "description": "Longest time to hold the answer."
-            }
+            },
+            "example": 1000
           }
         ],
         "responses": {
@@ -9391,6 +9539,7 @@
           "effect": "read",
           "mode": "stream",
           "mcp": "masscan_jobs_stream",
+          "graphql": "subscription jobsStream",
           "cli": "masscand jobs stream"
         },
         "parameters": [
@@ -9400,7 +9549,8 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/JobId"
-            }
+            },
+            "example": "20261218120000-0123456789ab"
           },
           {
             "name": "after",
@@ -9450,6 +9600,7 @@
           "effect": "read",
           "mode": "sync",
           "mcp": "masscan_jobs_artifact",
+          "graphql": "query jobsArtifact",
           "cli": "masscand jobs artifact"
         },
         "parameters": [
@@ -9459,7 +9610,8 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/JobId"
-            }
+            },
+            "example": "20261218120000-0123456789ab"
           },
           {
             "name": "name",
@@ -9469,7 +9621,8 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$",
               "description": "A name from the job's `artifacts`."
-            }
+            },
+            "example": "scan.binary"
           },
           {
             "name": "offset",
@@ -9531,6 +9684,7 @@
           "effect": "state",
           "mode": "sync",
           "mcp": "masscan_jobs_cancel",
+          "graphql": "mutation jobsCancel",
           "cli": "masscand jobs cancel"
         },
         "parameters": [
@@ -9540,7 +9694,8 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/JobId"
-            }
+            },
+            "example": "20261218120000-0123456789ab"
           }
         ],
         "responses": {
@@ -9579,6 +9734,7 @@
           "effect": "read",
           "mode": "sync",
           "mcp": "masscan_system_status",
+          "graphql": "query systemStatus",
           "cli": "masscand system status"
         },
         "parameters": [],
@@ -9618,6 +9774,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_system_adapters",
+          "graphql": "query systemAdapters",
           "cli": "masscand system adapters"
         },
         "parameters": [],
@@ -9686,6 +9843,7 @@
           "effect": "network",
           "mode": "sync",
           "mcp": "masscan_system_adapter_check",
+          "graphql": "mutation systemAdapterCheck",
           "cli": "masscand system adapter-check"
         },
         "parameters": [],
@@ -9706,7 +9864,8 @@
                 "examples": [
                   {}
                 ]
-              }
+              },
+              "example": {}
             }
           }
         },
@@ -9746,6 +9905,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_system_version",
+          "graphql": "query systemVersion",
           "cli": "masscand system version"
         },
         "parameters": [],
@@ -9801,6 +9961,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_system_selftest",
+          "graphql": "query systemSelftest",
           "cli": "masscand system selftest"
         },
         "parameters": [],
@@ -9853,6 +10014,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_system_benchmark",
+          "graphql": "query systemBenchmark",
           "cli": "masscand system benchmark"
         },
         "parameters": [],
@@ -9892,6 +10054,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_system_help",
+          "graphql": "query systemHelp",
           "cli": "masscand system help"
         },
         "parameters": [
@@ -9908,7 +10071,8 @@
               ],
               "default": "help",
               "description": "Which text."
-            }
+            },
+            "example": "nmap"
           }
         ],
         "responses": {
@@ -9947,6 +10111,7 @@
           "effect": "process",
           "mode": "sync",
           "mcp": "masscan_system_capture_parse",
+          "graphql": "query systemCaptureParse",
           "cli": "masscand system capture-parse"
         },
         "parameters": [],
@@ -9973,6 +10138,9 @@
                     "data": "1MOyoQIABAAAAAAAAAAAAP//AAABAAAA"
                   }
                 ]
+              },
+              "example": {
+                "data": "1MOyoQIABAAAAAAAAAAAAP//AAABAAAA"
               }
             }
           }
@@ -10026,6 +10194,7 @@
           "effect": "read",
           "mode": "sync",
           "mcp": "masscan_contract_options",
+          "graphql": "query contractOptions",
           "cli": "masscand contract options"
         },
         "parameters": [
@@ -10055,7 +10224,8 @@
               "type": "string",
               "maxLength": 64,
               "description": "Only the option with this name or alias."
-            }
+            },
+            "example": "rate"
           }
         ],
         "responses": {
@@ -10110,6 +10280,7 @@
           "effect": "read",
           "mode": "sync",
           "mcp": "masscan_contract_operations",
+          "graphql": "query contractOperations",
           "cli": "masscand contract operations"
         },
         "parameters": [],
@@ -10213,7 +10384,9 @@
             "type": "string"
           },
           "port": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
           },
           "proto": {
             "type": "string"
@@ -10434,7 +10607,9 @@
             "type": "string"
           },
           "port": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
           },
           "proto": {
             "type": "string"
@@ -10457,7 +10632,9 @@
             "type": "string"
           },
           "ttl": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
           },
           "service": {
             "type": "string"

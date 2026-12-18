@@ -20,8 +20,9 @@ on:
 permissions:
   contents: read
 
+# Two publications never overlap. A pull request publishes nothing, so its runs need not wait.
 concurrency:
-  group: surfaces-${{ github.ref }}
+  group: surfaces-${{ github.event_name == 'push' && github.ref || github.run_id }}
   cancel-in-progress: false
 
 defaults:

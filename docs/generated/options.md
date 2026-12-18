@@ -12,7 +12,7 @@ Every name masscan's command line and configuration file know.
 | `tcp-ports` | `--tcp-port` | TCP ports to scan. | string | `22,80` |
 | `udp-ports` | `--udp-port` | UDP ports to scan. | string | `53,161` |
 | `oprotos` | `--oproto` | Other IP protocol numbers to scan. | string | `47` |
-| `top-ports` | `--top-port` | The N most common ports. | integer | `20` |
+| `top-ports` | `--top-port` | The N most common ports; true means 20. | integer or boolean | `20` |
 | `exclude` | `--exclude-range` `--exclude-ranges` `--exclude-ip` `--exclude-ipv4` | Addresses never to scan, whatever the targets say. | array | `["10.0.0.1"]` |
 | `exclude-ports` | `--exclude-port` | Ports never to scan. | string | `25` |
 | `includefile` | `-iL` | The content of a target file, one range per line. | string, file content | `10.0.0.0/31

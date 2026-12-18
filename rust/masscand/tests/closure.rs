@@ -149,6 +149,42 @@ fn every_operation_is_on_every_surface_once() {
     assert_eq!(commands.len(), ids.len(), "two operations share a command");
 }
 
+/// Where a schema or a part of it lacks the words that every surface shows.
+fn silent(c: &Contract, at: &str, schema: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    for (name, part) in schema["properties"].as_object().into_iter().flatten() {
+        let at = format!("{at}.{name}");
+        let named = part["ref"].as_str().map_or(part, |to| &c.definitions[to]);
+        if named["description"].as_str().is_none_or(str::is_empty) {
+            out.push(at.clone());
+        }
+        out.extend(silent(c, &at, part));
+    }
+    if schema["items"].is_object() {
+        out.extend(silent(c, at, &schema["items"]));
+    }
+    out
+}
+
+#[test]
+fn every_input_and_every_part_of_an_answer_is_described() {
+    let c = Contract::get();
+    let mut gaps = Vec::new();
+    for (name, definition) in &c.definitions {
+        gaps.extend(silent(c, "definitions", &json!({"properties": {name: definition}})));
+    }
+    for op in &c.operations {
+        gaps.extend(silent(c, &op.id, &json!({"properties": op.input})));
+        gaps.extend(silent(c, &op.id, &op.output));
+    }
+    assert_eq!(gaps, Vec::<String>::new());
+    let gap = json!({"properties": {"a": {"items": {"properties": {"b": {"type": "string"}}}}}});
+    assert_eq!(silent(c, "x", &gap), ["x.a", "x.a.b"]);
+    let sdl = graphql::schema(c).sdl();
+    assert!(!sdl.contains("\"\"\"\n\t\n"), "a GraphQL field without words");
+    assert!(sdl.contains("One scan this server keeps."), "{sdl}");
+}
+
 /// The parameters of a surface are the contract's options, all of them.
 #[test]
 fn every_input_option_is_a_parameter_of_a_scan_on_every_surface() {

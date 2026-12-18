@@ -140,6 +140,9 @@ impl Types {
                 });
                 object = object.field(field.description(about));
             }
+            if let Some(about) = schema["description"].as_str() {
+                object = object.description(about);
+            }
             self.out.push(object.into());
         }
         TypeRef::named(name)

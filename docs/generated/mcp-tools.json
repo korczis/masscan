@@ -72,10 +72,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -1253,7 +1260,9 @@
                   "type": "string"
                 },
                 "port": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
                 },
                 "proto": {
                   "type": "string"
@@ -1276,7 +1285,9 @@
                   "type": "string"
                 },
                 "ttl": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
                 },
                 "service": {
                   "type": "string"
@@ -1382,10 +1393,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -2620,10 +2638,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -3801,7 +3826,9 @@
                   "type": "string"
                 },
                 "port": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
                 },
                 "proto": {
                   "type": "string"
@@ -3824,7 +3851,9 @@
                   "type": "string"
                 },
                 "ttl": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
                 },
                 "service": {
                   "type": "string"
@@ -3914,10 +3943,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -4968,6 +5004,11 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab"
+          }
         ]
       },
       "outputSchema": {
@@ -5244,10 +5285,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -6226,7 +6274,9 @@
                   "type": "string"
                 },
                 "port": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
                 },
                 "proto": {
                   "type": "string"
@@ -6312,10 +6362,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -7357,10 +7414,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -8409,10 +8473,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -9990,6 +10061,11 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab"
+          }
         ]
       },
       "outputSchema": {
@@ -10238,6 +10314,12 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab",
+            "limit": 100
+          }
         ]
       },
       "outputSchema": {
@@ -10266,7 +10348,9 @@
                   "type": "string"
                 },
                 "port": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
                 },
                 "proto": {
                   "type": "string"
@@ -10289,7 +10373,9 @@
                   "type": "string"
                 },
                 "ttl": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
                 },
                 "service": {
                   "type": "string"
@@ -10361,6 +10447,13 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab",
+            "after": 0,
+            "wait-ms": 1000
+          }
         ]
       },
       "outputSchema": {
@@ -10455,6 +10548,11 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab"
+          }
         ]
       },
       "outputSchema": {
@@ -10678,7 +10776,9 @@
                   "type": "string"
                 },
                 "port": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
                 },
                 "proto": {
                   "type": "string"
@@ -10701,7 +10801,9 @@
                   "type": "string"
                 },
                 "ttl": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
                 },
                 "service": {
                   "type": "string"
@@ -10765,6 +10867,12 @@
         "required": [
           "job",
           "name"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab",
+            "name": "scan.binary"
+          }
         ]
       },
       "outputSchema": {
@@ -10830,6 +10938,11 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab"
+          }
         ]
       },
       "outputSchema": {
@@ -11054,6 +11167,11 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab"
+          }
         ]
       },
       "outputSchema": {

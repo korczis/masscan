@@ -16,7 +16,7 @@ after(async () => { await server.stop(); rmSync(dir, { recursive: true, force: t
 
 const program = (input, use = 'answer.probes') => `import type { paths } from '${join(root, 'docs/generated/api.d.ts')}';
 type Plan = paths['/api/v1/scans/plan']['post'];
-type Input = Plan['requestBody']['content']['application/json'];
+type Input = NonNullable<Plan['requestBody']>['content']['application/json'];
 type Answer = Plan['responses'][200]['content']['application/json'];
 export async function plan(url: string) {
   const input: Input = ${input};

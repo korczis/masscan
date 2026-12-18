@@ -11,6 +11,7 @@
 #          network   may transmit; the operator's --allow and budgets apply
 # mode:    sync | job (answers 202 with a job) | stream (server-sent events, then a summary)
 # accepts: scan (every input option) | convert (options marked convert) - merged into `input`
+# description: every input, every part of an answer and every definition has one; a test refuses a gap.
 # example: what each surface documents and the tests send. A job in it stands for one the test makes.
 # `ref: X` stands for the schema X under `definitions`.
 # The name on each surface follows from the id: `scan.run` is the tool `masscan_scan_run` and the
@@ -140,6 +141,7 @@ operations:
       properties:
         targets:
           type: array
+          description: In the order of the scan.
           items:
             ref: Target
         truncated:
@@ -225,6 +227,7 @@ operations:
           description: Input for any operation that accepts scan options.
         skipped:
           type: array
+          description: Lines that name nothing a caller may set.
           items:
             type: object
             additionalProperties: false
@@ -235,10 +238,13 @@ operations:
             properties:
               line:
                 type: integer
+                description: Line of the text, from 1.
               name:
                 type: string
+                description: The name on it.
               reason:
                 type: string
+                description: Why it was left out.
     example:
       text: "range = 10.0.0.0/30\nports = 80\nrate = 100\n"
   - id: results.convert
@@ -297,6 +303,7 @@ operations:
       properties:
         jobs:
           type: array
+          description: Newest first.
           items:
             ref: Job
         next:
@@ -363,6 +370,7 @@ operations:
       properties:
         records:
           type: array
+          description: In the order masscan wrote them.
           items:
             ref: Record
         total:
@@ -416,6 +424,7 @@ operations:
       properties:
         events:
           type: array
+          description: Oldest first.
           items:
             ref: Event
         cursor:
@@ -550,6 +559,7 @@ operations:
       properties:
         adapters:
           type: array
+          description: What libpcap offers.
           items:
             type: object
             additionalProperties: false
@@ -560,10 +570,13 @@ operations:
             properties:
               index:
                 type: integer
+                description: 'Its place in masscan''s list.'
               name:
                 type: string
+                description: What the option adapter takes.
               description:
                 type: string
+                description: What the system calls it.
     example: {}
   - id: system.adapter_check
     title: Check an adapter
@@ -596,10 +609,12 @@ operations:
       properties:
         version:
           type: string
+          description: Version of the driven masscan.
         details:
           type: object
           additionalProperties:
             type: string
+          description: What else masscan says of its build.
     example: {}
   - id: system.selftest
     title: Run the self-test
@@ -617,8 +632,10 @@ operations:
       properties:
         passed:
           type: boolean
+          description: Whether every self-test passed.
         text:
           type: string
+          description: What masscan printed.
     example: {}
   - id: system.benchmark
     title: Run the benchmark
@@ -674,8 +691,10 @@ operations:
       properties:
         parsed:
           type: boolean
+          description: Whether masscan could read the capture.
         text:
           type: string
+          description: What masscan made of it.
     example:
       data: 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
   - id: contract.options
@@ -710,10 +729,12 @@ operations:
       properties:
         options:
           type: array
+          description: Each with its type, its use and its reason.
           items:
             type: object
         total:
           type: integer
+          description: How many there are.
     example:
       name: rate
   - id: contract.operations
@@ -735,6 +756,7 @@ operations:
           description: SHA-256 of the contract files.
         operations:
           type: array
+          description: Each with its name on every surface and whether it works here.
           items:
             type: object
     example: {}
@@ -754,24 +776,29 @@ definitions:
     description: "Stop after this many seconds; never past the server's own limit."
   Text:
     type: object
+    description: What masscan printed.
     additionalProperties: false
     required:
       - text
     properties:
       text:
         type: string
+        description: The text as masscan wrote it.
   Ranges:
     type: object
+    description: Address ranges.
     additionalProperties: false
     required:
       - ranges
     properties:
       ranges:
         type: array
+        description: One range or block in each.
         items:
           type: string
   Target:
     type: object
+    description: One probe a scan would send.
     additionalProperties: false
     required:
       - ip
@@ -780,14 +807,18 @@ definitions:
     properties:
       ip:
         type: string
+        description: IPv4 or IPv6 address.
       port:
         type: integer
         minimum: 0
         maximum: 65535
+        description: Port, or the protocol number of an IP protocol scan.
       proto:
         type: string
+        description: tcp, udp, sctp, oproto, or another protocol masscan names.
   Plan:
     type: object
+    description: What a scan would do, and whether this server would run it.
     additionalProperties: false
     required:
       - ranges
@@ -809,6 +840,7 @@ definitions:
         description: What masscan will scan, after exclusions.
       ports:
         type: string
+        description: What masscan will probe on each address.
       addresses:
         type: string
         description: Number of addresses, as a decimal string.
@@ -817,11 +849,13 @@ definitions:
         description: Addresses times ports times tries, as a decimal string.
       rate:
         type: number
+        description: Probes a second.
       seconds:
         type: number
         description: Least time the probes take at this rate.
       transmits:
         type: boolean
+        description: Whether packets would leave this host.
       admitted:
         type: boolean
         description: Whether this server would run it.
@@ -838,6 +872,7 @@ definitions:
         description: "SHA-256 of the operator's policy it was judged by."
   Job:
     type: object
+    description: One scan this server keeps.
     additionalProperties: false
     required:
       - id
@@ -861,6 +896,7 @@ definitions:
         ref: JobId
       operation:
         type: string
+        description: The operation that made it.
       state:
         type: string
         enum:
@@ -870,6 +906,7 @@ definitions:
           - failed
           - cancelled
           - interrupted
+        description: Where it stands.
       partial:
         type: boolean
         description: Part of the plan was not carried out.
@@ -882,6 +919,7 @@ definitions:
         type:
           - string
           - 'null'
+        description: The note its caller gave it.
       caller:
         type: string
         description: Which surface asked.
@@ -892,18 +930,22 @@ definitions:
         type:
           - integer
           - 'null'
+        description: Unix milliseconds; null while it waits.
       finished:
         type:
           - integer
           - 'null'
+        description: Unix milliseconds; null until it ends.
       records:
         type: integer
+        description: How many records it has.
       progress:
         ref: Progress
       plan:
         ref: Plan
       artifacts:
         type: array
+        description: Names to ask jobs.artifact for.
         items:
           type: string
       events:
@@ -911,8 +953,10 @@ definitions:
         description: Sequence number of the last event.
       resumable:
         type: boolean
+        description: Whether scan.resume can continue it.
   Progress:
     type: object
+    description: How far a scan has come.
     additionalProperties: false
     required:
       - percent
@@ -924,19 +968,25 @@ definitions:
     properties:
       percent:
         type: number
+        description: Probes sent, in percent of all.
       sent:
         type: integer
+        description: Probes sent.
       total:
         type: integer
+        description: Probes to send.
       found:
         type: integer
+        description: Answers counted by masscan.
       pps:
         type: number
+        description: Probes a second now.
       phase:
         type: string
         description: waiting to start, running, or listening for late answers.
   Record:
     type: object
+    description: One answer of a scanned host.
     additionalProperties: false
     required:
       - ip
@@ -947,12 +997,15 @@ definitions:
     properties:
       ip:
         type: string
+        description: The host that answered.
       port:
         type: integer
         minimum: 0
         maximum: 65535
+        description: The port it answered from.
       proto:
         type: string
+        description: tcp, udp, sctp, icmp or arp.
       time:
         type: integer
         description: Unix seconds.
@@ -961,21 +1014,27 @@ definitions:
         enum:
           - status
           - banner
+        description: A port state or a banner.
       status:
         type: string
+        description: open or closed, or up for an ARP answer; only for a port state.
       reason:
         type: string
+        description: What the answer was, such as syn-ack; only for a port state.
       ttl:
         type: integer
         minimum: 0
         maximum: 255
+        description: Time to live of the answer; only for a port state.
       service:
         type: string
+        description: The protocol that the banner belongs to; only for a banner.
       banner:
         type: string
         description: Untrusted text sent by the scanned host.
   Event:
     type: object
+    description: One step of a job.
     additionalProperties: false
     required:
       - seq
@@ -985,6 +1044,7 @@ definitions:
     properties:
       seq:
         type: integer
+        description: Its number; a job counts from 1.
       time:
         type: integer
         description: Unix milliseconds.
@@ -996,10 +1056,13 @@ definitions:
           - record
           - log
           - missed
+        description: What happened; missed says that older events are gone.
       data:
         type: object
+        description: What the type calls for, such as a record or the progress.
   Finished:
     type: object
+    description: A scan that ended, with its records.
     additionalProperties: false
     required:
       - job
@@ -1008,6 +1071,7 @@ definitions:
     properties:
       job:
         ref: Job
+        description: The job as it ended.
       records:
         type: array
         items:
@@ -1015,8 +1079,10 @@ definitions:
         description: The first 10000.
       truncated:
         type: boolean
+        description: More records exist; read them with jobs.results.
   Artifact:
     type: object
+    description: A piece of a file that a scan wrote.
     additionalProperties: false
     required:
       - name
@@ -1027,15 +1093,19 @@ definitions:
     properties:
       name:
         type: string
+        description: The file.
       size:
         type: integer
+        description: Bytes in the whole file.
       encoding:
         type: string
         enum:
           - utf-8
           - base64
+        description: How content is written.
       content:
         type: string
+        description: The piece.
       next:
         type:
           - integer
@@ -1043,6 +1113,7 @@ definitions:
         description: Pass as `offset` for the next piece.
   Status:
     type: object
+    description: What this server is and allows.
     additionalProperties: false
     required:
       - name
@@ -1056,8 +1127,10 @@ definitions:
     properties:
       name:
         type: string
+        description: Always masscand.
       version:
         type: string
+        description: Version of the server.
       masscan:
         type:
           - string
@@ -1073,6 +1146,7 @@ definitions:
         description: What is missing for that.
       policy:
         type: object
+        description: What the operator allows.
         additionalProperties: false
         required:
           - allow
@@ -1087,40 +1161,51 @@ definitions:
         properties:
           allow:
             type: array
+            description: Ranges that may receive packets.
             items:
               type: string
           max-rate:
             type: number
+            description: Most packets a second, over all jobs.
           max-packets:
             type: integer
+            description: Most packets of one scan.
           max-duration:
             type: integer
+            description: Most seconds of one scan.
           max-jobs:
             type: integer
+            description: Most scans at the same time.
           max-output:
             type: integer
+            description: Most bytes of output of one scan.
           allow-scripts:
             type: boolean
+            description: Whether a caller may send a Lua script.
           token:
             type: boolean
             description: A bearer token is required.
           fingerprint:
             type: string
+            description: SHA-256 of this policy.
       jobs:
         type: object
         additionalProperties:
           type: integer
+        description: How many jobs are in each state.
       source:
         type: string
         description: Where the source of this server is (AGPL-3.0).
   Error:
     type: object
+    description: Why a request was refused or failed.
     additionalProperties: false
     required:
       - error
     properties:
       error:
         type: object
+        description: The refusal or the failure.
         additionalProperties: false
         required:
           - code
@@ -1139,12 +1224,15 @@ definitions:
               - prerequisite_missing
               - failed
               - internal
+            description: What kind it is, for a program.
           message:
             type: string
+            description: What happened, for a person.
           retry:
             type: boolean
             description: The same request may succeed later.
           details:
             type: array
+            description: Each part of it, such as each wrong field.
             items:
               type: string

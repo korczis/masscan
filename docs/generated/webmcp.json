@@ -1,5 +1,5 @@
 {
-  "fingerprint": "2303659afb25ee3bf67d935ddc1540c9a6b3411990af27a917b131af7cb40dee",
+  "fingerprint": "5de3407cd3b736a5ea646e9c709b190feba530baaa49c13853a06ec44a0d9ffc",
   "tools": [
     {
       "name": "masscan_scan_run",
@@ -73,10 +73,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -1254,7 +1261,9 @@
                   "type": "string"
                 },
                 "port": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
                 },
                 "proto": {
                   "type": "string"
@@ -1277,7 +1286,9 @@
                   "type": "string"
                 },
                 "ttl": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
                 },
                 "service": {
                   "type": "string"
@@ -1307,7 +1318,12 @@
         "id": "scan.run",
         "method": "POST",
         "path": "/api/v1/scans/run",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand scan run",
+        "graphql": {
+          "query": "mutation ScanRun($input: ScanRunInput) { scanRun(input: $input) { job { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } records { ip port proto time kind status reason ttl service banner } truncated } }",
+          "wrapped": true
+        }
       }
     },
     {
@@ -1387,10 +1403,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -2554,7 +2577,12 @@
         "id": "scan.start",
         "method": "POST",
         "path": "/api/v1/scans",
-        "mode": "job"
+        "mode": "job",
+        "cli": "masscand scan start",
+        "graphql": {
+          "query": "mutation ScanStart($input: ScanStartInput) { scanStart(input: $input) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } }",
+          "wrapped": true
+        }
       }
     },
     {
@@ -2629,10 +2657,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -3810,7 +3845,9 @@
                   "type": "string"
                 },
                 "port": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
                 },
                 "proto": {
                   "type": "string"
@@ -3833,7 +3870,9 @@
                   "type": "string"
                 },
                 "ttl": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
                 },
                 "service": {
                   "type": "string"
@@ -3863,7 +3902,12 @@
         "id": "scan.stream",
         "method": "POST",
         "path": "/api/v1/scans/stream",
-        "mode": "stream"
+        "mode": "stream",
+        "cli": "masscand scan stream",
+        "graphql": {
+          "query": "subscription ScanStream($input: ScanStreamInput) { scanStream(input: $input) { event { seq time type data } done { job { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } records { ip port proto time kind status reason ttl service banner } truncated } } }",
+          "wrapped": true
+        }
       }
     },
     {
@@ -3927,10 +3971,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -4966,7 +5017,12 @@
         "id": "scan.plan",
         "method": "POST",
         "path": "/api/v1/scans/plan",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand scan plan",
+        "graphql": {
+          "query": "query ScanPlan($input: ScanPlanInput) { scanPlan(input: $input) { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } }",
+          "wrapped": true
+        }
       }
     },
     {
@@ -4985,6 +5041,11 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab"
+          }
         ]
       },
       "outputSchema": {
@@ -5194,7 +5255,12 @@
         "id": "scan.resume",
         "method": "POST",
         "path": "/api/v1/jobs/{job}/resume",
-        "mode": "job"
+        "mode": "job",
+        "cli": "masscand scan resume",
+        "graphql": {
+          "query": "mutation ScanResume($job: String!) { scanResume(job: $job) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -5265,10 +5331,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -6247,7 +6320,9 @@
                   "type": "string"
                 },
                 "port": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
                 },
                 "proto": {
                   "type": "string"
@@ -6273,7 +6348,12 @@
         "id": "targets.list",
         "method": "POST",
         "path": "/api/v1/targets/list",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand targets list",
+        "graphql": {
+          "query": "query TargetsList($input: TargetsListInput) { targetsList(input: $input) { targets { ip port proto } truncated } }",
+          "wrapped": true
+        }
       }
     },
     {
@@ -6337,10 +6417,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -7322,7 +7409,12 @@
         "id": "targets.ranges",
         "method": "POST",
         "path": "/api/v1/targets/ranges",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand targets ranges",
+        "graphql": {
+          "query": "query TargetsRanges($input: TargetsRangesInput) { targetsRanges(input: $input) { ranges } }",
+          "wrapped": true
+        }
       }
     },
     {
@@ -7386,10 +7478,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -8373,7 +8472,12 @@
         "id": "targets.cidr",
         "method": "POST",
         "path": "/api/v1/targets/cidr",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand targets cidr",
+        "graphql": {
+          "query": "query TargetsCidr($input: TargetsCidrInput) { targetsCidr(input: $input) { ranges } }",
+          "wrapped": true
+        }
       }
     },
     {
@@ -8442,10 +8546,17 @@
             ]
           },
           "top-ports": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 65535,
-            "description": "The N most common ports.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
             "examples": [
               20
             ]
@@ -9425,7 +9536,12 @@
         "id": "config.echo",
         "method": "POST",
         "path": "/api/v1/config/echo",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand config echo",
+        "graphql": {
+          "query": "query ConfigEcho($input: ConfigEchoInput) { configEcho(input: $input) { text } }",
+          "wrapped": true
+        }
       }
     },
     {
@@ -9500,7 +9616,12 @@
         "id": "config.parse",
         "method": "POST",
         "path": "/api/v1/config/parse",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand config parse",
+        "graphql": {
+          "query": "query ConfigParse($text: String!) { configParse(text: $text) { options skipped { line name reason } } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -9753,7 +9874,12 @@
         "id": "results.convert",
         "method": "POST",
         "path": "/api/v1/results/convert",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand results convert",
+        "graphql": {
+          "query": "query ResultsConvert($input: ResultsConvertInput) { resultsConvert(input: $input) { name size encoding content next } }",
+          "wrapped": true
+        }
       }
     },
     {
@@ -10020,7 +10146,12 @@
         "id": "jobs.list",
         "method": "GET",
         "path": "/api/v1/jobs",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand jobs list",
+        "graphql": {
+          "query": "query JobsList($state: JobState, $limit: Int, $after: String) { jobsList(state: $state, limit: $limit, after: $after) { jobs { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } next } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -10039,6 +10170,11 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab"
+          }
         ]
       },
       "outputSchema": {
@@ -10248,7 +10384,12 @@
         "id": "jobs.get",
         "method": "GET",
         "path": "/api/v1/jobs/{job}",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand jobs get",
+        "graphql": {
+          "query": "query JobsGet($job: String!) { jobsGet(job: $job) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -10291,6 +10432,12 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab",
+            "limit": 100
+          }
         ]
       },
       "outputSchema": {
@@ -10319,7 +10466,9 @@
                   "type": "string"
                 },
                 "port": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
                 },
                 "proto": {
                   "type": "string"
@@ -10342,7 +10491,9 @@
                   "type": "string"
                 },
                 "ttl": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
                 },
                 "service": {
                   "type": "string"
@@ -10379,7 +10530,12 @@
         "id": "jobs.results",
         "method": "GET",
         "path": "/api/v1/jobs/{job}/results",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand jobs results",
+        "graphql": {
+          "query": "query JobsResults($job: String!, $offset: Long, $limit: Int, $port: Int, $ip: String) { jobsResults(job: $job, offset: $offset, limit: $limit, port: $port, ip: $ip) { records { ip port proto time kind status reason ttl service banner } total next } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -10418,6 +10574,13 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab",
+            "after": 0,
+            "wait-ms": 1000
+          }
         ]
       },
       "outputSchema": {
@@ -10491,7 +10654,12 @@
         "id": "jobs.events",
         "method": "GET",
         "path": "/api/v1/jobs/{job}/events",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand jobs events",
+        "graphql": {
+          "query": "query JobsEvents($job: String!, $after: Long, $limit: Int, $waitMs: Int) { jobsEvents(job: $job, after: $after, limit: $limit, waitMs: $waitMs) { events { seq time type data } cursor missed finished } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -10516,6 +10684,11 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab"
+          }
         ]
       },
       "outputSchema": {
@@ -10739,7 +10912,9 @@
                   "type": "string"
                 },
                 "port": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
                 },
                 "proto": {
                   "type": "string"
@@ -10762,7 +10937,9 @@
                   "type": "string"
                 },
                 "ttl": {
-                  "type": "integer"
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 255
                 },
                 "service": {
                   "type": "string"
@@ -10792,7 +10969,12 @@
         "id": "jobs.stream",
         "method": "GET",
         "path": "/api/v1/jobs/{job}/stream",
-        "mode": "stream"
+        "mode": "stream",
+        "cli": "masscand jobs stream",
+        "graphql": {
+          "query": "subscription JobsStream($job: String!, $after: Long) { jobsStream(job: $job, after: $after) { event { seq time type data } done { job { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } records { ip port proto time kind status reason ttl service banner } truncated } } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -10830,6 +11012,12 @@
         "required": [
           "job",
           "name"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab",
+            "name": "scan.binary"
+          }
         ]
       },
       "outputSchema": {
@@ -10880,7 +11068,12 @@
         "id": "jobs.artifact",
         "method": "GET",
         "path": "/api/v1/jobs/{job}/artifacts/{name}",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand jobs artifact",
+        "graphql": {
+          "query": "query JobsArtifact($job: String!, $name: String!, $offset: Long, $limit: Int) { jobsArtifact(job: $job, name: $name, offset: $offset, limit: $limit) { name size encoding content next } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -10899,6 +11092,11 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab"
+          }
         ]
       },
       "outputSchema": {
@@ -11108,7 +11306,12 @@
         "id": "jobs.cancel",
         "method": "POST",
         "path": "/api/v1/jobs/{job}/cancel",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand jobs cancel",
+        "graphql": {
+          "query": "mutation JobsCancel($job: String!) { jobsCancel(job: $job) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11127,6 +11330,11 @@
         },
         "required": [
           "job"
+        ],
+        "examples": [
+          {
+            "job": "20261218120000-0123456789ab"
+          }
         ]
       },
       "outputSchema": {
@@ -11155,7 +11363,12 @@
         "id": "jobs.delete",
         "method": "DELETE",
         "path": "/api/v1/jobs/{job}",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand jobs delete",
+        "graphql": {
+          "query": "mutation JobsDelete($job: String!) { jobsDelete(job: $job) { deleted } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11280,7 +11493,12 @@
         "id": "system.status",
         "method": "GET",
         "path": "/api/v1/system/status",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand system status",
+        "graphql": {
+          "query": "query SystemStatus { systemStatus { name version masscan ready missing policy { allow maxRate maxPackets maxDuration maxJobs maxOutput allowScripts token fingerprint } jobs source } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11339,7 +11557,12 @@
         "id": "system.adapters",
         "method": "GET",
         "path": "/api/v1/system/adapters",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand system adapters",
+        "graphql": {
+          "query": "query SystemAdapters { systemAdapters { adapters { index name description } } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11384,7 +11607,12 @@
         "id": "system.adapter_check",
         "method": "POST",
         "path": "/api/v1/system/adapter-check",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand system adapter-check",
+        "graphql": {
+          "query": "mutation SystemAdapterCheck($adapter: String) { systemAdapterCheck(adapter: $adapter) { text } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11430,7 +11658,12 @@
         "id": "system.version",
         "method": "GET",
         "path": "/api/v1/system/version",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand system version",
+        "graphql": {
+          "query": "query SystemVersion { systemVersion { version details } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11473,7 +11706,12 @@
         "id": "system.selftest",
         "method": "POST",
         "path": "/api/v1/system/selftest",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand system selftest",
+        "graphql": {
+          "query": "query SystemSelftest { systemSelftest { passed text } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11512,7 +11750,12 @@
         "id": "system.benchmark",
         "method": "POST",
         "path": "/api/v1/system/benchmark",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand system benchmark",
+        "graphql": {
+          "query": "query SystemBenchmark { systemBenchmark { text } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11564,7 +11807,12 @@
         "id": "system.help",
         "method": "GET",
         "path": "/api/v1/system/help",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand system help",
+        "graphql": {
+          "query": "query SystemHelp($topic: Topic) { systemHelp(topic: $topic) { text } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11619,7 +11867,12 @@
         "id": "system.capture_parse",
         "method": "POST",
         "path": "/api/v1/system/capture-parse",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand system capture-parse",
+        "graphql": {
+          "query": "query SystemCaptureParse($data: String!) { systemCaptureParse(data: $data) { parsed text } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11686,7 +11939,12 @@
         "id": "contract.options",
         "method": "GET",
         "path": "/api/v1/contract/options",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand contract options",
+        "graphql": {
+          "query": "query ContractOptions($use: Use, $name: String) { contractOptions(use: $use, name: $name) { options total } }",
+          "wrapped": false
+        }
       }
     },
     {
@@ -11733,7 +11991,12 @@
         "id": "contract.operations",
         "method": "GET",
         "path": "/api/v1/contract/operations",
-        "mode": "sync"
+        "mode": "sync",
+        "cli": "masscand contract operations",
+        "graphql": {
+          "query": "query ContractOperations { contractOperations { fingerprint operations } }",
+          "wrapped": false
+        }
       }
     }
   ]

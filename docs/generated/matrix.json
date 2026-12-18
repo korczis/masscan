@@ -1,866 +1,2136 @@
 {
-  "fingerprint": "2303659afb25ee3bf67d935ddc1540c9a6b3411990af27a917b131af7cb40dee",
-  "use": {
-    "input": 79,
-    "content": 7,
-    "inert": 7,
-    "managed": 12,
-    "refused": 19,
-    "artifact": 1,
-    "operation": 17
-  },
+  "fingerprint": "5de3407cd3b736a5ea646e9c709b190feba530baaa49c13853a06ec44a0d9ffc",
   "options": [
     {
       "name": "range",
+      "aliases": [
+        "ranges",
+        "ip",
+        "ipv4",
+        "dst-ip",
+        "dest-ip",
+        "destination-ip",
+        "target-ip"
+      ],
+      "short": [
+        "-iR"
+      ],
       "group": "targets",
       "use": "input",
-      "names": 9
+      "encode": "list",
+      "summary": "Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4096,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f:.,/\\[\\] -]+$",
+          "maxLength": 256
+        }
+      },
+      "example": [
+        "10.0.0.0/30"
+      ],
+      "convert": true
     },
     {
       "name": "ports",
+      "aliases": [
+        "port",
+        "dst-port",
+        "dest-port",
+        "destination-port",
+        "target-port"
+      ],
+      "short": [
+        "-p"
+      ],
       "group": "targets",
       "use": "input",
-      "names": 7
+      "encode": "value",
+      "summary": "Ports to scan; U: and S: prefixes select UDP and SCTP.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z:,-]+$",
+        "maxLength": 32768
+      },
+      "example": "80,443,U:53",
+      "convert": true
     },
     {
       "name": "tcp-ports",
+      "aliases": [
+        "tcp-port"
+      ],
       "group": "targets",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "TCP ports to scan.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9,-]+$",
+        "maxLength": 32768
+      },
+      "example": "22,80"
     },
     {
       "name": "udp-ports",
+      "aliases": [
+        "udp-port"
+      ],
       "group": "targets",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "UDP ports to scan.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9,-]+$",
+        "maxLength": 32768
+      },
+      "example": "53,161"
     },
     {
       "name": "oprotos",
+      "aliases": [
+        "oproto"
+      ],
       "group": "targets",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "Other IP protocol numbers to scan.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9,-]+$",
+        "maxLength": 1024
+      },
+      "example": "47"
     },
     {
       "name": "top-ports",
+      "aliases": [
+        "top-port"
+      ],
       "group": "targets",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "The N most common ports; true means 20.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "example": 20
     },
     {
       "name": "exclude",
+      "aliases": [
+        "exclude-range",
+        "exclude-ranges",
+        "exclude-ip",
+        "exclude-ipv4"
+      ],
       "group": "targets",
       "use": "input",
-      "names": 5
+      "encode": "list",
+      "summary": "Addresses never to scan, whatever the targets say.",
+      "schema": {
+        "type": "array",
+        "maxItems": 4096,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f:.,/\\[\\] -]+$",
+          "maxLength": 256
+        }
+      },
+      "example": [
+        "10.0.0.1"
+      ]
     },
     {
       "name": "exclude-ports",
+      "aliases": [
+        "exclude-port"
+      ],
       "group": "targets",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "Ports never to scan.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z:,-]+$",
+        "maxLength": 32768
+      },
+      "example": "25"
     },
     {
       "name": "includefile",
+      "short": [
+        "-iL"
+      ],
       "group": "targets",
       "use": "content",
-      "names": 2
+      "encode": "value",
+      "summary": "The content of a target file, one range per line.",
+      "schema": {
+        "type": "string",
+        "maxLength": 4194304
+      },
+      "example": "10.0.0.0/31\n"
     },
     {
       "name": "excludefile",
       "group": "targets",
       "use": "content",
-      "names": 1
+      "encode": "value",
+      "summary": "The content of an exclusion file, one range per line.",
+      "schema": {
+        "type": "string",
+        "maxLength": 4194304
+      },
+      "example": "10.0.0.1\n"
     },
     {
       "name": "scan-types",
+      "short": [
+        "-sS",
+        "-sU",
+        "-sZ",
+        "-sO",
+        "-sT",
+        "-sY"
+      ],
+      "pseudo": true,
       "group": "type",
       "use": "input",
-      "names": 7
+      "encode": "argv",
+      "argv": {
+        "tcp": "-sS",
+        "udp": "-sU",
+        "sctp": "-sZ",
+        "oproto": "-sO"
+      },
+      "summary": "What an unprefixed port means: tcp, udp, sctp or another IP protocol.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "tcp",
+            "udp",
+            "sctp",
+            "oproto"
+          ]
+        }
+      },
+      "example": [
+        "udp"
+      ]
     },
     {
       "name": "ping",
+      "aliases": [
+        "ping-sweep"
+      ],
       "group": "type",
       "use": "input",
-      "names": 2
+      "encode": "switch",
+      "summary": "Send ICMP echo requests too.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true
     },
     {
       "name": "arpscan",
+      "aliases": [
+        "arp"
+      ],
       "group": "type",
       "use": "input",
-      "names": 2
+      "encode": "switch",
+      "summary": "ARP-scan the local segment instead of scanning ports.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "vuln",
       "group": "type",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Run one built-in vulnerability check.",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "heartbleed",
+          "ticketbleed",
+          "poodle",
+          "sslv3",
+          "ntp-monlist"
+        ]
+      },
+      "example": "ntp-monlist"
     },
     {
       "name": "heartbleed",
       "group": "type",
       "use": "input",
-      "names": 1
+      "encode": "switch",
+      "summary": "Check TLS servers for Heartbleed.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "ticketbleed",
       "group": "type",
       "use": "input",
-      "names": 1
+      "encode": "switch",
+      "summary": "Check TLS servers for Ticketbleed.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "rate",
+      "aliases": [
+        "max-rate"
+      ],
       "group": "rate",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "Packets per second; the server's budget is the upper bound.",
+      "schema": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 100000000
+      },
+      "example": 100
     },
     {
       "name": "wait",
       "group": "rate",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Seconds to listen after the last packet; `forever` until the deadline.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          {
+            "type": "string",
+            "const": "forever"
+          }
+        ]
+      },
+      "example": 0
     },
     {
       "name": "retries",
+      "aliases": [
+        "retry",
+        "max-retries",
+        "max-retry"
+      ],
       "group": "rate",
       "use": "input",
-      "names": 4
+      "encode": "value",
+      "summary": "How often to repeat each probe.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 999
+      },
+      "example": 0
     },
     {
       "name": "seed",
       "group": "rate",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Seed of the scan order and the SYN cookies; `time` for the clock.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "string",
+            "const": "time"
+          }
+        ]
+      },
+      "example": 7
     },
     {
       "name": "shard",
+      "aliases": [
+        "shards"
+      ],
       "group": "rate",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "This scan's part of the whole, as 1/4.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,8}/[1-9][0-9]{0,8}$"
+      },
+      "example": "1/2"
     },
     {
       "name": "resume-index",
       "group": "rate",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Start at this position of the permuted order.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "example": 0
     },
     {
       "name": "resume-count",
       "group": "rate",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Stop after this many probes.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "example": 10
     },
     {
       "name": "infinite",
       "group": "rate",
       "use": "input",
-      "names": 1
+      "encode": "switch",
+      "summary": "Repeat the scan until the deadline or a cancel.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "blackrock-rounds",
       "group": "rate",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Rounds of the permutation that orders the scan.",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "example": 14
     },
     {
       "name": "randomize-hosts",
       "group": "rate",
       "use": "inert",
-      "names": 1
+      "reason": "The order is always randomised."
     },
     {
       "name": "offline",
+      "aliases": [
+        "notransmit",
+        "nosend",
+        "dry-run"
+      ],
       "group": "rate",
       "use": "input",
-      "names": 4
+      "encode": "switch",
+      "summary": "Do everything except transmit.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true
     },
     {
       "name": "output-format",
+      "short": [
+        "-oB",
+        "-oD",
+        "-oJ",
+        "-oX",
+        "-oG",
+        "-oL",
+        "-oU",
+        "-oH",
+        "-oR"
+      ],
       "group": "output",
       "use": "input",
-      "names": 10
+      "encode": "value",
+      "summary": "Result format. `ndjson` is streamed as records; any other is kept as an artifact.",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "ndjson",
+          "json",
+          "xml",
+          "binary",
+          "grepable",
+          "list",
+          "unicornscan",
+          "certs",
+          "hostonly",
+          "none"
+        ]
+      },
+      "example": "ndjson",
+      "convert": true
     },
     {
       "name": "output-show",
+      "aliases": [
+        "output-status",
+        "show"
+      ],
       "group": "output",
       "use": "input",
-      "names": 3
+      "encode": "csv",
+      "summary": "Port states to report.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "open",
+            "closed",
+            "host",
+            "all"
+          ]
+        }
+      },
+      "example": [
+        "open",
+        "closed"
+      ],
+      "convert": true
     },
     {
       "name": "output-noshow",
+      "aliases": [
+        "noshow"
+      ],
       "group": "output",
       "use": "input",
-      "names": 2
+      "encode": "csv",
+      "summary": "Port states to leave out.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "open",
+            "closed",
+            "host",
+            "all"
+          ]
+        }
+      },
+      "example": [
+        "closed"
+      ],
+      "convert": true
     },
     {
       "name": "output-show-open",
+      "aliases": [
+        "open",
+        "open-only"
+      ],
       "group": "output",
       "use": "input",
-      "names": 3
+      "encode": "switch",
+      "summary": "Report open ports only.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true,
+      "convert": true
     },
     {
       "name": "reason",
       "group": "output",
       "use": "input",
-      "names": 1
+      "encode": "switch",
+      "summary": "Keep the reason a port was judged open or closed.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true,
+      "convert": true
     },
     {
       "name": "stylesheet",
       "group": "output",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Stylesheet reference written into XML output.",
+      "schema": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 1024
+      },
+      "example": "https://example.org/style.xsl",
+      "convert": true
     },
     {
       "name": "no-stylesheet",
       "group": "output",
       "use": "input",
-      "names": 1
+      "encode": "switch",
+      "summary": "Write no stylesheet reference into XML output.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "convert": true
     },
     {
       "name": "webxml",
       "group": "output",
       "use": "input",
-      "names": 1
+      "encode": "switch",
+      "summary": "Refer to nmap's public stylesheet in XML output.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "convert": true
     },
     {
       "name": "rotate",
+      "aliases": [
+        "output-rotate",
+        "rotate-output",
+        "rotate-time"
+      ],
       "group": "output",
       "use": "input",
-      "names": 4
+      "encode": "value",
+      "summary": "Start a new result file at this interval; needs a file format.",
+      "schema": {
+        "type": "string",
+        "pattern": "^([0-9]{1,9}[A-Za-z]{0,8}|hourly|daily)$"
+      },
+      "example": "hourly"
     },
     {
       "name": "rotate-offset",
+      "aliases": [
+        "output-rotate-offset"
+      ],
       "group": "output",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "Offset of the rotation from the hour.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9]{1,9}[A-Za-z]{0,8}$"
+      },
+      "example": "5min"
     },
     {
       "name": "rotate-size",
+      "aliases": [
+        "output-rotate-filesize",
+        "rotate-filesize"
+      ],
       "group": "output",
       "use": "input",
-      "names": 3
+      "encode": "value",
+      "summary": "Start a new result file at this size.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9]{1,12}[kKmMgGtT]?$"
+      },
+      "example": "10m"
     },
     {
       "name": "redis",
       "group": "output",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9.]+(:[0-9]{1,5})?$",
+        "maxLength": 21
+      },
+      "example": "10.0.0.9:6379",
+      "effect": "network"
     },
     {
       "name": "redis-pwd",
       "group": "output",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Password of the Redis server; never stored in a record or a log.",
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "example": "example-only",
+      "secret": true
     },
     {
       "name": "output-filename",
+      "aliases": [
+        "output-file"
+      ],
       "group": "output",
       "use": "managed",
-      "names": 2
+      "reason": "The server owns every path; read the file with jobs.artifact."
     },
     {
       "name": "output-append",
+      "aliases": [
+        "append-output"
+      ],
       "group": "output",
       "use": "managed",
-      "names": 2
+      "reason": "Each job writes its own file; a resumed scan is a job of its own."
     },
     {
       "name": "output-flush",
       "group": "output",
       "use": "managed",
-      "names": 1
+      "reason": "Always on, so that results stream."
     },
     {
       "name": "rotate-dir",
+      "aliases": [
+        "output-rotate-dir",
+        "rotate-directory"
+      ],
       "group": "output",
       "use": "managed",
-      "names": 3
+      "reason": "Rotated files stay in the job's directory."
     },
     {
       "name": "ndjson-status",
+      "aliases": [
+        "status-ndjson"
+      ],
       "group": "output",
       "use": "managed",
-      "names": 2
+      "reason": "Always on: the progress events are read from it."
     },
     {
       "name": "status",
       "group": "output",
       "use": "managed",
-      "names": 1
+      "reason": "Always on: the progress events are read from it."
     },
     {
       "name": "nostatus",
       "group": "output",
       "use": "managed",
-      "names": 1
+      "reason": "Progress is read from the status lines; ignore the progress events instead."
     },
     {
       "name": "interactive",
       "group": "output",
       "use": "managed",
-      "names": 1
+      "reason": "It prints for a terminal; use jobs.stream."
     },
     {
       "name": "nointeractive",
       "group": "output",
       "use": "managed",
-      "names": 1
+      "reason": "Always the case."
     },
     {
       "name": "json-status",
+      "aliases": [
+        "status-json"
+      ],
       "group": "output",
       "use": "refused",
-      "names": 2
+      "reason": "masscan answers that the option was renamed to --ndjson-status."
     },
     {
       "name": "banners",
+      "aliases": [
+        "banner"
+      ],
       "group": "banner",
       "use": "input",
-      "names": 2
+      "encode": "switch",
+      "summary": "Complete the connection and read what the service says.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true,
+      "convert": true
     },
     {
       "name": "nobanners",
+      "aliases": [
+        "nobanner"
+      ],
       "group": "banner",
       "use": "input",
-      "names": 2
+      "encode": "switch",
+      "summary": "Do not grab banners.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "rawudp",
       "group": "banner",
       "use": "input",
-      "names": 1
+      "encode": "switch",
+      "summary": "Report unparsed UDP answers as banners.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "banner-types",
+      "aliases": [
+        "banner-type",
+        "banner-apps",
+        "banner-app"
+      ],
       "group": "banner",
       "use": "input",
-      "names": 4
+      "encode": "list",
+      "summary": "Only these banner protocols.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "ssh1",
+            "ssh2",
+            "ssh",
+            "http",
+            "ftp",
+            "dns-ver",
+            "snmp",
+            "nbtstat",
+            "ssl",
+            "smtp",
+            "smb",
+            "pop",
+            "imap",
+            "x509",
+            "zeroaccess",
+            "title",
+            "html",
+            "ntp",
+            "vuln",
+            "heartbleed",
+            "ticketbleed",
+            "vnc-old",
+            "safe",
+            "memcached",
+            "scripting",
+            "versioning",
+            "coap",
+            "telnet",
+            "rdp",
+            "minecraft",
+            "vnc",
+            "vnc-info",
+            "isakmp"
+          ]
+        }
+      },
+      "example": [
+        "http"
+      ],
+      "convert": true
     },
     {
       "name": "capture",
       "group": "banner",
       "use": "input",
-      "names": 1
+      "encode": "list",
+      "summary": "Banner parts to keep.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "cert",
+            "servername",
+            "html",
+            "heartbleed",
+            "ticketbleed"
+          ]
+        }
+      },
+      "example": [
+        "html"
+      ]
     },
     {
       "name": "nocapture",
+      "aliases": [
+        "no-capture"
+      ],
       "group": "banner",
       "use": "input",
-      "names": 2
+      "encode": "list",
+      "summary": "Banner parts to drop.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "cert",
+            "servername",
+            "html",
+            "heartbleed",
+            "ticketbleed"
+          ]
+        }
+      },
+      "example": [
+        "cert"
+      ]
     },
     {
       "name": "connection-timeout",
+      "aliases": [
+        "tcp-timeout"
+      ],
       "group": "banner",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "Seconds a banner connection may last.",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400
+      },
+      "example": 30
     },
     {
       "name": "hello",
       "group": "banner",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "What to say first on every port.",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "ssl",
+          "smbv1",
+          "http"
+        ]
+      },
+      "example": "http"
     },
     {
       "name": "hello-string",
       "group": "banner",
       "use": "input",
-      "names": 1
+      "encode": "indexed-port",
+      "summary": "Base64 of what to say first, per TCP port.",
+      "schema": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "port",
+            "data"
+          ],
+          "properties": {
+            "port": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "data": {
+              "type": "string",
+              "maxLength": 16384,
+              "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+            }
+          }
+        }
+      },
+      "example": [
+        {
+          "port": 80,
+          "data": "R0VUIC8gSFRUUC8xLjANCg0K"
+        }
+      ]
     },
     {
       "name": "hello-file",
+      "aliases": [
+        "hello-filename"
+      ],
       "group": "banner",
       "use": "content",
-      "names": 2
+      "encode": "indexed-port",
+      "summary": "Base64 content of a file to send first, per TCP port.",
+      "schema": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "port",
+            "data"
+          ],
+          "properties": {
+            "port": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "data": {
+              "type": "string",
+              "maxLength": 16384,
+              "contentEncoding": "base64"
+            }
+          }
+        }
+      },
+      "example": [
+        {
+          "port": 80,
+          "data": "R0VUIC8gSFRUUC8xLjANCg0K"
+        }
+      ],
+      "content": "base64"
     },
     {
       "name": "hello-timeout",
       "group": "banner",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Seconds to wait for the server to speak first.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3600
+      },
+      "example": 2
     },
     {
       "name": "http-method",
       "group": "http",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "HTTP method.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{1,32}$"
+      },
+      "example": "HEAD"
     },
     {
       "name": "http-url",
+      "aliases": [
+        "http-uri"
+      ],
       "group": "http",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "HTTP request target.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]+$",
+        "maxLength": 8192
+      },
+      "example": "/status"
     },
     {
       "name": "http-version",
       "group": "http",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "HTTP version text.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]{1,32}$"
+      },
+      "example": "HTTP/1.1"
     },
     {
       "name": "http-host",
       "group": "http",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "HTTP Host header.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]{1,255}$"
+      },
+      "example": "example.org"
     },
     {
       "name": "http-user-agent",
+      "aliases": [
+        "http-useragent"
+      ],
       "group": "http",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "HTTP User-Agent header.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]([ -~]{0,510}[!-~])?$"
+      },
+      "example": "masscan-example"
     },
     {
       "name": "http-header",
+      "aliases": [
+        "http-field"
+      ],
       "group": "http",
       "use": "input",
-      "names": 2
+      "encode": "list",
+      "summary": "Further HTTP headers, each `Name:value`.",
+      "schema": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "string",
+          "pattern": "^[!-9;-~]+:[ -~]*[!-~]$",
+          "maxLength": 8192
+        }
+      },
+      "example": [
+        "Accept:text/html"
+      ]
     },
     {
       "name": "http-cookie",
       "group": "http",
       "use": "input",
-      "names": 1
+      "encode": "list",
+      "summary": "HTTP cookies.",
+      "schema": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "string",
+          "pattern": "^[!-~]([ -~]*[!-~])?$",
+          "maxLength": 8192
+        }
+      },
+      "example": [
+        "a=b"
+      ]
     },
     {
       "name": "http-payload",
       "group": "http",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "HTTP request body.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]([ -~]*[!-~])?$",
+        "maxLength": 16384
+      },
+      "example": "q=1"
     },
     {
       "name": "ttl",
       "group": "packet",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "IP time to live.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      },
+      "example": 64
     },
     {
       "name": "badsum",
       "group": "packet",
       "use": "input",
-      "names": 1
+      "encode": "switch",
+      "summary": "Send wrong checksums.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "data-length",
       "group": "packet",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "Random bytes appended to each packet.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1459
+      },
+      "example": 8
     },
     {
       "name": "min-packet",
+      "aliases": [
+        "min-pkt"
+      ],
       "group": "packet",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "Smallest frame to send.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1514
+      },
+      "example": 60
     },
     {
       "name": "tcp-mss",
+      "aliases": [
+        "tcpmss"
+      ],
       "group": "packet",
       "use": "input",
-      "names": 2
+      "encode": "value",
+      "summary": "TCP MSS option: a value, or true/false to add or remove it.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "example": 1460
     },
     {
       "name": "tcp-wscale",
       "group": "packet",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "TCP window scale option: a value, or true/false.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "example": 3
     },
     {
       "name": "tcp-tsecho",
       "group": "packet",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "TCP timestamp option: a value, or true/false.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "example": true
     },
     {
       "name": "tcp-sackok",
       "group": "packet",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "TCP SACK-permitted option.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true
     },
     {
       "name": "noreset",
       "group": "packet",
       "use": "input",
-      "names": 1
+      "encode": "switch",
+      "summary": "Do not reset connections after a SYN-ACK.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "bpf",
       "group": "packet",
       "use": "input",
-      "names": 1
+      "encode": "value",
+      "summary": "BPF filter for PF_RING.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]([ -~]*[!-~])?$",
+        "maxLength": 4096
+      },
+      "example": "tcp"
     },
     {
       "name": "adapter",
+      "aliases": [
+        "if",
+        "interface"
+      ],
+      "short": [
+        "-e",
+        "-i"
+      ],
       "group": "adapter",
       "use": "input",
-      "names": 5
+      "encode": "indexed",
+      "summary": "Network interfaces to send from.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._@-]{0,62}$"
+        }
+      },
+      "example": [
+        "eth0"
+      ]
     },
     {
       "name": "adapter-ip",
+      "aliases": [
+        "source-ip",
+        "source-address",
+        "spoof-ip",
+        "spoof-address",
+        "src-ip"
+      ],
+      "short": [
+        "-S"
+      ],
       "group": "adapter",
       "use": "input",
-      "names": 7
+      "encode": "indexed",
+      "summary": "Source addresses, one entry per adapter.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f:./\\[\\]-]+$",
+          "maxLength": 128
+        }
+      },
+      "example": [
+        "10.0.0.9"
+      ]
     },
     {
       "name": "adapter-port",
+      "aliases": [
+        "source-port",
+        "src-port",
+        "sourceport"
+      ],
+      "short": [
+        "-g"
+      ],
       "group": "adapter",
       "use": "input",
-      "names": 5
+      "encode": "indexed",
+      "summary": "Source port or a power-of-two range, one entry per adapter.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9]{1,5}(-[0-9]{1,5})?$"
+        }
+      },
+      "example": [
+        "40000"
+      ]
     },
     {
       "name": "adapter-mac",
+      "aliases": [
+        "spoof-mac",
+        "source-mac",
+        "src-mac"
+      ],
       "group": "adapter",
       "use": "input",
-      "names": 4
+      "encode": "indexed",
+      "summary": "Source MAC addresses, one entry per adapter.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+        }
+      },
+      "example": [
+        "00-11-22-33-44-55"
+      ]
     },
     {
       "name": "vlan",
+      "aliases": [
+        "adapter-vlan"
+      ],
       "group": "adapter",
       "use": "input",
-      "names": 2
+      "encode": "indexed",
+      "summary": "VLAN tags, one entry per adapter.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4095
+        }
+      },
+      "example": [
+        10
+      ]
     },
     {
       "name": "router-mac",
+      "aliases": [
+        "router",
+        "dest-mac",
+        "destination-mac",
+        "dst-mac",
+        "target-mac"
+      ],
       "group": "adapter",
       "use": "input",
-      "names": 6
+      "encode": "indexed",
+      "summary": "Gateway MAC addresses, one entry per adapter.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+        }
+      },
+      "example": [
+        "66-55-44-33-22-11"
+      ]
     },
     {
       "name": "router-mac-ipv4",
+      "aliases": [
+        "router-ipv4"
+      ],
       "group": "adapter",
       "use": "input",
-      "names": 2
+      "encode": "indexed",
+      "summary": "Gateway MAC addresses for IPv4.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+        }
+      },
+      "example": [
+        "66-55-44-33-22-11"
+      ]
     },
     {
       "name": "router-mac-ipv6",
+      "aliases": [
+        "router-ipv6"
+      ],
       "group": "adapter",
       "use": "input",
-      "names": 2
+      "encode": "indexed",
+      "summary": "Gateway MAC addresses for IPv6.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+        }
+      },
+      "example": [
+        "66-55-44-33-22-11"
+      ]
     },
     {
       "name": "router-ip",
       "group": "adapter",
       "use": "input",
-      "names": 1
+      "encode": "indexed",
+      "summary": "Gateway IPv4 addresses whose MAC is resolved by ARP.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9.]{7,15}$"
+        }
+      },
+      "example": [
+        "10.0.0.1"
+      ]
     },
     {
       "name": "pfring",
       "group": "adapter",
       "use": "input",
-      "names": 1
+      "encode": "switch",
+      "summary": "Use the PF_RING driver.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "sendq",
+      "aliases": [
+        "sendqueue"
+      ],
       "group": "adapter",
       "use": "input",
-      "names": 2
+      "encode": "switch",
+      "summary": "Use the Windows send queue.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "nmap-payloads",
+      "aliases": [
+        "nmap-payload"
+      ],
       "group": "payload",
       "use": "content",
-      "names": 2
+      "encode": "value",
+      "summary": "The content of an nmap-payloads file.",
+      "schema": {
+        "type": "string",
+        "maxLength": 4194304
+      },
+      "example": "udp 9999 \"x\"\n"
     },
     {
       "name": "nmap-service-probes",
+      "aliases": [
+        "nmap-service-probe"
+      ],
       "group": "payload",
       "use": "content",
-      "names": 2
+      "encode": "value",
+      "summary": "The content of an nmap-service-probes file.",
+      "schema": {
+        "type": "string",
+        "maxLength": 8388608
+      },
+      "example": "Probe TCP NULL q||\n"
     },
     {
       "name": "pcap-payloads",
+      "aliases": [
+        "pcap-payload"
+      ],
       "group": "payload",
       "use": "content",
-      "names": 2
+      "encode": "value",
+      "summary": "Base64 of a capture whose UDP payloads are used.",
+      "schema": {
+        "type": "string",
+        "contentEncoding": "base64",
+        "maxLength": 8388608
+      },
+      "example": "1MOyoQIABAAAAAAAAAAAAP//AAABAAAA",
+      "content": "base64"
     },
     {
       "name": "pcap-filename",
+      "aliases": [
+        "pcap"
+      ],
       "group": "payload",
       "use": "artifact",
-      "names": 2
+      "encode": "value",
+      "summary": "Keep the received packets as the artifact capture.pcap.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "file": "capture.pcap"
     },
     {
       "name": "script",
       "group": "payload",
       "use": "content",
-      "names": 1
+      "encode": "value",
+      "summary": "The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.",
+      "schema": {
+        "type": "string",
+        "maxLength": 1048576
+      },
+      "example": "-- nothing",
+      "requires": "allow-scripts"
     },
     {
       "name": "verbosity",
+      "short": [
+        "-v",
+        "-d"
+      ],
+      "pseudo": true,
       "group": "run",
       "use": "input",
-      "names": 3
+      "encode": "argv",
+      "argv": {
+        "flag": "-v"
+      },
+      "summary": "Log level; the lines arrive as log events.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5
+      },
+      "example": 1
     },
     {
       "name": "packet-trace",
+      "aliases": [
+        "trace-packet"
+      ],
       "group": "run",
       "use": "input",
-      "names": 2
+      "encode": "switch",
+      "summary": "Log every packet.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "debug-tcp",
+      "aliases": [
+        "tcp-debug"
+      ],
       "group": "run",
       "use": "input",
-      "names": 2
+      "encode": "switch",
+      "summary": "Log the user-mode TCP stack.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false
     },
     {
       "name": "conf",
+      "aliases": [
+        "config"
+      ],
+      "short": [
+        "-c"
+      ],
       "group": "run",
       "use": "operation",
-      "names": 3
+      "operation": "config.parse"
     },
     {
       "name": "resume",
       "group": "run",
       "use": "operation",
-      "names": 1
+      "operation": "scan.resume"
     },
     {
       "name": "readscan",
       "group": "run",
       "use": "operation",
-      "names": 1
+      "operation": "results.convert"
     },
     {
       "name": "readrange",
+      "aliases": [
+        "readranges"
+      ],
       "group": "run",
       "use": "operation",
-      "names": 2
+      "operation": "targets.ranges"
     },
     {
       "name": "list-scan",
+      "short": [
+        "-sL"
+      ],
+      "pseudo": true,
       "group": "run",
       "use": "operation",
-      "names": 2
+      "operation": "targets.list"
     },
     {
       "name": "echo",
       "group": "run",
       "use": "operation",
-      "names": 1
+      "operation": "config.echo"
     },
     {
       "name": "echo-all",
       "group": "run",
       "use": "operation",
-      "names": 1
+      "operation": "config.echo"
     },
     {
       "name": "echo-cidr",
       "group": "run",
       "use": "operation",
-      "names": 1
+      "operation": "targets.cidr"
     },
     {
       "name": "iflist",
+      "short": [
+        "-W"
+      ],
       "group": "run",
       "use": "operation",
-      "names": 2
+      "operation": "system.adapters"
     },
     {
       "name": "debug",
       "group": "run",
       "use": "operation",
-      "names": 1
+      "operation": "system.adapter_check"
     },
     {
       "name": "selftest",
+      "aliases": [
+        "self-test",
+        "regress"
+      ],
       "group": "run",
       "use": "operation",
-      "names": 3
+      "operation": "system.selftest"
     },
     {
       "name": "benchmark",
       "group": "run",
       "use": "operation",
-      "names": 1
+      "operation": "system.benchmark"
     },
     {
       "name": "banner1",
       "group": "run",
       "use": "operation",
-      "names": 1
+      "operation": "system.capture_parse"
     },
     {
       "name": "version",
+      "short": [
+        "-V"
+      ],
       "group": "run",
       "use": "operation",
-      "names": 2
+      "operation": "system.version"
     },
     {
       "name": "help",
+      "short": [
+        "-h",
+        "-?"
+      ],
       "group": "run",
       "use": "operation",
-      "names": 3
+      "operation": "system.help"
     },
     {
       "name": "nmap",
       "group": "run",
       "use": "operation",
-      "names": 1
+      "operation": "system.help"
     },
     {
       "name": "datadir",
       "group": "run",
       "use": "inert",
-      "names": 1
+      "reason": "Stored and never read."
     },
     {
       "name": "backtrace",
+      "aliases": [
+        "nobacktrace"
+      ],
       "group": "run",
       "use": "inert",
-      "names": 2
+      "reason": "Only the crash handler looks at it."
     },
     {
       "name": "test",
+      "aliases": [
+        "notest"
+      ],
       "group": "run",
       "use": "operation",
-      "names": 2
+      "operation": "targets.list"
     },
     {
       "name": "send-eth",
       "group": "nmap",
       "use": "inert",
-      "names": 1
+      "reason": "Always the case."
     },
     {
       "name": "release-memory",
       "group": "nmap",
       "use": "inert",
-      "names": 1
+      "reason": "Always the case."
     },
     {
       "name": "min-rate",
       "group": "nmap",
       "use": "inert",
-      "names": 1
+      "reason": "masscan goes as fast as the rate allows."
     },
     {
       "name": "nmap-defaults",
+      "short": [
+        "-Pn",
+        "-n",
+        "-6"
+      ],
+      "pseudo": true,
       "group": "nmap",
       "use": "inert",
-      "names": 4
+      "reason": "Already how masscan works."
     },
     {
       "name": "send-ip",
       "group": "nmap",
       "use": "refused",
-      "names": 1
+      "reason": "masscan only sends raw Ethernet frames."
     },
     {
       "name": "dns-servers",
       "group": "nmap",
       "use": "refused",
-      "names": 1
+      "reason": "masscan does no DNS."
     },
     {
       "name": "system-dns",
       "group": "nmap",
       "use": "refused",
-      "names": 1
+      "reason": "masscan does no DNS."
     },
     {
       "name": "host-timeout",
       "group": "nmap",
       "use": "refused",
-      "names": 1
+      "reason": "masscan is asynchronous and keeps no host timeouts."
     },
     {
       "name": "ip-options",
       "group": "nmap",
       "use": "refused",
-      "names": 1
+      "reason": "Not implemented by masscan."
     },
     {
       "name": "log-errors",
       "group": "nmap",
       "use": "refused",
-      "names": 1
+      "reason": "Not implemented by masscan."
     },
     {
       "name": "min-hostgroup",
+      "aliases": [
+        "max-hostgroup"
+      ],
       "group": "nmap",
       "use": "refused",
-      "names": 2
+      "reason": "masscan randomises all groups."
     },
     {
       "name": "min-parallelism",
+      "aliases": [
+        "max-parallelism"
+      ],
       "group": "nmap",
       "use": "refused",
-      "names": 2
+      "reason": "masscan has no parallelism setting; use rate."
     },
     {
       "name": "min-rtt-timeout",
+      "aliases": [
+        "max-rtt-timeout",
+        "initial-rtt-timeout"
+      ],
       "group": "nmap",
       "use": "refused",
-      "names": 3
+      "reason": "masscan tracks no round-trip times."
     },
     {
       "name": "scan-delay",
+      "aliases": [
+        "max-scan-delay"
+      ],
       "group": "nmap",
       "use": "refused",
-      "names": 2
+      "reason": "masscan times by rate."
     },
     {
       "name": "mtu",
       "group": "nmap",
       "use": "refused",
-      "names": 1
+      "reason": "Fragmentation is not implemented."
     },
     {
       "name": "osscan-limit",
+      "aliases": [
+        "osscan-guess"
+      ],
       "group": "nmap",
       "use": "refused",
-      "names": 2
+      "reason": "masscan detects no operating systems."
     },
     {
       "name": "privileged",
+      "aliases": [
+        "unprivileged"
+      ],
       "group": "nmap",
       "use": "refused",
-      "names": 2
+      "reason": "Not implemented by masscan."
     },
     {
       "name": "port-ratio",
       "group": "nmap",
       "use": "refused",
-      "names": 1
+      "reason": "Not implemented by masscan."
     },
     {
       "name": "scanflags",
       "group": "nmap",
       "use": "refused",
-      "names": 1
+      "reason": "TCP flags cannot be chosen."
     },
     {
       "name": "traceroute",
       "group": "nmap",
       "use": "refused",
-      "names": 1
+      "reason": "Not implemented by masscan."
     },
     {
       "name": "version-intensity",
+      "aliases": [
+        "version-light",
+        "version-all",
+        "version-trace"
+      ],
       "group": "nmap",
       "use": "refused",
-      "names": 4
+      "reason": "Not implemented by masscan."
     },
     {
       "name": "nmap-refused",
+      "short": [
+        "-A",
+        "-b",
+        "-f",
+        "-F",
+        "-O",
+        "-r",
+        "-R",
+        "-T",
+        "-oA",
+        "-oN",
+        "-oS",
+        "-sA",
+        "-sC",
+        "-sF",
+        "-sI",
+        "-sM",
+        "-sn",
+        "-sN",
+        "-sV",
+        "-sW",
+        "-sX"
+      ],
+      "pseudo": true,
       "group": "nmap",
       "use": "refused",
-      "names": 22
+      "reason": "nmap switches masscan refuses."
     },
     {
       "name": "serve",
       "group": "surfaces",
       "use": "managed",
-      "names": 1
+      "reason": "Starts this server; it is the first argument of masscan and takes the operator's switches."
     },
     {
       "name": "mcp",
       "group": "surfaces",
       "use": "managed",
-      "names": 1
+      "reason": "Starts this server on standard input and output, as the first argument of masscan."
     },
     {
       "name": "call",
       "group": "surfaces",
       "use": "managed",
-      "names": 1
+      "reason": "Carries out one operation from the command line, as the first argument of masscan."
+    }
+  ],
+  "switches": [
+    {
+      "name": "listen",
+      "value": "ADDRESS",
+      "default": "127.0.0.1:8765",
+      "repeat": false,
+      "summary": "Address to serve on. Anything but loopback needs --token-file."
+    },
+    {
+      "name": "allow",
+      "value": "RANGE",
+      "default": null,
+      "repeat": true,
+      "summary": "Addresses a scan may transmit to, CIDR or first-last. Without it only offline work runs."
+    },
+    {
+      "name": "max-rate",
+      "value": "PPS",
+      "default": "1000",
+      "repeat": false,
+      "summary": "Packets per second over all running jobs together."
+    },
+    {
+      "name": "max-packets",
+      "value": "N",
+      "default": "10000000",
+      "repeat": false,
+      "summary": "Most probes one scan may plan."
+    },
+    {
+      "name": "max-duration",
+      "value": "SECONDS",
+      "default": "3600",
+      "repeat": false,
+      "summary": "Deadline of every job; the rest of the scan is cut and marked interrupted."
+    },
+    {
+      "name": "max-jobs",
+      "value": "N",
+      "default": "2",
+      "repeat": false,
+      "summary": "Jobs running at once; the others wait in the queue."
+    },
+    {
+      "name": "max-output",
+      "value": "BYTES",
+      "default": "268435456",
+      "repeat": false,
+      "summary": "Most bytes one job may write."
+    },
+    {
+      "name": "keep-jobs",
+      "value": "N",
+      "default": "200",
+      "repeat": false,
+      "summary": "Finished jobs kept; the oldest are removed."
+    },
+    {
+      "name": "allow-scripts",
+      "value": null,
+      "default": null,
+      "repeat": false,
+      "summary": "Accept Lua scripts. They run as the server's user."
+    },
+    {
+      "name": "token-file",
+      "value": "PATH",
+      "default": null,
+      "repeat": false,
+      "summary": "File with the bearer token every request must carry."
+    },
+    {
+      "name": "public-host",
+      "value": "NAME",
+      "default": null,
+      "repeat": true,
+      "summary": "Further Host names to answer to, behind a proxy."
+    },
+    {
+      "name": "state-dir",
+      "value": "PATH",
+      "default": null,
+      "repeat": false,
+      "summary": "Where jobs are kept. Default: $XDG_STATE_HOME/masscand, or ~/.local/state/masscand."
+    },
+    {
+      "name": "masscan",
+      "value": "PATH",
+      "default": null,
+      "repeat": false,
+      "summary": "The masscan executable. Default: beside masscand, then PATH."
     }
   ],
   "operations": [
@@ -873,6 +2143,7 @@
       "http": "POST /api/v1/scans/run",
       "mcp": "masscan_scan_run",
       "webmcp": "masscan_scan_run",
+      "graphql": "mutation scanRun",
       "cli": "masscand scan run",
       "resource": null,
       "options": 87
@@ -886,6 +2157,7 @@
       "http": "POST /api/v1/scans",
       "mcp": "masscan_scan_start",
       "webmcp": "masscan_scan_start",
+      "graphql": "mutation scanStart",
       "cli": "masscand scan start",
       "resource": null,
       "options": 87
@@ -899,6 +2171,7 @@
       "http": "POST /api/v1/scans/stream",
       "mcp": "masscan_scan_stream",
       "webmcp": "masscan_scan_stream",
+      "graphql": "subscription scanStream",
       "cli": "masscand scan stream",
       "resource": null,
       "options": 87
@@ -912,6 +2185,7 @@
       "http": "POST /api/v1/scans/plan",
       "mcp": "masscan_scan_plan",
       "webmcp": "masscan_scan_plan",
+      "graphql": "query scanPlan",
       "cli": "masscand scan plan",
       "resource": null,
       "options": 87
@@ -925,6 +2199,7 @@
       "http": "POST /api/v1/jobs/{job}/resume",
       "mcp": "masscan_scan_resume",
       "webmcp": "masscan_scan_resume",
+      "graphql": "mutation scanResume",
       "cli": "masscand scan resume",
       "resource": null,
       "options": 0
@@ -938,6 +2213,7 @@
       "http": "POST /api/v1/targets/list",
       "mcp": "masscan_targets_list",
       "webmcp": "masscan_targets_list",
+      "graphql": "query targetsList",
       "cli": "masscand targets list",
       "resource": null,
       "options": 87
@@ -951,6 +2227,7 @@
       "http": "POST /api/v1/targets/ranges",
       "mcp": "masscan_targets_ranges",
       "webmcp": "masscan_targets_ranges",
+      "graphql": "query targetsRanges",
       "cli": "masscand targets ranges",
       "resource": null,
       "options": 87
@@ -964,6 +2241,7 @@
       "http": "POST /api/v1/targets/cidr",
       "mcp": "masscan_targets_cidr",
       "webmcp": "masscan_targets_cidr",
+      "graphql": "query targetsCidr",
       "cli": "masscand targets cidr",
       "resource": null,
       "options": 87
@@ -977,6 +2255,7 @@
       "http": "POST /api/v1/config/echo",
       "mcp": "masscan_config_echo",
       "webmcp": "masscan_config_echo",
+      "graphql": "query configEcho",
       "cli": "masscand config echo",
       "resource": null,
       "options": 87
@@ -990,6 +2269,7 @@
       "http": "POST /api/v1/config/parse",
       "mcp": "masscan_config_parse",
       "webmcp": "masscan_config_parse",
+      "graphql": "query configParse",
       "cli": "masscand config parse",
       "resource": null,
       "options": 0
@@ -1003,6 +2283,7 @@
       "http": "POST /api/v1/results/convert",
       "mcp": "masscan_results_convert",
       "webmcp": "masscan_results_convert",
+      "graphql": "query resultsConvert",
       "cli": "masscand results convert",
       "resource": null,
       "options": 12
@@ -1016,6 +2297,7 @@
       "http": "GET /api/v1/jobs",
       "mcp": "masscan_jobs_list",
       "webmcp": "masscan_jobs_list",
+      "graphql": "query jobsList",
       "cli": "masscand jobs list",
       "resource": "masscan://jobs/list",
       "options": 0
@@ -1029,6 +2311,7 @@
       "http": "GET /api/v1/jobs/{job}",
       "mcp": "masscan_jobs_get",
       "webmcp": "masscan_jobs_get",
+      "graphql": "query jobsGet",
       "cli": "masscand jobs get",
       "resource": null,
       "options": 0
@@ -1042,6 +2325,7 @@
       "http": "GET /api/v1/jobs/{job}/results",
       "mcp": "masscan_jobs_results",
       "webmcp": "masscan_jobs_results",
+      "graphql": "query jobsResults",
       "cli": "masscand jobs results",
       "resource": null,
       "options": 0
@@ -1055,6 +2339,7 @@
       "http": "GET /api/v1/jobs/{job}/events",
       "mcp": "masscan_jobs_events",
       "webmcp": "masscan_jobs_events",
+      "graphql": "query jobsEvents",
       "cli": "masscand jobs events",
       "resource": null,
       "options": 0
@@ -1068,6 +2353,7 @@
       "http": "GET /api/v1/jobs/{job}/stream",
       "mcp": "masscan_jobs_stream",
       "webmcp": "masscan_jobs_stream",
+      "graphql": "subscription jobsStream",
       "cli": "masscand jobs stream",
       "resource": null,
       "options": 0
@@ -1081,6 +2367,7 @@
       "http": "GET /api/v1/jobs/{job}/artifacts/{name}",
       "mcp": "masscan_jobs_artifact",
       "webmcp": "masscan_jobs_artifact",
+      "graphql": "query jobsArtifact",
       "cli": "masscand jobs artifact",
       "resource": null,
       "options": 0
@@ -1094,6 +2381,7 @@
       "http": "POST /api/v1/jobs/{job}/cancel",
       "mcp": "masscan_jobs_cancel",
       "webmcp": "masscan_jobs_cancel",
+      "graphql": "mutation jobsCancel",
       "cli": "masscand jobs cancel",
       "resource": null,
       "options": 0
@@ -1107,6 +2395,7 @@
       "http": "DELETE /api/v1/jobs/{job}",
       "mcp": "masscan_jobs_delete",
       "webmcp": "masscan_jobs_delete",
+      "graphql": "mutation jobsDelete",
       "cli": "masscand jobs delete",
       "resource": null,
       "options": 0
@@ -1120,6 +2409,7 @@
       "http": "GET /api/v1/system/status",
       "mcp": "masscan_system_status",
       "webmcp": "masscan_system_status",
+      "graphql": "query systemStatus",
       "cli": "masscand system status",
       "resource": "masscan://system/status",
       "options": 0
@@ -1133,6 +2423,7 @@
       "http": "GET /api/v1/system/adapters",
       "mcp": "masscan_system_adapters",
       "webmcp": "masscan_system_adapters",
+      "graphql": "query systemAdapters",
       "cli": "masscand system adapters",
       "resource": null,
       "options": 0
@@ -1146,6 +2437,7 @@
       "http": "POST /api/v1/system/adapter-check",
       "mcp": "masscan_system_adapter_check",
       "webmcp": "masscan_system_adapter_check",
+      "graphql": "mutation systemAdapterCheck",
       "cli": "masscand system adapter-check",
       "resource": null,
       "options": 0
@@ -1159,6 +2451,7 @@
       "http": "GET /api/v1/system/version",
       "mcp": "masscan_system_version",
       "webmcp": "masscan_system_version",
+      "graphql": "query systemVersion",
       "cli": "masscand system version",
       "resource": null,
       "options": 0
@@ -1172,6 +2465,7 @@
       "http": "POST /api/v1/system/selftest",
       "mcp": "masscan_system_selftest",
       "webmcp": "masscan_system_selftest",
+      "graphql": "query systemSelftest",
       "cli": "masscand system selftest",
       "resource": null,
       "options": 0
@@ -1185,6 +2479,7 @@
       "http": "POST /api/v1/system/benchmark",
       "mcp": "masscan_system_benchmark",
       "webmcp": "masscan_system_benchmark",
+      "graphql": "query systemBenchmark",
       "cli": "masscand system benchmark",
       "resource": null,
       "options": 0
@@ -1198,6 +2493,7 @@
       "http": "GET /api/v1/system/help",
       "mcp": "masscan_system_help",
       "webmcp": "masscan_system_help",
+      "graphql": "query systemHelp",
       "cli": "masscand system help",
       "resource": null,
       "options": 0
@@ -1211,6 +2507,7 @@
       "http": "POST /api/v1/system/capture-parse",
       "mcp": "masscan_system_capture_parse",
       "webmcp": "masscan_system_capture_parse",
+      "graphql": "query systemCaptureParse",
       "cli": "masscand system capture-parse",
       "resource": null,
       "options": 0
@@ -1224,6 +2521,7 @@
       "http": "GET /api/v1/contract/options",
       "mcp": "masscan_contract_options",
       "webmcp": "masscan_contract_options",
+      "graphql": "query contractOptions",
       "cli": "masscand contract options",
       "resource": "masscan://contract/options",
       "options": 0
@@ -1237,6 +2535,7 @@
       "http": "GET /api/v1/contract/operations",
       "mcp": "masscan_contract_operations",
       "webmcp": "masscan_contract_operations",
+      "graphql": "query contractOperations",
       "cli": "masscand contract operations",
       "resource": "masscan://contract/operations",
       "options": 0
