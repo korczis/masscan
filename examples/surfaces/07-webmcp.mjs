@@ -8,7 +8,9 @@ const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, 
 async function agent(input) {
   let tools = [];
   let tool;
+  const end = performance.now() + 20_000;
   while (!tool) { // the page offers its tools a moment after it has loaded
+    if (performance.now() > end) throw new Error('the page offers no tools');
     await new Promise((resolve) => { setTimeout(resolve, 50); });
     tools = await document.modelContext.getTools();
     tool = tools.find(({ name }) => name === 'masscan_scan_stream');

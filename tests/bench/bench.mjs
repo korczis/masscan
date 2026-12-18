@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { createInterface } from 'node:readline';
 import { graphql as asked } from '../../web/src/webmcp.js';
-import { browser, masscand, offered, root, serve } from '../web/harness.mjs';
+import { browser, masscand, offered, root, serve, until } from '../web/harness.mjs';
 
 const quick = process.argv.includes('--quick');
 const times = quick ? 5 : 100;
@@ -34,6 +34,9 @@ async function measure(n, work) {
   }
   return summary(ms);
 }
+
+const begun = performance.now();
+const step = (name) => console.error(`bench: ${((performance.now() - begun) / 1000).toFixed(1).padStart(6)} s  ${name}`);
 
 // Other work on the machine is in every figure, so the report says how much there was.
 const load = [round(loadavg()[0])];
@@ -103,6 +106,7 @@ for (const [id, input] of [['system.status', {}], ['targets.cidr', targets]]) {
     'cli-local': await measure(times, () => program(masscand, [...typed, '--masscan', masscan, '--state-dir', join(server.dir, 'cli'), ...args])),
   };
 }
+step('every surface');
 result.floor = await measure(times, () => send(server.url, 'GET', '/healthz'));
 result.bare = await measure(times, () => program(masscan, ['10.0.0.0/16', '--exclude', '10.0.3.0/24', '--echo-cidr']));
 
@@ -110,17 +114,22 @@ result.bare = await measure(times, () => program(masscan, ['10.0.0.0/16', '--exc
 // out: one that uses something up is given a fresh one each time, made before the clock starts.
 const offline = { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0, 'output-format': 'binary' };
 const json = async (id, input) => JSON.parse((await http(server.url, tool(id), input)).text());
-const state = async (job) => (await json('jobs.get', { job })).state;
 const finished = async () => (await json('scan.run', offline)).job.id;
 /** A scan masscan paused when it was cancelled, which is what can be resumed. */
 async function paused() {
   const { id } = await json('scan.start', { ...offline, range: ['10.0.0.0/16'], rate: 100 });
-  while (await state(id) !== 'running' || !(await json('jobs.get', { job: id })).progress.sent) await new Promise((r) => { setTimeout(r, 50); });
+  await until('the scan to resume sends', async () => (await json('jobs.get', { job: id })).progress.sent);
   await json('jobs.cancel', { job: id });
-  while (!(await json('jobs.get', { job: id })).resumable) await new Promise((r) => { setTimeout(r, 20); });
+  await until('the cancelled scan can be resumed', async () => (await json('jobs.get', { job: id })).resumable);
   return id;
 }
 const running = async () => (await json('scan.start', { ...offline, wait: 30 })).id;
+/** Ends what a measurement left running. The next one would wait behind it for its turn. */
+async function settle() {
+  const left = async () => (await json('jobs.list', { limit: 500 })).jobs.filter((j) => ['queued', 'running'].includes(j.state));
+  for (const job of await left()) await json('jobs.cancel', { job: job.id });
+  await until('every job has ended', async () => !(await left()).length);
+}
 const kept = await finished();
 const fresh = { 'jobs.delete': finished, 'jobs.cancel': running, 'scan.resume': paused };
 const slow = { 'system.selftest': 1, 'system.benchmark': 1, 'scan.resume': 3, 'jobs.cancel': 5, 'scan.run': 10, 'scan.start': 10, 'scan.stream': 10, 'jobs.delete': 10 };
@@ -144,12 +153,13 @@ for (const t of tools) {
       ms.push(performance.now() - start);
     }
     costs[surface] = summary(ms);
+    await settle();
   }
   costs.webmcp = summary(await webmcp(t.name, await inputs()));
   // What transmits is refused here, since the server allows no network; the figure is the refusal's.
   result.operations[id] = { ...costs, ...(refused ? { refused } : {}) };
-  const { jobs } = await json('jobs.list', { limit: 500 });
-  for (const job of jobs.filter((j) => ['queued', 'running'].includes(j.state))) await json('jobs.cancel', { job: job.id });
+  await settle();
+  step(id);
 }
 
 // Requests side by side.
@@ -165,6 +175,8 @@ for (const id of ['system.status', 'targets.cidr']) {
   }
 }
 
+step('throughput');
+
 // Scans: the same offline scan by masscan alone and through a job, at a rate masscan can hold.
 const scan = { range: ['10.0.0.0/18'], ports: '80,443', rate: 100000, wait: 0, offline: true };
 const n = quick ? 1 : 5;
@@ -174,6 +186,7 @@ const guarded = await serve('--max-rate', '100000');
 const job2 = await measure(n, () => http(guarded.url, tool('scan.run'), through));
 result.scan = { probes: 32768, rate: 100000, masscan: alone, job: job2 };
 await guarded.stop();
+step('scans');
 
 // The service itself: from its start until it answers, what its one-shot switches cost, and its stop.
 const settings = ['--api', '--mcp', '--webmcp', '--masscan', masscan, '--state-dir', join(server.dir, 'service')];
@@ -187,7 +200,7 @@ async function lifecycle(busy) {
     ms.start.push(performance.now() - begun);
     if (busy) {
       const { id } = JSON.parse((await http(one.url, tool('scan.start'), { ...offline, range: ['10.0.0.0/16'], rate: 100 })).text());
-      while (!JSON.parse((await http(one.url, tool('jobs.get'), { job: id })).text()).progress.sent) await new Promise((r) => { setTimeout(r, 20); });
+      await until('the scan to stop sends', async () => JSON.parse((await http(one.url, tool('jobs.get'), { job: id })).text()).progress.sent);
     }
     const asked = performance.now();
     await one.stop();
@@ -201,6 +214,8 @@ result.service = {
   check: await measure(turns, () => program(masscand, [...settings, '--check-server-config'])),
   unit: await measure(turns, () => program(masscand, [...settings, '--systemd-unit=user'])),
 };
+
+step('the service');
 
 // Records: a stand-in prints them as fast as a shell can copy a file, so this is the server's own
 // pace and no scan's result.
@@ -232,6 +247,7 @@ const first = await new Promise((resolve, reject) => {
 });
 result.stream = { fixture: true, sent: count, ...first, 'per-second': Math.round(first.records / first.seconds) };
 await played.stop();
+step('records');
 
 const pid = execFileSync('pgrep', ['-f', join(server.dir, 'state')], { encoding: 'utf8' }).trim().split('\n')[0];
 result.size = {

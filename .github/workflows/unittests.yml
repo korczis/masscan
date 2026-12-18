@@ -14,6 +14,7 @@ jobs:
   regress:
     name: Run regression tests
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
