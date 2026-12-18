@@ -58,7 +58,7 @@ test('with --claude it registers the server, with the networks and the rate it w
   const prefix = join(home, 'elsewhere');
   const { status, stdout, stderr } = run(['--claude', '--allow', '10.20.0.0/24', '--allow', '10.20.9.1-10.20.9.4', '--max-rate', '500', '--prefix', prefix, '--scope', 'project', '--ref', 'master'], { PATH: `${prefix}/bin${delimiter}${join(home, '../bin')}${delimiter}${traced}${delimiter}${clean}` });
   assert.equal(status, 0, stderr);
-  assert.deepEqual(asked(), ['mcp remove --scope project masscan', `mcp add --scope project masscan -- ${prefix}/bin/masscan --mcp --mcp-transport=stdio --allow 10.20.0.0/24 --allow 10.20.9.1-10.20.9.4 --max-rate 500`]);
+  assert.deepEqual(asked(), ['mcp remove --scope project masscan', `mcp add --scope project masscan -- ${prefix}/bin/masscand --mcp --mcp-transport=stdio --allow 10.20.0.0/24 --allow 10.20.9.1-10.20.9.4 --max-rate 500`]);
   assert.match(stdout, /Claude Code may scan: 10\.20\.0\.0\/24 10\.20\.9\.1-10\.20\.9\.4/);
   assert.doesNotMatch(stdout, /add it to your PATH/);
   assert.ok(asked()[1].endsWith(stdio({ allow: ['10.20.0.0/24', '10.20.9.1-10.20.9.4'], rate: 500 }).join(' ')), 'the script and the page register the same');
@@ -69,7 +69,7 @@ test('a prefix is registered as a whole path, and what masscan needs to send is 
   const { status, stdout, stderr } = run(['--claude', '--allow', '10.20.0.0/24', '--prefix', 'somewhere']);
   assert.equal(status, 0, stderr);
   const program = asked()[1].split(' -- ')[1].split(' ')[0];
-  assert.equal(realpathSync(program), realpathSync(join(dir, 'somewhere/bin/masscan')));
+  assert.equal(realpathSync(program), realpathSync(join(dir, 'somewhere/bin/masscand')));
   assert.ok(program.startsWith('/'), program);
   assert.match(stdout, /access to \/dev\/bpf\*/);
   assert.doesNotMatch(stdout, /setcap/);

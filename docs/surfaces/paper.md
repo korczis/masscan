@@ -130,14 +130,14 @@ slower than the server's own, so it stands beside the other times and is not sub
 | Operations called through a running Command line | 29 of 29 | `tests/surfaces/parity.test.mjs` |
 | Options sent through all 5 surfaces with one result | 88 of 88 | the same |
 | Tools a native WebMCP browser registered | 29 of 29 | `tests/web/page.test.mjs`, Chrome 159 |
-| Lines of `rust/masscand/src` that a test ran | 3,711 of 3,711 | cargo llvm-cov, 115 tests |
+| Lines of `rust/masscand/src` that a test ran | 3,714 of 3,714 | cargo llvm-cov, 115 tests |
 | Lines of the server's page that a test ran | 444 of 444 | `tests/web/page.test.mjs`, 21 tests |
 | Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 32 tests |
 | Public functions of the C code that the command line reaches | 339 of 367; the others are listed with a reason | `tests/surfaces/functions.test.mjs` |
 | Examples run as written | 6 of 7 | `tests/surfaces/examples.test.mjs` |
 | Open ports that a real scan of two network namespaces of one Linux machine found | 2 of 2, with 120 probes | `tests/lan/lan.test.mjs`, against ordinary TCP connections |
-| As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 278 ms, stopped in 1,987 ms; a real scan through it | `tests/service/systemd.test.mjs` |
-| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 111 s on 4 cores | `tests/service/install.test.mjs` |
+| As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 311 ms, stopped in 1,996 ms; a real scan through it | `tests/service/systemd.test.mjs` |
+| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 88 s on 4 cores | `tests/service/install.test.mjs` |
 <!-- end coverage -->
 
 <!-- begin verified -->
@@ -180,7 +180,7 @@ figure shows beside it.
 - The first event of that stream arrived after 2.97 ms.
 - The service answers 98.7 ms after it was started. It ends 9.81 ms after SIGTERM, and 1,260 ms when a scan has to write down its place first.
 - `--check-server-config` takes 12.8 ms and `--systemd-unit` 9.56 ms.
-- The install command takes 111 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- The install command takes 88 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
 - masscand is 14.1 MB and held 114 MB of memory after the run; the page loads 560 KB.
 - The full tool list is 178 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->

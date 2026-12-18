@@ -41,8 +41,8 @@ without it.
 Try it. Without `--allow`, nothing can be transmitted:
 
 ```sh
-bin/masscan --api --mcp --webmcp        # then open http://127.0.0.1:8080
-bin/masscan --call targets list 10.0.0.0/30 -p80,443 --limit 4
+bin/masscand --api --mcp --webmcp        # then open http://127.0.0.1:8642
+bin/masscand targets list 10.0.0.0/30 -p80,443 --limit 4
 ```
 
 `--api`, `--mcp`, `--webmcp` and `--call` hand over to the `masscand` beside masscan or on the `PATH`.

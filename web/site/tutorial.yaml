@@ -12,35 +12,35 @@
 - id: look
   title: See what a scan would probe
   why: This lists the first addresses and ports in masscan's own order. It looks random and it is computed, so the same seed gives the same order. Nothing is sent.
-  run: masscan --call targets list 10.0.0.0/30 -p80,443 --seed 1 --limit 4
+  run: masscand targets list 10.0.0.0/30 -p80,443 --seed 1 --limit 4
   expect: ['"port"', '10.0.0.']
   learn: [order/, Watch the order of probes]
 
 - id: plan
   title: Plan it, and meet a refusal
   why: A plan counts the probes and gives a verdict. No network is allowed yet, so the verdict is no, and the answer says why.
-  run: masscan --call scan plan 10.20.0.0/24 -p80,443 --rate 500
+  run: masscand scan plan 10.20.0.0/24 -p80,443 --rate 500
   expect: ['"probes": "512"', '"admitted": false', '--allow']
   learn: [plan/, Try other networks and limits]
 
 - id: allow
   title: Allow one network
   why: The scope belongs to the person who starts the program. Name only a network you are authorised to scan.
-  run: masscan --call scan plan 10.20.0.0/24 -p80,443 --rate 500 --allow 10.20.0.0/24
+  run: masscand scan plan 10.20.0.0/24 -p80,443 --rate 500 --allow 10.20.0.0/24
   expect: ['"admitted": true']
   learn: [features/scope/, How the scope works]
 
 - id: rehearse
   title: Rehearse a scan
   why: With offline, masscan does everything except transmit. You see the states, the progress and the end of a real job.
-  run: masscan --call scan run 10.20.0.0/30 -p80 --offline --wait 0
+  run: masscand scan run 10.20.0.0/30 -p80 --offline --wait 0
   expect: ['"succeeded"']
   learn: [job/, Follow a job step by step]
 
 - id: connect
   title: Connect Claude Code
   why: The same program is an MCP server. Claude Code starts it, with the limits you give here.
-  show: claude mcp add masscan -- masscan --mcp --mcp-transport=stdio --allow 10.20.0.0/24 --max-rate 1000
+  show: claude mcp add masscan -- masscand --mcp --mcp-transport=stdio --allow 10.20.0.0/24 --max-rate 1000
   because: it changes the configuration of Claude Code
   learn: [claude/, Other clients, permissions and prompts]
 
@@ -57,7 +57,7 @@
   why: This is the step that sends packets. masscan needs the right to do so, and you need permission for the network.
   show: |
     sudo setcap cap_net_raw,cap_net_admin+ep "$(command -v masscan)"     # Linux
-    masscan --call scan stream 10.20.0.0/24 -p80,443 --rate 300 --allow 10.20.0.0/24
+    masscand scan stream 10.20.0.0/24 -p80,443 --rate 300 --allow 10.20.0.0/24
   because: it transmits
   note: On macOS your user needs access to /dev/bpf*, for example through Wireshark's ChmodBPF.
   learn: [docs/operate/, Rights and limits]

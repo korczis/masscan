@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "masscan": {
-      "command": "masscan",
+      "command": "masscand",
       "args": [
         "--mcp",
         "--mcp-transport=stdio",

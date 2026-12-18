@@ -191,7 +191,7 @@ Alpine.data('compose', (first) => ({
   get tool() { return this.tools.find((t) => t.route.id === this.id) ?? this.tools[0]; },
   get fields() { return this.tool ? this.parts.fields(this.tool, this.input) : []; },
   get more() { return this.tool ? Object.keys(this.tool.inputSchema.properties ?? {}).filter((name) => !(name in this.input)) : []; },
-  get words() { return this.tool ? this.parts.said(this.tool, this.input, 'http://127.0.0.1:8080') : []; },
+  get words() { return this.tool ? this.parts.said(this.tool, this.input, 'http://127.0.0.1:8642') : []; },
   get word() { return this.words.find(([name]) => name === this.surface) ?? ['', '', '']; },
   example() { this.input = JSON.parse(JSON.stringify(this.tool.inputSchema.examples[0])); },
   choose(id) { this.id = id; query.set('call', id); query.set('input', null); this.example(); },

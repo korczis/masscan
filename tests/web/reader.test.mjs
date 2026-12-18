@@ -1,6 +1,6 @@
 // The site and the Markdown as a reader meets them. Every command they show is run as it is shown, in
 // a place where nothing was prepared that the page does not say: an older masscan is on the PATH too,
-// another program has port 8080, and no server runs until the page's own command starts one. A command
+// another program has port 8642, and no server runs until the page's own command starts one. A command
 // that is not run here stands in shown.yaml with the reason, or with the suite that runs it.
 //
 //   node web/site/build.mjs && SITE=web/public node --test tests/web/reader.test.mjs
@@ -14,7 +14,7 @@ import { after, before, test } from 'node:test';
 import { load, root } from './harness.mjs';
 
 const site = join(root, process.env.SITE ?? 'web/public');
-const usual = '127.0.0.1:8080';
+const usual = '127.0.0.1:8642';
 const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
 const { tools } = json('docs/generated/webmcp.json');
 const allowed = load('js-yaml').load(readFileSync(join(root, 'tests/web/shown.yaml'), 'utf8'));
@@ -119,7 +119,7 @@ before(async () => {
   for (const name of ['masscand.yaml']) cpSync(join(root, 'examples/surfaces', name), join(desk, name));
   // Somebody else's program has the port, as on the machine where this was first tried.
   other = createServer((request, response) => { response.writeHead(404, { 'content-type': 'application/json' }).end('{"error":"not found"}'); });
-  await new Promise((resolve) => { other.once('error', resolve).listen(8080, '127.0.0.1', resolve); });
+  await new Promise((resolve) => { other.once('error', resolve).listen(Number(usual.split(':')[1]), '127.0.0.1', resolve); });
 });
 after(async () => {
   await server?.stop();
