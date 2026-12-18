@@ -13,7 +13,10 @@ function frame({ h, ui }, view, query) {
   /** A card that can fill the window; Escape or the same button brings it back. */
   const large = (name, title, ...body) => {
     const button = ui.button('Full screen', () => size(query.get('full') !== name));
-    const card = ui.card(title, h('div', { className: 'mb-4 flex justify-end' }, button), ...body);
+    const card = ui.card(title, ...body);
+    const heading = card.firstElementChild;
+    heading.classList.remove('mb-4');
+    heading.replaceWith(h('div', { className: 'mb-4 flex flex-wrap items-center justify-between gap-3' }, heading.cloneNode(true), button));
     const size = (full) => {
       card.classList.toggle('ide-full', full);
       button.textContent = full ? 'Leave full screen' : 'Full screen';
@@ -68,7 +71,7 @@ async function script(kit, query) {
   const named = (name) => scripts.find((s) => s.name === name);
   const start = named(query.get('name')) ?? scripts[0];
   const place = box();
-  const uses = h('p', { className: 'mt-3 flex min-h-8 flex-wrap items-center gap-2', role: 'status' });
+  const uses = h('p', { className: 'my-3 flex min-h-8 flex-wrap items-center gap-2', role: 'status' });
   const notice = h('div', { ariaLive: 'polite' });
   const says = h('div', { ariaLive: 'polite', id: 'ended' });
   const output = h('div');
@@ -155,7 +158,7 @@ async function filter(kit, query) {
   const { properties, examples: [scan] } = tool('bpf.derive').inputSchema;
   const place = box();
   const notice = h('div', { ariaLive: 'polite' });
-  const status = h('p', { className: 'mt-3 flex min-h-8 flex-wrap items-center gap-3', role: 'status' });
+  const status = h('p', { className: 'my-3 flex min-h-8 flex-wrap items-center gap-3', role: 'status' });
   const notes = h('ul', { className: 'mt-3 list-inside list-disc text-sm' });
   const listing = h('div', { className: 'max-h-[32rem] overflow-y-auto', tabIndex: 0, role: 'region', ariaLabel: 'Program' });
   const bytecode = h('div', { className: 'mt-4' });
