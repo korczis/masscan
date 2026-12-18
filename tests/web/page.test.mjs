@@ -428,7 +428,7 @@ test('both tools use the token of the tab, and say so when it is missing', async
 test('on a phone nothing overflows, targets are large and the menu opens', async () => {
   const { page, close } = await open(chrome, server.url, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await ready(page);
-  for (const hash of ['#/scan', '#/jobs', '#/operations', '#/operations/scan.start', '#/options', '#/status']) {
+  for (const hash of ['#/scan?rate=50', '#/jobs', '#/operations', '#/operations/scan.start', '#/options', '#/status']) {
     await visit(page, hash);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, hash);
   }
@@ -444,7 +444,7 @@ test('every page fits every window, and what is copied is what is shown', async 
   const { page, close } = await open(chrome, server.url, { permissions: ['clipboard-read', 'clipboard-write'] });
   await ready(page);
   const found = [];
-  for (const hash of ['#/scan', '#/jobs', '#/operations', '#/operations/scan.start', '#/operations/bpf.run?link=raw', '#/options', '#/ide', '#/ide/filter', '#/ide/nothing', '#/status']) {
+  for (const hash of ['#/scan?rate=50', '#/jobs', '#/operations', '#/operations/scan.start', '#/operations/bpf.run', '#/options', '#/ide', '#/ide/filter', '#/ide/nothing', '#/status']) {
     await visit(page, hash);
     found.push(...(await misfits(page)).map((fault) => `${hash} ${fault}`));
   }
@@ -500,7 +500,7 @@ test('axe finds nothing on any page, light or dark', async () => {
   for (const colorScheme of ['light', 'dark']) {
     const { page, close } = await open(chrome, server.url, { colorScheme, reducedMotion: 'reduce' });
     await ready(page);
-    for (const hash of ['#/scan', '#/jobs', '#/operations', '#/operations/targets.list', '#/options', '#/status']) {
+    for (const hash of ['#/scan?rate=50', '#/jobs', '#/operations', '#/operations/targets.list', '#/options', '#/status']) {
       await visit(page, hash);
       await page.evaluate(axe);
       const { violations } = await page.evaluate(() => globalThis.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));

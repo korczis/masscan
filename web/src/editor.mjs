@@ -75,6 +75,7 @@ const languages = {
         : [...known.map((f) => ({ label: f.name, type: 'function', detail: f.effect, info: f.description, apply: f.inputs.length ? `${f.name}(#{  })` : `${f.name}(` })), ...KEYWORDS.map((label) => ({ label, type: 'keyword' }))];
       return { from: word.from, options, validFor: /^\w*$/ };
     },
+    word: /\w+/g,
     about: (known, name) => { const f = known.find((x) => x.name === name); return f && `${f.signature}\n${f.description}`; },
   },
   filter: {
@@ -84,6 +85,7 @@ const languages = {
       if (word.from === word.to && !context.explicit) return null;
       return { from: word.from, options: known.filter((w) => w.kind !== 'left-out').map((w) => ({ label: w.name, type: 'keyword', detail: w.value === null ? w.kind : `${w.kind} ${w.value}` })), validFor: /^[\w-]*$/ };
     },
+    word: /[\w-]+/g,
     about: (known, name) => { const w = known.find((x) => x.name === name); return w && (w.kind === 'left-out' ? `${w.name} is not supported here` : `${w.kind} ${w.name}${w.value === null ? '' : ` is ${w.value}`}`); },
   },
 };
@@ -97,12 +99,13 @@ const colours = HighlightStyle.define([
   { tag: tags.invalid, color: 'var(--color-fg-danger-strong)', textDecoration: 'underline' },
 ]);
 const look = EditorView.theme({
-  '&': { color: 'var(--color-heading)', backgroundColor: 'var(--color-neutral-primary)', fontSize: '16px', height: '100%' },
+  '&': { color: 'var(--color-heading)', backgroundColor: 'var(--color-neutral-primary)', fontSize: '16px', height: '100%', minHeight: '6rem' },
   '&.cm-focused': { outline: '2px solid var(--color-brand)' },
   '.cm-scroller': { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', lineHeight: '1.5' },
   '.cm-content': { caretColor: 'var(--color-heading)' },
   '.cm-gutters': { backgroundColor: 'var(--color-neutral-secondary-soft)', color: 'var(--color-body)', border: 'none' },
   '.cm-marked': { backgroundColor: 'var(--color-brand-softer)', outline: '1px solid var(--color-fg-brand)' },
+  '.cm-marked span': { color: 'var(--color-fg-brand-strong)' },
   '.cm-tooltip': { backgroundColor: 'var(--color-neutral-primary-soft)', color: 'var(--color-heading)', border: '1px solid var(--color-default-medium)', maxWidth: 'min(32rem, 90vw)' },
   '.cm-tooltip-autocomplete ul li[aria-selected]': { backgroundColor: 'var(--color-brand)', color: '#fff' },
   '.cm-about': { padding: '.5rem .75rem', whiteSpace: 'pre-wrap' },
@@ -125,7 +128,7 @@ const marked = StateField.define({
  * `change` hears every edit, `run` is what Ctrl or Cmd with Enter does. Tab leaves the editor.
  */
 export function openEditor({ parent, text, label, language, known, check, change, run }) {
-  const { of, complete, about } = languages[language];
+  const { of, complete, word, about } = languages[language];
   const place = ({ doc }, { line, column }) => { const l = doc.line(Math.min(line, doc.lines)); return Math.min(l.from + column - 1, l.to); };
   const findings = async (view) => (await check(view.state.doc.toString())).map(({ severity, message, ...at }) => {
     const from = place(view.state, at);
@@ -140,9 +143,10 @@ export function openEditor({ parent, text, label, language, known, check, change
         lineNumbers(), history(), bracketMatching(), closeBrackets(), indentOnInput(), indentUnit.of('    '), lintGutter(), marked, look, EditorView.lineWrapping,
         of(known), syntaxHighlighting(colours), autocompletion({ override: [complete(known)] }), linter(findings, { delay: 300 }),
         hoverTooltip(({ state }, pos) => {
-          const word = state.wordAt(pos);
-          const told = word && about(known, state.sliceDoc(word.from, word.to));
-          return told ? { pos: word.from, end: word.to, create: () => { const dom = document.createElement('div'); dom.className = 'cm-about'; dom.textContent = told; return { dom }; } } : null;
+          const { from, text: line } = state.doc.lineAt(pos);
+          const found = [...line.matchAll(word)].find((m) => from + m.index <= pos && pos <= from + m.index + m[0].length);
+          const told = found && about(known, found[0]);
+          return told ? { pos: from + found.index, end: from + found.index + found[0].length, create: () => { const dom = document.createElement('div'); dom.className = 'cm-about'; dom.textContent = told; return { dom }; } } : null;
         }),
         EditorView.contentAttributes.of({ 'aria-label': label }),
         EditorView.updateListener.of((update) => { if (update.docChanged) change(update.state.doc.toString()); }),

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { browser, closeAll, coverage, load, misfits, open, root, save, serve, shot } from './harness.mjs';
+import { until, browser, closeAll, coverage, load, misfits, open, root, save, serve, shot } from './harness.mjs';
 
 let server;
 let chrome;
@@ -191,6 +191,54 @@ test('a filter is derived from a scan, refused where it is wrong, and taken alon
   await page.getByRole('alert').filter({ hasText: 'no editor nothing' }).waitFor();
 });
 
+test('the editor says what went wrong, whatever it was, and a late answer changes nothing', async () => {
+  const { page } = await at('script');
+  await type(page, 'Script', 'let a = [1];\na[5]');
+  await page.getByRole('button', { name: 'Run', exact: true }).click();
+  await page.locator('#ended', { hasText: 'failed' }).waitFor();
+  await page.getByRole('button', { name: 'Go to line 2' }).waitFor();
+  await type(page, 'Script', '');
+  await page.locator('.cm-placeholder, .cm-line').first().waitFor();
+
+  await page.evaluate(() => { location.hash = '#/ide/filter'; });
+  await compiled(page, /compiles/);
+  // The answer to the first text comes after the answer to the second.
+  let held;
+  await page.route('**/bpf/compile', async (route) => {
+    const { expression } = route.request().postDataJSON();
+    if (expression === 'udp') { held = route; return; }
+    if (expression === 'icmp') { await route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"code":"internal","message":"broken by this test","retry":false,"details":[]}}' }); return; }
+    await route.continue();
+  });
+  await type(page, 'Filter', 'udp');
+  await until('the first check', () => held);
+  await type(page, 'Filter', 'tcp prot 80');
+  await compiled(page, 'does not compile');
+  const answered = page.waitForResponse((r) => r.request().postDataJSON()?.expression === 'udp');
+  await held.continue();
+  await answered;
+  await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+  await compiled(page, 'does not compile');
+
+  // More packets than the list shows: the same one, many times.
+  const [{ data }] = JSON.parse(readFileSync(join(root, 'docs/generated/webmcp.json'), 'utf8')).tools.find((t) => t.route.id === 'bpf.run').inputSchema.examples;
+  const bytes = Buffer.from(data, 'base64');
+  const first = bytes.subarray(24, 24 + 16 + bytes.readUInt32LE(32));
+  await type(page, 'Filter', 'tcp');
+  await compiled(page, /compiles/);
+  await page.getByLabel('A pcap file').setInputFiles({ name: 'many.pcap', mimeType: 'application/octet-stream', buffer: Buffer.concat([bytes.subarray(0, 24), ...Array(201).fill(first)]) });
+  await compiled(page, 'of 201 packets pass; the first 200 are shown');
+  await type(page, 'Filter', 'icmp');
+  await page.waitForResponse((r) => r.status() === 500);
+
+  // What the page starts with anyway stays out of the address.
+  const { expression } = JSON.parse(readFileSync(join(root, 'docs/generated/webmcp.json'), 'utf8')).tools.find((t) => t.route.id === 'bpf.run').inputSchema.examples[0];
+  await page.waitForURL(/expression=icmp/);
+  await page.getByLabel('link').selectOption('');
+  await type(page, 'Filter', expression);
+  await page.waitForURL((url) => !/expression=|link=/.test(url.hash));
+});
+
 test('a link opens the same work and runs nothing; a card fills the window and gives it back', async () => {
   const source = 'print("from a link")';
   const { page } = await at(`script?source=${encodeURIComponent(source)}&params=${encodeURIComponent('{"a":1}')}&full=editor`);
@@ -281,7 +329,7 @@ test('axe finds nothing on either view, light or dark', async () => {
       // With an answer on the page, and as the README shows it.
       if (view === 'script') {
         await page.getByRole('button', { name: 'Run', exact: true }).click();
-        await page.getByRole('img', { name: /calls over time/ }).locator('path').nth(2).waitFor();
+        await page.getByRole('img', { name: /calls over time/ }).locator('path').nth(2).waitFor({ state: 'attached' });
         await page.locator('#ended', { hasText: 'succeeded' }).waitFor();
       } else {
         await page.waitForFunction(() => Number(document.querySelector('.ide-graph').dataset.nodes) > 5);

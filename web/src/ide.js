@@ -170,6 +170,7 @@ async function filter(kit, query) {
   let data = example.data;
   let graph = null;
   let turn = 0;
+  let tried = '';
   let editor;
 
   const rows = () => listing.querySelectorAll('tbody tr');
@@ -209,8 +210,8 @@ async function filter(kit, query) {
   const check = async (expression) => {
     turn += 1;
     const mine = turn;
-    walk.replaceChildren();
-    packets.replaceChildren();
+    // What the packets said belongs to the filter they were tried on; a check changes nothing in it.
+    if (tried !== JSON.stringify(given())) { walk.replaceChildren(); packets.replaceChildren(); }
     try {
       const next = await ask('bpf.compile', given());
       if (mine !== turn) return [];
@@ -235,14 +236,15 @@ async function filter(kit, query) {
     notes.replaceChildren(...found.notes.map((note) => h('li', {}, note)));
   });
   const follow = (index, summary) => attempt(notice, async () => {
-    const { trace } = await ask('bpf.run', { expression: editor.text(), data, limit: 0, trace: index });
+    const [{ trace }, { instructions }] = await Promise.all([ask('bpf.run', { expression: editor.text(), data, limit: 0, trace: index }), ask('bpf.compile', given())]);
     const says = h('output', { className: 'font-mono text-sm text-heading' });
-    const step = (at) => { const { pc, a, x } = trace[at]; says.textContent = `step ${at + 1} of ${trace.length}: ${program.instructions[pc].text.trim()}   A = 0x${a.toString(16)}   X = 0x${x.toString(16)}`; point(pc); };
+    const step = (at) => { const { pc, a, x } = trace[at]; says.textContent = `step ${at + 1} of ${trace.length}: ${instructions[pc].text.trim()}   A = 0x${a.toString(16)}   X = 0x${x.toString(16)}`; point(pc); };
     const slider = h('input', { id: 'step', type: 'range', min: 0, max: trace.length - 1, value: 0, className: 'h-11 w-full accent-brand', oninput: (e) => step(Number(e.target.value)) });
     walk.replaceChildren(h('label', { htmlFor: 'step', className: 'block text-sm font-medium text-heading' }, `The way of packet ${index}: ${summary}`), slider, says);
     step(0);
   });
   const tryOn = () => attempt(notice, async () => {
+    tried = JSON.stringify(given());
     const { results, matched, packets: all, truncated } = await ask('bpf.run', { expression: editor.text(), data, limit: 200 });
     packets.replaceChildren(h('p', { className: 'mb-3', role: 'status' }, `${matched} of ${all} packets pass${truncated ? `; the first ${results.length} are shown` : ''}`),
       ui.table('Packets', ['Packet', 'Verdict', 'Steps', ''], results.map((r) => [`${r.index}: ${r.summary}`, ui.badge(r.matched ? 'passes' : 'dropped', r.matched ? 'good' : 'none'), String(r.steps), ui.button(`Follow ${r.index}`, () => follow(r.index, r.summary))])));
