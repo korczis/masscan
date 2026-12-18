@@ -127,6 +127,40 @@ export async function open(chrome, url, options = {}) {
   };
 }
 
+const widths = [360, 390, 768, 1024, 1280, 1568, 1920];
+
+/**
+ * What does not fit the window at any width from a phone to a wide screen: a page wider than it, a box
+ * that scrolls sideways, a bar for a pixel or two, and a button that lies over text.
+ */
+export async function misfits(page) {
+  const before = page.viewportSize();
+  const found = [];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    found.push(...await page.evaluate(async (w) => {
+      await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+      const name = (e) => `${w}: ${e.tagName.toLowerCase()} "${(e.ariaLabel ?? e.textContent).trim().slice(0, 40)}"`;
+      const bars = (e, axis) => /auto|scroll/.test(getComputedStyle(e)[`overflow${axis}`]);
+      const shown = [...document.querySelectorAll('main, main *')].filter((e) => e.checkVisibility());
+      const inside = (text, button) => [...text.getClientRects()].some((r) => r.right > button.left && r.left < button.right && r.bottom > button.top && r.top < button.bottom);
+      const covered = (button) => [...button.parentElement.querySelectorAll('pre')].some((pre) => {
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        return inside(range, button.getBoundingClientRect());
+      });
+      return [
+        ...(document.documentElement.scrollWidth > innerWidth ? [`${w}: the page is ${document.documentElement.scrollWidth} wide`] : []),
+        ...shown.filter((e) => bars(e, 'X') && e.scrollWidth > e.clientWidth).map((e) => `${name(e)} scrolls sideways`),
+        ...shown.filter((e) => bars(e, 'Y') && e.scrollHeight > e.clientHeight && e.scrollHeight - e.clientHeight < 8).map((e) => `${name(e)} scrolls for nothing`),
+        ...shown.filter((e) => e.tagName === 'BUTTON' && covered(e)).map((e) => `${name(e)} lies over text`),
+      ];
+    }, width));
+  }
+  await page.setViewportSize(before);
+  return found;
+}
+
 export function shot(page, name) {
   const dir = process.env.SHOTS;
   if (!dir) return undefined;

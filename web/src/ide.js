@@ -130,7 +130,7 @@ async function script(kit, query) {
   const pick = h('select', { id: 'library', className: field, onchange: () => { const s = named(pick.value); query.set('name', s.name); params.set(s.params); editor.set(s.source); about.textContent = s.summary; remember(); } },
     scripts.map((s) => h('option', { value: s.name, selected: s === start }, s.title)));
   const about = h('p', { className: 'mt-1 text-sm' }, start.summary);
-  const list = h('div', { className: 'mt-4 max-h-96 overflow-auto', tabIndex: 0, role: 'region', ariaLabel: 'Functions' });
+  const list = h('div', { className: 'mt-4 max-h-96 overflow-y-auto', tabIndex: 0, role: 'region', ariaLabel: 'Functions' });
   const show = (want) => list.replaceChildren(ui.table('Functions', ['Function', 'What it does', 'Takes'], functions.filter((f) => JSON.stringify(f).toLowerCase().includes(want.toLowerCase())).map((f) => [
     h('div', {}, h('code', { className: 'text-heading' }, f.signature), h('p', {}, ui.badge(f.effect, f.effect === 'network' ? 'bad' : 'none'))), f.description, f.inputs.map((i) => i.name).join(', ')])));
 
@@ -140,7 +140,7 @@ async function script(kit, query) {
         h('label', { htmlFor: 'library', className: 'mb-2 block text-sm font-medium text-heading' }, "The server's scripts"), pick, about,
         h('div', { className: 'mt-4' }, place), uses,
         h('div', { className: 'my-4 flex flex-wrap items-center gap-3' }, ui.button('Run', run, 'brand'), ui.button('Stop', halt), h('span', { className: 'text-sm' }, 'Ctrl or Cmd with Enter runs it. A script may do what you may, no more.')), params.el)),
-      h('div', { className: 'min-w-0' }, ui.card('Result', says), ui.card('Output', output), ui.card('Calls', lanes, h('div', { className: 'max-h-96 overflow-auto', tabIndex: 0, role: 'region', ariaLabel: 'Every call' }, calls)))),
+      h('div', { className: 'min-w-0' }, ui.card('Result', says), ui.card('Output', output), ui.card('Calls', lanes, h('div', { className: 'max-h-96 overflow-y-auto', tabIndex: 0, role: 'region', ariaLabel: 'Every call' }, calls)))),
     ui.card('Functions', h('label', { htmlFor: 'functions', className: 'mb-2 block text-sm font-medium text-heading' }, 'Search the functions'), h('input', { id: 'functions', type: 'search', className: field, oninput: (e) => show(e.target.value) }), list));
   show('');
   params.el.addEventListener('input', remember);
@@ -157,7 +157,7 @@ async function filter(kit, query) {
   const notice = h('div', { ariaLive: 'polite' });
   const status = h('p', { className: 'mt-3 flex min-h-8 flex-wrap items-center gap-3', role: 'status' });
   const notes = h('ul', { className: 'mt-3 list-inside list-disc text-sm' });
-  const listing = h('div', { className: 'max-h-[32rem] overflow-auto', tabIndex: 0, role: 'region', ariaLabel: 'Program' });
+  const listing = h('div', { className: 'max-h-[32rem] overflow-y-auto', tabIndex: 0, role: 'region', ariaLabel: 'Program' });
   const bytecode = h('div', { className: 'mt-4' });
   const packets = h('div', { className: 'mt-4' });
   const walk = h('div', { className: 'mt-4', ariaLive: 'polite' });

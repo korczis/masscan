@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { browser, closeAll, coverage, load, open, root, save, serve, shot } from './harness.mjs';
+import { browser, closeAll, coverage, load, misfits, open, root, save, serve, shot } from './harness.mjs';
 
 let server;
 let chrome;
@@ -255,6 +255,20 @@ test('a phone shows it without overflow, with large targets, and scrolls past th
   });
   assert.deepEqual(held, { one: false, two: true, grew: true });
   await shot(page, 'ide-phone');
+});
+
+test('both views fit every window, with their answers on them', async () => {
+  const found = [];
+  for (const view of ['script', 'filter']) {
+    const { page, close } = await at(view);
+    await page.getByRole('button', { name: view === 'script' ? 'Run' : 'Try', exact: true }).click();
+    if (view === 'script') await page.locator('#ended', { hasText: 'succeeded' }).waitFor();
+    else await page.getByRole('button', { name: 'Follow 0' }).click();
+    if (view === 'filter') await page.locator('output', { hasText: 'step 1 of' }).waitFor();
+    found.push(...(await misfits(page)).map((fault) => `${view} ${fault}`));
+    await close();
+  }
+  assert.deepEqual(found, []);
 });
 
 test('axe finds nothing on either view, light or dark', async () => {

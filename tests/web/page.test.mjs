@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { browser, closeAll, coverage, load, open, root, save, serve, shot } from './harness.mjs';
+import { browser, closeAll, coverage, load, misfits, open, root, save, serve, shot } from './harness.mjs';
 
 const contract = JSON.parse(readFileSync(join(root, 'docs/generated/webmcp.json'), 'utf8'));
 // Options that take a switch or a word, one given each way.
@@ -164,6 +164,8 @@ test('records are tabled and charted; the chart is fetched only then', async () 
   await close();
 });
 
+const ways = { HTTP: 'curl', 'Command line': 'masscand', GraphQL: /query|mutation|subscription/, 'GraphQL variables': '{', MCP: 'tools/call', WebMCP: 'modelContext' };
+
 test('every operation has a page whose form runs it and shows it on each surface', async () => {
   const { page, faults, close } = await open(chrome, `${server.url}/#/operations`);
   await ready(page);
@@ -171,12 +173,15 @@ test('every operation has a page whose form runs it and shows it on each surface
   for (const { route, title } of contract.tools) {
     await visit(page, `#/operations/${route.id}`);
     await page.getByRole('heading', { name: title, exact: true }).waitFor();
-    assert.equal(await page.locator('pre').filter({ hasText: /curl|masscand|tools\/call|modelContext/ }).count(), 4, route.id);
+    for (const [name, says] of Object.entries(ways)) {
+      await page.getByRole('tab', { name, exact: true }).click();
+      await page.getByRole('tabpanel').locator('pre', { hasText: says }).waitFor();
+    }
   }
   await visit(page, '#/operations/targets.list');
   await page.getByLabel('ports', { exact: true }).fill('443');
   await page.getByLabel('ports', { exact: true }).blur();
-  await page.locator('pre', { hasText: '"ports":"443"' }).first().waitFor();
+  await page.locator('pre', { hasText: '"ports": "443"' }).first().waitFor();
   await page.getByRole('button', { name: 'Run' }).click();
   await page.locator('#answer', { hasText: '"port": 443' }).waitFor();
   await shot(page, 'operation');
@@ -421,6 +426,59 @@ test('on a phone nothing overflows, targets are large and the menu opens', async
   const small = await page.evaluate(() => [...document.querySelectorAll('nav button, #menu a, main button')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim()));
   assert.deepEqual(small, []);
   await shot(page, 'phone');
+  await close();
+});
+
+test('every page fits every window, and what is copied is what is shown', async () => {
+  const { page, close } = await open(chrome, server.url, { permissions: ['clipboard-read', 'clipboard-write'] });
+  await ready(page);
+  const found = [];
+  for (const hash of ['#/scan', '#/jobs', '#/operations', '#/operations/scan.start', '#/operations/bpf.run', '#/options', '#/status']) {
+    await visit(page, hash);
+    found.push(...(await misfits(page)).map((fault) => `${hash} ${fault}`));
+  }
+  assert.deepEqual(found, []);
+  // The check finds each fault it is there for.
+  await page.evaluate(() => {
+    document.getElementById('main').innerHTML = '<div style="overflow-x:auto;width:100px;height:20px"><p style="width:300px;height:21px">wide</p></div><div style="position:relative"><button style="position:absolute;left:0">Copy</button><pre>covered text</pre></div><div style="width:3000px">x</div>';
+  });
+  const faults = (await misfits(page)).filter((fault) => fault.startsWith('390:')).join('\n');
+  for (const says of ['the page is', 'scrolls sideways', 'scrolls for nothing', 'lies over text']) assert.ok(faults.includes(says), `${says}: ${faults}`);
+  await visit(page, '#/status');
+  await page.getByRole('button', { name: 'Copy' }).first().click();
+  await page.getByRole('button', { name: 'Copied' }).waitFor();
+  assert.equal(JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).name, 'masscand');
+  await page.getByRole('button', { name: 'Copied' }).waitFor({ state: 'detached' });
+  // On a tablet the menu is a drawer, so the content has the whole width.
+  await page.setViewportSize({ width: 768, height: 900 });
+  assert.equal(await page.evaluate(() => document.getElementById('main').getBoundingClientRect().left), 0);
+  await close();
+});
+
+test('the way to call an operation is chosen once, by mouse, key or thumb', async () => {
+  const { page, close } = await open(chrome, server.url);
+  await ready(page);
+  await visit(page, '#/operations/scan.plan');
+  const shown = (kind) => page.getByRole('tabpanel').locator(`.hljs-${kind}`).first().waitFor();
+  const chosen = () => page.getByRole('tab', { selected: true }).textContent();
+  await shown('string');
+  assert.equal(await page.getByRole('combobox', { name: 'The way to call it' }).count(), 0, 'one way to choose at a time');
+  for (const [name, kind] of [['GraphQL', 'keyword'], ['GraphQL variables', 'attr'], ['WebMCP', 'keyword']]) {
+    await page.getByRole('tab', { name, exact: true }).click();
+    await shown(kind);
+  }
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await chosen(), 'HTTP', 'the last one is followed by the first');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Home');
+  assert.equal(await chosen(), 'MCP');
+  await visit(page, '#/operations/targets.list');
+  assert.equal(await chosen(), 'MCP', 'the choice is kept');
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.getByRole('tab').count(), 0, 'a phone has a select instead');
+  await page.getByRole('combobox', { name: 'The way to call it' }).selectOption('HTTP');
+  await page.getByRole('tabpanel').locator('pre', { hasText: 'curl' }).waitFor();
   await close();
 });
 
