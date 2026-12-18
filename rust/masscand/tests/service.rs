@@ -235,6 +235,7 @@ fn an_address_in_use_is_an_error_and_never_another_address() {
     let (code, why) = refusal(&other, &["--mcp", "--listen", address]);
     assert_eq!(code, 5, "{why}");
     assert!(why.contains(&format!("--listen {address}")), "{why}");
+    assert!(why.contains("give --listen another port, or port 0 for any free one"), "{why}");
     // The same state directory is the other thing only one service can have; it says who does.
     let (code, why) = refusal(&dir, &["--api", "--listen", "127.0.0.1:0"]);
     assert!(code == 5 && why.contains(&first.url), "{why}");

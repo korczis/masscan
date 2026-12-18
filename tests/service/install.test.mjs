@@ -88,6 +88,19 @@ test('the command every page shows builds and installs both programs', { skip },
   save('install.json', { ms: ms.toSorted((a, b) => a - b)[Math.floor(ms.length / 2)], runs: ms, cores: cpus().length, os: `${type()} ${arch()}` });
 });
 
+test('a shell that used another masscan before starts the new one by its name', { skip }, async () => {
+  // What a package left behind. The steps of the tutorial call masscan by its name alone.
+  const old = join(temporary, 'old');
+  mkdirSync(old);
+  writeFileSync(join(old, 'masscan'), '#!/bin/sh\necho "an old masscan"\n');
+  chmodSync(join(old, 'masscan'), 0o755);
+  const aside = join(temporary, 'aside');
+  const { status, stdout, stderr } = await shell(`PATH="${prefix}/bin:${old}:$PATH"; mv "${program('masscan')}" "${aside}"; masscan; mv "${aside}" "${program('masscan')}"; hash -r; masscan --call targets list 10.0.0.0/30 -p80,443 --seed 1 --limit 4`);
+  assert.equal(status, 0, stderr);
+  assert.match(stdout, /^an old masscan\n/);
+  assert.equal(JSON.parse(stdout.slice(stdout.indexOf('{'))).targets.length, 4);
+});
+
 test('both programs run from where they were installed', { skip }, async () => {
   assert.match((await shell(`"${program('masscan')}" --version`)).stdout, /Masscan version/);
   const { status, stdout, stderr } = await shell(`"${program('masscan')}" --call targets list 10.0.0.0/30 -p80,443 --limit 8`);

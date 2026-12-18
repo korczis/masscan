@@ -297,13 +297,16 @@ async fn serve(settings: &Settings, out: &mut (dyn Write + Send)) -> Result<(), 
     let engine = settings.engine().await?;
     let Service { surfaces, listen, hosts, stop: limit } = service;
     let listener = tokio::net::TcpListener::bind(listen).await.map_err(|e| {
-        let code = match e.kind() {
-            std::io::ErrorKind::AddrInUse => Code::Conflict,
+        let (code, then) = match e.kind() {
+            std::io::ErrorKind::AddrInUse => (
+                Code::Conflict,
+                "; another program answers there, so give --listen another port, or port 0 for any free one",
+            ),
             // It may belong to a network that is not up yet, so a supervisor should try again.
-            std::io::ErrorKind::AddrNotAvailable => Code::Failed,
-            _ => Code::InvalidInput,
+            std::io::ErrorKind::AddrNotAvailable => (Code::Failed, ""),
+            _ => (Code::InvalidInput, ""),
         };
-        Fault::new(code, format!("--listen {listen}: {e}"))
+        Fault::new(code, format!("--listen {listen}: {e}{then}"))
     })?;
     let url = format!("http://{}", listener.local_addr()?);
     let site = Site { engine: engine.clone(), hosts, surfaces, address: url.clone() };

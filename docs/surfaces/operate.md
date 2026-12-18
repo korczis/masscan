@@ -35,7 +35,8 @@ ceiling for all scans together.
 
 ## A settings file
 
-What does not change from start to start can stand in a file, in YAML:
+What does not change from start to start can stand in a file, in YAML. Save it as `masscand.yaml`, or
+use the copy in a checkout, [`examples/surfaces/masscand.yaml`](../../examples/surfaces/masscand.yaml):
 
 <!-- begin example masscand.yaml -->
 ```yaml

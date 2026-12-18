@@ -16,7 +16,9 @@ curl -fsSL https://korczis.github.io/masscan/install.sh | sh
 [`scripts/install.sh`](../../scripts/install.sh) needs git, make, a C compiler and Rust, says what is
 missing and then changes nothing. Its first lines list the options: `--claude` and `--allow` connect
 Claude Code ([agents.md](agents.md)), `--prefix` and `--ref` choose the place and the version, and
-`--uninstall` takes it back. It gives masscan no right to send; that is a decision of its own, at the
+`--uninstall` takes it back. A masscan from a package may still be the one your shell starts, and it
+answers `unknown config option: call`. The script says so when it finds one: `hash -r` makes the shell
+look again, and `export PATH="$HOME/.local/bin:$PATH"` puts the new one first. It gives masscan no right to send; that is a decision of its own, at the
 end of this page.
 
 ## By hand

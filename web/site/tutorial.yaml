@@ -7,7 +7,7 @@
   why: masscan sends the packets. masscand is the server in front of it. The script builds both from source into your home directory and needs no administrator.
   show: curl -fsSL https://korczis.github.io/masscan/install.sh | sh
   because: the installer has a test of its own
-  note: You need git, make, a C compiler and Rust 1.90 or newer. The script checks for them first and changes nothing when one is missing.
+  note: You need git, make, a C compiler and Rust 1.90 or newer. The script checks for them first and changes nothing when one is missing. If masscan then answers "unknown config option", your shell still starts an older one; hash -r makes it look again.
 
 - id: look
   title: See what a scan would probe
