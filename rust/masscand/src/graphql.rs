@@ -4,18 +4,16 @@
 use crate::contract::{Contract, Effect, Mode, Operation, camel, pascal};
 use crate::engine::{Engine, Told, told};
 use crate::fault::Fault;
+use async_graphql::async_trait::async_trait;
 use async_graphql::dynamic::{
     Enum, EnumItem, Field, FieldFuture, InputObject, InputValue, Object, ResolverContext, Scalar,
     Schema, Subscription, SubscriptionField, SubscriptionFieldFuture, Type, TypeRef,
 };
-use async_graphql::async_trait::async_trait;
 use async_graphql::extensions::{
     Extension, ExtensionContext, ExtensionFactory, NextResolve, ResolveInfo,
 };
 use async_graphql::registry::MetaType;
-use async_graphql::{
-    Error, ErrorExtensionValues, Name, PathSegment, ServerResult, Value as Gql,
-};
+use async_graphql::{Error, ErrorExtensionValues, Name, PathSegment, ServerResult, Value as Gql};
 use futures_util::StreamExt;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -89,6 +87,10 @@ impl Types {
                 self.out.push(Scalar::new(name).description(about).into());
             }
             return TypeRef::named(name);
+        }
+        // What may be any JSON says no type.
+        if schema.get("type").is_none() {
+            return TypeRef::named("JSON");
         }
         match kind(schema) {
             "array" => {

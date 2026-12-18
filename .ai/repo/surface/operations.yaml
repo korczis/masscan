@@ -697,6 +697,442 @@ operations:
           description: What masscan made of it.
     example:
       data: 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
+  - id: bpf.compile
+    title: Compile a filter
+    summary: Turns a filter expression as tcpdump takes it, or bytecode, into a program, with each instruction in words and the part of the expression it came from.
+    method: POST
+    path: /api/v1/bpf/compile
+    effect: read
+    mode: sync
+    input:
+      expression:
+        ref: Expression
+      bytecode:
+        ref: Bytecode
+      link:
+        ref: Link
+    output:
+      ref: Program
+    example:
+      expression: tcp src port 80 and src net 10.0.0.0/30
+  - id: bpf.run
+    title: Try a filter on a capture
+    summary: Runs a filter over a pcap file and says which packets it lets through; trace follows one packet through the program. Nothing is captured.
+    method: POST
+    path: /api/v1/bpf/run
+    effect: read
+    mode: sync
+    input:
+      expression:
+        ref: Expression
+      bytecode:
+        ref: Bytecode
+      data:
+        type: string
+        contentEncoding: base64
+        maxLength: 16777216
+        description: Base64 of a pcap file of Ethernet or raw IP packets.
+      limit:
+        type: integer
+        minimum: 0
+        maximum: 10000
+        default: 100
+        description: Most packets to describe; all of them are counted.
+      trace:
+        type: integer
+        minimum: 0
+        description: Number of the packet to follow, from 0.
+    required:
+      - data
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - link
+        - instructions
+        - bytecode
+        - packets
+        - matched
+        - steps
+        - truncated
+        - results
+        - trace
+      properties:
+        link:
+          ref: Link
+        instructions:
+          type: array
+          description: The program that ran.
+          items:
+            ref: Instruction
+        bytecode:
+          ref: Bytecode
+        packets:
+          type: integer
+          description: Packets in the capture.
+        matched:
+          type: integer
+          description: Packets the filter lets through.
+        steps:
+          type: integer
+          description: Instructions executed over all packets.
+        truncated:
+          type: boolean
+          description: The capture has more packets than results.
+        results:
+          type: array
+          description: The packets in their order.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - index
+              - matched
+              - length
+              - steps
+              - summary
+            properties:
+              index:
+                type: integer
+                description: Number of the packet, from 0.
+              matched:
+                type: boolean
+                description: Whether it passes.
+              length:
+                type: integer
+                description: Its length on the wire.
+              steps:
+                type: integer
+                description: Instructions it took.
+              summary:
+                type: string
+                description: Who sent it to whom.
+        trace:
+          type: array
+          description: The way of the packet asked for, step by step.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - pc
+              - a
+              - x
+            properties:
+              pc:
+                type: integer
+                description: The instruction.
+              a:
+                type: integer
+                description: The accumulator after it.
+              x:
+                type: integer
+                description: The index register after it.
+    example:
+      expression: tcp src port 80
+      data: 1MOyoQIABAAAAAAAAAAAAP//AAABAAAAx0slawAAAAA2AAAANgAAAAICAgICAgQEBAQEBAgARQAAKAABAABABgAACgAAAQoAAAkAUO5IAAAAAAAAAABQEgQAAAAAAMdLJWsAAAAANgAAADYAAAACAgICAgIEBAQEBAQIAEUAACgAAQAAQAYAAAoAAAIKAAAJAbvuSAAAAAAAAAAAUBQEAAAAAAA=
+      trace: 0
+  - id: bpf.derive
+    title: The filter that fits a scan
+    summary: Writes the filter that lets through the answers to a scan, to be given to it as the option bpf. It may pass too much, never too little.
+    method: POST
+    path: /api/v1/bpf/derive
+    effect: process
+    mode: sync
+    accepts: scan
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - expression
+        - notes
+        - program
+      properties:
+        expression:
+          ref: Expression
+        notes:
+          type: array
+          description: What else passes, and why.
+          items:
+            type: string
+        program:
+          ref: Program
+    example:
+      range:
+        - 10.0.0.0/30
+      ports: 80,443
+      adapter-port:
+        - 61000
+  - id: bpf.language
+    title: The words of a filter
+    summary: Every word a filter expression can use, with the number it stands for, and the words of tcpdump this compiler refuses.
+    method: GET
+    path: /api/v1/bpf/language
+    effect: read
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - words
+      properties:
+        words:
+          type: array
+          description: By kind.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - name
+              - kind
+              - value
+            properties:
+              name:
+                type: string
+                description: The word.
+              kind:
+                type: string
+                enum:
+                  - keyword
+                  - protocol
+                  - number
+                  - left-out
+                description: A left-out word is refused, not ignored.
+              value:
+                type:
+                  - integer
+                  - 'null'
+                description: The protocol number, or the number the word stands for.
+    example: {}
+  - id: script.run
+    title: Run a script
+    summary: Runs a Rhai script whose functions are these operations, and answers with its value, what it printed and what it called. Closing the request ends it.
+    method: POST
+    path: /api/v1/scripts/run
+    effect: network
+    mode: sync
+    input:
+      source:
+        ref: Source
+      params:
+        ref: Params
+      deadline-seconds:
+        ref: Deadline
+    required:
+      - source
+    output:
+      ref: Ran
+    example:
+      source: "let plan = scan_plan(#{ range: params.range, ports: \"80\" });\nprint(`${plan.probes} probes`);\nplan.admitted"
+      params:
+        range:
+          - 10.0.0.0/30
+  - id: script.stream
+    title: Run a script and stream
+    summary: Runs a Rhai script and streams what it prints and calls while it runs. Closing the stream ends it.
+    method: POST
+    path: /api/v1/scripts/stream
+    effect: network
+    mode: stream
+    input:
+      source:
+        ref: Source
+      params:
+        ref: Params
+      deadline-seconds:
+        ref: Deadline
+    required:
+      - source
+    output:
+      ref: Ran
+    example:
+      source: "for rate in [100, 1000] {\n  print(scan_plan(#{ range: [\"10.0.0.0/24\"], ports: \"80\", rate: rate }).seconds);\n}"
+  - id: script.check
+    title: Check a script
+    summary: Says what is wrong with a Rhai script and which operations it names, without running it.
+    method: POST
+    path: /api/v1/scripts/check
+    effect: read
+    mode: sync
+    input:
+      source:
+        ref: Source
+    required:
+      - source
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - valid
+        - findings
+        - operations
+      properties:
+        valid:
+          type: boolean
+          description: Whether it parses. A warning does not make it invalid.
+        findings:
+          type: array
+          description: What to look at.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - severity
+              - message
+              - line
+              - column
+            properties:
+              severity:
+                type: string
+                enum:
+                  - error
+                  - warning
+                description: An error keeps the script from running.
+              message:
+                type: string
+                description: What is wrong.
+              line:
+                type: integer
+                description: From 1.
+              column:
+                type: integer
+                description: From 1.
+        operations:
+          type: array
+          description: The operations it names.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - effect
+            properties:
+              id:
+                type: string
+                description: The operation.
+              effect:
+                type: string
+                enum:
+                  - read
+                  - process
+                  - state
+                  - network
+                description: The most it may do.
+    example:
+      source: "scan_plan(#{ rnage: [\"10.0.0.0/30\"] })"
+  - id: script.functions
+    title: "A script's functions"
+    summary: Every function a script can call, with the operation behind it and what it takes.
+    method: GET
+    path: /api/v1/scripts/functions
+    effect: read
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - functions
+      properties:
+        functions:
+          type: array
+          description: The operations first, in the order of the contract.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - name
+              - operation
+              - effect
+              - signature
+              - description
+              - inputs
+            properties:
+              name:
+                type: string
+                description: Its name in a script.
+              operation:
+                type:
+                  - string
+                  - 'null'
+                description: The operation it carries out; null for one of the language.
+              effect:
+                type: string
+                enum:
+                  - read
+                  - process
+                  - state
+                  - network
+                description: The most it may do.
+              signature:
+                type: string
+                description: How it is called.
+              description:
+                type: string
+                description: What it does.
+              inputs:
+                type: array
+                description: Keys of the map it takes; a dash may be written as an underscore.
+                items:
+                  type: object
+                  additionalProperties: false
+                  required:
+                    - name
+                    - type
+                    - description
+                    - required
+                  properties:
+                    name:
+                      type: string
+                      description: The key.
+                    type:
+                      type: string
+                      description: JSON type of its value.
+                    description:
+                      type: string
+                      description: What it means.
+                    required:
+                      type: boolean
+                      description: Whether a call needs it.
+    example: {}
+  - id: script.library
+    title: "The server's scripts"
+    summary: The scripts that come with the server, ready to run or to change.
+    method: GET
+    path: /api/v1/scripts/library
+    effect: read
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - scripts
+      properties:
+        scripts:
+          type: array
+          description: From simple to longer.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - name
+              - title
+              - summary
+              - params
+              - source
+            properties:
+              name:
+                type: string
+                description: Its file name without the ending.
+              title:
+                type: string
+                description: What it does.
+              summary:
+                type: string
+                description: How it goes about it.
+              params:
+                ref: Params
+              source:
+                ref: Source
+    example: {}
   - id: contract.options
     title: Describe the options
     summary: "Every name masscan's command line knows, and how it is reached here."
@@ -1034,7 +1470,7 @@ definitions:
         description: Untrusted text sent by the scanned host.
   Event:
     type: object
-    description: One step of a job.
+    description: One step of a job or of a script.
     additionalProperties: false
     required:
       - seq
@@ -1044,7 +1480,7 @@ definitions:
     properties:
       seq:
         type: integer
-        description: Its number; a job counts from 1.
+        description: Its number; each job and each script counts from 1.
       time:
         type: integer
         description: Unix milliseconds.
@@ -1056,7 +1492,9 @@ definitions:
           - record
           - log
           - missed
-        description: What happened; missed says that older events are gone.
+          - print
+          - call
+        description: What happened; missed says that older events are gone, print and call come from a script.
       data:
         type: object
         description: What the type calls for, such as a record or the progress.
@@ -1236,3 +1674,185 @@ definitions:
             description: Each part of it, such as each wrong field.
             items:
               type: string
+  Expression:
+    type: string
+    minLength: 1
+    maxLength: 65536
+    description: A filter as tcpdump takes it, such as tcp src port 80.
+  Bytecode:
+    type: string
+    minLength: 1
+    maxLength: 131072
+    description: The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it.
+  Link:
+    type: string
+    enum:
+      - ethernet
+      - raw
+    default: ethernet
+    description: What the packets start with; raw is an IP header.
+  Program:
+    type: object
+    description: A filter as a kernel loads it.
+    additionalProperties: false
+    required:
+      - link
+      - instructions
+      - bytecode
+    properties:
+      link:
+        ref: Link
+      instructions:
+        type: array
+        description: In the order of the program.
+        items:
+          ref: Instruction
+      bytecode:
+        ref: Bytecode
+  Instruction:
+    type: object
+    description: One instruction of a filter.
+    additionalProperties: false
+    required:
+      - pc
+      - op
+      - arg
+      - text
+      - next
+      - code
+      - jt
+      - jf
+      - k
+    properties:
+      pc:
+        type: integer
+        description: Its number, from 0.
+      op:
+        type: string
+        description: Its name.
+      arg:
+        type: string
+        description: What it works on.
+      text:
+        type: string
+        description: The line as tcpdump -d writes it.
+      next:
+        type: array
+        description: Where the program may go on; of two the first is for yes.
+        items:
+          type: integer
+      code:
+        type: integer
+        description: Its code.
+      jt:
+        type: integer
+        description: Instructions to skip if it holds.
+      jf:
+        type: integer
+        description: Instructions to skip if not.
+      k:
+        type: integer
+        description: Its constant.
+      from:
+        type: integer
+        description: First character of the part of the expression it came from, from 0.
+      to:
+        type: integer
+        description: The character after that part.
+  Source:
+    type: string
+    minLength: 1
+    maxLength: 262144
+    description: The script, in Rhai.
+  Params:
+    type: object
+    description: What the script finds in its constant params.
+  Ran:
+    type: object
+    description: A script that ended.
+    additionalProperties: false
+    required:
+      - state
+      - value
+      - error
+      - output
+      - truncated
+      - calls
+      - ms
+    properties:
+      state:
+        type: string
+        enum:
+          - succeeded
+          - failed
+          - interrupted
+        description: How it ended; interrupted means that its deadline passed.
+      value:
+        description: The value of its last expression, any JSON.
+      error:
+        type:
+          - object
+          - 'null'
+        description: Why it did not succeed.
+        additionalProperties: false
+        required:
+          - message
+          - code
+          - line
+          - column
+        properties:
+          message:
+            type: string
+            description: What went wrong.
+          code:
+            type:
+              - string
+              - 'null'
+            description: "The refusal's code when an operation refused."
+          line:
+            type:
+              - integer
+              - 'null'
+            description: From 1.
+          column:
+            type:
+              - integer
+              - 'null'
+            description: From 1.
+      output:
+        type: array
+        description: The lines it printed.
+        items:
+          type: string
+      truncated:
+        type: boolean
+        description: It printed more than is kept.
+      calls:
+        type: array
+        description: The operations it carried out, in order.
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - operation
+            - ok
+            - error
+            - ms
+          properties:
+            operation:
+              type: string
+              description: The operation.
+            ok:
+              type: boolean
+              description: Whether it was carried out.
+            error:
+              type:
+                - string
+                - 'null'
+              description: The code of its refusal.
+            ms:
+              type: number
+              description: Milliseconds it took.
+      ms:
+        type: number
+        description: Milliseconds the script took.

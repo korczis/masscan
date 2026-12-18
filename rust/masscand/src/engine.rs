@@ -1,11 +1,13 @@
 //! The one place an operation is carried out. HTTP, MCP, WebMCP and the command line all call
 //! `Engine::call`; it validates the input, admits it, runs it, and validates the answer.
 
+use crate::bpf::{self, lang::Link};
 use crate::contract::{Contract, Mode, Operation, sha256, text};
 use crate::fault::{Code, Fault};
 use crate::jobs::{FIRST_RECORDS, Job, Owned, Queue, Store, Workspace, now_ms, private_file};
 use crate::masscan::{self, Masscan, Running, Said};
 use crate::policy::{Policy, Span};
+use crate::script;
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use futures_util::stream::{Stream, unfold};
 use jsonschema::Validator;
@@ -45,6 +47,7 @@ pub struct Engine {
     checks: BTreeMap<String, Checks>,
     queue: Queue,
     turns: Semaphore,
+    pub scripts: Arc<Semaphore>,
 }
 
 /// A planned scan: its directory, the arguments masscan gets, and what it will do.
@@ -75,6 +78,7 @@ impl Engine {
             checks,
             queue: Queue::default(),
             turns: Semaphore::new(ASKS),
+            scripts: Arc::new(Semaphore::new(script::TURNS)),
         })
     }
 
@@ -300,6 +304,19 @@ impl Engine {
                     json!({"parsed": said.code == Some(1) && !text.contains("can't open"), "text": text}),
                 )
             }
+            "bpf.compile" => {
+                let link = Link::named(input["link"].as_str().unwrap_or_default());
+                Ok(bpf::program(&bpf::given(&input, link)?, link))
+            }
+            "bpf.run" => bpf::over(&input, &bytes_of(&input["data"])?),
+            "bpf.language" => Ok(bpf::language()),
+            "bpf.derive" => self.answers(&input).await,
+            "script.run" | "script.stream" => script::run(self, &input, caller, sink).await,
+            "script.check" => {
+                Ok(script::check(self.contract, input["source"].as_str().unwrap_or_default()))
+            }
+            "script.functions" => Ok(json!({"functions": script::functions(self.contract)})),
+            "script.library" => Ok(json!({"scripts": script::library()})),
             "contract.options" => {
                 let name = input.get("name").and_then(Value::as_str);
                 let options =
@@ -480,6 +497,21 @@ impl Engine {
             ));
         }
         self.policy.admit(ranges).err()
+    }
+
+    /// The filter for what a scan gets back, from what masscan makes of the scan.
+    async fn answers(&self, input: &Input) -> Answer {
+        if input.contains_key("vlan") {
+            return Err(Fault::invalid("answers with a VLAN tag are not what this filter reads"));
+        }
+        let plan = self.plan(input, false).await?.plan;
+        let blocks = self.describe(input, "--echo-cidr").await?.text();
+        let blocks: Vec<String> = blocks.split_whitespace().map(str::to_owned).collect();
+        let own = input.get("adapter-port").and_then(Value::as_array);
+        let own: Vec<String> = own.into_iter().flatten().map(text).collect();
+        let (expression, notes) = bpf::answers(&blocks, &text(&plan["ports"]), &own);
+        let program = bpf::program(&bpf::compile(&expression, Link::Ethernet)?, Link::Ethernet);
+        Ok(json!({"expression": expression, "notes": notes, "program": program}))
     }
 
     async fn targets(&self, input: &Input, limit: usize) -> Answer {

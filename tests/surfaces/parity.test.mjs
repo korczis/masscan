@@ -88,7 +88,7 @@ const shown = (id, answer) => {
 };
 
 /** An answer without what differs between two equal requests. */
-const masks = new Set(['id', 'caller', 'created', 'started', 'finished', 'time', 'label', 'deleted', 'jobs', 'events', 'cursor', 'fingerprint', 'progress', 'adapter-port', 'adapterPort', 'next']);
+const masks = new Set(['id', 'caller', 'created', 'started', 'finished', 'time', 'label', 'deleted', 'jobs', 'events', 'cursor', 'fingerprint', 'progress', 'adapter-port', 'adapterPort', 'next', 'ms']);
 const plain = (value, key) => {
   if (masks.has(key)) return typeof value;
   if (Array.isArray(value)) return value.map((v) => plain(v));

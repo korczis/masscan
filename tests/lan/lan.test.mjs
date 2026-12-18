@@ -69,6 +69,22 @@ test('a scan finds the ports that accept a connection, and no other', { skip }, 
   save('lan.json', { network: process.env.LAN_IS ?? 'a local network', probes: job.progress.sent, found: open(records).length, expected, date: new Date().toISOString().slice(0, 10) });
 });
 
+test('a derived filter loses no answer, and one that fits nothing finds nothing', { skip }, async () => {
+  const scan = { range: [range], ...options, 'adapter-port': [61000] };
+  const derivable = Object.fromEntries(Object.entries(scan).filter(([name]) => name !== 'bpf'));
+  const { expression, error } = await ask('/api/v1/bpf/derive', derivable);
+  assert.ok(expression, JSON.stringify(error));
+  const earlier = await connected();
+  const { job, records } = await ask('/api/v1/scans/run', { ...scan, bpf: expression });
+  assert.equal(job?.state, 'succeeded', job?.reason);
+  agrees(open(records), earlier, await connected());
+  const deaf = await ask('/api/v1/scans/run', { ...scan, bpf: 'arp or port 1' });
+  assert.deepEqual([deaf.job?.state, open(deaf.records).length], ['succeeded', 0], deaf.job?.reason);
+  const wrong = await ask('/api/v1/scans/run', { ...scan, bpf: 'tcp prot 80' });
+  assert.equal(wrong.job?.state, 'failed', 'a filter that does not compile is not ignored');
+  assert.match(wrong.job.reason, /bpf/);
+});
+
 test('an agent finds the same over MCP, record by record', { skip }, async () => {
   const sdk = (path) => import(pathToFileURL(load.resolve(`@modelcontextprotocol/sdk/${path}`)));
   const { Client } = await sdk('client/index.js');

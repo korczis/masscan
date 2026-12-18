@@ -2,7 +2,7 @@
 
 use crate::contract::{Contract, Use};
 use crate::engine::describe_operations;
-use crate::{graphql, http, mcp};
+use crate::{graphql, http, mcp, script};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -149,6 +149,7 @@ pub fn write(root: &Path, check: bool) -> std::io::Result<Vec<String>> {
         ("mcp-tools.json", pretty(&json!({"tools": mcp::tools(c)}))),
         ("webmcp.json", pretty(&http::webmcp(c))),
         ("schema.graphql", graphql::schema(c).sdl()),
+        ("masscan.d.rhai", script::definitions(c)),
         ("matrix.json", pretty(&matrix(c))),
     ];
     let (dir, mut stale) = (root.join("docs/generated"), Vec::new());

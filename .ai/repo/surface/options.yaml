@@ -1004,7 +1004,7 @@ options:
     group: packet
     use: input
     encode: value
-    summary: BPF filter for PF_RING.
+    summary: BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
     schema:
       type: string
       pattern: ^[!-~]([ -~]*[!-~])?$

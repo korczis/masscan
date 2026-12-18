@@ -25,10 +25,14 @@ use tokio::sync::mpsc::{Receiver, channel};
 const MAX_BODY: usize = 32 << 20;
 const KEEP_ALIVE: Duration = Duration::from_secs(15);
 
-const ASSETS: [(&str, &str, &[u8]); 16] = [
+const ASSETS: [(&str, &str, &[u8]); 20] = [
     ("/", "text/html; charset=utf-8", include_bytes!("../../../web/src/index.html")),
     ("/app.css", "text/css", include_bytes!("../../../web/dist/app.css")),
     ("/app.js", "text/javascript", include_bytes!("../../../web/src/app.js")),
+    ("/ide.js", "text/javascript", include_bytes!("../../../web/src/ide.js")),
+    ("/editor.js", "text/javascript", include_bytes!("../../../web/dist/editor.js")),
+    ("/flow.js", "text/javascript", include_bytes!("../../../web/dist/flow.js")),
+    ("/elk-worker.js", "text/javascript", include_bytes!("../../../web/dist/elk-worker.js")),
     ("/webmcp.js", "text/javascript", include_bytes!("../../../web/src/webmcp.js")),
     ("/echarts.js", "text/javascript", include_bytes!("../../../web/dist/echarts.js")),
     ("/theme.js", "text/javascript", include_bytes!("../../../web/src/theme.js")),
