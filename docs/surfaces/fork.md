@@ -50,7 +50,7 @@ Calling every parameter on a real network, and counting the probes that were sen
 | `--resume-count`, `--shard` | a part that reached past the end of the range never ended | it ends with the range |
 | `--resume-index` with a shard | a paused shard went on from the wrong place | it goes on where it stopped |
 | `--pcap-payloads` | aborted | reads the file |
-| `--vuln ntp-monlist` | refused without `--ports` | knows its own port |
+| `--vuln ntp-monlist` | refused without `--ports`, and with them nothing was sent | knows its own port and sends its packet |
 | `--hello-timeout` | ignored, always 2 seconds | the time you give |
 | `--banners` on Linux | on a quiet network the timers of a connection waited for the next packet | they run ten times a second |
 | the status line | counted places in the range | counts probes |
