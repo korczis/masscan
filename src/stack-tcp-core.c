@@ -541,7 +541,8 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
      * Downgrade SMB hello from v1/v2 to use only v1
      */
     if (name_equals(name, "hello") && name_equals(value, "smbv1")) {
-        smb_set_hello_v1(&banner_smb1);        
+        banner1->is_smbv1 = 1;
+        banner1->payloads.tcp[445] = smb1_stream(banner1);
         return;
     }
 
@@ -2336,6 +2337,22 @@ tcpcon_selftest(void)
     const void *old_hello = banner_ssl.hello;
     size_t old_hello_length = banner_ssl.hello_length;
     size_t i;
+
+    /* SMBv1 is the choice of one table, and another one keeps its own */
+    {
+        struct TCP_ConnectionTable *chosen = tcpcon_create_table(1, 0, 0, 0, 0, 0, 0);
+        struct TCP_ConnectionTable *other = tcpcon_create_table(1, 0, 0, 0, 0, 0, 0);
+
+        tcpcon_set_parameter(chosen, "hello", 1, "smbv1");
+        if (chosen->banner1->payloads.tcp[445] != &banner_smb1_v1
+            || other->banner1->payloads.tcp[445] != &banner_smb1
+            || smb1_stream(other->banner1) != &banner_smb1) {
+            fprintf(stderr, "[-] tcpcon: hello=smbv1 is not the choice of one table\n");
+            return 1;
+        }
+        tcpcon_destroy_table(chosen);
+        tcpcon_destroy_table(other);
+    }
 
     for (i=0; tests[i].name; i++) {
         struct TCP_ConnectionTable *tcpcon;
