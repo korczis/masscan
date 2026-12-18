@@ -40,6 +40,23 @@ server in front of it, so that a program, an agent or a browser can use all of i
 How masscan scans is unchanged, and `make` without Rust builds it as before. The C code changed where it
 had defects, and where `--bpf` is now applied.
 
+### Defects of masscan fixed here
+
+Calling every parameter on a real network, and counting the probes that were sent, found these:
+
+| Option | Before | Now |
+|---|---|---|
+| `--retries N` | (N+1)² probes to each port | N+1 |
+| `--resume-count`, `--shard` | a part that reached past the end of the range never ended | it ends with the range |
+| `--resume-index` with a shard | a paused shard went on from the wrong place | it goes on where it stopped |
+| `--pcap-payloads` | aborted | reads the file |
+| `--vuln ntp-monlist` | refused without `--ports` | knows its own port |
+| `--hello-timeout` | ignored, always 2 seconds | the time you give |
+| `--banners` on Linux | on a quiet network the timers of a connection waited for the next packet | they run ten times a second |
+| the status line | counted places in the range | counts probes |
+
+`tests/sanitize.sh` counts the probes of offline scans, and `tests/lan/endpoints.test.mjs` those of real ones.
+
 ## Before and after
 
 Without the fork, whoever wants a scan holds the right to send packets, and reads text back:

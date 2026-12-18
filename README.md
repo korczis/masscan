@@ -757,7 +757,8 @@ drops one packet may drop the immediately following packet. Therefore, you
 want to send the copy about 1 second apart. This is simple. We already have
 a 'rate' variable, which is the number of packets-per-second rate we are
 transmitting at, so the retransmit function is simply to use `i + rate`
-as the index. One of these days I'm going to do a study of the Internet,
+as the index. With `--retries 2` every port gets three probes: the first and two
+copies. One of these days I'm going to do a study of the Internet,
 and differentiate "back-to-back", "1 second", "10 second", and "1 minute"
 retransmits this way in order to see if there is any difference in what
 gets dropped.
