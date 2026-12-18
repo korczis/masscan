@@ -168,7 +168,8 @@ test('a flow chart of a document is drawn, followed, and has its text', async ()
   const box = chart.locator('[role=application]');
   const shown = JSON.parse(await chart.locator('script[type="application/json"]').textContent());
   assert.deepEqual((await box.getAttribute('data-shown')).split(' ').sort(), shown.nodes.map((n) => n.id).sort(), 'every card is drawn');
-  await box.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  // Cytoscape learns where it is from the scroll event, which comes with the next frame.
+  await box.evaluate((el) => new Promise((done) => { el.scrollIntoView({ block: 'center' }); requestAnimationFrame(() => requestAnimationFrame(done)); }));
   const now = await box.evaluate((el) => {
     const r = el.getBoundingClientRect();
     const [card] = el.graph.nodes().toArray().map((n) => ({ id: n.id(), x: r.x + n.renderedPosition().x, y: r.y + n.renderedPosition().y })).filter((c) => c.y > 80 && c.y < innerHeight - 10);
@@ -176,6 +177,10 @@ test('a flow chart of a document is drawn, followed, and has its text', async ()
   });
   await page.mouse.click(now.x, now.y);
   assert.equal(await box.getAttribute('data-chosen'), now.id);
+  await box.evaluate((el) => delete el.dataset.shown);
+  await page.setViewportSize({ width: 820, height: 900 });
+  await chart.locator('[data-shown]').waitFor();
+  assert.equal(await box.getAttribute('data-chosen'), now.id, 'another width draws it again and keeps the choice');
   await chart.getByText('Text version').click();
   await chart.getByRole('cell', { name: 'does not fit' }).waitFor();
   assert.deepEqual(asked.filter((url) => !url.startsWith(base) && !url.startsWith('data:')), [], 'nothing comes from another host');
