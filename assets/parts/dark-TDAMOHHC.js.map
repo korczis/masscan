@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../node_modules/@mermaid-js/core/dist/theme/specs/dark.js"],
-  "mappings": "0OAAAA,IAGA,IAAMC,EAAM,UACNC,EAAS,UACTC,EAAQ,CACV,GAAGC,EACH,KAAM,OACN,OAAQ,SAER,KAAM,CACF,GAAGA,EAAe,KAClB,WAAYC,EACZ,WAAY,UACZ,iBAAkBJ,EAClB,UAAWA,CACf,EACA,SAAU,CACN,GAAGG,EAAe,SAGlB,eAAgB,CAAC,UAAW,GAAGE,EAAc,GAAM,oBAAoB,EAAI,GAAK,EAAE,EAAE,CAAC,CACzF,EAEA,OAAQ,CAAE,GAAGF,EAAe,OAAQ,cAAe,CAAE,EACrD,OAAQ,CACJ,GAAGA,EAAe,OAClB,mBAAoBF,EACpB,WAAYA,EACZ,QAAS,UACT,UAAWD,EACX,cAAeA,EACf,WAAYA,CAChB,CACJ,EACOM,EAAQJ",
-  "names": ["init_define_SBOX", "INK", "BORDER", "theme", "redux_dark_color_default", "DEFAULT_FONT_FAMILY", "paletteSlots", "dark_default"]
-}

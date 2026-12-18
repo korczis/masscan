@@ -1,2 +1,0 @@
-import{b as s}from"./chunk-LVFMAUIE.js";import{d as c,e as i}from"./chunk-4INABPR4.js";import{O as n}from"./chunk-AGO6XZGU.js";import{e}from"./chunk-SWECJ53W.js";e();var r=80;function a(){let t={fill:n("#fff"),...s(["font-family: ArialMT, Arial","font-size: 67.75px"]).text};return{tag:"g",attrs:{},children:[{tag:"rect",attrs:{width:r,height:r,fill:n("#087ebf"),"stroke-width":0}},{tag:"text",attrs:{x:21.16,y:64.67,...t},children:["?"]}]}}function h(o){let t=a();return{...t,attrs:{...t.attrs,transform:i(c(o/r))}}}export{a,h as b};
-//# sourceMappingURL=chunk-ODSYKXHJ.js.map

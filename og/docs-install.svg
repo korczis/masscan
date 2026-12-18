@@ -14,7 +14,7 @@
 <rect x="924" y="74" width="204" height="44" rx="22" fill="#ffffff" fill-opacity="0.12"/>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1026" y="104" text-anchor="middle" font-size="22" font-weight="600" fill="#e2e8f0">Tech article</text>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="60" font-weight="800" fill="#ffffff"><tspan x="72" y="250">Install</tspan></text>
-<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="28" fill="#cbd5e1"><tspan x="72" y="330">masscan alone still needs only a C compiler. The surfaces need</tspan><tspan x="72" y="370">Rust 1.90 or newer as well; node is needed only to change the</tspan><tspan x="72" y="410">web page or to run the browser tests.</tspan></text>
+<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="28" fill="#cbd5e1"><tspan x="72" y="330">The short way builds both programs from source into</tspan><tspan x="72" y="370">~/.local/bin, without an administrator:</tspan></text>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="72" y="574" font-size="26" font-weight="600" fill="#93c5fd">korczis.github.io/masscan/docs/install/</text>
-<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1128" y="574" text-anchor="end" font-size="24" fill="#94a3b8">commit 7fdb4dc</text>
+<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1128" y="574" text-anchor="end" font-size="24" fill="#94a3b8">commit eec0bd7</text>
 </svg>

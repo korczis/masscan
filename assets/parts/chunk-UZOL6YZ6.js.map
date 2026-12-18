@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../node_modules/@mermaid-js/shared/dist/layout/placement.js"],
-  "mappings": "wCAAAA,IAAA,IAAMC,EAAiB,CAAC,MAAO,SAAU,kBAAmB,eAAe,EAKpE,SAASC,EAAcC,EAAMC,EAAM,CACtC,GAAKA,EAEL,QAAWC,KAAOJ,EACVI,KAAOD,KACND,EAAK,YAAc,CAAC,GAAGE,CAAG,EAAID,EAAKC,CAAG,EACnD",
-  "names": ["init_define_SBOX", "PLACEMENT_KEYS", "copyPlacement", "item", "data", "key"]
-}

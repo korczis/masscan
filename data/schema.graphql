@@ -1,18 +1,21 @@
+"""
+A piece of a file that a scan wrote.
+"""
 type Artifact {
 	"""
-	
+	The file.
 	"""
 	name: String!
 	"""
-	
+	Bytes in the whole file.
 	"""
 	size: Long!
 	"""
-	
+	How content is written.
 	"""
 	encoding: ArtifactEncoding!
 	"""
-	
+	The piece.
 	"""
 	content: String!
 	"""
@@ -420,6 +423,10 @@ input ConfigEchoInput {
 	"""
 	httpHeader: [String!]
 	"""
+	Names of HTTP headers to leave out; each removes the first field with that name.
+	"""
+	httpFieldRemove: [String!]
+	"""
 	HTTP cookies.
 	"""
 	httpCookie: [String!]
@@ -551,22 +558,22 @@ type ConfigParseResult {
 	"""
 	options: JSON!
 	"""
-	
+	Lines that name nothing a caller may set.
 	"""
 	skipped: [ConfigParseResultSkipped!]!
 }
 
 type ConfigParseResultSkipped {
 	"""
-	
+	Line of the text, from 1.
 	"""
 	line: Long!
 	"""
-	
+	The name on it.
 	"""
 	name: String!
 	"""
-	
+	Why it was left out.
 	"""
 	reason: String!
 }
@@ -577,25 +584,28 @@ type ContractOperationsResult {
 	"""
 	fingerprint: String!
 	"""
-	
+	Each with its name on every surface and whether it works here.
 	"""
 	operations: [JSON!]!
 }
 
 type ContractOptionsResult {
 	"""
-	
+	Each with its type, its use and its reason.
 	"""
 	options: [JSON!]!
 	"""
-	
+	How many there are.
 	"""
 	total: Long!
 }
 
+"""
+One step of a job.
+"""
 type Event {
 	"""
-	
+	Its number; a job counts from 1.
 	"""
 	seq: Long!
 	"""
@@ -603,11 +613,11 @@ type Event {
 	"""
 	time: Long!
 	"""
-	
+	What happened; missed says that older events are gone.
 	"""
 	type: EventType!
 	"""
-	
+	What the type calls for, such as a record or the progress.
 	"""
 	data: JSON!
 }
@@ -635,9 +645,12 @@ enum EventType {
 	missed
 }
 
+"""
+A scan that ended, with its records.
+"""
 type Finished {
 	"""
-	
+	One scan this server keeps.
 	"""
 	job: Job!
 	"""
@@ -645,7 +658,7 @@ type Finished {
 	"""
 	records: [Record!]!
 	"""
-	
+	More records exist; read them with jobs.results.
 	"""
 	truncated: Boolean!
 }
@@ -667,22 +680,22 @@ enum Hello {
 
 input HelloFileInput {
 	"""
-	
+	The TCP port that gets these bytes.
 	"""
 	port: Int!
 	"""
-	
+	The bytes, in base64.
 	"""
 	data: String!
 }
 
 input HelloStringInput {
 	"""
-	
+	The TCP port that gets these bytes.
 	"""
 	port: Int!
 	"""
-	
+	The bytes, in base64.
 	"""
 	data: String!
 }
@@ -692,17 +705,20 @@ Any JSON value, its keys as the contract writes them.
 """
 scalar JSON
 
+"""
+One scan this server keeps.
+"""
 type Job {
 	"""
 	A job's id.
 	"""
 	id: String!
 	"""
-	
+	The operation that made it.
 	"""
 	operation: String!
 	"""
-	
+	Where it stands.
 	"""
 	state: JobState!
 	"""
@@ -714,7 +730,7 @@ type Job {
 	"""
 	reason: String
 	"""
-	
+	The note its caller gave it.
 	"""
 	label: String
 	"""
@@ -726,27 +742,27 @@ type Job {
 	"""
 	created: Long!
 	"""
-	
+	Unix milliseconds; null while it waits.
 	"""
 	started: Long
 	"""
-	
+	Unix milliseconds; null until it ends.
 	"""
 	finished: Long
 	"""
-	
+	How many records it has.
 	"""
 	records: Long!
 	"""
-	
+	How far a scan has come.
 	"""
 	progress: Progress!
 	"""
-	
+	What a scan would do, and whether this server would run it.
 	"""
 	plan: Plan!
 	"""
-	
+	Names to ask jobs.artifact for.
 	"""
 	artifacts: [String!]!
 	"""
@@ -754,7 +770,7 @@ type Job {
 	"""
 	events: Long!
 	"""
-	
+	Whether scan.resume can continue it.
 	"""
 	resumable: Boolean!
 }
@@ -795,7 +811,7 @@ type JobsDeleteResult {
 
 type JobsEventsResult {
 	"""
-	
+	Oldest first.
 	"""
 	events: [Event!]!
 	"""
@@ -814,7 +830,7 @@ type JobsEventsResult {
 
 type JobsListResult {
 	"""
-	
+	Newest first.
 	"""
 	jobs: [Job!]!
 	"""
@@ -825,7 +841,7 @@ type JobsListResult {
 
 type JobsResultsResult {
 	"""
-	
+	In the order masscan wrote them.
 	"""
 	records: [Record!]!
 	"""
@@ -840,11 +856,11 @@ type JobsResultsResult {
 
 type JobsStreamUpdate {
 	"""
-	
+	One step of a job.
 	"""
 	event: Event
 	"""
-	
+	A scan that ended, with its records.
 	"""
 	done: Finished
 }
@@ -973,13 +989,16 @@ enum OutputShow {
 	all
 }
 
+"""
+What a scan would do, and whether this server would run it.
+"""
 type Plan {
 	"""
 	What masscan will scan, after exclusions.
 	"""
 	ranges: [String!]!
 	"""
-	
+	What masscan will probe on each address.
 	"""
 	ports: String!
 	"""
@@ -991,7 +1010,7 @@ type Plan {
 	"""
 	probes: String!
 	"""
-	
+	Probes a second.
 	"""
 	rate: Float!
 	"""
@@ -999,7 +1018,7 @@ type Plan {
 	"""
 	seconds: Float!
 	"""
-	
+	Whether packets would leave this host.
 	"""
 	transmits: Boolean!
 	"""
@@ -1020,25 +1039,28 @@ type Plan {
 	policy: String!
 }
 
+"""
+How far a scan has come.
+"""
 type Progress {
 	"""
-	
+	Probes sent, in percent of all.
 	"""
 	percent: Float!
 	"""
-	
+	Probes sent.
 	"""
 	sent: Long!
 	"""
-	
+	Probes to send.
 	"""
 	total: Long!
 	"""
-	
+	Answers counted by masscan.
 	"""
 	found: Long!
 	"""
-	
+	Probes a second now.
 	"""
 	pps: Float!
 	"""
@@ -1261,24 +1283,30 @@ type Query {
 	contractOperations: ContractOperationsResult!
 }
 
+"""
+Address ranges.
+"""
 type Ranges {
 	"""
-	
+	One range or block in each.
 	"""
 	ranges: [String!]!
 }
 
+"""
+One answer of a scanned host.
+"""
 type Record {
 	"""
-	
+	The host that answered.
 	"""
 	ip: String!
 	"""
-	
+	The port it answered from.
 	"""
 	port: Int!
 	"""
-	
+	tcp, udp, sctp, icmp or arp.
 	"""
 	proto: String!
 	"""
@@ -1286,23 +1314,23 @@ type Record {
 	"""
 	time: Long!
 	"""
-	
+	A port state or a banner.
 	"""
 	kind: RecordKind!
 	"""
-	
+	open or closed, or up for an ARP answer; only for a port state.
 	"""
 	status: String
 	"""
-	
+	What the answer was, such as syn-ack; only for a port state.
 	"""
 	reason: String
 	"""
-	
+	Time to live of the answer; only for a port state.
 	"""
 	ttl: Int
 	"""
-	
+	The protocol that the banner belongs to; only for a banner.
 	"""
 	service: String
 	"""
@@ -1606,6 +1634,10 @@ input ScanPlanInput {
 	Further HTTP headers, each `Name:value`.
 	"""
 	httpHeader: [String!]
+	"""
+	Names of HTTP headers to leave out; each removes the first field with that name.
+	"""
+	httpFieldRemove: [String!]
 	"""
 	HTTP cookies.
 	"""
@@ -1965,6 +1997,10 @@ input ScanRunInput {
 	Further HTTP headers, each `Name:value`.
 	"""
 	httpHeader: [String!]
+	"""
+	Names of HTTP headers to leave out; each removes the first field with that name.
+	"""
+	httpFieldRemove: [String!]
 	"""
 	HTTP cookies.
 	"""
@@ -2329,6 +2365,10 @@ input ScanStartInput {
 	"""
 	httpHeader: [String!]
 	"""
+	Names of HTTP headers to leave out; each removes the first field with that name.
+	"""
+	httpFieldRemove: [String!]
+	"""
 	HTTP cookies.
 	"""
 	httpCookie: [String!]
@@ -2688,6 +2728,10 @@ input ScanStreamInput {
 	"""
 	httpHeader: [String!]
 	"""
+	Names of HTTP headers to leave out; each removes the first field with that name.
+	"""
+	httpFieldRemove: [String!]
+	"""
 	HTTP cookies.
 	"""
 	httpCookie: [String!]
@@ -2815,11 +2859,11 @@ input ScanStreamInput {
 
 type ScanStreamUpdate {
 	"""
-	
+	One step of a job.
 	"""
 	event: Event
 	"""
-	
+	A scan that ended, with its records.
 	"""
 	done: Finished
 }
@@ -2848,13 +2892,16 @@ an integer from 1 to 9007199254740991, or `"time"`
 """
 scalar Seed
 
+"""
+What this server is and allows.
+"""
 type Status {
 	"""
-	
+	Always masscand.
 	"""
 	name: String!
 	"""
-	
+	Version of the server.
 	"""
 	version: String!
 	"""
@@ -2870,46 +2917,61 @@ type Status {
 	"""
 	missing: [String!]!
 	"""
-	
+	What the operator allows.
 	"""
 	policy: StatusPolicy!
 	"""
-	
+	How many jobs are in each state.
 	"""
 	jobs: JSON!
 	"""
 	Where the source of this server is (AGPL-3.0).
 	"""
 	source: String!
+	"""
+	What this process serves; null when the command line carries out one operation.
+	"""
+	service: StatusService
+	"""
+	The masscan that does the scans, a process of its own for each.
+	"""
+	worker: StatusWorker!
+	"""
+	Options of a scan that apply when the caller leaves them out.
+	"""
+	jobDefaults: JSON!
 }
 
+"""
+What the operator allows.
+"""
 type StatusPolicy {
 	"""
-	
+	Ranges that may receive packets.
 	"""
 	allow: [String!]!
 	"""
-	
+	Most packets a second, over all jobs.
 	"""
 	maxRate: Float!
 	"""
-	
+	Most packets of one scan.
 	"""
 	maxPackets: Long!
 	"""
-	
+	Most seconds of one scan.
 	"""
 	maxDuration: Long!
 	"""
-	
+	Most scans at the same time.
 	"""
 	maxJobs: Long!
 	"""
-	
+	Most bytes of output of one scan.
 	"""
 	maxOutput: Long!
 	"""
-	
+	Whether a caller may send a Lua script.
 	"""
 	allowScripts: Boolean!
 	"""
@@ -2917,9 +2979,87 @@ type StatusPolicy {
 	"""
 	token: Boolean!
 	"""
-	
+	SHA-256 of this policy.
 	"""
 	fingerprint: String!
+}
+
+"""
+What this process serves; null when the command line carries out one operation.
+"""
+type StatusService {
+	"""
+	The surfaces switched on.
+	"""
+	surfaces: [StatusServiceSurfaces!]!
+	"""
+	How they are reached.
+	"""
+	transport: StatusServiceTransport!
+	"""
+	The one address of all of them; null on standard streams.
+	"""
+	address: String
+	"""
+	The server was told to stop and takes no new scan.
+	"""
+	stopping: Boolean!
+	"""
+	SHA-256 of the contract this build carries.
+	"""
+	contract: String!
+}
+
+enum StatusServiceSurfaces {
+	"""
+	`api`
+	"""
+	api
+	"""
+	`mcp`
+	"""
+	mcp
+	"""
+	`webmcp`
+	"""
+	webmcp
+}
+
+enum StatusServiceTransport {
+	"""
+	`http`
+	"""
+	http
+	"""
+	`stdio`
+	"""
+	stdio
+}
+
+"""
+The masscan that does the scans, a process of its own for each.
+"""
+type StatusWorker {
+	"""
+	It answers and this server can drive it.
+	"""
+	available: Boolean!
+	"""
+	Why it cannot be used.
+	"""
+	reason: String
+	"""
+	The operator named it, so the server is not ready without it.
+	"""
+	required: Boolean!
+	"""
+	Whether it may send raw packets, which every scan that transmits needs. null when this system gives no way to tell.
+	"""
+	rawPackets: Boolean
+	"""
+	What gives it that right, or what is missing.
+	"""
+	how: String!
 }
 
 type Subscription {
@@ -2949,70 +3089,73 @@ type Subscription {
 
 type SystemAdaptersResult {
 	"""
-	
+	What libpcap offers.
 	"""
 	adapters: [SystemAdaptersResultAdapters!]!
 }
 
 type SystemAdaptersResultAdapters {
 	"""
-	
+	Its place in masscan's list.
 	"""
 	index: Long!
 	"""
-	
+	What the option adapter takes.
 	"""
 	name: String!
 	"""
-	
+	What the system calls it.
 	"""
 	description: String!
 }
 
 type SystemCaptureParseResult {
 	"""
-	
+	Whether masscan could read the capture.
 	"""
 	parsed: Boolean!
 	"""
-	
+	What masscan made of it.
 	"""
 	text: String!
 }
 
 type SystemSelftestResult {
 	"""
-	
+	Whether every self-test passed.
 	"""
 	passed: Boolean!
 	"""
-	
+	What masscan printed.
 	"""
 	text: String!
 }
 
 type SystemVersionResult {
 	"""
-	
+	Version of the driven masscan.
 	"""
 	version: String!
 	"""
-	
+	What else masscan says of its build.
 	"""
 	details: JSON!
 }
 
+"""
+One probe a scan would send.
+"""
 type Target {
 	"""
-	
+	IPv4 or IPv6 address.
 	"""
 	ip: String!
 	"""
-	
+	Port, or the protocol number of an IP protocol scan.
 	"""
 	port: Int!
 	"""
-	
+	tcp, udp, sctp, oproto, or another protocol masscan names.
 	"""
 	proto: String!
 }
@@ -3242,6 +3385,10 @@ input TargetsCidrInput {
 	Further HTTP headers, each `Name:value`.
 	"""
 	httpHeader: [String!]
+	"""
+	Names of HTTP headers to leave out; each removes the first field with that name.
+	"""
+	httpFieldRemove: [String!]
 	"""
 	HTTP cookies.
 	"""
@@ -3598,6 +3745,10 @@ input TargetsListInput {
 	"""
 	httpHeader: [String!]
 	"""
+	Names of HTTP headers to leave out; each removes the first field with that name.
+	"""
+	httpFieldRemove: [String!]
+	"""
 	HTTP cookies.
 	"""
 	httpCookie: [String!]
@@ -3725,7 +3876,7 @@ input TargetsListInput {
 
 type TargetsListResult {
 	"""
-	
+	In the order of the scan.
 	"""
 	targets: [Target!]!
 	"""
@@ -3960,6 +4111,10 @@ input TargetsRangesInput {
 	"""
 	httpHeader: [String!]
 	"""
+	Names of HTTP headers to leave out; each removes the first field with that name.
+	"""
+	httpFieldRemove: [String!]
+	"""
 	HTTP cookies.
 	"""
 	httpCookie: [String!]
@@ -4100,9 +4255,12 @@ an integer from 0 to 255, or `true` or `false`
 """
 scalar TcpWscale
 
+"""
+What masscan printed.
+"""
 type Text {
 	"""
-	
+	The text as masscan wrote it.
 	"""
 	text: String!
 }

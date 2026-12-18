@@ -14,7 +14,7 @@
 <rect x="1008" y="74" width="120" height="44" rx="22" fill="#ffffff" fill-opacity="0.12"/>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1068" y="104" text-anchor="middle" font-size="22" font-weight="600" fill="#e2e8f0">How to</text>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="60" font-weight="800" fill="#ffffff"><tspan x="72" y="250">A stream</tspan></text>
-<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="28" fill="#cbd5e1"><tspan x="72" y="330">Streamed and asynchronous, can be cancelled. The file</tspan><tspan x="72" y="370">examples/surfaces/05-stream.mjs.</tspan></text>
+<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="28" fill="#cbd5e1"><tspan x="72" y="330">Streamed and asynchronous, can be cancelled. The file</tspan><tspan x="72" y="370">examples/surfaces/05-stream.mjs as a test runs it.</tspan></text>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="72" y="574" font-size="26" font-weight="600" fill="#93c5fd">korczis.github.io/masscan/examples/05-stream/</text>
-<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1128" y="574" text-anchor="end" font-size="24" fill="#94a3b8">commit 7fdb4dc</text>
+<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1128" y="574" text-anchor="end" font-size="24" fill="#94a3b8">commit eec0bd7</text>
 </svg>

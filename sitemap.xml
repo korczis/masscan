@@ -1,14 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://korczis.github.io/masscan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claude/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/compose/</loc></url>
   <url><loc>https://korczis.github.io/masscan/coverage/</loc></url>
   <url><loc>https://korczis.github.io/masscan/data/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/agents/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/fork/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/install/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/integrate/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/jobs/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/operate/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/service/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/verification/</loc></url>
   <url><loc>https://korczis.github.io/masscan/examples/</loc></url>
   <url><loc>https://korczis.github.io/masscan/examples/01-plan/</loc></url>
@@ -18,8 +23,23 @@
   <url><loc>https://korczis.github.io/masscan/examples/05-stream/</loc></url>
   <url><loc>https://korczis.github.io/masscan/examples/06-mcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/examples/07-webmcp/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/errors/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/graphql/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/http-api/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/jobs/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/mcp/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/one-contract/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/plans/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/proof/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/results/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/scope/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/separation/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/service/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/webmcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/graph/</loc></url>
   <url><loc>https://korczis.github.io/masscan/graphiql/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/job/</loc></url>
   <url><loc>https://korczis.github.io/masscan/matrix/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/config.echo/</loc></url>
@@ -56,6 +76,7 @@
   <url><loc>https://korczis.github.io/masscan/options/adapter-mac/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/adapter-port/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/adapter/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/options/api/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/arpscan/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/backtrace/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/badsum/</loc></url>
@@ -67,6 +88,7 @@
   <url><loc>https://korczis.github.io/masscan/options/bpf/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/call/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/capture/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/options/check-server-config/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/conf/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/connection-timeout/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/data-length/</loc></url>
@@ -88,6 +110,7 @@
   <url><loc>https://korczis.github.io/masscan/options/help/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/host-timeout/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/http-cookie/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/options/http-field-remove/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/http-header/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/http-host/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/http-method/</loc></url>
@@ -103,6 +126,7 @@
   <url><loc>https://korczis.github.io/masscan/options/json-status/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/list-scan/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/log-errors/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/options/mcp-transport/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/mcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/min-hostgroup/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/min-packet/</loc></url>
@@ -171,11 +195,13 @@
   <url><loc>https://korczis.github.io/masscan/options/send-eth/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/send-ip/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/sendq/</loc></url>
-  <url><loc>https://korczis.github.io/masscan/options/serve/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/options/server-config/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/options/service-executable/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/shard/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/status/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/stylesheet/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/system-dns/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/options/systemd-unit/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/tcp-mss/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/tcp-ports/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/tcp-sackok/</loc></url>
@@ -193,13 +219,17 @@
   <url><loc>https://korczis.github.io/masscan/options/vlan/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/vuln/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/wait/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/options/webmcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/options/webxml/</loc></url>
   <url><loc>https://korczis.github.io/masscan/order/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/plan/</loc></url>
   <url><loc>https://korczis.github.io/masscan/search/</loc></url>
   <url><loc>https://korczis.github.io/masscan/swagger/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/allow-scripts/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/allow/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/switches/api/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/switches/check-server-config/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/keep-jobs/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/listen/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/masscan/</loc></url>
@@ -208,8 +238,28 @@
   <url><loc>https://korczis.github.io/masscan/switches/max-output/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/max-packets/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/max-rate/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/switches/mcp-transport/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/switches/mcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/public-host/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/switches/server-config/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/switches/service-executable/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/switches/shutdown-timeout/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/state-dir/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/switches/systemd-unit/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/token-file/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/switches/webmcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/evidence/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/examples/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/functions/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/guide/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/lan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/page/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/parity/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/rust/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/site/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/systemd/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/types/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/waits/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tutorial/</loc></url>
 </urlset>

@@ -1,2 +1,0 @@
-import{e as n}from"./chunk-SWECJ53W.js";n();function t(o,r){return{font:o.font(),fontSize:o.length("fontSize"),fill:o.color("mainBkg"),stroke:o.outline("nodeBorder"),plainStroke:o.gradient()&&r()?o.color("nodeBorder"):void 0,text:o.color("nodeTextColor"),strokeWidth:o.length("strokeWidth"),line:o.color("lineColor"),arrow:o.color("arrowheadColor"),shadow:o.value("dropShadow")==="none"?void 0:o.filter("dropShadow")}}function d(o,r,i){return o.plainStroke&&r.stroke===o.stroke&&i?{...r,stroke:o.plainStroke}:r}export{t as a,d as b};
-//# sourceMappingURL=chunk-PMG56EDA.js.map

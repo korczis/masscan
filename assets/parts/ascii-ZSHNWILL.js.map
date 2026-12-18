@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../node_modules/@mermaid-js/diagram-info/dist/ascii.js"],
-  "mappings": "mHAAAA,IAEO,SAASC,EAAMC,EAAQC,EAAQC,EAAK,CACvC,IAAMC,EAAS,IAAIC,EAAO,EAAG,EAAGF,EAAI,UAAU,EAC9C,OAAAG,EAASF,EAAQ,EAAG,EAAGF,EAAO,IAAI,EAClCE,EAAO,WAAW,OAAO,EAAG,EAAG,CAAC,CAAC,EAC1BA,EAAO,SAAS,CAC3B",
-  "names": ["init_define_SBOX", "ascii", "_model", "layout", "ctx", "canvas", "Canvas", "drawText"]
-}

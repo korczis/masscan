@@ -1,2 +1,0 @@
-import{e as r}from"./chunk-SWECJ53W.js";r();var o=()=>({form:"rounded"}),d=e=>({top:e,right:e,bottom:e,left:e}),c=new Map([["rect",()=>({})],["rounded",o],["stadium",o],["circle",o],["ellipse",o],["diam",e=>({marks:d(e.name==="unicode"?"\u25C7":"*")})],["hex",()=>({marks:{left:"<",right:">"}})],["fr-rect",()=>({form:"double-side"})],["cyl",()=>({form:"caps"})],["collapsedGroup",()=>({marker:"+"})]]);function s(e,t){return c.get(e)?.(t)}export{s as a};
-//# sourceMappingURL=chunk-R7CE2W3O.js.map

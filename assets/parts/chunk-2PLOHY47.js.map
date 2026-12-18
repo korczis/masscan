@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../node_modules/@mermaid-js/core/dist/text/tags-only.js"],
-  "mappings": "wCAAAA,IAKO,IAAMC,EAAYC,GAAWA,GAAU,CAAE,GAAGA,EAAQ,QAAS,IAAG,GAAc,MAAO,OAAW,KAAM,MAAU",
-  "names": ["init_define_SBOX", "tagsOnly", "inline"]
-}

@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../node_modules/@mermaid-js/diagram-c4/dist/beta/model.js", "../../../node_modules/@mermaid-js/diagram-c4/dist/beta/colour.js", "../../../node_modules/@mermaid-js/diagram-c4/dist/beta/style-keys.js"],
-  "mappings": "uFAAAA,IAKO,SAASC,EAASC,EAAO,CAC5B,MAAO,SAAUA,CACrB,CCPAC,IAQA,IAAMC,EAAU,WAEVC,EAAa,kBAEZ,SAASC,EAAYC,EAAO,CAE/B,MADc,CAACH,EAAQ,KAAKG,CAAK,GAAKF,EAAW,KAAKE,CAAK,GAC3CC,EAAWD,CAAK,EAAIE,EAAWF,CAAK,EAAI,MAC5D,CCfAG,IAAA,IAAMC,EAAa,IAAI,IAAI,CAAC,OAAQ,SAAU,QAAS,MAAM,CAAC,EAEvD,SAASC,EAAeC,EAAO,CAClC,IAAMC,EAAM,IAAI,IAChB,QAAWC,KAASF,EAAM,OAAQ,CAC9B,IAAMG,EAASF,EAAI,IAAIC,EAAM,MAAM,EAC/BC,EACAA,EAAO,KAAKD,CAAK,EAEjBD,EAAI,IAAIC,EAAM,OAAQ,CAACA,CAAK,CAAC,CACrC,CACA,OAAOD,CACX,CAEO,SAASG,EAAOC,EAAQC,EAAS,CACpC,IAAMC,EAAO,CAAC,EACd,QAAWJ,KAAUG,EACjB,QAAWJ,KAASG,EAAO,IAAIF,CAAM,GAAK,CAAC,EACvC,OAAW,CAAE,IAAAK,EAAK,MAAAC,CAAM,IAAKP,EAAM,QAC/B,GAAIJ,EAAW,IAAIU,CAAG,EAAG,CACrB,IAAME,EAAO,CAAE,IAAKF,EAAK,MAAAC,EAAO,OAAAN,EAAQ,IAAKD,EAAM,GAAI,EACvDK,EAAKC,CAAG,EAAIE,CAChB,CACZ,OAAOH,CACX",
-  "names": ["init_define_SBOX", "isC4Beta", "model", "init_define_SBOX", "RE_WORD", "RE_CURRENT", "styleColour", "value", "parseColor", "checkColor", "init_define_SBOX", "PAINT_KEYS", "stylesByTarget", "model", "out", "style", "target", "keysOf", "styles", "targets", "keys", "key", "value", "said"]
-}

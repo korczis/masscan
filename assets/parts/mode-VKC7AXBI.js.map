@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../node_modules/codemirror-graphql/src/mode.ts", "../../../node_modules/codemirror-graphql/src/utils/mode-factory.ts"],
-  "mappings": "mNASAA,IAAA,IAAAC,EAAuB,OCCvBC,IA4BA,IAAMC,EAAkDC,GAAS,CAC/D,IAAMC,EAASC,EAAa,CAC1B,cAAeC,GAAUA,EAAO,SAASC,CAAS,EAClD,SAAUC,EACV,WAAYC,EACZ,aAAc,CAAE,QAASN,EAAO,OAAO,EACxC,EAED,MAAO,CACL,OAAAA,EACA,WAAYC,EAAO,WACnB,MAAOA,EAAO,MAGd,OAAAM,EACA,cAAe,aACf,KAAM,QACN,YAAa,IACb,cAAe,CACb,MAAO,WACP,QAAS,UAGf,EAEAC,EAAeT,EDnDf,EAAAU,QAAW,WAAW,UAAWC,CAAW",
-  "names": ["init_define_SBOX", "import_codemirror", "init_define_SBOX", "graphqlModeFactory", "config", "parser", "onlineParser", "stream", "isIgnored", "LexRules", "ParseRules", "indent", "mode_factory_default", "CodeMirror", "mode_factory_default"]
-}

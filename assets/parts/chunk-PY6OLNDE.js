@@ -1,2 +1,0 @@
-import{A as c,D as d}from"./chunk-2OUEFQBF.js";import{e as s}from"./chunk-SWECJ53W.js";s();function p(i,t,e){let n=t;for(;n<i.length&&(i[n]?.start??e)<e;)n++;let r=i[n];return r&&r.start===e&&r.kind==="drop"?r.end:e}function x(i){let{text:t,mask:e,runs:n}=i;if(!e)return t;let r=n?new d(n):void 0,u="",f=0;for(let o=t.indexOf('"');o!==-1;o=t.indexOf('"',o+1))((e[r?r.source(o):o]??0)&c)!==0&&(u+=t.slice(f,o)+"'",f=o+1);return u+t.slice(f)}export{p as a,x as b};
-//# sourceMappingURL=chunk-PY6OLNDE.js.map

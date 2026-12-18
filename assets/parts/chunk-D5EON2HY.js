@@ -1,2 +1,0 @@
-import{e as i}from"./chunk-SWECJ53W.js";i();var t='Arimo, Arial, "Liberation Sans", Helvetica, sans-serif',s=`"Recursive Variable", Recursive, ${t}`;function o(e){let r=e.length;for(;e[r-1]===";";)r--;return e.slice(0,r)}var n=e=>e===void 0?"":o(e.trim()).trim();function a(e,r){return n(r)||n(e)||t}function c(e){return e.split(",").map(r=>o(r.trim()).replace(/^(['"])(.*)\1$/,"$2").trim().toLowerCase()).filter(r=>r!=="")}export{t as a,s as b,a as c,c as d};
-//# sourceMappingURL=chunk-D5EON2HY.js.map

@@ -1,6 +1,0 @@
-{
-  "version": 3,
-  "sources": ["../../../node_modules/@mermaid-js/shared/dist/config/authored.js"],
-  "mappings": "gFAAAA,IAWO,SAASC,EAAgBC,EAAQ,CACpC,IAAMC,EAAOD,EAAO,eACdE,EAAQ,IAAI,IAClB,GAAI,OAAOD,GAAS,UAAYA,IAAS,KACrC,OAAOC,EACX,OAAW,CAACC,EAAMC,CAAC,IAAK,OAAO,QAAQH,CAAI,EACnC,OAAOG,GAAM,UAAYC,EAAcD,CAAC,IAAM,QAC9CF,EAAM,IAAIC,CAAI,EAEtB,OAAOD,CACX",
-  "names": ["init_define_SBOX", "authoredColours", "config", "vars", "names", "name", "v", "checkCssColor"]
-}
