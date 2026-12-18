@@ -1,9 +1,11 @@
-//! The HTTP projection: a route per operation, OpenAPI, MCP over HTTP, and the web interface.
+//! The HTTP projection: a route per operation, OpenAPI, GraphQL and MCP over HTTP, and the web
+//! interface.
 
 use crate::contract::{Contract, Effect, Mode, Operation, scalar};
-use crate::engine::Engine;
+use crate::engine::{Engine, Told, told};
 use crate::fault::{Code, Fault};
-use crate::mcp;
+use crate::{graphql, mcp};
+use async_graphql::dynamic::Schema;
 use axum::Router;
 use axum::body::{Body, Bytes, to_bytes};
 use axum::extract::{Query, RawPathParams, Request, State};
@@ -11,10 +13,11 @@ use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::middleware::{Next, from_fn_with_state};
 use axum::response::Response;
 use axum::routing::{MethodFilter, MethodRouter, get, on, post};
+use futures_util::stream::{Stream, StreamExt, iter, once, unfold};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
-use std::future::Future;
-use std::pin::Pin;
+use std::convert::Infallible;
+use std::future::{Future, ready};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::mpsc::{Receiver, channel};
@@ -22,7 +25,7 @@ use tokio::sync::mpsc::{Receiver, channel};
 const MAX_BODY: usize = 32 << 20;
 const KEEP_ALIVE: Duration = Duration::from_secs(15);
 
-const ASSETS: [(&str, &str, &[u8]); 8] = [
+const ASSETS: [(&str, &str, &[u8]); 16] = [
     ("/", "text/html; charset=utf-8", include_bytes!("../../../web/src/index.html")),
     ("/app.css", "text/css", include_bytes!("../../../web/dist/app.css")),
     ("/app.js", "text/javascript", include_bytes!("../../../web/src/app.js")),
@@ -30,6 +33,14 @@ const ASSETS: [(&str, &str, &[u8]); 8] = [
     ("/echarts.js", "text/javascript", include_bytes!("../../../web/dist/echarts.js")),
     ("/theme.js", "text/javascript", include_bytes!("../../../web/src/theme.js")),
     ("/flowbite.js", "text/javascript", include_bytes!("../../../web/dist/flowbite.js")),
+    ("/swagger", "text/html; charset=utf-8", include_bytes!("../../../web/dist/swagger.html")),
+    ("/swagger.js", "text/javascript", include_bytes!("../../../web/src/swagger.js")),
+    ("/swagger-ui.js", "text/javascript", include_bytes!("../../../web/dist/swagger-ui.js")),
+    ("/swagger-ui.css", "text/css", include_bytes!("../../../web/dist/swagger-ui.css")),
+    ("/graphiql", "text/html; charset=utf-8", include_bytes!("../../../web/dist/graphiql.html")),
+    ("/graphiql.js", "text/javascript", include_bytes!("../../../web/src/graphiql.js")),
+    ("/graphiql-ui.js", "text/javascript", include_bytes!("../../../web/dist/graphiql-ui.js")),
+    ("/graphiql-ui.css", "text/css", include_bytes!("../../../web/dist/graphiql-ui.css")),
     ("/icon.svg", "image/svg+xml", include_bytes!("../../../web/src/icon.svg")),
 ];
 
@@ -69,6 +80,8 @@ pub fn router(site: Shared) -> Router {
     let contract = site.engine.contract;
     let (api, tools) =
         (Bytes::from(openapi(contract).to_string()), Bytes::from(webmcp(contract).to_string()));
+    let graph = graphql::schema(contract);
+    let sdl = Bytes::from(graph.sdl());
     router
         .route("/openapi.json", get(move || async move { respond(200, JSON, api) }))
         .route("/webmcp.json", get(move || async move { respond(200, JSON, tools) }))
@@ -77,6 +90,8 @@ pub fn router(site: Shared) -> Router {
             get(|| async { respond(200, "text/plain", Bytes::from_static(b"ok\n")) }),
         )
         .route("/mcp", post(mcp_post))
+        .route("/schema.graphql", get(move || async move { respond(200, "text/plain", sdl) }))
+        .route("/graphql", post(move |site, request| graphql_post(graph, site, request)))
         .fallback(|| async {
             fault(&Fault::new(Code::NotFound, "no such route; GET /openapi.json lists them"))
         })
@@ -206,7 +221,7 @@ async fn operate(
         let each = |event: Value| {
             frame(event["type"].as_str().unwrap_or_default(), event["seq"].as_u64(), &event)
         };
-        return stream(Box::pin(call), events, each, end).await;
+        return stream(call, events, each, end).await;
     }
     let answer = engine.call(&op.id, input, caller, None).await?;
     let mut response =
@@ -226,54 +241,61 @@ fn frame(event: &str, id: Option<u64>, data: &Value) -> String {
     format!("{id}event: {event}\ndata: {data}\n\n")
 }
 
-/// The events already waiting.
-fn rest(events: &mut Receiver<Value>, each: fn(Value) -> String) -> String {
-    std::iter::from_fn(|| events.try_recv().ok()).map(each).collect()
-}
-
-type Call<T> = Pin<Box<dyn Future<Output = T> + Send>>;
-
-/// Streams a call's events and then its end. A call that fails before its first event is an
-/// ordinary error response. Dropping the body drops the call.
-async fn stream<T: Send + 'static, E>(
-    mut call: Call<T>,
-    mut events: Receiver<Value>,
-    each: fn(Value) -> String,
-    end: fn(T) -> Result<String, E>,
-) -> Result<Response, E>
-where
-    E: 'static,
-    E: Into<Fault>,
-{
-    let (first, mut call) = tokio::select! {
-        biased;
-        Some(event) = events.recv() => (each(event), Some(call)),
-        // It may have sent its events and ended in the same breath.
-        answer = &mut call => (rest(&mut events, each) + &end(answer)?, None),
-    };
-    let state = (Some(first), call.take(), events);
-    let frames = futures_util::stream::unfold(
-        state,
-        move |(first, mut call, mut events)| async move {
-            if let Some(first) = first {
-                return Some((Ok::<_, std::convert::Infallible>(first), (None, call, events)));
-            }
-            let running = call.as_mut()?;
-            let next = tokio::select! {
-                biased;
-                Some(event) = events.recv() => each(event),
-                answer = running => {
-                    call = None;
-                    rest(&mut events, each) + &end(answer).unwrap_or_else(|e| frame("error", None, &e.into().json()))
-                }
-                () = tokio::time::sleep(KEEP_ALIVE) => ": still here\n\n".to_owned(),
-            };
-            Some((Ok(next), (None, call, events)))
-        },
-    );
+/// Frames as server-sent events, with a comment now and then so that nobody between gives up on a
+/// quiet scan. Dropping the body drops the frames.
+fn sse(frames: impl Stream<Item = String> + Send + 'static) -> Response {
+    let frames = unfold(Box::pin(frames), |mut frames| async move {
+        let frame = match tokio::time::timeout(KEEP_ALIVE, frames.next()).await {
+            Ok(frame) => frame?,
+            Err(_) => ": still here\n\n".to_owned(),
+        };
+        Some((Ok::<_, Infallible>(frame), frames))
+    });
     let mut response = respond(200, "text/event-stream", Body::from_stream(frames));
     response.headers_mut().insert("x-accel-buffering", HeaderValue::from_static("no"));
-    Ok(response)
+    response
+}
+
+/// Streams a call's events and then its end. A call that fails before its first event is an
+/// ordinary error response.
+async fn stream<T: Send + 'static>(
+    call: impl Future<Output = T> + Send + 'static,
+    events: Receiver<Value>,
+    each: fn(Value) -> String,
+    end: fn(T) -> Result<String, Fault>,
+) -> Result<Response, Fault> {
+    let write = move |said: Told<T>| match said {
+        Told::Event(event) => Ok(each(event)),
+        Told::End(answer) => end(answer),
+    };
+    let mut said = Box::pin(told(call, events).map(write));
+    let first = said.next().await.expect("a call ends")?;
+    let rest = said.map(|s| s.unwrap_or_else(|f| frame("error", None, &f.json())));
+    Ok(sse(once(ready(first)).chain(rest)))
+}
+
+fn wants_events(headers: &HeaderMap) -> bool {
+    let accept = headers.get(header::ACCEPT).and_then(|v| v.to_str().ok());
+    accept.is_some_and(|a| a.contains("text/event-stream"))
+}
+
+/// GraphQL over HTTP: JSON, or server-sent events when asked for them, which a subscription needs.
+/// The frames are those of the GraphQL over SSE protocol: `next` each time, then `complete`.
+async fn graphql_post(graph: Schema, State(site): State<Shared>, request: Request) -> Response {
+    let events = wants_events(request.headers());
+    let asked = body(request).await.and_then(|v| {
+        let asked = serde_json::from_value::<async_graphql::Request>(v);
+        asked.map_err(|e| Fault::invalid(format!("not a GraphQL request: {e}")))
+    });
+    let asked = match asked {
+        Ok(asked) => asked.data(site.engine.clone()),
+        Err(f) => return fault(&f),
+    };
+    if !events {
+        return respond(200, JSON, json!(graph.execute(asked).await).to_string());
+    }
+    let next = graph.execute_stream(asked).map(|answer| frame("next", None, &json!(answer)));
+    sse(next.chain(iter(["event: complete\ndata: \n\n".to_owned()])))
 }
 
 async fn mcp_post(State(site): State<Shared>, headers: HeaderMap, request: Request) -> Response {
@@ -298,15 +320,14 @@ async fn mcp_post(State(site): State<Shared>, headers: HeaderMap, request: Reque
         Err(refusal) => return respond(refusal.status, JSON, refusal.body.to_string()),
     };
     let engine = site.engine.clone();
-    let sse = text("accept").is_some_and(|a| a.contains("text/event-stream"));
-    if sse && request.streams(engine.contract) {
+    if wants_events(&headers) && request.streams(engine.contract) {
         let (out, events) = channel(64);
         let call = async move {
             mcp::answer(&engine, request, "mcp", Some(out)).await.unwrap_or_else(|r| r.body)
         };
         let message = |v: Value| format!("event: message\ndata: {v}\n\n");
-        let end = |v: Value| Ok::<_, Fault>(format!("event: message\ndata: {v}\n\n"));
-        return stream(Box::pin(call), events, message, end).await.unwrap_or_else(|f| fault(&f));
+        let end = |v: Value| Ok(format!("event: message\ndata: {v}\n\n"));
+        return stream(call, events, message, end).await.unwrap_or_else(|f| fault(&f));
     }
     match mcp::answer(&engine, request, "mcp", None).await {
         Ok(v) => respond(200, JSON, v.to_string()),
@@ -317,13 +338,14 @@ async fn mcp_post(State(site): State<Shared>, headers: HeaderMap, request: Reque
 /// What the web page registers as WebMCP tools: the MCP tools, plus the route each one calls.
 pub fn webmcp(contract: &Contract) -> Value {
     let mut tools = mcp::tools(contract);
+    let graph = graphql::schema(contract);
     for (tool, op) in tools.iter_mut().zip(&contract.operations) {
         tool["annotations"] = json!({
             "readOnlyHint": matches!(op.effect, Effect::Read | Effect::Process),
             "untrustedContentHint": true,
             "consequentialHint": op.destructive || op.effect == Effect::Network,
         });
-        tool["route"] = json!({"id": op.id, "method": op.method, "path": op.path, "mode": op.mode});
+        tool["route"] = json!({"id": op.id, "method": op.method, "path": op.path, "mode": op.mode, "cli": format!("masscand {}", op.command()), "graphql": graphql::query(&graph, op)});
     }
     json!({"fingerprint": contract.fingerprint, "tools": tools})
 }
@@ -336,12 +358,17 @@ pub fn openapi(contract: &Contract) -> Value {
         let mut spec = json!({
             "operationId": op.id, "summary": op.title, "description": op.summary,
             "tags": [op.id.split('.').next()],
-            "x-masscan": {"effect": op.effect, "mode": op.mode, "mcp": op.tool(), "cli": format!("masscand {}", op.command())},
+            "x-masscan": {"effect": op.effect, "mode": op.mode, "mcp": op.tool(), "graphql": op.graphql(), "cli": format!("masscand {}", op.command())},
         });
         let in_path = |name: &str| op.path.contains(&format!("{{{name}}}"));
         let parameters: Vec<Value> = op.input.iter().filter(|(k, _)| op.method != "POST" || in_path(k)).map(|(k, schema)| {
             let place = if in_path(k) { "path" } else { "query" };
-            json!({"name": k, "in": place, "required": op.required.contains(k), "schema": contract.expand(schema, Some(AT))})
+            let schema = contract.expand(schema, Some(AT));
+            let mut parameter = json!({"name": k, "in": place, "required": op.required.contains(k), "schema": schema});
+            if let Some(example) = op.example.get(k) {
+                parameter["example"] = example.clone();
+            }
+            parameter
         }).collect();
         spec["parameters"] = json!(parameters);
         let mut schema = contract.input_schema(op, Some(AT));
@@ -350,8 +377,7 @@ pub fn openapi(contract: &Contract) -> Value {
             schema.as_object_mut().expect("an object schema").remove("required");
         }
         if op.method == "POST" && schema["properties"] != json!({}) {
-            spec["requestBody"] =
-                json!({"required": !op.required.is_empty(), "content": {JSON: {"schema": schema}}});
+            spec["requestBody"] = json!({"required": !op.required.is_empty(), "content": {JSON: {"schema": schema, "example": op.example}}});
         }
         let (status, kind) = match op.mode {
             Mode::Sync => ("200", JSON),

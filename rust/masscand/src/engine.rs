@@ -7,6 +7,7 @@ use crate::jobs::{FIRST_RECORDS, Job, Owned, Queue, Store, Workspace, now_ms, pr
 use crate::masscan::{self, Masscan, Running, Said};
 use crate::policy::{Policy, Span};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
+use futures_util::stream::{Stream, unfold};
 use jsonschema::Validator;
 use nix::sys::signal::Signal;
 use serde_json::{Map, Value, json};
@@ -17,7 +18,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use tokio::sync::Semaphore;
-use tokio::sync::mpsc::Sender;
+use tokio::sync::mpsc::{Receiver, Sender};
 use tokio::time::{Instant, sleep, sleep_until};
 
 /// Where the events of a streaming operation go.
@@ -610,10 +611,9 @@ impl Engine {
         }
         job.change("running", json!({"started": now_ms()}))?;
         let mut run = Running::start(&masscan.path, args, &job.work())?;
-        let (Some(out), Some(err)) = (run.child.stdout.take(), run.child.stderr.take()) else {
-            unreachable!("both are piped")
-        };
-        let (mut out, mut err) = (BufReader::new(out).lines(), BufReader::new(err));
+        let piped = "Running::start pipes both";
+        let mut out = BufReader::new(run.child.stdout.take().expect(piped)).lines();
+        let mut err = BufReader::new(run.child.stderr.take().expect(piped));
         let seconds = job.input.get("deadline-seconds").and_then(Value::as_u64).unwrap_or(u64::MAX);
         let deadline = Instant::now() + Duration::from_secs(seconds.min(self.policy.max_duration));
         let (mut written, mut kept, mut end) = (0u64, 0u64, None::<(&'static str, String)>);
@@ -756,13 +756,43 @@ fn artifact(name: &str, size: u64, offset: u64, bytes: Vec<u8>) -> Value {
     json!({"name": name, "size": size, "encoding": encoding, "content": content, "next": (next < size).then_some(next)})
 }
 
+/// What a call says while it runs, and then its answer.
+pub enum Told<T> {
+    Event(Value),
+    End(T),
+}
+
+/// The events of a call in order, then its answer. Dropping the stream drops the call.
+pub fn told<T: Send + 'static>(
+    call: impl Future<Output = T> + Send + 'static,
+    events: Receiver<Value>,
+) -> impl Stream<Item = Told<T>> + Send + 'static {
+    let state = (Some(Box::pin(call)), events, None);
+    unfold(state, |(mut call, mut events, mut end)| async move {
+        while let Some(running) = &mut call {
+            tokio::select! {
+                biased;
+                Some(event) = events.recv() => {
+                    return Some((Told::Event(event), (call, events, end)));
+                }
+                answer = running => (call, end) = (None, Some(answer)),
+            }
+        }
+        // It may have sent its last events and ended in the same breath.
+        match events.try_recv() {
+            Ok(event) => Some((Told::Event(event), (None, events, end))),
+            Err(_) => Some((Told::End(end.take()?), (None, events, None))),
+        }
+    })
+}
+
 /// Every operation with the name it has on each surface.
 pub fn describe_operations(contract: &Contract) -> Vec<Value> {
     let describe = |op: &Operation| {
         json!({
             "id": op.id, "title": op.title, "summary": op.summary, "effect": op.effect, "mode": op.mode,
             "http": format!("{} {}", op.method, op.path), "mcp": op.tool(), "webmcp": op.tool(),
-            "cli": format!("masscand {}", op.command()), "resource": op.resource(),
+            "graphql": op.graphql(), "cli": format!("masscand {}", op.command()), "resource": op.resource(),
             "options": contract.accepted(op).count(),
         })
     };

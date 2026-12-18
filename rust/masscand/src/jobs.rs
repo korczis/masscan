@@ -320,10 +320,8 @@ impl Store {
             let input = saved["input"].as_object().cloned().unwrap_or_default();
             let job = Job::new(dir, input, view);
             let reason = "the server stopped while the job was under way";
-            job.change(
-                "interrupted",
-                json!({"reason": reason, "partial": true, "finished": now_ms()}),
-            )?;
+            let end = json!({"reason": reason, "partial": true, "finished": now_ms()});
+            job.change("interrupted", end)?;
             self.remember(&job);
             lock(&self.jobs).insert(job.id.clone(), Arc::new(job));
         }

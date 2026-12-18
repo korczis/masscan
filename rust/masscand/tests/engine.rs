@@ -181,7 +181,7 @@ async fn files_and_rotation_go_where_the_server_says() {
     assert!(job["artifacts"].as_array().unwrap().contains(&json!("scan.binary")), "{job}");
     let empty = s.call("results.convert", json!({"job": job["id"]})).await;
     assert!(empty.status == 409 && empty.body.contains("nothing answered"), "{empty:?}");
-    // The file an earlier, real scan of tests/lab wrote.
+    // The file an earlier, real scan wrote.
     let file = s.engine.store.get(job["id"].as_str().unwrap()).unwrap().work().join("scan.binary");
     let genuine = std::fs::read(common::root().join("tests/fixtures/lab.scan")).unwrap();
     std::fs::write(file, &genuine).unwrap();
@@ -470,4 +470,25 @@ async fn a_script_without_a_lua_library_is_a_missing_prerequisite() {
         .await
         .unwrap_err();
     assert_eq!(fault.code.name(), "prerequisite_missing", "{fault:?}");
+}
+
+/// What masscan says of itself and of targets, and what the contract says of itself, each asked the
+/// way a program would, with an answer known beforehand.
+#[tokio::test(flavor = "multi_thread")]
+async fn small_questions_have_known_answers() {
+    let s = Server::offline().await;
+    let ask = async |id: &str, input: Value| s.call(id, input).await.json();
+    let two = json!({"range": ["10.0.0.4-10.0.0.9", "10.0.0.8/30"], "exclude": ["10.0.0.6"]});
+    let merged = ask("targets.ranges", two.clone()).await;
+    assert_eq!(merged["ranges"], json!(["10.0.0.4-10.0.0.5", "10.0.0.7-10.0.0.11"]), "{merged}");
+    let blocks = ask("targets.cidr", two).await;
+    assert_eq!(blocks["ranges"], json!(["10.0.0.4/31", "10.0.0.7/32", "10.0.0.8/30"]), "{blocks}");
+    let version = ask("system.version", json!({})).await;
+    assert!(version.to_string().contains("1.3.9"), "{version}");
+    let told = ask("contract.operations", json!({})).await;
+    let c = masscand::contract::Contract::get();
+    let ids: Vec<&str> =
+        told["operations"].as_array().unwrap().iter().map(|o| o["id"].as_str().unwrap()).collect();
+    assert_eq!(ids, c.operations.iter().map(|o| o.id.as_str()).collect::<Vec<_>>());
+    assert_eq!(told["fingerprint"], json!(c.fingerprint));
 }

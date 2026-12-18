@@ -104,11 +104,13 @@ options:
     group: targets
     use: input
     encode: value
-    summary: The N most common ports.
+    summary: The N most common ports; true means 20.
     schema:
-      type: integer
-      minimum: 1
-      maximum: 65535
+      anyOf:
+        - type: integer
+          minimum: 1
+          maximum: 65535
+        - type: boolean
     example: 20
   - name: exclude
     aliases:

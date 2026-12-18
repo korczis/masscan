@@ -2,7 +2,7 @@
 
 use crate::contract::{Contract, Use};
 use crate::engine::describe_operations;
-use crate::{http, mcp};
+use crate::{graphql, http, mcp};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -29,6 +29,7 @@ fn operations(c: &Contract) -> String {
             cell(&o["summary"]),
             code(&o["http"]),
             code(&o["mcp"]),
+            code(&o["graphql"]),
             code(&o["cli"]),
             code(&o["resource"]),
             cell(&o["effect"]),
@@ -40,6 +41,7 @@ fn operations(c: &Contract) -> String {
         "What it does",
         "HTTP",
         "MCP and WebMCP tool",
+        "GraphQL",
         "Command",
         "MCP resource",
         "Effect",
@@ -130,16 +132,9 @@ fn switches(c: &Contract) -> String {
     )
 }
 
-/// The contract in numbers, for the figures.
+/// The whole contract, for the figures and the site: every option, switch and operation.
 fn matrix(c: &Contract) -> Value {
-    let mut reach = serde_json::Map::new();
-    for o in &c.options {
-        let key = json!(o.reach);
-        let n = reach.entry(cell(&key)).or_insert(json!(0));
-        *n = json!(n.as_u64().unwrap_or(0) + 1);
-    }
-    let options = c.options.iter().map(|o| json!({"name": o.name, "group": o.group, "use": o.reach, "names": 1 + o.aliases.len() + o.short.len()}));
-    json!({"fingerprint": c.fingerprint, "use": reach, "options": options.collect::<Vec<_>>(), "operations": describe_operations(c)})
+    json!({"fingerprint": c.fingerprint, "options": c.options, "switches": c.switches, "operations": describe_operations(c)})
 }
 
 /// Writes every document under `root`, or only compares. Returns the files that were stale.
@@ -153,6 +148,7 @@ pub fn write(root: &Path, check: bool) -> std::io::Result<Vec<String>> {
         ("openapi.json", pretty(&http::openapi(c))),
         ("mcp-tools.json", pretty(&json!({"tools": mcp::tools(c)}))),
         ("webmcp.json", pretty(&http::webmcp(c))),
+        ("schema.graphql", graphql::schema(c).sdl()),
         ("matrix.json", pretty(&matrix(c))),
     ];
     let (dir, mut stale) = (root.join("docs/generated"), Vec::new());

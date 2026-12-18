@@ -11,6 +11,7 @@
 #          network   may transmit; the operator's --allow and budgets apply
 # mode:    sync | job (answers 202 with a job) | stream (server-sent events, then a summary)
 # accepts: scan (every input option) | convert (options marked convert) - merged into `input`
+# example: what each surface documents and the tests send. A job in it stands for one the test makes.
 # `ref: X` stands for the schema X under `definitions`.
 # The name on each surface follows from the id: `scan.run` is the tool `masscan_scan_run` and the
 # command `masscand scan run`.
@@ -113,6 +114,8 @@ operations:
       - job
     output:
       ref: Job
+    example:
+      job: 20261218120000-0123456789ab
   - id: targets.list
     title: List targets
     summary: The first address and port pairs, in the order a scan would probe them.
@@ -316,6 +319,8 @@ operations:
       - job
     output:
       ref: Job
+    example:
+      job: 20261218120000-0123456789ab
   - id: jobs.results
     title: Read records
     summary: The records of a job, page by page, also while it runs.
@@ -368,6 +373,9 @@ operations:
             - integer
             - 'null'
           description: Pass as `offset` for the next page.
+    example:
+      job: 20261218120000-0123456789ab
+      limit: 100
   - id: jobs.events
     title: Read events
     summary: "A job's events after a cursor; with wait-ms the answer is held until there is one."
@@ -419,6 +427,10 @@ operations:
         finished:
           type: boolean
           description: No further event will come.
+    example:
+      job: 20261218120000-0123456789ab
+      after: 0
+      wait-ms: 1000
   - id: jobs.stream
     title: Follow a job
     summary: "Streams a job's events from a cursor until it ends. Closing the stream leaves the job alone."
@@ -438,6 +450,8 @@ operations:
       - job
     output:
       ref: Finished
+    example:
+      job: 20261218120000-0123456789ab
   - id: jobs.artifact
     title: Read an artifact
     summary: A file a job kept, in pieces.
@@ -468,6 +482,9 @@ operations:
       - name
     output:
       ref: Artifact
+    example:
+      job: 20261218120000-0123456789ab
+      name: scan.binary
   - id: jobs.cancel
     title: Cancel a job
     summary: "Stops the job's whole process group; what was found so far stays, marked partial."
@@ -483,6 +500,8 @@ operations:
       - job
     output:
       ref: Job
+    example:
+      job: 20261218120000-0123456789ab
   - id: jobs.delete
     title: Delete a job
     summary: Removes a finished job and its files.
@@ -504,6 +523,8 @@ operations:
       properties:
         deleted:
           ref: JobId
+    example:
+      job: 20261218120000-0123456789ab
   - id: system.status
     title: Server status
     summary: What this server is, what it may do, and what it is missing.
@@ -761,6 +782,8 @@ definitions:
         type: string
       port:
         type: integer
+        minimum: 0
+        maximum: 65535
       proto:
         type: string
   Plan:
@@ -926,6 +949,8 @@ definitions:
         type: string
       port:
         type: integer
+        minimum: 0
+        maximum: 65535
       proto:
         type: string
       time:
@@ -942,6 +967,8 @@ definitions:
         type: string
       ttl:
         type: integer
+        minimum: 0
+        maximum: 255
       service:
         type: string
       banner:

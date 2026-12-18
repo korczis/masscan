@@ -131,6 +131,10 @@ surfaces: bin/masscan
 	$(CARGO) build --release --locked --manifest-path rust/Cargo.toml --target-dir rust/target
 	cp rust/target/release/masscand bin/masscand
 
+# The git hooks of this fork: what .ai/repo enforces, on every commit and push.
+hooks:
+	git config core.hooksPath .githooks
+
 clean:
 	rm -f tmp/*.o
 	rm -f bin/masscan bin/masscand

@@ -100,6 +100,23 @@ async fn options_are_written_the_way_masscan_writes_them() {
     assert!(text.contains("rate =") && text.contains("banners = true"), "{text}");
 }
 
+/// `--top-ports` takes a number or stands alone for masscan's own twenty; both as in masscan.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_switch_with_an_optional_number_may_stand_alone() {
+    let dir = Dir::new();
+    for (words, probes) in [
+        (vec!["--top-ports", "5"], "5"),
+        (vec!["--top-ports=7"], "7"),
+        (vec!["--top-ports"], "20"),
+        (vec!["--top-ports", "--rate", "50"], "20"),
+    ] {
+        let all = [vec!["scan", "plan", "10.0.0.1"], words.clone()].concat();
+        let (code, text) = local(&dir, &all).await;
+        let plan: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!((code, &plan["probes"]), (0, &json!(probes)), "{words:?}: {text}");
+    }
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn an_option_that_is_a_file_is_read() {
     let dir = Dir::new();

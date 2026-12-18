@@ -277,10 +277,8 @@ fn maintain(name: &str, mut words: Words, out: &mut (dyn Write + Send)) -> Resul
                 Fault::new(Code::Failed, "the contract and masscan's source disagree").with(gaps)
             );
         }
-        return Ok(writeln!(
-            out,
-            "closure: {names} of {names} names masscan parses are in the contract"
-        )?);
+        let said = format!("{names} of {names} names masscan parses are in the contract");
+        return Ok(writeln!(out, "closure: {said}")?);
     }
     let stale = docs::write(&root, check)?;
     if check && !stale.is_empty() {
@@ -386,9 +384,17 @@ fn read_input(
                     (*o, "range".to_owned(), Some(word.clone()))
                 }
             };
-            let alone = o.schema.as_ref().is_some_and(|s| s["type"] == "boolean");
+            let schema = o.schema.as_ref().unwrap_or(&Value::Null);
+            let alone = schema["type"] == "boolean";
+            // `--top-ports` and its like may stand alone or before a number, as in masscan.
+            let either = schema["anyOf"].as_array();
+            let either = either.is_some_and(|kinds| kinds.iter().any(|k| k["type"] == "boolean"));
+            let next = words.as_slice().first();
+            let fits = next.is_some_and(|word| c.read_value(o, &name, word, None).is_some());
             let value = if alone {
                 given.unwrap_or_default()
+            } else if either && given.is_none() && !fits {
+                "true".to_owned()
             } else {
                 need(&word, given.or_else(|| words.next()))?
             };

@@ -1,0 +1,72 @@
+# Public C functions that masscan's command line never reaches, each with the reason.
+#
+# Every other function with external linkage is reached from main(), so it is part of what the
+# command line does, and the contract beside this file puts that on every surface. The linker says
+# which are reached: tests/surfaces/functions.test.mjs builds masscan, lets it drop what main()
+# does not need, and refuses a function that is dropped and not listed, or listed and reached.
+version: 1
+unreached:
+  - name: blackrock2_unshuffle
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: massip_parse_ipv6
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: pcapfile_get_timestamps
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: pcapfile_openappend
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: pcapfile_percentdone
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: primegen_count
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: primegen_peek
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: primegen_skipto
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: range6_is_bad_address
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: range6list_merge
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: range6list_remove_range2
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: rte_ring_set_water_mark
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: smack_search
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: smack_search_end
+    reason: Never called. The scan only needs the forward direction or the smaller part of this module.
+  - name: blackrock2_selftest
+    reason: A self-test that masscan's --selftest does not run.
+  - name: xring_selftest
+    reason: A self-test that masscan's --selftest does not run.
+  - name: dump_rt_addresses
+    reason: Prints for someone debugging masscan; its only calls are commented out or compiled out.
+  - name: field_name
+    reason: Prints for someone debugging masscan; its only calls are commented out or compiled out.
+  - name: LOGnet
+    reason: Prints for someone debugging masscan; its only calls are commented out or compiled out.
+  - name: rte_ring_dump
+    reason: Prints for someone debugging masscan; its only calls are commented out or compiled out.
+  - name: payloads_udp_destroy
+    reason: Frees memory that masscan keeps until it exits.
+  - name: rstfilter_destroy
+    reason: Frees memory that masscan keeps until it exits.
+  - name: readscan_report
+    reason: Dead code of an unfinished report over saved scans; its only call, in in-binary.c, is commented out.
+  - name: readscan_report_init
+    reason: Dead code of an unfinished report over saved scans; its only call, in in-binary.c, is commented out.
+  - name: readscan_report_print
+    reason: Dead code of an unfinished report over saved scans; its only call, in in-binary.c, is commented out.
+  - name: errmsg_init
+    reason: Tuning that masscan's main no longer calls.
+  - name: pixie_cpu_raise_priority
+    reason: Tuning that masscan's main no longer calls.
+  - name: pixie_cpu_set_affinity
+    reason: Tuning that masscan's main no longer calls.
+  - name: massip_parse_ipv4
+    reason: Called on Windows only, where masscand does not run.
+  - name: rawsock_is_adapter_names_equal
+    reason: Called on Windows only, where masscand does not run.
+  - name: rawsock_win_name
+    reason: Called on Windows only, where masscand does not run.
+  - name: PFRING_is_installed
+    reason: A stand-in for the PF_RING library, replaced when the real one is loaded.

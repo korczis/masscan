@@ -3,7 +3,7 @@ schema: context/v1
 id: ai.repo.surface
 kind: context
 title: The contract of the surfaces
-description: The one description of every option, operation and operator switch; the HTTP, MCP, WebMCP and command-line surfaces are derived from it.
+description: The one description of every option, operation and operator switch; the HTTP, MCP, WebMCP, GraphQL and command-line surfaces and the public site are derived from it.
 status: active
 scope: subtree
 providers: ["*"]
@@ -19,9 +19,10 @@ order: 100
 | `options.yaml` | every name masscan's command line and configuration file parse, and how each is reached | `masscan-option` |
 | `operations.yaml` | every operation: route, effect, mode, input, output, example | `masscan-operation` |
 | `switches.yaml` | what the operator sets when the server starts; no caller can | `masscan-switch` |
+| `functions.yaml` | the public C functions the command line never reaches, each with the reason | - |
 
-`rust/masscand` embeds the three files. The routes, OpenAPI, MCP tools and resources, WebMCP tools,
-command line, web forms and `docs/generated/` come from them, so a change starts here and nowhere
+`rust/masscand` embeds the first three. The routes, OpenAPI, MCP tools and resources, WebMCP tools,
+GraphQL schema, command line, web forms, `docs/generated/` and the public site come from them, so a change starts here and nowhere
 else. Their schemas are in `../knowledge/schemas/masscan/`.
 
 After a change:
@@ -29,6 +30,7 @@ After a change:
 ```sh
 masscand closure              # the names agree with src/main-conf.c and src/main-surfaces.c
 masscand generate             # rewrites docs/generated/; --check refuses stale files
+node --test tests/surfaces/functions.test.mjs    # functions.yaml agrees with the linker
 ```
 
 The workflow is `../workflows/change-a-surface.md`.

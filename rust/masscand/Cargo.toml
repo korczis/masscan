@@ -8,6 +8,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+async-graphql = { version = "7.2.1", default-features = false, features = ["dynamic-schema"] }
 axum = { version = "0.8", default-features = false, features = ["http1", "query", "tokio"] }
 base64 = "0.22"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }

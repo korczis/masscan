@@ -93,6 +93,19 @@ impl Opt {
     }
 }
 
+/// `tcp-tsecho` as `tcpTsecho`, for languages whose names hold no dash.
+pub fn camel(name: &str) -> String {
+    let mut words = name.split(['-', '_', '.']);
+    let first = words.next().unwrap_or_default().to_owned();
+    words.fold(first, |name, word| name + &pascal(word))
+}
+
+/// `tcp-tsecho` as `TcpTsecho`, for types.
+pub fn pascal(name: &str) -> String {
+    let name = camel(name);
+    name.get(..1).unwrap_or_default().to_ascii_uppercase() + name.get(1..).unwrap_or_default()
+}
+
 /// masscan compares names without `-`, `.`, `_` or case, and up to a `[`.
 fn same_name(a: &str, b: &str) -> bool {
     let fold = |s: &str| -> String {
@@ -144,7 +157,7 @@ pub struct Operation {
     #[serde(default)]
     pub required: Vec<String>,
     pub output: Value,
-    pub example: Option<Value>,
+    pub example: Value,
 }
 
 impl Operation {
@@ -156,6 +169,16 @@ impl Operation {
     /// `scan.run` is the command `masscand scan run`.
     pub fn command(&self) -> String {
         self.id.replace(['.', '_'], " ").replacen(' ', "\0", 1).replace(' ', "-").replace('\0', " ")
+    }
+
+    /// `scan.run` is the GraphQL field `scanRun`, under the root its effect and mode call for.
+    pub fn graphql(&self) -> String {
+        let root = match (self.mode, self.effect) {
+            (Mode::Stream, _) => "subscription",
+            (_, Effect::Read | Effect::Process) => "query",
+            _ => "mutation",
+        };
+        format!("{root} {}", camel(&self.id))
     }
 
     /// Readable without input, so also an MCP resource.
@@ -176,7 +199,7 @@ impl Operation {
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Switch {
     pub name: String,
@@ -337,9 +360,7 @@ impl Contract {
         if !op.required.is_empty() {
             out["required"] = json!(op.required);
         }
-        if let Some(example) = &op.example {
-            out["examples"] = json!([example]);
-        }
+        out["examples"] = json!([op.example]);
         out
     }
 
@@ -589,9 +610,53 @@ pub fn source_names(main_conf: &str, front_door: &str) -> BTreeSet<String> {
     names
 }
 
-/// What the source knows and the contract does not, and the other way round.
+/// What an option takes, as its row in masscan's own table of parameters says.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Takes {
+    /// `F_BOOL`: stands alone, or with true or false.
+    Switch,
+    /// `F_NUMABLE`: stands alone, or with a number.
+    Number,
+    Value,
+}
+
+/// Each row of masscan's table: the option's names, its own first, and what it takes.
+fn source_rows(main_conf: &str) -> Vec<(Vec<String>, Takes)> {
+    let table = main_conf.split("config_parameters[] = {").nth(1).unwrap_or_default();
+    let table = table.split("\n};").next().unwrap_or_default();
+    let row = |line: &str| {
+        let line = line.trim().strip_prefix('{')?.split("/*").next()?;
+        let names = line.split('"').skip(1).step_by(2).map(str::to_owned).collect::<Vec<_>>();
+        let takes = match line {
+            l if l.contains("F_BOOL") => Takes::Switch,
+            l if l.contains("F_NUMABLE") => Takes::Number,
+            _ => Takes::Value,
+        };
+        (names.first()? != "SPACE").then_some((names, takes))
+    };
+    table.lines().filter_map(row).collect()
+}
+
+/// The contract's entry for a row, as far as the source can say it. Only a person can say what the
+/// option means and whether a caller may set it, so nothing is exposed by this alone.
+fn inferred(names: &[String], takes: Takes) -> String {
+    let schema = match takes {
+        Takes::Switch => "type: boolean",
+        Takes::Number => "anyOf: [{type: integer}, {type: boolean}]",
+        Takes::Value => "type: string",
+    };
+    let encode = if takes == Takes::Switch { "switch" } else { "value" };
+    format!(
+        "name: {}, aliases: {:?}, use: input, encode: {encode}, schema: {{{schema}}}",
+        names[0],
+        &names[1..]
+    )
+}
+
+/// What the source knows and the contract does not, the other way round, and types that disagree.
 pub fn closure(contract: &Contract, main_conf: &str, front_door: &str) -> (usize, Vec<String>) {
     let source = source_names(main_conf, front_door);
+    let rows = source_rows(main_conf);
     let declared: BTreeSet<String> = contract
         .options
         .iter()
@@ -602,12 +667,33 @@ pub fn closure(contract: &Contract, main_conf: &str, front_door: &str) -> (usize
         .collect();
     let mut gaps: Vec<String> = source
         .difference(&declared)
-        .map(|n| format!("masscan parses {n}, the contract does not name it"))
+        .map(|n| {
+            let row = rows.iter().find(|(names, _)| names.first() == Some(n));
+            let entry =
+                row.map(|(names, takes)| format!("; inferred: {}", inferred(names, *takes)));
+            let entry = entry.unwrap_or_default();
+            format!("masscan parses {n}, the contract does not name it{entry}")
+        })
         .collect();
     gaps.extend(
         declared
             .difference(&source)
             .map(|n| format!("the contract names {n}, masscan does not parse it")),
     );
+    for (names, takes) in &rows {
+        // An artifact is a yes or no here and a file name there; the server chooses the file.
+        let held = contract.options.iter().find(|o| o.name == names[0] && o.reach == Use::Input);
+        let Some(schema) = held.and_then(|o| o.schema.as_ref()) else { continue };
+        let kinds = schema["anyOf"].as_array().map_or(vec![schema], |a| a.iter().collect());
+        let takes_a = |kind: &str| kinds.iter().any(|k| k["type"] == kind);
+        let fits = match takes {
+            Takes::Switch => takes_a("boolean"),
+            Takes::Number => takes_a("boolean") && takes_a("integer"),
+            Takes::Value => !takes_a("boolean"),
+        };
+        if !fits {
+            gaps.push(format!("the contract's type of {} is not masscan's {takes:?}", names[0]));
+        }
+    }
     (source.len(), gaps)
 }
