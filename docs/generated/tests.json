@@ -1316,6 +1316,42 @@
    }
   ]
  },
+ "checkout": {
+  "tests": [
+   {
+    "name": "a fresh checkout is told each step, in the order to take them",
+    "part": false,
+    "file": "tests/surfaces/checkout.test.mjs",
+    "line": 37,
+    "ms": 30,
+    "state": "passed"
+   },
+   {
+    "name": "entering puts this masscan before another one, and says all is ready",
+    "part": false,
+    "file": "tests/surfaces/checkout.test.mjs",
+    "line": 47,
+    "ms": 278,
+    "state": "passed"
+   },
+   {
+    "name": "each kind of source makes the program built from it stale, and no other",
+    "part": false,
+    "file": "tests/surfaces/checkout.test.mjs",
+    "line": 63,
+    "ms": 203,
+    "state": "passed"
+   },
+   {
+    "name": "it is silent when told to be and in CI, and takes settings of your own",
+    "part": false,
+    "file": "tests/surfaces/checkout.test.mjs",
+    "line": 74,
+    "ms": 23,
+    "state": "passed"
+   }
+  ]
+ },
  "waits": {
   "tests": [
    {
