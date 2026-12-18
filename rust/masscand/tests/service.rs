@@ -483,6 +483,23 @@ fn a_masscan_may_be_named_by_a_relative_path() {
     assert_eq!(report["worker"]["available"], true, "{report}");
 }
 
+/// As a checkout is used: `bin/masscand`, from the directory above.
+#[test]
+fn a_masscand_started_by_a_relative_path_finds_the_masscan_beside_it() {
+    let dir = Dir::new();
+    let bin = dir.0.join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    for (name, program) in [("masscand", Path::new(PROGRAM)), ("masscan", &real())] {
+        std::os::unix::fs::symlink(program, bin.join(name)).unwrap();
+    }
+    let mut command = Command::new("sh");
+    command.args(["-c", "cd \"$1\" && shift && exec bin/masscand \"$@\"", "sh"]).arg(&dir.0);
+    command.args(["scan", "plan", "10.0.0.0/30", "-p80", "--offline", "--state-dir", "state"]);
+    let Output { status, stdout, stderr } = command.output().unwrap();
+    assert!(status.success(), "{}", String::from_utf8_lossy(&stderr));
+    assert!(String::from_utf8_lossy(&stdout).contains("\"admitted\": true"));
+}
+
 #[test]
 fn the_command_line_counts_more_than_the_file_and_the_file_more_than_the_default() {
     let dir = Dir::new();

@@ -339,7 +339,9 @@ impl Settings {
         let started = std::env::args_os().next().map(PathBuf::from);
         let started = started.filter(|p| p.parent().is_some_and(|dir| dir != Path::new("")));
         let beside = started.into_iter().chain(std::env::current_exe().ok());
-        let mut beside = beside.map(|p| p.with_file_name("masscan")).filter(|p| p.is_file());
+        // Whole, because masscan is started in a directory of its own.
+        let beside = beside.filter_map(|p| absolute(p.with_file_name("masscan")).ok());
+        let mut beside = beside.filter(|p| p.is_file());
         Ok(self.path("masscan")?.or_else(|| beside.next()).unwrap_or("masscan".into()))
     }
 
