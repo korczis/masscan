@@ -20,11 +20,18 @@ const tools = {
       ? graphql({ schema, source, operationName }) : { errors: [{ message: 'This page has no server. Run `bin/masscan --api` and open /graphiql there.' }] });
     const asked = new URLSearchParams(location.hash.slice(1)).get('query') ?? 'query {\n  systemStatus { name version ready }\n}\n';
     box.replaceChildren();
-    const draw = render(box, (theme) => ({ fetcher, defaultQuery: asked, forcedTheme: theme }));
+    const { loaded, draw } = render(box, (theme) => ({ fetcher, defaultQuery: asked, forcedTheme: theme }));
     const paint = () => draw(dark() ? 'dark' : 'light');
     document.addEventListener('dark-mode', paint);
     paint();
+    await loaded;
   },
 };
 
-export const open = async (box, root, dark) => { await tools[box.dataset.tool](box, root, dark); box.dataset.ready = ''; };
+/** A button that cannot do its work yet cannot be pressed yet. */
+export async function open(box, root, dark) {
+  box.inert = true;
+  await tools[box.dataset.tool](box, root, dark);
+  box.inert = false;
+  box.dataset.ready = '';
+}

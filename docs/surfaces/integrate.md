@@ -16,6 +16,9 @@ bin/masscan --api --mcp --webmcp
 export MASSCAND_URL=http://127.0.0.1:8080      # MASSCAND_TOKEN too, if the server has one
 ```
 
+If another program has port 8080, start the server with `--listen 127.0.0.1:8090` and write the same
+address into `MASSCAND_URL`.
+
 The files are in [`examples/surfaces/`](../../examples/surfaces/README.md). The text below is those
 files, and a test runs each one as it stands. To scan for real, let the operator allow the network and
 pass your options, for example

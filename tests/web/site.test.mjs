@@ -349,9 +349,24 @@ test('the landing page: the command, the surfaces, the carousel, the menu and th
   await page.getByRole('button', { name: 'Copied' }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `curl -fsSL ${data.config.site}install.sh | sh -s -- --claude --allow 10.20.0.0/24`);
   await page.getByRole('button', { name: 'Copy' }).first().waitFor();
+  assert.ok(await page.getByRole('tabpanel').textContent().then((text) => text.includes('masscan --call scan plan')), 'what needs no server comes first');
   await page.getByRole('combobox', { name: 'Surfaces' }).selectOption('MCP');
   await page.getByRole('tabpanel', { name: 'MCP' }).filter({ hasText: 'masscan_scan_plan' }).waitFor();
   const carousel = page.getByRole('region', { name: 'The features, one by one' });
+  // The controls stand together in the middle, and turning a slide moves none of them.
+  const places = async () => { const [box, ...found] = await Promise.all([carousel, carousel.getByRole('button', { name: 'Previous feature' }), carousel.getByRole('button', { name: 'Next feature' })].map((part) => part.boundingBox())); return { box, found }; };
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const { box, found: [left, right] } = await places();
+    assert.ok(Math.abs((left.x + right.x + right.width) / 2 - (box.x + box.width / 2)) < 2, `the controls are not in the middle at ${width}`);
+    const middle = carousel.locator('[data-carousel-slide-to]:visible');
+    assert.equal(await middle.count(), width < 768 ? 1 : data.features.length);
+    await carousel.getByRole('button', { name: 'Next feature' }).click();
+    await carousel.getByRole('button', { name: `2 of ${data.features.length}` }).and(page.locator('[aria-current=true]')).waitFor();
+    assert.deepEqual((await places()).found, [left, right]);
+    await carousel.getByRole('button', { name: 'Previous feature' }).click();
+    await carousel.getByRole('button', { name: `1 of ${data.features.length}` }).and(page.locator('[aria-current=true]')).waitFor();
+  }
   await carousel.getByRole('button', { name: 'Next feature' }).click();
   await carousel.getByRole('link', { name: `See ${data.features[1].title}` }).waitFor();
   await carousel.getByRole('button', { name: 'Previous feature' }).click();
@@ -375,7 +390,7 @@ test('the landing page: the command, the surfaces, the carousel, the menu and th
 test('a surface that was chosen is shown on the next page, as a tab or from a list', async () => {
   const { page, faults, go, close } = await visit('operations/scan.plan/');
   const shows = async (name, text) => { await page.getByRole('tabpanel', { name, exact: true }).filter({ hasText: text }).waitFor(); assert.equal(await page.getByRole('tabpanel').count(), 1); };
-  await shows('HTTP', 'curl');
+  await shows('Command line', 'masscan --call scan plan');
   await page.getByRole('tab', { name: 'GraphQL', exact: true }).click();
   await shows('GraphQL', 'scanPlan');
   await go('operations/targets.cidr/');
@@ -387,6 +402,49 @@ test('a surface that was chosen is shown on the next page, as a tab or from a li
   await page.getByRole('button', { name: 'Command line', exact: true, pressed: true }).waitFor();
   assert.deepEqual(faults, []);
   await close();
+});
+
+test('a call that needs a server says how to start one, and every command follows its address', async () => {
+  const { page, faults, go, close } = await visit('operations/scan.plan/');
+  const shown = () => page.locator('[data-server]').evaluateAll((all) => [...new Set(all.map((el) => el.textContent))]);
+  const start = page.getByText('Start the server in another terminal');
+  await page.getByRole('tabpanel', { name: 'Command line' }).waitFor();
+  assert.equal(await start.isVisible(), false, 'the command line needs no server');
+  await page.getByRole('tab', { name: 'HTTP', exact: true }).click();
+  await start.waitFor();
+  const address = page.getByRole('textbox', { name: 'Address' });
+  for (const wrong of ['127.0.0.1', '127.0.0.1:99999', "x';reboot:80"]) {
+    await address.fill(wrong);
+    await page.getByRole('status').filter({ hasText: 'Write a host and a port' }).waitFor();
+    assert.deepEqual(await shown(), ['127.0.0.1:8080']);
+  }
+  await address.fill('127.0.0.1:8090');
+  await page.getByText('masscan --api --mcp --webmcp --listen 127.0.0.1:8090').waitFor();
+  await page.getByRole('tabpanel', { name: 'HTTP' }).filter({ hasText: 'http://127.0.0.1:8090/api/v1/scans/plan' }).waitFor();
+  await go('compose/?call=scan.plan');
+  await ready(page, 'compose');
+  await page.getByLabel('The call').filter({ hasText: 'http://127.0.0.1:8090/api/v1/scans/plan' }).waitFor();
+  await start.waitFor();
+  await go('claude/');
+  await page.getByLabel('Use a server that runs already, over HTTP').check();
+  await page.getByLabel('The configuration').filter({ hasText: 'http://127.0.0.1:8090/mcp' }).waitFor();
+  await go('examples/05-stream/');
+  assert.deepEqual(await shown(), ['127.0.0.1:8090']);
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('every request a page shows stands with the command that starts the server', () => {
+  const pages = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => [f, readFileSync(join(dir, f), 'utf8')]);
+  let asking = 0;
+  for (const [file, html] of pages) {
+    const code = [...html.matchAll(/<pre[\s\S]*?<\/pre>/g)].map(([text]) => text).join('\n');
+    assert.equal(code.replaceAll(/<span data-server>[^<]*<\/span>/g, '').includes('127.0.0.1:8080'), false, `${file} has a command that does not follow the address`);
+    if (!code.includes('data-server')) continue;
+    asking += 1;
+    assert.match(code.replace(/<[^>]+>/g, ''), /masscand? (--api|serve)/, `${file} shows a request and not how to start the server`);
+  }
+  assert.ok(asking > 100, `${asking} pages with a request`);
 });
 
 test('every feature has its page, and its card leads there', async () => {
@@ -460,6 +518,14 @@ test('a table is searched, narrowed, sorted, turned, reduced to some columns and
   await button('Next').click();
   await says('26 to 50');
   await button('Previous').click();
+  const last = Math.ceil(all / 25);
+  const offered = () => table.getByRole('navigation').getByRole('button').evaluateAll((all) => all.filter((b) => b.checkVisibility()).map((b) => b.textContent.trim()));
+  assert.deepEqual(await offered(), ['Previous', '1', '2', '…', String(last), 'Next']);
+  await button(`Page ${last}`).click();
+  await says(`of ${all}`);
+  assert.equal(await button(`Page ${last}`).getAttribute('aria-current'), 'page');
+  await button('Page 1').click();
+  await says('1 to 25');
   const head = table.getByRole('columnheader', { name: 'Option', exact: true });
   await head.getByRole('button').click();
   await head.getByRole('button').click();
@@ -516,7 +582,12 @@ test('the tutorial keeps what is done, and the table of contents follows the rea
   await done.uncheck();
   assert.ok(!(await done.isChecked()));
   await page.locator(`#${data.tutorial.at(-2).id}`).evaluate((el) => el.scrollIntoView());
-  await page.waitForFunction(() => document.querySelectorAll('[data-toc] a[data-here]').length === 1);
+  const here = (id) => page.waitForFunction((hash) => { const marked = [...document.querySelectorAll('[data-toc] a[data-here]')]; return marked.length === 1 && marked[0].hash === hash; }, `#${id}`);
+  await here(data.tutorial.at(-2).id);
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await here(data.tutorial.at(-1).id);
+  await page.evaluate(() => scrollTo(0, 0));
+  await here(data.tutorial[0].id);
   await close();
 });
 
@@ -727,8 +798,9 @@ test('Swagger UI and GraphiQL show the published contract and send nothing', asy
   await page.getByRole('button', { name: 'Dark mode' }).click();
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains('dark-mode') === document.documentElement.classList.contains('dark')));
   await shot(page, 'site-swagger');
+  // On a slow network its buttons come before its editors; the first press has to count there too.
+  await page.route('**/*.js', async (route) => { await new Promise((done) => setTimeout(done, 300)); await route.continue(); });
   await page.goto(`${base}graphiql/`);
-  await page.locator('#tool[data-ready]').waitFor();
   await page.getByRole('button', { name: /^Execute query/ }).click();
   await page.locator('.result-window').getByText('This page has no server').waitFor();
   await page.getByRole('button', { name: 'Show Documentation Explorer' }).click();

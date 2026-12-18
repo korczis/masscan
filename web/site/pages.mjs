@@ -3,13 +3,12 @@
 // suite that appears in the data has a page the next time the site is built.
 import { columns, gaps } from '../existence.mjs';
 import { number, reach, surfaces } from '../figures.mjs';
-import { examples } from '../src/webmcp.js';
-import { a, badge, card, chart, code, css, esc, markdown, mono, page, properties, repository, rich, search, table, type } from './html.mjs';
+import { alone, calls as said, usual } from './calls.mjs';
+import { a, badge, card, chart, code, css, esc, markdown, mono, page, properties, repository, rich, search, serving, table, type } from './html.mjs';
 import * as play from './play.mjs';
 import { facts, groups, showcase } from './showcase.mjs';
 import { feature, grid, tabs } from './ui.mjs';
 
-const server = 'http://127.0.0.1:8080';
 const roles = { surface: 'on the command line, or in the settings file', setting: 'on the command line, or in the settings file', start: 'on the command line only' };
 const states = { passed: 'good', failed: 'bad', skipped: 'none' };
 const source = (t) => `${repository}/blob/master/${t.file}${t.line ? `#L${t.line}` : ''}`;
@@ -18,7 +17,7 @@ const list = (items) => `<ul class="flex flex-wrap gap-x-5 gap-y-1">${items.map(
 const percent = (covered, lines) => (lines ? `${Math.floor((covered / lines) * 1000) / 10} %` : 'no lines');
 const bar = (covered, lines) => `<span class="block h-2 w-40 rounded-full bg-neutral-tertiary"><span class="block h-2 rounded-full bg-brand" style="width:${lines ? (covered / lines) * 100 : 100}%"></span></span>`;
 const part = (f) => (f.lines ? Math.floor((f.covered / f.lines) * 1000) / 10 : 100);
-const tiles = (facts) => `<dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">${facts.map(([value, name, href]) => `<div class="${css.card} flex flex-col-reverse justify-end"><dt class="text-base text-body">${href ? a(href, name, 'row') : name}</dt><dd class="text-3xl font-extrabold tracking-tight text-heading">${value}</dd></div>`).join('')}</dl>`;
+const tiles = (facts) => `<dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">${facts.map(([value, name, href]) => `<div class="${css.card} flex flex-col-reverse justify-end"><dt class="text-base text-body">${href ? a(href, name, 'stat') : `<span class="inline-flex min-h-11">${name}</span>`}</dt><dd class="mb-1 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">${value}</dd></div>`).join('')}</dl>`;
 
 export function routes(d) {
   const { matrix, webmcp, verified, suites, bench, figures, documents, samples } = d;
@@ -34,7 +33,7 @@ export function routes(d) {
   const written = (root, { path, text }) => markdown(text.replace(/<!-- begin features -->[\s\S]*?<!-- end features -->/, '<div data-shown="features"></div>'), {
     path, root, routes: files, operations: operation, figures, leads: d.leads, shown: { features: `<div class="my-6 grid gap-4 md:grid-cols-2">${d.features.map((f) => feature(root, { ...f, ...facts(f, d) })).join('')}</div>` },
   });
-  const calls = (t, input) => tabs('Surface', examples(t, input, server).map(([name, language, text]) => [name, code(text, language)]));
+  const calls = (t, input) => tabs('Surface', said(t, input).map(([name, language, text]) => [name, code(text, language)]), serving(`chosen !== '${alone}'`, 'Then call it'));
   const tests = suites.flatMap((s) => s.tests);
   const count = (state, of = tests) => of.filter((t) => t.state === state).length;
   const covered = suites.flatMap((s) => s.coverage ?? []);
@@ -108,7 +107,7 @@ ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOpe
     route: 'examples/', title: 'Examples', lead: `${samples.length} examples, from one synchronous request to a streamed scan. A test runs each one as it stands.`,
     html: (root) => `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${samples.map((s) => card(a(`${root}examples/${s.name}/`, esc(s.title), 'row'), `<p>${sentence(esc(s.waits))}.</p>`)).join('\n')}</div>`,
   });
-  for (const s of samples) add({ route: `examples/${s.name}/`, title: s.title, lead: `${sentence(s.waits)}. The file ${s.path} as a test runs it.`, trail: [['examples/', 'Examples']], html: (root) => `${s.about ? written(root, { path: 'docs/surfaces/integrate.md', text: s.about }) : ''}${code(s.text, s.language)}<p>${a(`${repository}/blob/master/${s.path}`, 'The file on GitHub', 'row')}</p>` });
+  for (const s of samples) add({ route: `examples/${s.name}/`, title: s.title, lead: `${sentence(s.waits)}. The file ${s.path} as a test runs it.`, trail: [['examples/', 'Examples']], html: (root) => `${s.about ? written(root, { path: 'docs/surfaces/integrate.md', text: s.about }) : ''}${s.text.includes(usual) ? serving('true', 'Then run the example') : ''}${code(s.text, s.language)}<p>${a(`${repository}/blob/master/${s.path}`, 'The file on GitHub', 'row')}</p>` });
 
   add({ route: 'docs/', title: 'Documents', lead: 'How to install, operate and integrate the server, what the fork changes, and what is verified.', html: (root) => `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${documents.map((doc) => card(a(`${root}docs/${doc.name}/`, esc(doc.title), 'row'), `<p>${esc(doc.lead)}</p>`)).join('\n')}</div>${written(root, d.overview)}` });
   for (const doc of documents) add({ route: `docs/${doc.name}/`, title: doc.title, lead: doc.lead, toc: true, trail: [['docs/', 'Docs']], html: (root) => {

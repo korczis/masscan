@@ -3,6 +3,7 @@
 // its figure comes near.
 import Alpine from 'alpinejs';
 import { boot } from '../kit/ui/theme.mjs';
+import { alone, listens, usual as ours } from '../calls.mjs';
 import { clients } from '../clients.mjs';
 import { dark, data, frame, query, root, still } from './address.mjs';
 import { address, judge, time } from './judge.mjs';
@@ -31,6 +32,18 @@ Alpine.data('choice', () => ({
   get tabs() { return [...this.$root.querySelectorAll('[role=tab]')]; },
   show() { this.tabs.find((tab) => tab.textContent === this.chosen).click(); },
   keep(name) { this.chosen = name; localStorage.setItem('surface', name); },
+}));
+
+/** Where the reader's own server listens. Every command of the site names it, on this page and the next. */
+const remembered = localStorage.getItem('server') ?? '';
+Alpine.store('server', { address: listens(remembered) ? remembered : ours });
+Alpine.data('server', () => ({
+  said: '',
+  init() {
+    this.said = this.$store.server.address;
+    this.$watch('said', () => { if (this.fits) { this.$store.server.address = this.said; localStorage.setItem('server', this.said); } });
+  },
+  get fits() { return listens(this.said); },
 }));
 
 Alpine.data('grid', grid);
@@ -176,7 +189,7 @@ Alpine.data('player', player);
 
 /** The form for any call. The contract and the words come when the form is near. */
 Alpine.data('compose', (first) => ({
-  ...frame, tools: [], id: query.get('call', first), input: {}, surface: localStorage.getItem('surface') ?? 'HTTP', done: false, parts: null,
+  ...frame, tools: [], id: query.get('call', first), input: {}, surface: localStorage.getItem('surface') ?? alone, done: false, parts: null,
   init() {
     this.start(async () => {
       if (this.parts) return;
@@ -191,7 +204,7 @@ Alpine.data('compose', (first) => ({
   get tool() { return this.tools.find((t) => t.route.id === this.id) ?? this.tools[0]; },
   get fields() { return this.tool ? this.parts.fields(this.tool, this.input) : []; },
   get more() { return this.tool ? Object.keys(this.tool.inputSchema.properties ?? {}).filter((name) => !(name in this.input)) : []; },
-  get words() { return this.tool ? this.parts.said(this.tool, this.input, 'http://127.0.0.1:8080') : []; },
+  get words() { return this.tool ? this.parts.said(this.tool, this.input, this.$store.server.address) : []; },
   get word() { return this.words.find(([name]) => name === this.surface) ?? ['', '', '']; },
   example() { this.input = JSON.parse(JSON.stringify(this.tool.inputSchema.examples[0])); },
   choose(id) { this.id = id; query.set('call', id); query.set('input', null); this.example(); },
@@ -208,7 +221,7 @@ Alpine.data('compose', (first) => ({
 Alpine.data('setup', (usual, tools) => ({
   ...usual, allow: usual.allow.join(', '), chosen: 'claude-code', done: false,
   get fault() { return /[^\d.,/\s:a-f-]/i.test(this.allow) ? 'Write addresses, CIDR or first-last ranges, with commas between them.' : ''; },
-  get files() { return clients({ command: this.command, url: this.url, rate: this.rate, http: this.http, allow: this.fault ? [] : this.allow.split(/[\s,]+/).filter(Boolean) }, tools); },
+  get files() { return clients({ command: this.command, url: `http://${this.$store.server.address}/mcp`, rate: this.rate, http: this.http, allow: this.fault ? [] : this.allow.split(/[\s,]+/).filter(Boolean) }, tools); },
   get file() { return this.files.find((f) => f.id === this.chosen); },
   copy() { return copied(this, this.file.text); },
 }));
@@ -219,14 +232,18 @@ addEventListener('keydown', (event) => {
 });
 
 boot(Alpine, window);
+Alpine.effect(() => { const { address } = Alpine.store('server'); for (const name of document.querySelectorAll('[data-server]')) name.textContent = address; });
 
 const tool = document.getElementById('tool');
 if (tool) import('./tools.mjs').then(({ open }) => open(tool, root, dark));
 
-// The table of contents says where the reader is.
+// The table of contents says where the reader is: at the last heading that has passed the top, or at
+// the last of all when the page has no more to scroll.
 const links = [...document.querySelectorAll('[data-toc] a')];
-const marks = new IntersectionObserver((seen) => {
-  const [here] = seen.filter((s) => s.isIntersecting);
-  if (here) for (const link of links) link.toggleAttribute('data-here', link.hash === `#${here.target.id}`);
-}, { rootMargin: '-80px 0px -70% 0px' });
-for (const link of links) marks.observe(document.getElementById(link.hash.slice(1)));
+const heads = links.map((link) => document.getElementById(link.hash.slice(1)));
+const follow = () => {
+  const ended = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  const here = ended ? heads.length - 1 : Math.max(0, heads.findLastIndex((head) => head.getBoundingClientRect().top < 160));
+  links.forEach((link, i) => link.toggleAttribute('data-here', i === here));
+};
+if (links.length) { addEventListener('scroll', follow, { passive: true }); follow(); }

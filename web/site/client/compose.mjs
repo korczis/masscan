@@ -5,7 +5,7 @@ import bash from 'highlight.js/lib/languages/bash';
 import javascript from 'highlight.js/lib/languages/javascript';
 import json from 'highlight.js/lib/languages/json';
 import graphql from 'highlight.js/lib/languages/graphql';
-import { examples } from '../../src/webmcp.js';
+import { calls } from '../calls.mjs';
 
 for (const [name, language] of Object.entries({ sh: bash, js: javascript, json, graphql })) hljs.registerLanguage(name, language);
 
@@ -51,4 +51,4 @@ export const fields = (tool, input) => Object.keys(input).map((name) => {
 });
 
 /** The call on every surface, each as [name, plain, marked up]. */
-export const said = (tool, input, origin) => examples(tool, input, origin).map(([name, language, text]) => [name, text, hljs.highlight(text, { language }).value]);
+export const said = (tool, input, address) => calls(tool, input, address).map(([name, language, text]) => [name, text, hljs.highlight(text, { language }).value]);

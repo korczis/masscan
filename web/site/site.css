@@ -63,6 +63,9 @@
 }
 .format > :is(p, ul, ol) { max-width: 48rem; }
 .format code { font-weight: 400; }
+/* The headings of a document are as large as those of any other page. */
+.format h2 { font-size: 1.5rem; line-height: 2rem; margin: 2.5rem 0 0.75rem; }
+.format h3 { font-size: 1.25rem; line-height: 1.75rem; margin: 1.75rem 0 0.5rem; }
 @media print { header nav, footer, [data-toc], [data-find], figure button { display: none !important; } }
 
 /* The quiet background: masscan's own order of probes, computed when the site is built. It fades
@@ -80,8 +83,16 @@
 .hljs-string, .hljs-regexp { color: var(--color-fg-success-strong); }
 .hljs-number, .hljs-literal, .hljs-attr, .hljs-variable, .hljs-built_in { color: var(--color-fg-danger-strong); }
 
-/* A link alone in a cell of a table is a target for a thumb. */
-:is(td, th) > a:only-child { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }
+/* A link alone in a cell of a table is a target for a thumb. It reaches over the padding of the cell,
+   so its words stand on the line of the other cells. */
+:is(td, th) > a:only-child { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; margin-block: -0.625rem; }
+@container (width < 48rem) { .cards :is(td, th) > a:only-child { margin-block: 0; } }
+
+/* Flowbite lays the slides of a carousel over each other outside the flow, which needs a height that
+   somebody guessed. Here they share one cell of a grid: it is as high as the highest slide, and the
+   buttons under it stay in place. A slide that is not shown cannot be reached by keyboard. */
+[data-carousel-item] { grid-area: 1 / 1; position: relative; transition-property: translate, transform, visibility; }
+[data-carousel-item]:is(.hidden, .z-10) { display: block; visibility: hidden; }
 
 /* Swagger UI and GraphiQL bring their own styles, loaded after these: text of a readable size and
    contrast, and targets a thumb can hit. */
