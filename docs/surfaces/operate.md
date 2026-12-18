@@ -1,3 +1,10 @@
+---
+# Derived by web/docs.mjs from this text and web/site/features.yaml.
+title: "Operate"
+description: "Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right to it."
+features: [scope, plans, separation, service]
+---
+
 # Operate
 
 Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give
@@ -30,6 +37,25 @@ ceiling for all scans together.
 What does not change from start to start can stand in a file, in YAML:
 
 <!-- begin example masscand.yaml -->
+```yaml
+# Settings of masscan as a service. Run it:
+#   masscan --server-config examples/surfaces/masscand.yaml
+api: true
+mcp: true
+webmcp: true
+listen: 127.0.0.1:8080
+
+# What may ever be scanned, and how hard. Without `allow`, nothing is transmitted.
+allow: [10.20.0.0/16]
+max-rate: 5000
+max-jobs: 2
+max-duration: 1800
+
+# Options of a scan that its caller may leave out.
+job-defaults:
+  rate: 1000
+  retries: 1
+```
 <!-- end example masscand.yaml -->
 
 ```sh

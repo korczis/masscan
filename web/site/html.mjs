@@ -3,6 +3,8 @@ import { dirname, normalize } from 'node:path/posix';
 import hljs from 'highlight.js/lib/common';
 import graphql from 'highlight.js/lib/languages/graphql';
 import { Marked } from 'marked';
+import { flow } from './flow.mjs';
+import { icon } from './icons.mjs';
 import { each, fill } from './kit/ui/slots.mjs';
 
 hljs.registerLanguage('graphql', graphql);
@@ -17,7 +19,7 @@ export const css = {
   h2: 'mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading',
   h3: 'mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading',
   button: 'inline-flex min-h-11 items-center justify-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-4 text-base font-medium text-heading hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary',
-  primary: 'inline-flex min-h-11 items-center justify-center rounded-base bg-brand px-5 text-base font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium',
+  primary: 'inline-flex min-h-11 items-center justify-center gap-2 rounded-base bg-brand px-5 text-base font-medium text-white hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium',
   field: 'block min-h-11 w-full rounded-base border border-default-medium bg-neutral-secondary-medium px-3 text-base text-heading focus:border-brand focus:ring-brand',
 };
 
@@ -28,22 +30,32 @@ export const badge = (text, kind = 'none') => `<span class="inline-block rounded
 }[kind]}">${esc(text)}</span>`;
 export const card = (title, body, id = '') => `<section class="${css.card}"${id && ` id="${id}"`}><h2 class="mb-3 text-xl font-bold tracking-tight text-heading">${title}</h2>${body}</section>`;
 
-/** A table that scrolls inside its own box. Cells are markup; `filter` gives it a search field. */
-export function table(caption, head, rows, filter = false) {
-  const body = rows.map((cells) => `<tr class="border-b border-default last:border-0"${filter ? ' x-show="fits($el)"' : ''}>${cells.map((c, i) => `<${i ? 'td' : 'th scope="row"'} class="px-4 py-2.5 ${filter ? 'align-middle' : 'align-top'} ${i ? '' : 'font-medium text-heading'}">${c}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('\n');
-  const box = `<div class="relative overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="${esc(caption)}">
-<table class="w-full text-left text-base text-body"><caption class="sr-only">${esc(caption)}</caption><thead class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr>${head.map((h) => `<th scope="col" class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
-  if (!filter) return box;
-  return `<div x-data="filter"><label class="mb-4 block max-w-md"><span class="mb-1 block text-base font-medium text-heading">Filter ${rows.length} rows</span><input type="search" x-model="want" class="${css.field}"></label>${box}</div>`;
+/** What opens a <details>, with the sign of it. */
+export const summary = (text) => `<summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium text-heading"><span class="transition-transform in-open:rotate-180 motion-reduce:transition-none">${icon('down', 'size-4')}</span>${text}</summary>`;
+
+/** What a cell says of its column where site.css shows each row as a card of its own. */
+export const named = (name) => ` data-label="${name.replace(/<[^>]+>/g, '').replaceAll('"', '&quot;')}"`;
+
+/** A table. Where its box is narrow each row becomes a card. Cells are markup. ui.mjs has the one for many rows. */
+export function table(caption, head, rows) {
+  const stacked = head.length > 2;
+  const body = rows.map((cells) => `<tr role="row" class="border-b border-default last:border-0">${cells.map((c, i) => `<${i ? 'td role="cell"' : 'th scope="row" role="rowheader"'}${stacked && i ? named(head[i]) : ''} class="px-4 py-2.5 align-top ${i ? '' : 'font-medium text-heading'}">${c}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('\n');
+  return `<div class="not-format${stacked ? ' cards' : ''} relative overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="${esc(caption)}">
+<table role="table" class="w-full text-left text-base text-body"><caption class="sr-only">${esc(caption)}</caption><thead role="rowgroup" class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr role="row">${head.map((h) => `<th scope="col" role="columnheader" class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead><tbody role="rowgroup">${body}</tbody></table></div>`;
 }
+
+/** A sentence of a YAML source: `code` in backticks, which links where it names an operation. */
+export const rich = (text, root = '', matrix = { operations: [] }) => esc(text).replace(/`([^`]+)`/g, (_, said) => (matrix.operations.some((o) => o.id === said) ? a(`${root}operations/${said}/`, mono(said)) : mono(said)));
 
 const aliases = { mjs: 'js', sh: 'bash', py: 'python', text: 'plaintext', '': 'plaintext' };
 
+const spoken = { sh: 'Shell', bash: 'Shell', js: 'JavaScript', mjs: 'JavaScript', python: 'Python', py: 'Python', json: 'JSON', yaml: 'YAML', graphql: 'GraphQL', ini: 'TOML', http: 'HTTP' };
+
+/** Text to take away: a bar with what it is and a button, and the text under it, its long lines wrapped. */
+export const block = (name, inner, attributes = '') => `<div class="not-format my-4 overflow-hidden rounded-base border border-default bg-neutral-secondary-soft" ${attributes}><div class="flex items-center justify-between gap-3 border-b border-default ps-4 pe-1"><span class="text-sm font-medium text-body">${name}</span><button type="button" @click="copy()" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-base px-3 text-sm font-medium text-heading hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><span role="status" class="sr-only" x-text="done ? 'Copied to the clipboard' : ''"></span></div><pre class="whitespace-pre-wrap wrap-anywhere p-4 text-sm leading-6 text-heading">${inner}</pre></div>`;
+
 /** Code, highlighted when the site is built, with a button that copies it. */
-export function code(text, language = '') {
-  const shown = hljs.highlight(text, { language: aliases[language] ?? language }).value;
-  return `<div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text">${shown}</code></pre></div>`;
-}
+export const code = (text, language = '') => block(spoken[language] ?? 'Text', `<code x-ref="text">${hljs.highlight(text, { language: aliases[language] ?? language }).value}</code>`, 'x-data="copy"');
 
 /** A schema in words: `integer, 0 to 65535`. */
 export function type(schema) {
@@ -62,29 +74,39 @@ export function type(schema) {
 export function properties(schema, named = (name) => mono(name), path = '') {
   return Object.entries(schema.properties ?? {}).flatMap(([name, shape]) => {
     const inner = shape.type === 'array' ? shape.items : shape;
-    return [[path ? `${mono(path + name)}` : named(name), type(shape), esc(shape.description ?? ''), shape.default === undefined ? (schema.required?.includes(name) ? 'required' : '') : mono(JSON.stringify(shape.default))],
+    return [[path ? `${mono(path + name)}` : named(name), type(shape), rich(shape.description ?? ''), shape.default === undefined ? (schema.required?.includes(name) ? 'required' : '') : mono(JSON.stringify(shape.default))],
       ...properties(inner, named, `${path}${name}${shape.type === 'array' ? '[]' : ''}.`)];
   });
 }
 
 /** A visual: its name, its controls, full screen, and whatever `inner` draws into. */
 export function figure({ id, component, name, about = '', controls = '', inner, under = '' }) {
-  return `<figure id="${id}" x-data="${component}" class="my-6" :class="full ? 'fixed inset-0 z-50 m-0! flex flex-col overflow-auto bg-neutral-primary p-4' : ''" @keydown.escape.window="full && toggle()">
-<div class="mb-3 flex flex-wrap items-end gap-3"><figcaption class="min-w-0 flex-1 basis-64"><span class="block text-lg font-semibold text-heading">${esc(name)}</span><span class="block text-base text-body">${about}</span></figcaption>${controls}
+  return `<figure id="${id}" x-data="${component}" class="not-format my-6" :class="full ? 'fixed inset-0 z-50 m-0! flex flex-col overflow-auto bg-neutral-primary p-4' : ''" @keydown.escape.window="full && toggle()">
+<div class="mb-3 flex flex-wrap items-end gap-3"><figcaption class="min-w-0 flex-1 basis-full md:basis-64"><span class="block text-lg font-semibold text-heading">${esc(name)}</span><span class="block text-base text-body">${about}</span></figcaption>${controls}
 <button type="button" @click="toggle()" :aria-pressed="String(full)" class="${css.button}" x-text="full ? 'Close' : 'Full screen'">Full screen</button></div>
 ${inner}${under}</figure>`;
 }
-const hidden = 'class="absolute inset-0 flex items-center justify-center text-base text-body"';
 export const chart = (name, { height, head, sub, alt }, root) => figure({
   id: `chart-${name}`, component: `chart('${name}')`, name: head, about: esc(sub),
   inner: `<div x-ref="box" role="img" aria-label="${esc(alt)}" class="w-full" :class="full && 'min-h-0 flex-1'" style="height:${height}px"><img alt="" src="${root}figures/${name}-light.svg" class="dark:hidden"><img alt="" src="${root}figures/${name}-dark.svg" class="hidden dark:block"></div>`,
 });
+const gestures = '@keydown="key($event)" @wheel="wheel($event)" @pointerdown="drag($event)" @pointermove="drag($event)" @pointerup="drag($event)" @touchstart="touch($event)" @touchmove="touch($event)" @touchend="touch($event)"';
+/** The box a node graph is drawn in, and the card it says more about. */
+export const canvas = (label) => `<div x-ref="box" tabindex="0" role="application" aria-label="${esc(label)}" ${gestures} class="h-96 w-full cursor-grab touch-pan-y overflow-hidden rounded-base border border-default bg-neutral-primary-soft focus:outline-none focus:ring-4 focus:ring-brand-medium" :class="full && 'min-h-0 flex-1 touch-none'"></div>`;
+export const chosen = `<p class="mt-3 flex min-h-11 flex-wrap items-center gap-3" aria-live="polite"><template x-if="chosen"><span><strong class="text-heading" x-text="chosen.label.split('\\n')[0]"></strong> <span x-text="chosen.about"></span> <a x-show="chosen.href" :href="root + chosen.href" class="${css.link}">Open its page</a></span></template></p>`;
+export const zooming = `<button type="button" class="${css.button}" @click="zoom(0.8)" aria-label="Zoom out">−</button><button type="button" class="${css.button}" @click="zoom(1.25)" aria-label="Zoom in">+</button><button type="button" class="${css.button}" @click="fit()">Fit</button>`;
+
 let drawn = 0;
-const diagram = (text) => figure({
-  id: `diagram-${drawn += 1}`, component: 'diagram', name: 'How the parts fit together',
-  inner: `<div x-ref="box" role="img" aria-label="Flow chart; its text version is below" class="relative flex min-h-64 justify-center overflow-x-auto rounded-base border border-default bg-neutral-primary-soft p-4" :class="full && 'min-h-0 flex-1'"><p ${hidden}>Drawing</p></div>`,
-  under: `<details class="mt-2"><summary class="inline-flex min-h-11 cursor-pointer items-center font-medium text-heading">Text version</summary><pre x-ref="text" tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 text-sm text-heading">${esc(text)}</pre></details>`,
-});
+/** A flow chart written in Mermaid, which GitHub draws itself, drawn here by the graph component. */
+export function diagram(text, name, root, leads) {
+  const parts = flow(text, leads);
+  const label = (id) => esc(parts.nodes.find((n) => n.id === id).label.replaceAll('\n', ': '));
+  return figure({
+    id: `diagram-${drawn += 1}`, component: 'flow', name, about: 'Choose a card to follow its edges.', controls: zooming,
+    inner: `<script type="application/json" x-ref="parts">${JSON.stringify(parts).replaceAll('<', '\\u003c')}</script>${canvas(`${name}, as a flow chart; its text version is below`)}`,
+    under: `${chosen}<details>${summary('Text version')}${table(name, ['From', 'To', 'When or with'], parts.edges.map((e) => [label(e.from), label(e.to), esc(e.label ?? '')]))}</details>`,
+  });
+}
 
 const slug = (text) => text.replace(/<[^>]+>/g, '').toLowerCase().replace(/&\w+;/g, '').replace(/[^\w\- ]/g, '').replaceAll(' ', '-');
 
@@ -92,8 +114,9 @@ const slug = (text) => text.replace(/<[^>]+>/g, '').toLowerCase().replace(/&\w+;
  * A Markdown file of the repository as a page: links lead to the page of what they name or to the
  * file on GitHub, the first mention of an operation in a block links to it, figures are live.
  */
-export function markdown(text, { path, root, routes, operations, figures }) {
+export function markdown(text, { path, root, routes, operations, figures, leads: named, shown = {} }) {
   let seen = new Set();
+  let heading = '';
   const leads = (href) => {
     if (/^(https?:|#)/.test(href)) return href;
     const [file, anchor] = href.split('#');
@@ -103,38 +126,56 @@ export function markdown(text, { path, root, routes, operations, figures }) {
   };
   const inline = new Marked({
     renderer: {
-      heading({ tokens, depth }) { const html = this.parser.parseInline(tokens); return `<h${depth} id="${slug(html)}" class="${depth > 2 ? css.h3 : css.h2}">${html}</h${depth}>`; },
-      paragraph({ tokens }) { seen = new Set(); return `<p class="my-4 max-w-3xl text-base leading-7 text-body">${this.parser.parseInline(tokens)}</p>`; },
-      list({ items, ordered }) { const tag = ordered ? 'ol' : 'ul'; return `<${tag} class="my-4 max-w-3xl ${ordered ? 'list-decimal' : 'list-disc'} space-y-2 ps-6 text-base leading-7 text-body">${items.map((i) => { seen = new Set(); return `<li>${this.parser.parse(i.tokens, false)}</li>`; }).join('')}</${tag}>`; },
+      heading({ tokens, depth }) { const html = this.parser.parseInline(tokens); heading = html.replace(/<[^>]+>/g, ''); return `<h${depth} id="${slug(html)}" class="scroll-mt-24">${html}</h${depth}>`; },
+      paragraph({ tokens }) { seen = new Set(); return `<p>${this.parser.parseInline(tokens)}</p>`; },
+      list({ items, ordered }) { const tag = ordered ? 'ol' : 'ul'; return `<${tag}>${items.map((i) => { seen = new Set(); return `<li>${this.parser.parse(i.tokens, false)}</li>`; }).join('')}</${tag}>`; },
       text(token) { return token.tokens ? this.parser.parseInline(token.tokens) : token.text; },
       table({ header, rows }) { return `<div class="my-4">${table('Table', header.map((c) => this.parser.parseInline(c.tokens)), rows.map((r) => { seen = new Set(); return r.map((c) => this.parser.parseInline(c.tokens)); }))}</div>`; },
-      strong({ tokens }) { return `<strong class="font-semibold text-heading">${this.parser.parseInline(tokens)}</strong>`; },
+      blockquote({ tokens }) { return `<div class="not-format"><blockquote class="my-4 max-w-3xl rounded-base border-s-4 border-brand bg-neutral-secondary-soft px-4 py-3 leading-7 text-heading [&_p]:my-0">${this.parser.parse(tokens)}</blockquote></div>`; },
+      strong({ tokens }) { return `<strong>${this.parser.parseInline(tokens)}</strong>`; },
       link({ href, tokens }) { const inner = this.parser.parseInline(tokens).replace(/<\/?a\b[^>]*>/g, ''); return a(esc(leads(href)), inner); },
       codespan({ text: said }) {
         if (!operations.has(said) || seen.has(said)) return mono(said);
         seen.add(said);
         return a(`${root}operations/${said}/`, mono(said));
       },
-      code({ text: source, lang }) { return lang === 'mermaid' ? diagram(source) : code(source, lang); },
-      html({ text: raw }) { const name = raw.match(/figures\/(\w+)-light\.svg/)?.[1]; return name ? chart(name, figures[name], root) : ''; },
+      code({ text: source, lang }) { return lang === 'mermaid' ? diagram(source, heading || 'How the parts fit together', root, named) : code(source, lang); },
+      html({ text: raw }) { const part = raw.match(/data-shown="(\w+)"/)?.[1]; if (part) return shown[part]; const name = raw.match(/figures\/(\w+)-light\.svg/)?.[1]; return name ? chart(name, figures[name], root) : ''; },
     },
   });
-  return inline.parse(text);
+  return `<div class="format max-w-none lg:format-lg">${inline.parse(text)}</div>`;
 }
 
-const main = [['docs/fork/', 'The fork'], ['operations/', 'Operations'], ['examples/', 'Examples'], ['docs/', 'Docs'], ['tests/', 'Tests'], ['docs/verification/', 'Cost']];
+const main = [['tutorial/', 'Tutorial'], ['claude/', 'Claude'], ['operations/', 'Operations'], ['docs/', 'Docs'], ['tests/', 'Evidence']];
 const columns = {
-  Reference: [['operations/', 'Operations'], ['options/', 'Options'], ['switches/', 'Switches'], ['swagger/', 'Swagger UI'], ['graphiql/', 'GraphiQL']],
-  Understand: [['docs/fork/', 'What the fork changes'], ['graph/', 'The contract as a graph'], ['order/', 'The order of probes'], ['examples/', 'Examples'], ['docs/', 'All documents']],
-  Evidence: [['tests/', 'Test results'], ['coverage/', 'Coverage'], ['matrix/', 'What exists where'], ['search/', 'Search'], ['data/', 'Machine-readable']],
+  Start: [['tutorial/', 'Tutorial'], ['claude/', 'Use it in Claude'], ['features/', 'Features'], ['docs/fork/', 'What the fork changes'], ['examples/', 'Examples'], ['docs/', 'All documents']],
+  Try: [['compose/', 'Compose a call'], ['plan/', 'Would it run?'], ['job/', 'Follow a job'], ['order/', 'The order of probes'], ['graph/', 'The contract as a graph']],
+  Reference: [['operations/', 'Operations'], ['options/', 'Options'], ['switches/', 'Switches'], ['swagger/', 'Swagger UI'], ['graphiql/', 'GraphiQL'], ['data/', 'Machine-readable']],
+  Evidence: [['tests/', 'Test results'], ['coverage/', 'Coverage'], ['matrix/', 'What exists where'], ['docs/verification/', 'What it costs'], ['docs/paper/', 'The paper'], ['search/', 'Search']],
 };
+const bar = 'inline-flex min-h-11 items-center gap-2 rounded-base text-base font-medium text-body hover:text-heading focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium';
 
-/** A whole page. `trail` holds its ancestors as [route, name]. */
-export function page({ route, title, lead, html, trail = [], wide = false }, { commit, date }) {
+/** Flowbite's mega menu: the features by group, and the figures a reader can drive. */
+const mega = (root, features, groups) => `<li><button type="button" id="features-button" data-dropdown-toggle="features-menu" data-dropdown-placement="bottom-start" class="${bar} w-full justify-between">Features ${icon('down', 'size-4')}</button>
+<div id="features-menu" class="z-50 hidden max-h-[75vh] w-[calc(100vw-2rem)] max-w-5xl overflow-y-auto rounded-base border border-default bg-neutral-primary-medium p-5 shadow-lg"><div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4" aria-labelledby="features-button">${[...Object.entries(groups).map(([id, [title]]) => [title, features.filter((f) => f.group === id).map((f) => [`features/${f.id}/`, f.title, f.icon])]), ['Try it', columns.Try.map(([to, text]) => [to, text, 'play'])]].map(([title, links]) => `<div><p class="mb-2 text-sm font-semibold uppercase tracking-wide text-heading">${title}</p><ul>${links.map(([to, text, name]) => `<li><a href="${root}${to}" class="flex min-h-11 items-center gap-3 rounded-base px-2 text-base text-body hover:bg-neutral-tertiary hover:text-heading"><span class="text-fg-brand">${icon(name)}</span>${esc(text)}</a></li>`).join('')}</ul></div>`).join('')}</div><p class="mt-4 border-t border-default pt-2">${a(`${root}features/`, 'All features', 'row')}</p></div></li>`;
+
+/** The search over every page. On its own page it keeps the words in the address. */
+export const search = (own) => `<label class="mb-4 block"><span class="mb-1 block text-base font-medium text-heading">Search every page</span><input type="search" x-ref="words" x-model="want" class="${css.field}"></label><p role="status" class="mb-3" x-text="says"></p><ul class="${own ? 'space-y-4' : 'max-h-[50vh] space-y-2 overflow-y-auto'}"><template x-for="hit in hits" :key="hit.route"><li class="${own ? css.card : 'rounded-base border border-default p-3'}"><a class="${css.row}" :href="root + hit.route" x-text="hit.title"></a><p x-text="hit.lead"></p></li></template></ul>`;
+const finder = `<div id="find" tabindex="-1" aria-hidden="true" aria-label="Search" class="fixed inset-0 z-50 hidden h-full max-h-full w-full items-start justify-center overflow-y-auto overflow-x-hidden p-4"><div class="relative mt-12 w-full max-w-2xl rounded-base border border-default bg-neutral-primary-soft p-5 shadow-lg" x-data="search(false)" @find.window="load()">${search(false)}<button type="button" data-modal-hide="find" class="${css.button} mt-4">Close</button></div></div>`;
+
+/** What a long page holds, beside it on a wide screen: read from its own headings. */
+const contents = (html) => [...html.matchAll(/<h2 (?:class="[^"]*" )?id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, text]) => [id, text.replace(/<[^>]+>/g, '').trim()]);
+
+/** A whole page. `trail` holds its ancestors as [route, name]; `toc` lists its parts beside it. */
+export function page({ route, title, heading = title, lead, html, trail = [], wide = false, toc = false }, { commit, date, features, groups }) {
   const root = '../'.repeat(route.split('/').length - 1) || './';
   const nav = main.map(([href, text]) => ({ href: root + href, text, current: route.startsWith(href) && !main.some(([other]) => other.length > href.length && route.startsWith(other)) ? 'aria-current="page"' : '' }));
   const about = 'masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, all derived from one contract.';
   const crumbs = route && fill('breadcrumb', { home: root, home_text: 'Home', current: esc(title), items: each('breadcrumb-item', trail.map(([to, text]) => ({ href: root + to, text: esc(text) }))) });
+  const body = html(root);
+  const parts = toc ? contents(body) : [];
+  const beside = parts.length > 2 ? `<div class="gap-10 xl:grid xl:grid-cols-[minmax(0,1fr)_15rem]"><div class="min-w-0">${body}</div><aside class="hidden xl:block"><nav data-toc aria-label="On this page" class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto border-s border-default ps-4"><p class="mb-2 text-sm font-semibold uppercase tracking-wide text-heading">On this page</p><ul>${parts.map(([id, text]) => `<li><a href="#${id}" class="flex min-h-11 items-center text-base text-body hover:text-heading data-here:font-medium data-here:text-fg-brand">${text}</a></li>`).join('')}</ul></nav></aside></div>` : body;
+  const tools = `<button type="button" x-data @click="$dispatch('find')" data-find data-modal-target="find" data-modal-toggle="find" class="${bar} min-w-11 justify-center px-2">${icon('search')}<span class="sr-only">Search, Ctrl or Cmd with K</span></button>${fill('theme-toggle', { label: 'Dark mode' })}`;
   const column = ([name, links]) => fill('footer-column', { title: name, links: each('footer-link', links.map(([href, text]) => ({ href: root + href, text }))) });
   return `<!doctype html>
 <html lang="en" data-root="${root}">
@@ -146,11 +187,12 @@ ${fill('head', { stylesheet: `${root}assets/site.css`, theme_color: '#1d4ed8' })
 </head>
 <body class="bg-neutral-primary font-sans text-base text-body antialiased">
 ${fill('skip-link', { text: 'Skip to the content' })}
-${fill('navbar', { home: root, mark: 'm', name: 'masscan', nav_items: each('nav-item', nav), theme_toggle: fill('theme-toggle', { label: 'Dark mode' }), actions: fill('nav-cta', { href: repository, text: 'GitHub' }), menu_label: 'Open the main menu' })}
-<main id="main" class="pt-16"><div class="mx-auto ${wide ? 'max-w-screen-2xl' : 'max-w-screen-xl'} px-4 py-8 lg:px-6 lg:py-12">
-${crumbs}${route ? `<h1 class="mb-3 text-3xl font-extrabold tracking-tight text-heading md:text-4xl">${esc(title)}</h1><p class="mb-8 max-w-3xl text-lg text-body">${esc(lead)}</p>` : ''}
-${html(root)}
+${fill('navbar', { home: root, mark: 'm', name: 'masscan', nav_items: mega(root, features, groups) + each('nav-item', nav), theme_toggle: tools, actions: `<span class="max-lg:hidden">${fill('nav-cta', { href: repository, text: 'GitHub' })}</span>`, menu_label: 'Open the main menu' })}
+<main id="main" class="overflow-x-clip pt-16"><div class="mx-auto ${wide ? 'max-w-screen-2xl' : 'max-w-screen-xl'} px-4 ${route ? 'py-8 lg:py-12' : ''} lg:px-6">
+${route ? `<header class="hero relative left-1/2 -mx-[50vw] -mt-8 mb-8 w-screen border-b border-default lg:-mt-12"><div class="mx-auto ${wide ? 'max-w-screen-2xl' : 'max-w-screen-xl'} px-4 py-8 lg:px-6 lg:py-10">${crumbs}<h1 class="mb-3 max-w-4xl text-3xl font-extrabold tracking-tight text-heading md:text-4xl">${esc(heading)}</h1><p class="max-w-3xl text-lg text-body">${esc(lead)}</p></div></header>` : ''}
+${beside}
 </div></main>
+${finder}
 ${fill('footer', { home: root, mark: 'm', name: 'masscan', about, columns: Object.entries(columns).map(column).join('\n'), legal: `AGPL-3.0. Built from ${a(`${repository}/commit/${commit}`, commit.slice(0, 7))} on ${date}.`, credits: `A fork of ${a('https://github.com/robertdavidgraham/masscan', 'masscan')}.` })}
 ${fill('scripts', { flowbite_js: `${root}assets/flowbite.js`, app_js: `${root}assets/app.js` })}
 </body>

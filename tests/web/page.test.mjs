@@ -299,6 +299,17 @@ test('registration is closed by its signal, and a failed one is reported', async
   assert.equal(twice.registered, 0);
   assert.match(twice.failed[0], /^masscan_/);
   assert.equal(left, false);
+  // The page shows what its own registration was refused, too.
+  const own = page.locator('section', { hasText: 'WebMCP' }).locator('pre');
+  await page.evaluate(async () => {
+    const { tools } = await (await fetch('/webmcp.json')).json();
+    const { modelContext } = document;
+    modelContext.registerTool = () => { throw new Error('refused by this test'); };
+    window.refusing = tools.length;
+  });
+  await visit(page, '#/status');
+  await page.getByRole('button', { name: 'Use', exact: true }).click();
+  await own.filter({ hasText: 'refused by this test' }).waitFor();
   await close();
 });
 
@@ -433,7 +444,7 @@ test('every page fits every window, and what is copied is what is shown', async 
   const { page, close } = await open(chrome, server.url, { permissions: ['clipboard-read', 'clipboard-write'] });
   await ready(page);
   const found = [];
-  for (const hash of ['#/scan', '#/jobs', '#/operations', '#/operations/scan.start', '#/operations/bpf.run', '#/options', '#/status']) {
+  for (const hash of ['#/scan', '#/jobs', '#/operations', '#/operations/scan.start', '#/operations/bpf.run?link=raw', '#/options', '#/ide', '#/ide/filter', '#/ide/nothing', '#/status']) {
     await visit(page, hash);
     found.push(...(await misfits(page)).map((fault) => `${hash} ${fault}`));
   }
@@ -444,6 +455,7 @@ test('every page fits every window, and what is copied is what is shown', async 
   });
   const faults = (await misfits(page)).filter((fault) => fault.startsWith('390:')).join('\n');
   for (const says of ['the page is', 'scrolls sideways', 'scrolls for nothing', 'lies over text']) assert.ok(faults.includes(says), `${says}: ${faults}`);
+  await visit(page, '#/jobs');
   await visit(page, '#/status');
   await page.getByRole('button', { name: 'Copy' }).first().click();
   await page.getByRole('button', { name: 'Copied' }).waitFor();

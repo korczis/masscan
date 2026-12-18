@@ -24,6 +24,7 @@
     "elkjs": "0.12.2",
     "esbuild": "0.28.2",
     "flowbite": "5.0.0",
+    "flowbite-typography": "1.0.5",
     "graphiql": "4.1.2",
     "graphql": "17.1.0",
     "highlight.js": "11.13.0",

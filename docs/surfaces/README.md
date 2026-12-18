@@ -1,3 +1,9 @@
+---
+# Derived by web/docs.mjs from this text and web/site/features.yaml.
+title: "masscan over HTTP, MCP, WebMCP, GraphQL and one command line"
+description: "masscand is the server this fork adds. It runs masscan as a separate process and gives every function of its command line five more doors. One contract describes the functions; the doors are derived from it."
+---
+
 # masscan over HTTP, MCP, WebMCP, GraphQL and one command line
 
 `masscand` is the server this fork adds. It runs masscan as a separate process and
@@ -13,7 +19,9 @@ doors are derived from it.
 | [jobs.md](jobs.md) | follow a scan: states, events, cursors, cancelling, resuming, errors |
 | [scripting.md](scripting.md) | do several steps in one request, and use the editor |
 | [bpf.md](bpf.md) | keep packets that are no answer out of a scan |
+| [agents.md](agents.md) | use it from Claude Code, another MCP client or the browser's agent |
 | [integrate.md](integrate.md) | connect a program, an agent or a browser; seven tested examples |
+| [paper.md](paper.md) | read the design as a technical report: the problem, the method, the measurements, the limits |
 | [verification.md](verification.md) | see what is tested, what is not, and what it costs |
 | [operations](../generated/operations.md), [options](../generated/options.md), [switches](../generated/switches.md) | look one up |
 

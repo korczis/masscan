@@ -1,3 +1,11 @@
+---
+# Derived by web/docs.mjs from this text and web/site/features.yaml.
+title: "The fork"
+description: "masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that a program, an agent or a browser can use all of it safely."
+features: [one-contract]
+operations: [scan.plan]
+---
+
 # The fork
 
 masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed
@@ -32,27 +40,49 @@ server in front of it, so that a program, an agent or a browser can use all of i
 How masscan scans is unchanged, and `make` without Rust builds it as before. The C code changed where it
 had defects, and where `--bpf` is now applied.
 
+## Before and after
+
+Without the fork, whoever wants a scan holds the right to send packets, and reads text back:
+
+```mermaid
+flowchart LR
+  P["program or agent<br>builds a command line"] -->|"sh -c"| M["masscan<br>rights to send"]
+  M -->|"any address"| N["networks<br>whatever was typed"]
+  M -.->|"text, exit code 0"| P
+```
+
+With it, the caller has a typed interface and no rights, and the operator's limits stand between the two:
+
+```mermaid
+flowchart LR
+  P["program, agent or browser<br>typed input"] -->|"HTTP, MCP, WebMCP, GraphQL"| D["masscand<br>no rights"]
+  D --> O["policy<br>network, rate, budget"]
+  O -->|"inside"| M["masscan<br>rights to send"]
+  O -.->|"outside"| X["refused<br>code and reason"]
+  M --> N["networks<br>only what is allowed"]
+  M -->|"records"| J["job<br>events, files"]
+  J --> P
+```
+
 ## Features
 
-- **Every function of the command line.** Each option is a typed input, an operation of its own, a
-  switch of the operator, or refused with the reason. [Options](../generated/options.md) says which.
-- **One contract, every surface.** The routes, tools, types, forms, help and reference pages are derived
-  from it. Adding an option to the contract adds it everywhere, typed, without code.
-- **Synchronous, asynchronous and streamed calls.** Wait for a scan, start it and ask later, or follow
-  its events. See [jobs](jobs.md).
-- **Plans.** `scan.plan` says how many probes a scan would send, how long it takes and whether it is
-  allowed, and sends nothing.
-- **Scripts.** Work of several steps runs in one request, in a small language whose functions are the
-  operations. A script may do what its caller may, no more. See [scripts](scripting.md).
-- **Packet filters that fit.** The server writes the filter that lets only a scan's answers through, shows
-  what it does to a packet, and masscan applies it. See [packet filters](bpf.md).
-- **An editor.** The page completes, checks and runs scripts, draws their calls over time, draws a filter as
-  a graph and walks a packet through it.
-- **Proof.** Every operation does its real work in a test on every surface, and every parameter is sent in a
-  successful request, with its effect on a scan read from the wire. The build fails when a test, an example,
-  a benchmark or a page is missing. [What is tested](verification.md).
-- **A public site that cannot go stale.** Every push to `master` publishes it from that run's own test
-  results, and a daily check asks whether production still serves the trunk.
+<!-- begin features -->
+| Feature | What it gives you |
+|---|---|
+| [One contract](https://korczis.github.io/masscan/features/one-contract/) | Every option, operation and operator switch is described in one place, and routes, tools, types, forms and reference pages are derived from it. |
+| [HTTP API](https://korczis.github.io/masscan/features/http-api/) | A route for every operation, described by OpenAPI 3.1 and shown in Swagger UI, with server-sent events for whatever streams. |
+| [MCP for agents](https://korczis.github.io/masscan/features/mcp/) | An MCP server over HTTP or standard streams, with one typed tool for each operation and annotations that say what each may do. |
+| [WebMCP and a web page](https://korczis.github.io/masscan/features/webmcp/) | The server's web page has a form for every operation, and it offers the same operations as tools to the agent built into the browser. |
+| [GraphQL](https://korczis.github.io/masscan/features/graphql/) | One typed schema in which reading is a query, acting is a mutation and streaming is a subscription, with GraphiQL to explore it. |
+| [A scope no caller can widen](https://korczis.github.io/masscan/features/scope/) | Networks, rate, number of probes, duration and jobs are limits set when the server starts, and every request is judged by them. |
+| [Plans](https://korczis.github.io/masscan/features/plans/) | A plan says how many probes a scan sends, how long that takes at least and whether the server would admit it, without sending a packet. |
+| [Jobs and streams](https://korczis.github.io/masscan/features/jobs/) | A scan is a job with states, numbered events and records, which can be followed, cancelled and resumed over any surface. |
+| [Typed results](https://korczis.github.io/masscan/features/results/) | Findings arrive as typed records, and a saved scan converts to each of masscan's own formats. |
+| [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets. |
+| [One service](https://korczis.github.io/masscan/features/service/) | One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit. |
+| [One kind of error](https://korczis.github.io/masscan/features/errors/) | Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details. |
+| [Proof, not promises](https://korczis.github.io/masscan/features/proof/) | Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all. |
+<!-- end features -->
 
 ## How it works
 
@@ -67,12 +97,29 @@ flowchart TB
   J --> S
 ```
 
+A request becomes packets only at the end of a road with three places to be stopped:
+
+```mermaid
+flowchart LR
+  R["request<br>any surface"] --> T["types<br>from the contract"]
+  T -->|"fits"| C["plan.conf<br>written by the server"]
+  T -.->|"does not fit"| I["refused<br>invalid_input"]
+  C --> E["masscan --echo<br>what it understood"]
+  E --> P["policy<br>judges that answer"]
+  P -->|"inside"| J["job<br>queued, then running"]
+  P -.->|"outside"| S["refused<br>scope_denied"]
+  J --> M["masscan<br>sends the packets"]
+  M -->|"records, progress"| V["events<br>numbered, kept"]
+  V --> A["answer<br>waited for, streamed or asked for"]
+```
+
 1. A request arrives on any surface and is checked against the types of the contract.
 2. The server writes a configuration file that holds only what was asked for, and masscan prints back
    what it understood.
-3. The policy judges that answer, not the words of the request. What is outside is refused with
-   `scope_denied`.
-4. masscan runs as a separate process. Its records become typed events of a job.
+3. The policy judges that answer, not the words of the request.
+4. masscan runs as a separate process. Its records become typed events of a [job](jobs.md).
+
+The [paper](paper.md) explains why it is built this way and what it costs.
 
 ## Use it
 
@@ -81,5 +128,5 @@ make -j4 && make surfaces
 bin/masscan --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
 ```
 
-Then open the page, or call `scan.plan` from a program. [Install](install.md), [operate](operate.md) and
+Then open the page, let [an agent](agents.md) use it, or call `scan.plan` from a program. [Install](install.md), [operate](operate.md) and
 [integrate](integrate.md) have the rest.

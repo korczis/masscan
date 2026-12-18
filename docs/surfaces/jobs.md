@@ -1,3 +1,11 @@
+---
+# Derived by web/docs.mjs from this text and web/site/features.yaml.
+title: "Jobs, events and errors"
+description: "A scan is a job, whichever way it was asked for. What differs is who waits."
+features: [jobs, results, errors]
+operations: [scan.run, scan.start, scan.stream, scan.resume, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel]
+---
+
 # Jobs, events and errors
 
 A scan is a job, whichever way it was asked for. What differs is who waits.
@@ -7,6 +15,8 @@ A scan is a job, whichever way it was asked for. What differs is who waits.
 | `scan.run` | when the scan is over, with the records | cancels the scan |
 | `scan.stream` | while it runs, event by event, then the result | cancels the scan |
 | `scan.start` | at once, with the job | changes nothing; the job goes on |
+
+## States
 
 ```mermaid
 stateDiagram-v2

@@ -8,6 +8,7 @@
 //
 // The public site shows the results, its own among them, so its suite runs after the others: take the
 // others over, run it, and take its results over too. Until then its last results stand.
+import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +18,8 @@ import { init, use } from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import openapiTS, { astToString } from 'openapi-typescript';
 import { gaps, naming, operations as existing } from './existence.mjs';
+import { clients, usual } from './site/clients.mjs';
+import { document, plain } from './site/parts.mjs';
 import { figures as drawn, number, reach, surfaces, themes, ways } from './figures.mjs';
 
 use([BarChart, LineChart, ScatterChart, GridComponent, LegendComponent, TitleComponent, SVGRenderer]);
@@ -98,12 +101,27 @@ const picture = (file, alt) => (from) => {
 const figure = (name) => picture((mode) => `${name}-${mode}.svg`, figures[name].alt);
 const kinds = { sh: 'sh', py: 'python', mjs: 'js', rhai: 'rhai' };
 const examples = readdirSync(join(root, 'examples/surfaces')).filter((f) => /^\d/.test(f)).sort();
+const { load: yaml } = createRequire(import.meta.url)('js-yaml');
+const features = yaml(text('web/site/features.yaml'));
+const configs = clients(usual, matrix.operations);
+for (const c of configs) put(`examples/clients/${c.name}`, c.text);
+const prompts = yaml(text('web/site/prompts.yaml'));
+const demo = json('docs/generated/demo.json');
+const fenced = (language, body) => `\`\`\`${language}\n${body.trim()}\n\`\`\``;
+const effects = { read: ['reads the state of the server', 'runs'], process: ['runs masscan here and sends nothing', 'runs'], state: ['changes or deletes a job', 'asks first'], network: ['may transmit', 'asks first'] };
+const says = { you: (t) => `> **You:** ${t}`, claude: (t) => `> **Claude:** ${t}`, shell: (t) => fenced('sh', t), output: (t) => fenced('text', t), call: (t) => fenced('js', t), answer: (t) => fenced('json', t) };
 const scripts = readdirSync(join(root, 'examples/scripts')).filter((f) => f.endsWith('.rhai')).sort().map((file) => {
   const [title, ...about] = text(`examples/scripts/${file}`).split('\n\n')[0].split('\n').map((l) => l.replace(/^\/\/ ?/, '')).filter((l) => !l.startsWith('params: '));
   return { file, title, about: about.join(' ') };
 });
 const regions = {
   scripts: (file) => table(['Script', 'What it does'], scripts.map((s) => [`[${s.title}](${relative(dirname(file), `examples/scripts/${s.file}`)})`, s.about])),
+  clients: (from) => table(['Client', 'File', 'Goes to', 'Note'], configs.map((c) => [c.client, `[${c.name}](${relative(dirname(from), `examples/clients/${c.name}`)})`, `\`${c.file}\``, c.about])),
+  effects: () => table(['Effect', 'It', 'Claude Code', 'Tools'], Object.entries(effects).map(([effect, [what, then]]) => [`\`${effect}\``, what, then, matrix.operations.filter((o) => o.effect === effect).map((o) => `\`${o.mcp}\``).join(', ')])),
+  session: () => demo.scenes.map((s) => `### ${s.title}\n\n${s.about}\n\n${s.steps.map((x) => says[x.who](x.text)).join('\n\n')}`).join('\n\n'),
+  prompts: () => prompts.map((p) => `**${p.title}** ${p.about}\n\n${fenced('text', p.text)}`).join('\n\n'),
+  wire: () => demo.wire.map(({ who, ...said }) => `${who === 'client' ? 'The client:' : 'The server:'}\n\n${fenced('json', JSON.stringify(said, null, 2))}`).join('\n\n'),
+  features: () => table(['Feature', 'What it gives you'], features.map((f) => [`[${f.title}](${site}features/${f.id}/)`, f.about])),
   ...Object.fromEntries(Object.keys(figures).map((name) => [`figure ${name}`, figure(name)])),
   ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, picture((mode) => `editor-${view}-${mode}.png`, alt)])),
   coverage: () => {
@@ -159,7 +177,17 @@ const regions = {
     return `\`\`\`${kind}\n${text(`examples/${kind === 'rhai' ? 'scripts' : 'surfaces'}/${f}`).replace(/^#!.*\n/, '').trim()}\n\`\`\``;
   }])),
 };
-const documents = ['README.md', ...readdirSync(join(root, 'docs/surfaces')).map((f) => `docs/surfaces/${f}`), 'examples/surfaces/README.md', 'examples/scripts/README.md'];
+const documents = ['README.md', ...readdirSync(join(root, 'docs/surfaces')).map((f) => `docs/surfaces/${f}`), 'examples/surfaces/README.md', 'examples/scripts/README.md', 'examples/clients/README.md'];
+/** The front matter of a document: what it is, which features it explains and what it mentions. */
+function headed(path, content) {
+  const { title, first, body } = document(content);
+  const name = path.match(/(\w+)\.md$/)[1];
+  const list = (key, names) => (names.length ? [`${key}: [${names.join(', ')}]`] : []);
+  const head = [`title: ${JSON.stringify(title)}`, `description: ${JSON.stringify(plain(first))}`,
+    ...list('features', features.filter((f) => f.documents?.includes(name)).map((f) => f.id)),
+    ...list('operations', matrix.operations.filter((o) => new RegExp(`[^\\w.]${o.id.replace('.', '\\.')}[^\\w.]`).test(body)).map((o) => o.id))];
+  return `---\n# Derived by web/docs.mjs from this text and web/site/features.yaml.\n${head.join('\n')}\n---\n\n# ${title}\n${body}`;
+}
 const used = new Set();
 for (const path of documents) {
   const now = text(path);
@@ -168,7 +196,8 @@ for (const path of documents) {
     used.add(name);
     return `<!-- begin ${name} -->\n${regions[name](path)}\n<!-- end ${name} -->`;
   });
-  put(path, fresh);
+  const whole = path.startsWith('docs/surfaces/') ? headed(path, fresh) : fresh;
+  put(path, whole);
   // Every local link leads to a file, and every anchor to a heading of it.
   for (const [, target] of fresh.replace(/```[\s\S]*?```/g, '').matchAll(/\]\((?!https?:|mailto:)([^)\s]+)\)/g)) {
     const [file, anchor] = target.split('#');
