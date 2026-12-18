@@ -24,7 +24,7 @@ gates:
   - id: surfaces
     job: surfaces
     always: true
-    runs: EVIDENCE=/tmp/evidence sh tests/suites.sh functions types waits examples parity page
+    runs: EVIDENCE=/tmp/evidence sh tests/suites.sh
     summary: every wait has an end, every operation and option gives one answer on every surface, the page and native WebMCP work in Chrome, the examples run, and every public C function is reached or listed
   - id: service
     job: network
