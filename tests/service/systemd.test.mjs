@@ -36,8 +36,11 @@ const property = (ctl, name) => ctl('show', 'masscan.service', '--value', '--pro
 // word: installing it never builds it.
 const make = (...words) => run('make', '-o', 'bin/masscan', ...words);
 
+// A connection kept from before a restart is dead, and this program learns that too late: it stands
+// still while systemctl works. So none is kept.
+const once = { connection: 'close' };
 const ask = async (path, body, auth = token) => {
-  const headers = { ...(body && { 'content-type': 'application/json' }), ...(auth && { authorization: `Bearer ${auth}` }) };
+  const headers = { ...once, ...(body && { 'content-type': 'application/json' }), ...(auth && { authorization: `Bearer ${auth}` }) };
   const response = await fetch(url + path, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) });
   return { status: response.status, body: await response.json() };
 };
@@ -164,9 +167,10 @@ test('a state directory elsewhere is made for the account, and nobody else\'s is
     const { status, stderr } = install(state);
     assert.equal(status, 0, stderr);
     assert.equal(says('stat', '-c', '%U %a', state), 'masscand 700', state);
-    system('restart', 'masscan.service');
-    assert.equal((await ask('/readyz', undefined, null)).body.checks['state-directory'], true, state);
-    system('stop', 'masscan.service');
+    try {
+      system('restart', 'masscan.service');
+      assert.equal((await ask('/readyz', undefined, null)).body.checks['state-directory'], true, state);
+    } finally { system('stop', 'masscan.service'); }
     run('sudo', 'rm', '-r', state);
   }
   run('sudo', 'rm', '-r', '/srv/somebody');
@@ -198,14 +202,15 @@ test('a path that a shell and systemd read differently starts the same service',
   writeFileSync(where, unit);
   run('systemd-analyze', '--user', 'verify', ...(facts.systemd >= 250 ? ['--recursive-errors=no'] : []), where);
   user('link', where);
-  user('start', 'masscan-odd.service');
-  assert.equal((await ask('/readyz', undefined, null)).status, 200);
-  assert.equal((await ask('/api/v1/system/status', undefined, null)).body.service.surfaces.join(), 'api');
-  // What the file says takes effect with a restart, because the unit does not repeat it.
-  writeFileSync(file, 'api: true\nmcp: true\nstate-dir: state\nlisten: 127.0.0.1:8080\n');
-  user('restart', 'masscan-odd.service');
-  assert.deepEqual((await ask('/readyz', undefined, null)).body.surfaces, ['api', 'mcp']);
-  user('disable', '--now', 'masscan-odd.service');
+  try {
+    user('start', 'masscan-odd.service');
+    assert.equal((await ask('/readyz', undefined, null)).status, 200);
+    assert.equal((await ask('/api/v1/system/status', undefined, null)).body.service.surfaces.join(), 'api');
+    // What the file says takes effect with a restart, because the unit does not repeat it.
+    writeFileSync(file, 'api: true\nmcp: true\nstate-dir: state\nlisten: 127.0.0.1:8080\n');
+    user('restart', 'masscan-odd.service');
+    assert.deepEqual((await ask('/readyz', undefined, null)).body.surfaces, ['api', 'mcp']);
+  } finally { user('disable', '--now', 'masscan-odd.service'); }
 });
 
 test('a user runs the same without any privilege, and is told what that means', { skip }, async () => {
@@ -216,7 +221,7 @@ test('a user runs the same without any privilege, and is told what that means', 
   assert.equal(status, 200);
   assert.deepEqual(body.surfaces, ['api', 'webmcp']);
   assert.deepEqual(body.scans, { masscan: true, 'raw-packets': false }, 'ready, and honest about what it cannot do');
-  assert.equal((await fetch(`${url}/mcp`, { method: 'POST' })).status, 404);
+  assert.equal((await fetch(`${url}/mcp`, { method: 'POST', headers: once })).status, 404);
 
   const { body: job } = await ask('/api/v1/scans/run', { ...slow, range: ['192.0.2.0/30'], rate: 1000 });
   assert.equal(job.job.state, 'succeeded', 'what sends nothing works');
