@@ -25,7 +25,7 @@
     },
     "shutdown-timeout": {
       "type": "integer",
-      "minimum": 1,
+      "minimum": 3,
       "maximum": 600,
       "description": "How long running scans may take to write down where they stopped when the server stops.",
       "default": 10
@@ -87,9 +87,9 @@
       "type": "array",
       "items": {
         "type": "string",
-        "minLength": 1
+        "pattern": "^(\\[[0-9A-Fa-f:.]+\\]|[A-Za-z0-9._-]+)$"
       },
-      "description": "Further Host names to answer to, behind a proxy."
+      "description": "Further Host names to answer to, behind a proxy. A name alone, without scheme and port."
     },
     "state-dir": {
       "type": "string",
@@ -487,16 +487,6 @@
           "pattern": "^[!-~]([ -~]{0,510}[!-~])?$",
           "description": "HTTP User-Agent header."
         },
-        "http-header": {
-          "type": "array",
-          "maxItems": 64,
-          "items": {
-            "type": "string",
-            "pattern": "^[!-9;-~]+:[ -~]*[!-~]$",
-            "maxLength": 8192
-          },
-          "description": "Further HTTP headers, each `Name:value`."
-        },
         "http-field-remove": {
           "type": "array",
           "maxItems": 16,
@@ -506,16 +496,6 @@
             "maxLength": 256
           },
           "description": "Names of HTTP headers to leave out; each removes the first field with that name."
-        },
-        "http-cookie": {
-          "type": "array",
-          "maxItems": 64,
-          "items": {
-            "type": "string",
-            "pattern": "^[!-~]([ -~]*[!-~])?$",
-            "maxLength": 8192
-          },
-          "description": "HTTP cookies."
         },
         "http-payload": {
           "type": "string",

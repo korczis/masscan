@@ -854,6 +854,7 @@ options:
     group: http
     use: input
     encode: list
+    credential: true
     summary: Further HTTP headers, each `Name:value`.
     schema:
       type: array
@@ -882,6 +883,7 @@ options:
     group: http
     use: input
     encode: list
+    credential: true
     summary: HTTP cookies.
     schema:
       type: array

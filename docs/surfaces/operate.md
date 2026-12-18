@@ -63,9 +63,9 @@ masscan --api --mcp --listen 0.0.0.0:8080 --token-file masscand.token \
 ```
 
 Every request then carries `Authorization: Bearer ...`, MCP included. The page asks for the token and
-keeps it in memory until the tab closes. masscand speaks plain HTTP: put a proxy with TLS in front of
-it, and name the proxy's host with `--public-host`. There is one token and no user accounts. Whoever
-has it can do all the server allows.
+keeps it in the tab's own storage until the tab closes. masscand speaks plain HTTP: put a proxy with TLS
+in front of it, and name the proxy's host with `--public-host`. There is one token and no user accounts.
+Whoever has it can do all the server allows.
 
 ## The right to send
 

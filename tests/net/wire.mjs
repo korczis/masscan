@@ -105,10 +105,10 @@ export async function listen(adapter, host) {
   async function caughtUp() {
     const mark = Buffer.from(`mark ${process.pid} ${marks += 1}`);
     const socket = createSocket('udp4');
-    const end = Date.now() + 10_000;
+    const end = performance.now() + 10_000;
     try {
       while (!seen.some((p) => p.payload?.equals(mark))) {
-        if (Date.now() > end) throw new Error('the capture does not see this host\'s own datagrams');
+        if (performance.now() > end) throw new Error('the capture does not see this host\'s own datagrams');
         await new Promise((resolve, reject) => { socket.send(mark, 9, host, (e) => (e ? reject(e) : resolve())); });
         await new Promise((resolve) => { setTimeout(resolve, 25); });
       }

@@ -12,7 +12,7 @@ each file holds.
 
    ```sh
    cargo llvm-cov --manifest-path rust/Cargo.toml --fail-uncovered-lines 0
-   EVIDENCE=/tmp/evidence sh tests/suites.sh functions types examples parity page ide
+   EVIDENCE=/tmp/evidence sh tests/suites.sh functions types waits examples parity page ide
    ```
 
    A new operation is a script's function at once. A new word of the filter language also goes into

@@ -13,7 +13,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use std::net::{Ipv4Addr, SocketAddr};
-use std::path::{Path, PathBuf, absolute};
+use std::path::{Component, Path, PathBuf, absolute};
 use std::process::{Command, Stdio};
 use std::sync::Arc;
 use std::time::Duration;
@@ -62,9 +62,13 @@ fn switch(name: &str) -> &'static Switch {
 }
 
 /// The options that may stand under `job-defaults`. What a scan is aimed at is never one of them,
-/// because then a request without targets would scan; a secret is none, because a file is read.
+/// because then a request without targets would scan. Nothing that may hold a credential is one
+/// either, because `system.status` shows the defaults to every caller.
 fn defaultable(contract: &Contract) -> impl Iterator<Item = &Opt> {
-    contract.options.iter().filter(|o| o.is_input() && !o.secret && o.group != "targets")
+    contract
+        .options
+        .iter()
+        .filter(|o| o.is_input() && !o.secret && !o.credential && o.group != "targets")
 }
 
 /// The JSON Schema of the file that `--server-config` names.
@@ -129,12 +133,6 @@ impl Settings {
 
     pub fn is_empty(&self) -> bool {
         self.line.is_empty()
-    }
-
-    /// The switch on the command line that makes it the command line of a service.
-    pub fn starts(&self) -> Option<&'static str> {
-        let begins = |name: &&&str| **name != "server-config" && switch(name).role != Role::Setting;
-        self.line.keys().find(begins).copied()
     }
 
     /// Reads the file that `--server-config` names. What the command line says stays.
@@ -217,6 +215,11 @@ impl Settings {
         Ok(self.one(name).map(absolute).transpose()?)
     }
 
+    /// Whether the command line says what is served.
+    fn selects(&self) -> bool {
+        self.line.keys().any(|name| switch(name).role == Role::Surface)
+    }
+
     /// Selectors on the command line take the place of those in the file, all of them together.
     pub fn surfaces(&self) -> Surfaces {
         let said = |held: &Held, name: &str| {
@@ -227,8 +230,7 @@ impl Settings {
             mcp: said(held, "mcp"),
             webmcp: said(held, "webmcp"),
         };
-        let line = self.line.keys().any(|name| switch(name).role == Role::Surface);
-        pick(if line { &self.line } else { &self.file })
+        pick(if self.selects() { &self.line } else { &self.file })
     }
 
     /// Whether this is MCP on standard streams, which a client starts for itself alone.
@@ -300,10 +302,16 @@ impl Settings {
     fn policy(&self) -> Result<Policy, Fault> {
         let allow = self.all("allow");
         let spans = allow.iter().map(|r| Span::parse(r)).collect::<Result<_, _>>();
+        let max_rate = self.number("max-rate")?;
+        if self.job_defaults.get("rate").and_then(Value::as_f64).is_some_and(|r| r > max_rate) {
+            return Err(Fault::invalid(
+                "job-defaults/rate: above --max-rate, so every scan that follows it would be refused",
+            ));
+        }
         Ok(Policy {
             spans: spans.map_err(|e| Fault::invalid(format!("--allow {e}")))?,
             allow,
-            max_rate: self.number("max-rate")?,
+            max_rate,
             max_packets: self.number("max-packets")?,
             max_duration: self.number("max-duration")?,
             max_jobs: self.number("max-jobs")?,
@@ -357,7 +365,12 @@ impl Settings {
         let settings = settings.map(|s| {
             let (mut values, from) = self.held(&s.name);
             let value = if s.repeat { json!(values) } else { json!(values.pop()) };
-            (s.name.clone(), json!({"value": value, "from": from}))
+            let mut said = json!({"value": value, "from": from});
+            // Whoever changed the file and sees no change finds the reason here.
+            if from == "command line" && self.file.contains_key(s.name.as_str()) {
+                said["instead-of"] = json!("file");
+            }
+            (s.name.clone(), said)
         });
         Ok(json!({
             "valid": true, "surfaces": surfaces.names(),
@@ -385,8 +398,20 @@ impl Settings {
             None if system => Path::new(STATE).join(ACCOUNT),
             _ => self.state_dir()?,
         };
-        let mut args: Vec<String> =
-            service.surfaces.names().into_iter().map(|name| format!("--{name}")).collect();
+        if state.components().any(|step| step == Component::ParentDir) {
+            return Err(Fault::invalid("--state-dir: a unit takes no path with a step up (..)"));
+        }
+        // LoadCredential= takes the rest of its line as it is, so a path cannot be quoted there.
+        let whole = |path: &Path| {
+            let text = path.display().to_string();
+            !text.contains(char::is_control) && !text.ends_with('\\') && text.trim() == text
+        };
+        if system && !token.iter().all(|path| whole(path)) {
+            return Err(Fault::invalid("--token-file: systemd cannot take a path like this one"));
+        }
+        // What the file decides stays out of the unit, so that a restart is enough to change it.
+        let chosen = if self.selects() { service.surfaces.names() } else { Vec::new() };
+        let mut args: Vec<String> = chosen.iter().map(|name| format!("--{name}")).collect();
         args.extend(config.iter().map(|p| format!("--server-config={}", p.display())));
         // The unit's own deadline is counted from this one, so the file may not move it later.
         args.push(format!("--shutdown-timeout={}", service.stop.as_secs()));
@@ -410,20 +435,34 @@ impl Settings {
             ));
         }
         let used = [Some(&executable), config.as_ref(), masscan.as_ref(), Some(&state)];
-        let home = used.into_iter().flatten().find(|p| in_a_home(p));
-        if let (Some(path), true) = (home, system) {
-            notes.push(format!(
-                "{} is in a home directory; the account {ACCOUNT} has to be able to read it",
-                path.display()
-            ));
-        }
+        let tmp = used.into_iter().flatten().any(|p| lies_in(p, &["/tmp", "/var/tmp"]));
+        let homes = ["/home", "/root", "/run/user", "/Users"]; // what ProtectHome= covers
+        let homely: Vec<_> = used.into_iter().flatten().filter(|p| lies_in(p, &homes)).collect();
+        notes.extend(homely.iter().filter(|_| system).map(|path| {
+            let path = path.display();
+            format!(
+                "{path} is in a home directory; the account {ACCOUNT} has to be able to read it"
+            )
+        }));
         if let (Some(path), true) = (&config, system) {
             notes.push(format!("the account {ACCOUNT} reads {}", path.display()));
         }
+        if system && !state.starts_with(STATE) {
+            notes.push(format!(
+                "systemd does not create {}; make it, and give it to the account {ACCOUNT}",
+                state.display()
+            ));
+        }
+        let low_port = (1..1024).contains(&service.listen.port());
+        if low_port && !system {
+            notes.push("a port below 1024 is usually not for a user's service".into());
+        }
         let unit = Unit {
             manager,
-            surfaces: service.surfaces.names().join(", "),
-            home: home.is_some(),
+            surfaces: chosen.join(", "),
+            home: !homely.is_empty(),
+            tmp,
+            low_port,
             executable: executable.display().to_string(),
             args,
             state: state.display().to_string(),
@@ -435,9 +474,8 @@ impl Settings {
     }
 }
 
-/// systemd's ProtectHome= covers these.
-fn in_a_home(path: &Path) -> bool {
-    ["/home", "/root", "/run/user", "/Users"].iter().any(|home| path.starts_with(home))
+fn lies_in(path: &Path, directories: &[&str]) -> bool {
+    directories.iter().any(|directory| path.starts_with(directory))
 }
 
 /// What `--version` says: the build, and the contract it was built from.

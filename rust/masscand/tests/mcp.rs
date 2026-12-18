@@ -206,7 +206,8 @@ async fn over_standard_streams_requests_run_side_by_side_and_can_be_cancelled() 
     let told = json!({"jsonrpc": "2.0", "method": "notifications/initialized"});
     write.write_all(format!("{slow}\n\n{told}\nnonsense\n").as_bytes()).await.unwrap();
     let mut next = async || -> Value {
-        serde_json::from_str(&lines.next_line().await.unwrap().unwrap()).unwrap()
+        let line = tokio::time::timeout(Duration::from_secs(20), lines.next_line()).await;
+        serde_json::from_str(&line.expect("a message within 20 s").unwrap().unwrap()).unwrap()
     };
     let (mut refused, mut running) = (false, false);
     while !(refused && running) {

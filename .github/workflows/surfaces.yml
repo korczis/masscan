@@ -113,7 +113,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/ready
       - run: google-chrome --version
-      - run: sh tests/suites.sh functions types examples parity page ide
+      - run: sh tests/suites.sh functions types waits examples parity page ide
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

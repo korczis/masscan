@@ -88,12 +88,13 @@ network may be scanned and how fast, and only masscan itself sends packets.
 | Examples, parity tests, browser tests and a test that scans a network you name | `examples/surfaces/`, `tests/` |
 
 How masscan scans is unchanged, and `make` without Rust builds it as before. Defects the tests found in
-its C code are fixed here: offline scans on Linux, the banner parsers of IMAP4, SSH, memcached and VNC,
-`--badsum`, `--banner-types` and `--oprotos` among them. `--bpf` is now applied.
+its C code are fixed here: offline scans on Linux, the banner parsers of IMAP4, SMTP, SSH, memcached and
+VNC, an HTTP request that two adapters shared, `--badsum`, `--banner-types` and `--oprotos` among them.
+`--bpf` is now applied.
 
 ```mermaid
 flowchart LR
-  U["program"] -->|HTTP| S
+  U["program"] -->|"HTTP, GraphQL"| S
   A["agent"] -->|MCP| S
   B["browser and its agent"] -->|"page, WebMCP"| S
   T["terminal"] -->|"masscan --call"| S

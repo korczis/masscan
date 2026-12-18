@@ -48,7 +48,7 @@ struct Patterns patterns[] = {
     {"SSH-1.",      6, PROTO_SSH1, SMACK_ANCHOR_BEGIN, 0},
     {"SSH-2.",      6, PROTO_SSH2, SMACK_ANCHOR_BEGIN, 0},
     {"HTTP/1.",     7, PROTO_HTTP, SMACK_ANCHOR_BEGIN, 0},
-    {"220-",        4, PROTO_FTP, SMACK_ANCHOR_BEGIN, 0},
+    {"220-",        4, PROTO_FTP, SMACK_ANCHOR_BEGIN, 1},
     {"220 ",        4, PROTO_FTP, SMACK_ANCHOR_BEGIN, 1},
     {"+OK ",        4, PROTO_POP3, SMACK_ANCHOR_BEGIN, 0},
     {"* OK ",       5, PROTO_IMAP4, SMACK_ANCHOR_BEGIN, 0},
@@ -519,11 +519,8 @@ banner1_create(void)
     /*
      * [TODO] These need to be moved into the 'init' functions
      */
-    b->payloads.tcp[80] = &banner_http;
-    b->payloads.tcp[8080] = &banner_http;
     b->payloads.tcp[139] = (void*)&banner_smb0;
     b->payloads.tcp[445] = (void*)&banner_smb1;
-    b->payloads.tcp[8530] = (void*)&banner_http; /* WSUS */
     b->payloads.tcp[8531] = (void*)&banner_ssl;  /* WSUS/s */
     /* https://www.nomotion.net/blog/sharknatto/ */
     b->payloads.tcp[49955] = (void*)&banner_ssl; /* AT&T box */
@@ -647,6 +644,12 @@ banner1_destroy(struct Banner1 *b)
         smack_destroy(b->smack);
     if (b->http_fields)
         smack_destroy(b->http_fields);
+    if (b->html_fields)
+        smack_destroy(b->html_fields);
+    if (b->http) {
+        free((void*)b->http->hello);
+        free(b->http);
+    }
     free(b);
 }
 

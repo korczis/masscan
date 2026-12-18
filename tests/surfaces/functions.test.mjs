@@ -14,7 +14,8 @@ const run = promisify(execFile);
 const big = { maxBuffer: 1 << 27 };
 const mac = process.platform === 'darwin';
 const dir = mkdtempSync(join(tmpdir(), 'masscan-functions-'));
-const listed = load('js-yaml').load(readFileSync(join(root, '.ai/repo/surface/functions.yaml'), 'utf8')).unreached.filter((f) => f.except !== process.platform);
+const listed = load('js-yaml').load(readFileSync(join(root, '.ai/repo/surface/functions.yaml'), 'utf8')).unreached
+  .filter((f) => !f.platform || f.platform === process.platform);
 let declared;
 let dropped;
 

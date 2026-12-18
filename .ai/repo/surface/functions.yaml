@@ -4,6 +4,7 @@
 # command line does, and the contract beside this file puts that on every surface. The linker says
 # which are reached: tests/surfaces/functions.test.mjs builds masscan, lets it drop what main()
 # does not need, and refuses a function that is dropped and not listed, or listed and reached.
+# `platform` limits an entry to the system that Node calls by that name; without it, it holds on all.
 version: 1
 unreached:
   - name: massip_parse_ipv6
@@ -65,5 +66,5 @@ unreached:
   - name: rawsock_win_name
     reason: Called on Windows only, where masscand does not run.
   - name: PFRING_is_installed
-    except: linux
-    reason: PF_RING is a driver of Linux, so only there does the program ask for it.
+    platform: darwin
+    reason: Looks for the PF_RING driver, which only Linux has; on macOS its caller has an empty body.

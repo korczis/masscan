@@ -58,15 +58,32 @@ user)
 *) usage ;;
 esac
 
-# Before version 250 systemd also counts what is wrong with other units, and knows no %d.
+# Before version 244 systemd does not know the unit's ExecStart=:. Before 250 it also counts what
+# is wrong with other units, and knows no %d.
 verify() {
   set -- "$work/masscan.service"
-  if [ "$(systemctl --version | awk 'NR == 1 { print int($2) }')" -ge 250 ]; then
+  version=$(systemctl --version | awk 'NR == 1 { print int($2) }')
+  [ "$version" -ge 244 ] || die "the unit needs systemd 244 or later; this is $version"
+  if [ "$version" -ge 250 ]; then
     set -- --recursive-errors=no "$@"
   elif grep -q '^LoadCredential=' "$work/masscan.service"; then
     die "a token needs systemd 250 or later"
   fi
   systemd-analyze "--$manager" verify "$@"
+}
+
+# A state directory that systemd does not manage has to be there and be the account's. One that
+# belongs to somebody else is never taken over.
+own_state() {
+  state=$(sed -n 's/^ReadWritePaths=//p' "$work/masscan.service")
+  case $state in
+  '') ;;
+  '"'* | *%%*) echo "make sure that the account $account owns $state" >&2 ;;
+  *)
+    [ -e "$state" ] || install -d -o "$account" -g "$account" -m 700 "$state"
+    [ "$(stat -c %U "$state")" = "$account" ] || die "$state does not belong to the account $account"
+    ;;
+  esac
 }
 
 install_service() {
@@ -77,23 +94,26 @@ install_service() {
     [ "$(id -u)" = 0 ] || die "a service of the machine is installed by root"
     [ -x "$BINDIR/masscan" ] || die "no $BINDIR/masscan; run make install first"
     needs setcap useradd getent
-    getent group "$account" >/dev/null || groupadd --system "$account"
-    getent passwd "$account" >/dev/null || useradd --system --gid "$account" \
-      --home-dir /nonexistent --no-create-home --shell /usr/sbin/nologin "$account"
-    # A copy, so that the right to send raw packets is this account's and not every user's.
-    install -d -m 755 "$LIBEXECDIR/masscan"
-    install -o root -g "$account" -m 750 "$BINDIR/masscan" "$worker"
-    setcap cap_net_raw,cap_net_admin+ep "$worker"
-    set -- "$@" "--masscan=$worker"
-  else
-    mkdir -p "$(dirname "$unit")"
   fi
-  # Refused settings end it here, before anything of the running service changes.
+  # Refused settings, and a unit that systemd does not take, end it here: nothing has changed yet.
   "$BINDIR/masscand" "$@" --check-server-config >/dev/null
+  [ "$manager" = user ] || set -- "$@" "--masscan=$worker"
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
   "$BINDIR/masscand" "$@" "--systemd-unit=$manager" >"$work/masscan.service"
   verify
+  if [ "$manager" = system ]; then
+    getent group "$account" >/dev/null || groupadd --system "$account"
+    getent passwd "$account" >/dev/null || useradd --system --gid "$account" \
+      --home-dir /nonexistent --no-create-home --shell /usr/sbin/nologin "$account"
+    own_state
+    # A copy, so that the right to send raw packets is this account's and not every user's.
+    install -d -m 755 "$LIBEXECDIR/masscan"
+    install -o root -g "$account" -m 750 "$BINDIR/masscan" "$worker"
+    setcap cap_net_raw,cap_net_admin+ep "$worker"
+  else
+    mkdir -p "$(dirname "$unit")"
+  fi
   put "$unit" <"$work/masscan.service"
   ctl daemon-reload
   echo "installed $unit"

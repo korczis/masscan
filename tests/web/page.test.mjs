@@ -272,7 +272,7 @@ test('the page alone is the whole product: no API, and no link to one', async ()
     await page.getByRole('button', { name: 'Run' }).click();
     await page.locator('#answer', { hasText: 'ranges' }).waitFor();
     const shown = page.locator('section', { hasText: 'The same call elsewhere' });
-    assert.deepEqual(await shown.locator('h3').allTextContents(), ['WebMCP'], 'only what this service offers');
+    assert.deepEqual(await shown.getByRole('tab').allTextContents(), ['WebMCP'], 'only what this service offers');
     assert.deepEqual(asked.filter((path) => path.startsWith('/api/')), []);
     assert.equal(await page.evaluate(() => fetch('/api/v1/jobs').then((r) => r.status)), 404);
     // The browser says that 404 in its console; the page itself complained about nothing.

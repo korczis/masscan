@@ -150,12 +150,13 @@ async fn a_script_nobody_waits_for_ends() {
     for source in ["sleep(60000)", "loop { }"] {
         let call = e.call("script.run", json!({"source": source}), "test", None);
         assert!(tokio::time::timeout(Duration::from_millis(300), call).await.is_err());
-        let ended = async {
+        tokio::time::timeout(Duration::from_secs(20), async {
             while e.scripts.available_permits() < all {
                 tokio::time::sleep(Duration::from_millis(10)).await;
             }
-        };
-        tokio::time::timeout(Duration::from_secs(20), ended).await.expect(source);
+        })
+        .await
+        .expect(source);
     }
 }
 

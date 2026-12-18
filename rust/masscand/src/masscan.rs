@@ -248,12 +248,21 @@ fn raw_rights(path: &Path) -> (Option<bool>, &'static str) {
 
 /// The worker as `system.status` shows it: whether it runs, and whether it may transmit.
 pub fn describe(worker: &Result<Masscan, Fault>, required: bool) -> Value {
-    let (allowed, how) = match worker {
-        Ok(masscan) => raw_rights(&masscan.file()),
-        Err(_) => (Some(false), "there is no masscan to send them"),
+    let (allowed, how, reason) = match worker {
+        // It was there at the start. A supervisor wants to know whether it still is.
+        Ok(masscan) if !masscan.file().is_file() => {
+            let gone = format!("{} is gone", masscan.path.display());
+            (Some(false), "there is no masscan to send them", Some(gone))
+        }
+        Ok(masscan) => {
+            let (allowed, how) = raw_rights(&masscan.file());
+            (allowed, how, None)
+        }
+        Err(fault) => {
+            (Some(false), "there is no masscan to send them", Some(fault.message.clone()))
+        }
     };
-    let reason = worker.as_ref().err().map(|fault| &fault.message);
-    json!({"available": worker.is_ok(), "reason": reason, "required": required, "raw-packets": allowed, "how": how})
+    json!({"available": reason.is_none(), "reason": reason, "required": required, "raw-packets": allowed, "how": how})
 }
 
 /// masscan looks for Lua 5.3 at run time and crashes on a script when there is none.

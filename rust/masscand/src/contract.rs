@@ -74,6 +74,9 @@ pub struct Opt {
     pub effect: Option<String>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub secret: bool,
+    /// Its value may hold a credential, so it is never a default that everybody can read.
+    #[serde(default)]
+    pub credential: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub content: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "a01c402c47227560fb946e2f350564d567dee649249d365c39ea4dbcdd50814e",
+  "fingerprint": "020725e839c45c5eb9b4650d809cd15eb4bb16c06aac3fb308952169ceeb18d0",
   "options": [
     {
       "name": "range",
@@ -32,7 +32,8 @@
       "example": [
         "10.0.0.0/30"
       ],
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "ports",
@@ -56,7 +57,8 @@
         "maxLength": 32768
       },
       "example": "80,443,U:53",
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "tcp-ports",
@@ -72,7 +74,8 @@
         "pattern": "^[0-9,-]+$",
         "maxLength": 32768
       },
-      "example": "22,80"
+      "example": "22,80",
+      "credential": false
     },
     {
       "name": "udp-ports",
@@ -88,7 +91,8 @@
         "pattern": "^[0-9,-]+$",
         "maxLength": 32768
       },
-      "example": "53,161"
+      "example": "53,161",
+      "credential": false
     },
     {
       "name": "oprotos",
@@ -104,7 +108,8 @@
         "pattern": "^[0-9,-]+$",
         "maxLength": 1024
       },
-      "example": "47"
+      "example": "47",
+      "credential": false
     },
     {
       "name": "top-ports",
@@ -127,7 +132,8 @@
           }
         ]
       },
-      "example": 20
+      "example": 20,
+      "credential": false
     },
     {
       "name": "exclude",
@@ -152,7 +158,8 @@
       },
       "example": [
         "10.0.0.1"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "exclude-ports",
@@ -168,7 +175,8 @@
         "pattern": "^[0-9A-Za-z:,-]+$",
         "maxLength": 32768
       },
-      "example": "25"
+      "example": "25",
+      "credential": false
     },
     {
       "name": "includefile",
@@ -183,7 +191,8 @@
         "type": "string",
         "maxLength": 4194304
       },
-      "example": "10.0.0.0/31\n"
+      "example": "10.0.0.0/31\n",
+      "credential": false
     },
     {
       "name": "excludefile",
@@ -195,7 +204,8 @@
         "type": "string",
         "maxLength": 4194304
       },
-      "example": "10.0.0.1\n"
+      "example": "10.0.0.1\n",
+      "credential": false
     },
     {
       "name": "scan-types",
@@ -233,7 +243,8 @@
       },
       "example": [
         "udp"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "ping",
@@ -247,7 +258,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": true
+      "example": true,
+      "credential": false
     },
     {
       "name": "arpscan",
@@ -261,7 +273,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "vuln",
@@ -279,7 +292,8 @@
           "ntp-monlist"
         ]
       },
-      "example": "ntp-monlist"
+      "example": "ntp-monlist",
+      "credential": false
     },
     {
       "name": "heartbleed",
@@ -290,7 +304,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "ticketbleed",
@@ -301,7 +316,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "rate",
@@ -317,7 +333,8 @@
         "exclusiveMinimum": 0,
         "maximum": 100000000
       },
-      "example": 100
+      "example": 100,
+      "credential": false
     },
     {
       "name": "wait",
@@ -338,7 +355,8 @@
           }
         ]
       },
-      "example": 0
+      "example": 0,
+      "credential": false
     },
     {
       "name": "retries",
@@ -356,7 +374,8 @@
         "minimum": 0,
         "maximum": 999
       },
-      "example": 0
+      "example": 0,
+      "credential": false
     },
     {
       "name": "seed",
@@ -377,7 +396,8 @@
           }
         ]
       },
-      "example": 7
+      "example": 7,
+      "credential": false
     },
     {
       "name": "shard",
@@ -392,7 +412,8 @@
         "type": "string",
         "pattern": "^[1-9][0-9]{0,8}/[1-9][0-9]{0,8}$"
       },
-      "example": "1/2"
+      "example": "1/2",
+      "credential": false
     },
     {
       "name": "resume-index",
@@ -405,7 +426,8 @@
         "minimum": 0,
         "maximum": 9007199254740991
       },
-      "example": 0
+      "example": 0,
+      "credential": false
     },
     {
       "name": "resume-count",
@@ -418,7 +440,8 @@
         "minimum": 0,
         "maximum": 9007199254740991
       },
-      "example": 10
+      "example": 10,
+      "credential": false
     },
     {
       "name": "infinite",
@@ -429,7 +452,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "blackrock-rounds",
@@ -442,13 +466,15 @@
         "minimum": 1,
         "maximum": 100
       },
-      "example": 14
+      "example": 14,
+      "credential": false
     },
     {
       "name": "randomize-hosts",
       "group": "rate",
       "use": "inert",
-      "reason": "The order is always randomised."
+      "reason": "The order is always randomised.",
+      "credential": false
     },
     {
       "name": "offline",
@@ -464,7 +490,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": true
+      "example": true,
+      "credential": false
     },
     {
       "name": "output-format",
@@ -499,7 +526,8 @@
         ]
       },
       "example": "ndjson",
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "output-show",
@@ -528,7 +556,8 @@
         "open",
         "closed"
       ],
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "output-noshow",
@@ -555,7 +584,8 @@
       "example": [
         "closed"
       ],
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "output-show-open",
@@ -571,13 +601,21 @@
         "type": "boolean"
       },
       "example": true,
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "reason",
       "group": "output",
-      "use": "inert",
-      "reason": "Always reported."
+      "use": "input",
+      "encode": "switch",
+      "summary": "Keep the reason a port was judged open or closed.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true,
+      "convert": true,
+      "credential": false
     },
     {
       "name": "stylesheet",
@@ -591,7 +629,8 @@
         "maxLength": 1024
       },
       "example": "https://example.org/style.xsl",
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "no-stylesheet",
@@ -603,7 +642,8 @@
         "type": "boolean"
       },
       "example": false,
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "webxml",
@@ -615,7 +655,8 @@
         "type": "boolean"
       },
       "example": false,
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "rotate",
@@ -632,7 +673,8 @@
         "type": "string",
         "pattern": "^([0-9]{1,9}[A-Za-z]{0,8}|hourly|daily)$"
       },
-      "example": "hourly"
+      "example": "hourly",
+      "credential": false
     },
     {
       "name": "rotate-offset",
@@ -647,7 +689,8 @@
         "type": "string",
         "pattern": "^[0-9]{1,9}[A-Za-z]{0,8}$"
       },
-      "example": "5min"
+      "example": "5min",
+      "credential": false
     },
     {
       "name": "rotate-size",
@@ -663,7 +706,8 @@
         "type": "string",
         "pattern": "^[0-9]{1,12}[kKmMgGtT]?$"
       },
-      "example": "10m"
+      "example": "10m",
+      "credential": false
     },
     {
       "name": "redis",
@@ -677,7 +721,8 @@
         "maxLength": 21
       },
       "example": "10.0.0.9:6379",
-      "effect": "network"
+      "effect": "network",
+      "credential": false
     },
     {
       "name": "redis-pwd",
@@ -691,7 +736,8 @@
         "maxLength": 512
       },
       "example": "example-only",
-      "secret": true
+      "secret": true,
+      "credential": false
     },
     {
       "name": "output-filename",
@@ -700,7 +746,8 @@
       ],
       "group": "output",
       "use": "managed",
-      "reason": "The server owns every path; read the file with jobs.artifact."
+      "reason": "The server owns every path; read the file with jobs.artifact.",
+      "credential": false
     },
     {
       "name": "output-append",
@@ -709,13 +756,15 @@
       ],
       "group": "output",
       "use": "managed",
-      "reason": "Each job writes its own file; a resumed scan is a job of its own."
+      "reason": "Each job writes its own file; a resumed scan is a job of its own.",
+      "credential": false
     },
     {
       "name": "output-flush",
       "group": "output",
       "use": "managed",
-      "reason": "Always on, so that results stream."
+      "reason": "Always on, so that results stream.",
+      "credential": false
     },
     {
       "name": "rotate-dir",
@@ -725,7 +774,8 @@
       ],
       "group": "output",
       "use": "managed",
-      "reason": "Rotated files stay in the job's directory."
+      "reason": "Rotated files stay in the job's directory.",
+      "credential": false
     },
     {
       "name": "ndjson-status",
@@ -734,31 +784,36 @@
       ],
       "group": "output",
       "use": "managed",
-      "reason": "Always on: the progress events are read from it."
+      "reason": "Always on: the progress events are read from it.",
+      "credential": false
     },
     {
       "name": "status",
       "group": "output",
       "use": "managed",
-      "reason": "Always on: the progress events are read from it."
+      "reason": "Always on: the progress events are read from it.",
+      "credential": false
     },
     {
       "name": "nostatus",
       "group": "output",
       "use": "managed",
-      "reason": "Progress is read from the status lines; ignore the progress events instead."
+      "reason": "Progress is read from the status lines; ignore the progress events instead.",
+      "credential": false
     },
     {
       "name": "interactive",
       "group": "output",
       "use": "managed",
-      "reason": "It prints for a terminal; use jobs.stream."
+      "reason": "It prints for a terminal; use jobs.stream.",
+      "credential": false
     },
     {
       "name": "nointeractive",
       "group": "output",
       "use": "managed",
-      "reason": "Always the case."
+      "reason": "Always the case.",
+      "credential": false
     },
     {
       "name": "json-status",
@@ -767,7 +822,8 @@
       ],
       "group": "output",
       "use": "refused",
-      "reason": "masscan answers that the option was renamed to --ndjson-status."
+      "reason": "masscan answers that the option was renamed to --ndjson-status.",
+      "credential": false
     },
     {
       "name": "banners",
@@ -782,7 +838,8 @@
         "type": "boolean"
       },
       "example": true,
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "nobanners",
@@ -796,7 +853,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "rawudp",
@@ -807,7 +865,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "banner-types",
@@ -865,7 +924,8 @@
       "example": [
         "http"
       ],
-      "convert": true
+      "convert": true,
+      "credential": false
     },
     {
       "name": "capture",
@@ -889,7 +949,8 @@
       },
       "example": [
         "html"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "nocapture",
@@ -916,7 +977,8 @@
       },
       "example": [
         "cert"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "connection-timeout",
@@ -932,7 +994,8 @@
         "minimum": 1,
         "maximum": 86400
       },
-      "example": 30
+      "example": 30,
+      "credential": false
     },
     {
       "name": "hello",
@@ -948,7 +1011,8 @@
           "http"
         ]
       },
-      "example": "http"
+      "example": "http",
+      "credential": false
     },
     {
       "name": "hello-string",
@@ -987,7 +1051,8 @@
           "port": 80,
           "data": "R0VUIC8gSFRUUC8xLjANCg0K"
         }
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "hello-file",
@@ -1030,6 +1095,7 @@
           "data": "R0VUIC8gSFRUUC8xLjANCg0K"
         }
       ],
+      "credential": false,
       "content": "base64"
     },
     {
@@ -1043,7 +1109,8 @@
         "minimum": 0,
         "maximum": 3600
       },
-      "example": 2
+      "example": 2,
+      "credential": false
     },
     {
       "name": "http-method",
@@ -1055,7 +1122,8 @@
         "type": "string",
         "pattern": "^[A-Za-z]{1,32}$"
       },
-      "example": "HEAD"
+      "example": "HEAD",
+      "credential": false
     },
     {
       "name": "http-url",
@@ -1071,7 +1139,8 @@
         "pattern": "^[!-~]+$",
         "maxLength": 8192
       },
-      "example": "/status"
+      "example": "/status",
+      "credential": false
     },
     {
       "name": "http-version",
@@ -1083,7 +1152,8 @@
         "type": "string",
         "pattern": "^[!-~]{1,32}$"
       },
-      "example": "HTTP/1.1"
+      "example": "HTTP/1.1",
+      "credential": false
     },
     {
       "name": "http-host",
@@ -1095,7 +1165,8 @@
         "type": "string",
         "pattern": "^[!-~]{1,255}$"
       },
-      "example": "example.org"
+      "example": "example.org",
+      "credential": false
     },
     {
       "name": "http-user-agent",
@@ -1110,7 +1181,8 @@
         "type": "string",
         "pattern": "^[!-~]([ -~]{0,510}[!-~])?$"
       },
-      "example": "masscan-example"
+      "example": "masscan-example",
+      "credential": false
     },
     {
       "name": "http-header",
@@ -1132,7 +1204,8 @@
       },
       "example": [
         "Accept:text/html"
-      ]
+      ],
+      "credential": true
     },
     {
       "name": "http-field-remove",
@@ -1151,7 +1224,8 @@
       },
       "example": [
         "User-Agent"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "http-cookie",
@@ -1170,7 +1244,8 @@
       },
       "example": [
         "a=b"
-      ]
+      ],
+      "credential": true
     },
     {
       "name": "http-payload",
@@ -1183,7 +1258,8 @@
         "pattern": "^[!-~]([ -~]*[!-~])?$",
         "maxLength": 16384
       },
-      "example": "q=1"
+      "example": "q=1",
+      "credential": false
     },
     {
       "name": "ttl",
@@ -1196,7 +1272,8 @@
         "minimum": 0,
         "maximum": 255
       },
-      "example": 64
+      "example": 64,
+      "credential": false
     },
     {
       "name": "badsum",
@@ -1207,13 +1284,22 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "data-length",
       "group": "packet",
-      "use": "inert",
-      "reason": "Stored and never read; no bytes are appended."
+      "use": "input",
+      "encode": "value",
+      "summary": "Random bytes appended to each packet.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1459
+      },
+      "example": 8,
+      "credential": false
     },
     {
       "name": "min-packet",
@@ -1221,8 +1307,16 @@
         "min-pkt"
       ],
       "group": "packet",
-      "use": "inert",
-      "reason": "Stored and never read; the network pads short frames."
+      "use": "input",
+      "encode": "value",
+      "summary": "Smallest frame to send.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1514
+      },
+      "example": 60,
+      "credential": false
     },
     {
       "name": "tcp-mss",
@@ -1245,7 +1339,8 @@
           }
         ]
       },
-      "example": 1460
+      "example": 1460,
+      "credential": false
     },
     {
       "name": "tcp-wscale",
@@ -1265,7 +1360,8 @@
           }
         ]
       },
-      "example": 3
+      "example": 3,
+      "credential": false
     },
     {
       "name": "tcp-tsecho",
@@ -1285,7 +1381,8 @@
           }
         ]
       },
-      "example": true
+      "example": true,
+      "credential": false
     },
     {
       "name": "tcp-sackok",
@@ -1296,7 +1393,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": true
+      "example": true,
+      "credential": false
     },
     {
       "name": "noreset",
@@ -1307,20 +1405,22 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "bpf",
       "group": "packet",
       "use": "input",
       "encode": "value",
-      "summary": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
+      "summary": "BPF filter for PF_RING.",
       "schema": {
         "type": "string",
         "pattern": "^[!-~]([ -~]*[!-~])?$",
         "maxLength": 4096
       },
-      "example": "tcp"
+      "example": "tcp",
+      "credential": false
     },
     {
       "name": "adapter",
@@ -1347,7 +1447,8 @@
       },
       "example": [
         "eth0"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "adapter-ip",
@@ -1377,7 +1478,8 @@
       },
       "example": [
         "10.0.0.9"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "adapter-port",
@@ -1404,7 +1506,8 @@
       },
       "example": [
         "40000"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "adapter-mac",
@@ -1428,7 +1531,8 @@
       },
       "example": [
         "00-11-22-33-44-55"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "vlan",
@@ -1451,7 +1555,8 @@
       },
       "example": [
         10
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "router-mac",
@@ -1477,7 +1582,8 @@
       },
       "example": [
         "66-55-44-33-22-11"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "router-mac-ipv4",
@@ -1499,7 +1605,8 @@
       },
       "example": [
         "66-55-44-33-22-11"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "router-mac-ipv6",
@@ -1521,7 +1628,8 @@
       },
       "example": [
         "66-55-44-33-22-11"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "router-ip",
@@ -1540,7 +1648,8 @@
       },
       "example": [
         "10.0.0.1"
-      ]
+      ],
+      "credential": false
     },
     {
       "name": "pfring",
@@ -1551,7 +1660,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "sendq",
@@ -1565,7 +1675,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "nmap-payloads",
@@ -1580,7 +1691,8 @@
         "type": "string",
         "maxLength": 4194304
       },
-      "example": "udp 9999 \"x\"\n"
+      "example": "udp 9999 \"x\"\n",
+      "credential": false
     },
     {
       "name": "nmap-service-probes",
@@ -1588,8 +1700,15 @@
         "nmap-service-probe"
       ],
       "group": "payload",
-      "use": "inert",
-      "reason": "Read and never used for a scan."
+      "use": "content",
+      "encode": "value",
+      "summary": "The content of an nmap-service-probes file.",
+      "schema": {
+        "type": "string",
+        "maxLength": 8388608
+      },
+      "example": "Probe TCP NULL q||\n",
+      "credential": false
     },
     {
       "name": "pcap-payloads",
@@ -1606,6 +1725,7 @@
         "maxLength": 8388608
       },
       "example": "1MOyoQIABAAAAAAAAAAAAP//AAABAAAA",
+      "credential": false,
       "content": "base64"
     },
     {
@@ -1621,6 +1741,7 @@
         "type": "boolean"
       },
       "example": false,
+      "credential": false,
       "file": "capture.pcap"
     },
     {
@@ -1634,6 +1755,7 @@
         "maxLength": 1048576
       },
       "example": "-- nothing",
+      "credential": false,
       "requires": "allow-scripts"
     },
     {
@@ -1655,7 +1777,8 @@
         "minimum": 0,
         "maximum": 5
       },
-      "example": 1
+      "example": 1,
+      "credential": false
     },
     {
       "name": "packet-trace",
@@ -1669,7 +1792,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "debug-tcp",
@@ -1683,7 +1807,8 @@
       "schema": {
         "type": "boolean"
       },
-      "example": false
+      "example": false,
+      "credential": false
     },
     {
       "name": "conf",
@@ -1695,19 +1820,22 @@
       ],
       "group": "run",
       "use": "operation",
-      "operation": "config.parse"
+      "operation": "config.parse",
+      "credential": false
     },
     {
       "name": "resume",
       "group": "run",
       "use": "operation",
-      "operation": "scan.resume"
+      "operation": "scan.resume",
+      "credential": false
     },
     {
       "name": "readscan",
       "group": "run",
       "use": "operation",
-      "operation": "results.convert"
+      "operation": "results.convert",
+      "credential": false
     },
     {
       "name": "readrange",
@@ -1716,7 +1844,8 @@
       ],
       "group": "run",
       "use": "operation",
-      "operation": "targets.ranges"
+      "operation": "targets.ranges",
+      "credential": false
     },
     {
       "name": "list-scan",
@@ -1726,25 +1855,29 @@
       "pseudo": true,
       "group": "run",
       "use": "operation",
-      "operation": "targets.list"
+      "operation": "targets.list",
+      "credential": false
     },
     {
       "name": "echo",
       "group": "run",
       "use": "operation",
-      "operation": "config.echo"
+      "operation": "config.echo",
+      "credential": false
     },
     {
       "name": "echo-all",
       "group": "run",
       "use": "operation",
-      "operation": "config.echo"
+      "operation": "config.echo",
+      "credential": false
     },
     {
       "name": "echo-cidr",
       "group": "run",
       "use": "operation",
-      "operation": "targets.cidr"
+      "operation": "targets.cidr",
+      "credential": false
     },
     {
       "name": "iflist",
@@ -1753,13 +1886,15 @@
       ],
       "group": "run",
       "use": "operation",
-      "operation": "system.adapters"
+      "operation": "system.adapters",
+      "credential": false
     },
     {
       "name": "debug",
       "group": "run",
       "use": "operation",
-      "operation": "system.adapter_check"
+      "operation": "system.adapter_check",
+      "credential": false
     },
     {
       "name": "selftest",
@@ -1769,19 +1904,22 @@
       ],
       "group": "run",
       "use": "operation",
-      "operation": "system.selftest"
+      "operation": "system.selftest",
+      "credential": false
     },
     {
       "name": "benchmark",
       "group": "run",
       "use": "operation",
-      "operation": "system.benchmark"
+      "operation": "system.benchmark",
+      "credential": false
     },
     {
       "name": "banner1",
       "group": "run",
       "use": "operation",
-      "operation": "system.capture_parse"
+      "operation": "system.capture_parse",
+      "credential": false
     },
     {
       "name": "version",
@@ -1790,7 +1928,8 @@
       ],
       "group": "run",
       "use": "operation",
-      "operation": "system.version"
+      "operation": "system.version",
+      "credential": false
     },
     {
       "name": "help",
@@ -1800,19 +1939,22 @@
       ],
       "group": "run",
       "use": "operation",
-      "operation": "system.help"
+      "operation": "system.help",
+      "credential": false
     },
     {
       "name": "nmap",
       "group": "run",
       "use": "operation",
-      "operation": "system.help"
+      "operation": "system.help",
+      "credential": false
     },
     {
       "name": "datadir",
       "group": "run",
       "use": "inert",
-      "reason": "Stored and never read."
+      "reason": "Stored and never read.",
+      "credential": false
     },
     {
       "name": "backtrace",
@@ -1821,7 +1963,8 @@
       ],
       "group": "run",
       "use": "inert",
-      "reason": "Only the crash handler looks at it."
+      "reason": "Only the crash handler looks at it.",
+      "credential": false
     },
     {
       "name": "test",
@@ -1830,25 +1973,29 @@
       ],
       "group": "run",
       "use": "operation",
-      "operation": "targets.list"
+      "operation": "targets.list",
+      "credential": false
     },
     {
       "name": "send-eth",
       "group": "nmap",
       "use": "inert",
-      "reason": "Always the case."
+      "reason": "Always the case.",
+      "credential": false
     },
     {
       "name": "release-memory",
       "group": "nmap",
       "use": "inert",
-      "reason": "Always the case."
+      "reason": "Always the case.",
+      "credential": false
     },
     {
       "name": "min-rate",
       "group": "nmap",
       "use": "inert",
-      "reason": "masscan goes as fast as the rate allows."
+      "reason": "masscan goes as fast as the rate allows.",
+      "credential": false
     },
     {
       "name": "nmap-defaults",
@@ -1860,43 +2007,50 @@
       "pseudo": true,
       "group": "nmap",
       "use": "inert",
-      "reason": "Already how masscan works."
+      "reason": "Already how masscan works.",
+      "credential": false
     },
     {
       "name": "send-ip",
       "group": "nmap",
       "use": "refused",
-      "reason": "masscan only sends raw Ethernet frames."
+      "reason": "masscan only sends raw Ethernet frames.",
+      "credential": false
     },
     {
       "name": "dns-servers",
       "group": "nmap",
       "use": "refused",
-      "reason": "masscan does no DNS."
+      "reason": "masscan does no DNS.",
+      "credential": false
     },
     {
       "name": "system-dns",
       "group": "nmap",
       "use": "refused",
-      "reason": "masscan does no DNS."
+      "reason": "masscan does no DNS.",
+      "credential": false
     },
     {
       "name": "host-timeout",
       "group": "nmap",
       "use": "refused",
-      "reason": "masscan is asynchronous and keeps no host timeouts."
+      "reason": "masscan is asynchronous and keeps no host timeouts.",
+      "credential": false
     },
     {
       "name": "ip-options",
       "group": "nmap",
       "use": "refused",
-      "reason": "Not implemented by masscan."
+      "reason": "Not implemented by masscan.",
+      "credential": false
     },
     {
       "name": "log-errors",
       "group": "nmap",
       "use": "refused",
-      "reason": "Not implemented by masscan."
+      "reason": "Not implemented by masscan.",
+      "credential": false
     },
     {
       "name": "min-hostgroup",
@@ -1905,7 +2059,8 @@
       ],
       "group": "nmap",
       "use": "refused",
-      "reason": "masscan randomises all groups."
+      "reason": "masscan randomises all groups.",
+      "credential": false
     },
     {
       "name": "min-parallelism",
@@ -1914,7 +2069,8 @@
       ],
       "group": "nmap",
       "use": "refused",
-      "reason": "masscan has no parallelism setting; use rate."
+      "reason": "masscan has no parallelism setting; use rate.",
+      "credential": false
     },
     {
       "name": "min-rtt-timeout",
@@ -1924,7 +2080,8 @@
       ],
       "group": "nmap",
       "use": "refused",
-      "reason": "masscan tracks no round-trip times."
+      "reason": "masscan tracks no round-trip times.",
+      "credential": false
     },
     {
       "name": "scan-delay",
@@ -1933,13 +2090,15 @@
       ],
       "group": "nmap",
       "use": "refused",
-      "reason": "masscan times by rate."
+      "reason": "masscan times by rate.",
+      "credential": false
     },
     {
       "name": "mtu",
       "group": "nmap",
       "use": "refused",
-      "reason": "Fragmentation is not implemented."
+      "reason": "Fragmentation is not implemented.",
+      "credential": false
     },
     {
       "name": "osscan-limit",
@@ -1948,7 +2107,8 @@
       ],
       "group": "nmap",
       "use": "refused",
-      "reason": "masscan detects no operating systems."
+      "reason": "masscan detects no operating systems.",
+      "credential": false
     },
     {
       "name": "privileged",
@@ -1957,25 +2117,29 @@
       ],
       "group": "nmap",
       "use": "refused",
-      "reason": "Not implemented by masscan."
+      "reason": "Not implemented by masscan.",
+      "credential": false
     },
     {
       "name": "port-ratio",
       "group": "nmap",
       "use": "refused",
-      "reason": "Not implemented by masscan."
+      "reason": "Not implemented by masscan.",
+      "credential": false
     },
     {
       "name": "scanflags",
       "group": "nmap",
       "use": "refused",
-      "reason": "TCP flags cannot be chosen."
+      "reason": "TCP flags cannot be chosen.",
+      "credential": false
     },
     {
       "name": "traceroute",
       "group": "nmap",
       "use": "refused",
-      "reason": "Not implemented by masscan."
+      "reason": "Not implemented by masscan.",
+      "credential": false
     },
     {
       "name": "version-intensity",
@@ -1986,7 +2150,8 @@
       ],
       "group": "nmap",
       "use": "refused",
-      "reason": "Not implemented by masscan."
+      "reason": "Not implemented by masscan.",
+      "credential": false
     },
     {
       "name": "nmap-refused",
@@ -2016,61 +2181,71 @@
       "pseudo": true,
       "group": "nmap",
       "use": "refused",
-      "reason": "nmap switches masscan refuses."
+      "reason": "nmap switches masscan refuses.",
+      "credential": false
     },
     {
       "name": "api",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Starts this server with its HTTP API. How a server starts is never a tool of that server."
+      "reason": "Starts this server with its HTTP API. How a server starts is never a tool of that server.",
+      "credential": false
     },
     {
       "name": "mcp",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Starts this server with MCP, over HTTP or on standard streams."
+      "reason": "Starts this server with MCP, over HTTP or on standard streams.",
+      "credential": false
     },
     {
       "name": "webmcp",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Starts this server with its web page and the WebMCP tools in it."
+      "reason": "Starts this server with its web page and the WebMCP tools in it.",
+      "credential": false
     },
     {
       "name": "mcp-transport",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Says how the server it starts speaks MCP, http or stdio."
+      "reason": "Says how the server it starts speaks MCP, http or stdio.",
+      "credential": false
     },
     {
       "name": "server-config",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Names the server's own configuration file. The configuration of a scan is -c."
+      "reason": "Names the server's own configuration file. The configuration of a scan is -c.",
+      "credential": false
     },
     {
       "name": "check-server-config",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Checks the server's settings and ends. system.status shows those of a running one."
+      "reason": "Checks the server's settings and ends. system.status shows those of a running one.",
+      "credential": false
     },
     {
       "name": "systemd-unit",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Prints the systemd unit of a server for whoever installs it, and ends."
+      "reason": "Prints the systemd unit of a server for whoever installs it, and ends.",
+      "credential": false
     },
     {
       "name": "service-executable",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Names the program that a printed systemd unit starts."
+      "reason": "Names the program that a printed systemd unit starts.",
+      "credential": false
     },
     {
       "name": "call",
       "group": "surfaces",
       "use": "managed",
-      "reason": "Carries out one operation from the command line, as the first argument of masscan."
+      "reason": "Carries out one operation from the command line, as the first argument of masscan.",
+      "credential": false
     }
   ],
   "switches": [
@@ -2190,7 +2365,7 @@
       "value": "SECONDS",
       "schema": {
         "type": "integer",
-        "minimum": 1,
+        "minimum": 3,
         "maximum": 600
       },
       "default": "10",
@@ -2310,11 +2485,11 @@
       "value": "NAME",
       "schema": {
         "type": "string",
-        "minLength": 1
+        "pattern": "^(\\[[0-9A-Fa-f:.]+\\]|[A-Za-z0-9._-]+)$"
       },
       "default": null,
       "repeat": true,
-      "summary": "Further Host names to answer to, behind a proxy."
+      "summary": "Further Host names to answer to, behind a proxy. A name alone, without scheme and port."
     },
     {
       "name": "state-dir",
@@ -2354,7 +2529,7 @@
       "graphql": "mutation scanRun",
       "cli": "masscand scan run",
       "resource": null,
-      "options": 84
+      "options": 88
     },
     {
       "id": "scan.start",
@@ -2368,7 +2543,7 @@
       "graphql": "mutation scanStart",
       "cli": "masscand scan start",
       "resource": null,
-      "options": 84
+      "options": 88
     },
     {
       "id": "scan.stream",
@@ -2382,7 +2557,7 @@
       "graphql": "subscription scanStream",
       "cli": "masscand scan stream",
       "resource": null,
-      "options": 84
+      "options": 88
     },
     {
       "id": "scan.plan",
@@ -2396,7 +2571,7 @@
       "graphql": "query scanPlan",
       "cli": "masscand scan plan",
       "resource": null,
-      "options": 84
+      "options": 88
     },
     {
       "id": "scan.resume",
@@ -2424,7 +2599,7 @@
       "graphql": "query targetsList",
       "cli": "masscand targets list",
       "resource": null,
-      "options": 84
+      "options": 88
     },
     {
       "id": "targets.ranges",
@@ -2438,7 +2613,7 @@
       "graphql": "query targetsRanges",
       "cli": "masscand targets ranges",
       "resource": null,
-      "options": 84
+      "options": 88
     },
     {
       "id": "targets.cidr",
@@ -2452,7 +2627,7 @@
       "graphql": "query targetsCidr",
       "cli": "masscand targets cidr",
       "resource": null,
-      "options": 84
+      "options": 88
     },
     {
       "id": "config.echo",
@@ -2466,7 +2641,7 @@
       "graphql": "query configEcho",
       "cli": "masscand config echo",
       "resource": null,
-      "options": 84
+      "options": 88
     },
     {
       "id": "config.parse",
@@ -2494,7 +2669,7 @@
       "graphql": "query resultsConvert",
       "cli": "masscand results convert",
       "resource": null,
-      "options": 11
+      "options": 12
     },
     {
       "id": "jobs.list",
@@ -2718,132 +2893,6 @@
       "graphql": "query systemCaptureParse",
       "cli": "masscand system capture-parse",
       "resource": null,
-      "options": 0
-    },
-    {
-      "id": "bpf.compile",
-      "title": "Compile a filter",
-      "summary": "Turns a filter expression as tcpdump takes it, or bytecode, into a program, with each instruction in words and the part of the expression it came from.",
-      "effect": "read",
-      "mode": "sync",
-      "http": "POST /api/v1/bpf/compile",
-      "mcp": "masscan_bpf_compile",
-      "webmcp": "masscan_bpf_compile",
-      "graphql": "query bpfCompile",
-      "cli": "masscand bpf compile",
-      "resource": null,
-      "options": 0
-    },
-    {
-      "id": "bpf.run",
-      "title": "Try a filter on a capture",
-      "summary": "Runs a filter over a pcap file and says which packets it lets through; trace follows one packet through the program. Nothing is captured.",
-      "effect": "read",
-      "mode": "sync",
-      "http": "POST /api/v1/bpf/run",
-      "mcp": "masscan_bpf_run",
-      "webmcp": "masscan_bpf_run",
-      "graphql": "query bpfRun",
-      "cli": "masscand bpf run",
-      "resource": null,
-      "options": 0
-    },
-    {
-      "id": "bpf.derive",
-      "title": "The filter that fits a scan",
-      "summary": "Writes the filter that lets through the answers to a scan, to be given to it as the option bpf. It may pass too much, never too little.",
-      "effect": "process",
-      "mode": "sync",
-      "http": "POST /api/v1/bpf/derive",
-      "mcp": "masscan_bpf_derive",
-      "webmcp": "masscan_bpf_derive",
-      "graphql": "query bpfDerive",
-      "cli": "masscand bpf derive",
-      "resource": null,
-      "options": 84
-    },
-    {
-      "id": "bpf.language",
-      "title": "The words of a filter",
-      "summary": "Every word a filter expression can use, with the number it stands for, and the words of tcpdump this compiler refuses.",
-      "effect": "read",
-      "mode": "sync",
-      "http": "GET /api/v1/bpf/language",
-      "mcp": "masscan_bpf_language",
-      "webmcp": "masscan_bpf_language",
-      "graphql": "query bpfLanguage",
-      "cli": "masscand bpf language",
-      "resource": "masscan://bpf/language",
-      "options": 0
-    },
-    {
-      "id": "script.run",
-      "title": "Run a script",
-      "summary": "Runs a Rhai script whose functions are these operations, and answers with its value, what it printed and what it called. Closing the request ends it.",
-      "effect": "network",
-      "mode": "sync",
-      "http": "POST /api/v1/scripts/run",
-      "mcp": "masscan_script_run",
-      "webmcp": "masscan_script_run",
-      "graphql": "mutation scriptRun",
-      "cli": "masscand script run",
-      "resource": null,
-      "options": 0
-    },
-    {
-      "id": "script.stream",
-      "title": "Run a script and stream",
-      "summary": "Runs a Rhai script and streams what it prints and calls while it runs. Closing the stream ends it.",
-      "effect": "network",
-      "mode": "stream",
-      "http": "POST /api/v1/scripts/stream",
-      "mcp": "masscan_script_stream",
-      "webmcp": "masscan_script_stream",
-      "graphql": "subscription scriptStream",
-      "cli": "masscand script stream",
-      "resource": null,
-      "options": 0
-    },
-    {
-      "id": "script.check",
-      "title": "Check a script",
-      "summary": "Says what is wrong with a Rhai script and which operations it names, without running it.",
-      "effect": "read",
-      "mode": "sync",
-      "http": "POST /api/v1/scripts/check",
-      "mcp": "masscan_script_check",
-      "webmcp": "masscan_script_check",
-      "graphql": "query scriptCheck",
-      "cli": "masscand script check",
-      "resource": null,
-      "options": 0
-    },
-    {
-      "id": "script.functions",
-      "title": "A script's functions",
-      "summary": "Every function a script can call, with the operation behind it and what it takes.",
-      "effect": "read",
-      "mode": "sync",
-      "http": "GET /api/v1/scripts/functions",
-      "mcp": "masscan_script_functions",
-      "webmcp": "masscan_script_functions",
-      "graphql": "query scriptFunctions",
-      "cli": "masscand script functions",
-      "resource": "masscan://script/functions",
-      "options": 0
-    },
-    {
-      "id": "script.library",
-      "title": "The server's scripts",
-      "summary": "The scripts that come with the server, ready to run or to change.",
-      "effect": "read",
-      "mode": "sync",
-      "http": "GET /api/v1/scripts/library",
-      "mcp": "masscan_script_library",
-      "webmcp": "masscan_script_library",
-      "graphql": "query scriptLibrary",
-      "cli": "masscand script library",
-      "resource": "masscan://script/library",
       "options": 0
     },
     {

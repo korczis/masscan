@@ -22,7 +22,7 @@ cargo test --manifest-path rust/Cargo.toml              # contract, engine, HTTP
 yarn --cwd web install --frozen-lockfile
 node --test tests/web/page.test.mjs                     # the page and native WebMCP, in Chrome
 node --test tests/web/ide.test.mjs                      # the editor: scripts, filters, the graph
-node --test tests/surfaces/*.test.mjs                   # one answer everywhere, examples, types, C functions
+node --test tests/surfaces/*.test.mjs                   # one answer everywhere, examples, types, C functions, waits
 node web/site/build.mjs && node --test tests/web/site.test.mjs   # the public site
 LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs     # a real scan of the network you name
 sh tests/net/namespaces.sh && . tests/net/env.sh && node --test tests/lan/endpoints.test.mjs   # Linux: every endpoint and parameter
