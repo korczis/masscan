@@ -3,7 +3,7 @@
 title: "Integrate"
 description: "Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:"
 features: [http-api, mcp, webmcp, graphql]
-operations: [scan.plan, jobs.list, system.status]
+operations: [scan.start, scan.plan, jobs.list, system.status]
 ---
 
 # Integrate
@@ -104,7 +104,10 @@ def ask(method, path, body=None):
 
 # The key makes a retry safe: the same request answers the same job and never scans twice.
 job = ask("POST", "/api/v1/scans", {**SCAN, "idempotency-key": f"example-{os.getpid()}"})
+patience = time.monotonic() + float(os.environ.get("PATIENCE", "600"))
 while job["finished"] is None:
+    if time.monotonic() > patience:
+        raise SystemExit(f"{job['id']} is still {job['state']}; it goes on, look again later")
     time.sleep(0.5)
     job = ask("GET", f"/api/v1/jobs/{job['id']}")
 print(job["state"], job["progress"]["sent"], "probes")
@@ -238,7 +241,9 @@ const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, 
 async function agent(input) {
   let tools = [];
   let tool;
+  const end = performance.now() + 20_000;
   while (!tool) { // the page offers its tools a moment after it has loaded
+    if (performance.now() > end) throw new Error('the page offers no tools');
     await new Promise((resolve) => { setTimeout(resolve, 50); });
     tools = await document.modelContext.getTools();
     tool = tools.find(({ name }) => name === 'masscan_scan_stream');
