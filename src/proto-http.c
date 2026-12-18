@@ -43,8 +43,6 @@ static struct Patterns html_fields[] = {
     {0,0,0,0}
 };
 
-extern struct ProtocolParserStream banner_http;
-
 /**
  * We might have an incomplete HTTP request header. Thus, as we insert
  * fields into it, we'll add missing components onto the end.
@@ -247,14 +245,12 @@ _field_length(const unsigned char *hdr, size_t offset, size_t hdr_length)
 
 static size_t _next_field(const unsigned char *hdr, size_t offset, size_t hdr_length)
 {
-    size_t original_offset = offset;
-
     /* Find newline */
     while (offset < hdr_length && hdr[offset] != '\n')
         offset++;
 
     /* Remove newline too*/
-    if (offset > original_offset && isspace(hdr[offset-1]&0xFF))
+    if (offset < hdr_length)
         offset++;
 
     return offset;
@@ -339,22 +335,23 @@ http_change_field(unsigned char **inout_header, size_t header_length,
         }
     }
 
-    /* Allocate a new header to replace the old one. We'll allocated
-     * more space than we actually need */
-    *inout_header = REALLOC(*inout_header, header_length + name_length + 2 + value_length + 2 + 1 + 2);
-    hdr = *inout_header;
-
-    /* If we reached the end without finding proper termination, then add
-     * it */
+    /* If we reached the end without finding the blank line, then end the
+     * last line, and add the blank line behind the place for our field */
     if (offset == header_length) {
-        if (offset == 0 || hdr[offset-1] != '\n') {
-            if (hdr[offset-1] == '\r')
-                header_length = _http_append(&hdr, header_length, value_length+2, "\n");
-            else
-                header_length = _http_append(&hdr, header_length, value_length+2, "\r\n");
-        }
+        if (what == http_field_remove)
+            return header_length;
+        if (offset && hdr[offset-1] != '\n')
+            header_length += _http_append(inout_header, header_length, 0,
+                                          hdr[offset-1] == '\r' ? "\n" : "\r\n");
+        offset = header_length;
+        header_length += _http_append(inout_header, header_length, 0, "\r\n");
+        what = http_field_add;
     }
 
+    /* Allocate a new header to replace the old one. We'll allocated
+     * more space than we actually need */
+    *inout_header = REALLOC(*inout_header, header_length + name_length + 2 + value_length + 2 + 1);
+    hdr = *inout_header;
 
     /* Make room for the new header */
     next_offset = _next_field(hdr, offset, header_length);
@@ -467,11 +464,16 @@ http_init(struct Banner1 *b)
                           html_fields[i].is_anchored);
     smack_compile(b->html_fields);
 
-    /* Start from the original request. A previous call, for another adapter,
-     * may have been followed by options that changed its length. */
-    banner_http.hello_length = sizeof(http_hello) - 1;
-    banner_http.hello = MALLOC(banner_http.hello_length);
-    memcpy((char*)banner_http.hello, http_hello, banner_http.hello_length);
+    /* The options change this copy of the request, never the original,
+     * because another adapter's thread may be sending its own by now */
+    b->http = MALLOC(sizeof(*b->http));
+    memcpy(b->http, &banner_http, sizeof(*b->http));
+    b->http->hello = MALLOC(b->http->hello_length);
+    memcpy((char*)b->http->hello, http_hello, b->http->hello_length);
+
+    b->payloads.tcp[80] = b->http;
+    b->payloads.tcp[8080] = b->http;
+    b->payloads.tcp[8530] = b->http; /* WSUS */
 
     return b->http_fields;
 }
@@ -800,11 +802,21 @@ http_selftest_config(void)
         {"GET / HTTP/1.0\r\nfoo: a much longer value than the new one\r\nHost: xyz\r\n\r\n", "GET / HTTP/1.0\r\nfoo: bar\r\nHost: xyz\r\n\r\n"},
         {"GET / HTTP/1.0\r\nfoo: a\r\nHost: xyz\r\n\r\n", "GET / HTTP/1.0\r\nfoo: bar\r\nHost: xyz\r\n\r\n"},
         {"GET / HTTP/1.0\r\nHost: xyz\r\n\r\n", "GET / HTTP/1.0\r\nHost: xyz\r\nfoo: bar\r\n\r\n"},
+        {"GET / HTTP/1.0\nHost: xyz\n\n", "GET / HTTP/1.0\nHost: xyz\nfoo: bar\r\n\n"},
+        /* requests that stop before the blank line */
+        {"", "foo: bar\r\n\r\n"},
+        {"GET / HTTP/1.0", "GET / HTTP/1.0\r\nfoo: bar\r\n\r\n"},
+        {"GET / HTTP/1.0\r", "GET / HTTP/1.0\r\nfoo: bar\r\n\r\n"},
+        {"GET / HTTP/1.0\r\n", "GET / HTTP/1.0\r\nfoo: bar\r\n\r\n"},
+        {"GET / HTTP/1.0\r\nfoo: abcdef\r\n", "GET / HTTP/1.0\r\nfoo: bar\r\n"},
+        {"GET / HTTP/1.0\r\nfoo: abcdef", "GET / HTTP/1.0\r\nfoo: bar\r\n"},
         {0,0}
     };
     static const struct {const char *from; const char *to;} removesamples[] = {
         {"GET / HTTP/1.0\r\nfoo: a\r\nHost: xyz\r\n\r\n",  "GET / HTTP/1.0\r\nHost: xyz\r\n\r\n"},
         {"GET / HTTP/1.0\r\nfooa: a\r\nHost: xyz\r\n\r\n", "GET / HTTP/1.0\r\nfooa: a\r\nHost: xyz\r\n\r\n"},
+        {"GET / HTTP/1.0\r\nfoo: a", "GET / HTTP/1.0\r\n"},
+        {"GET / HTTP/1.0\r\nHost: xyz", "GET / HTTP/1.0\r\nHost: xyz"},
         {0,0}
     };
     static const struct {const char *from; const char *to;} payloadsamples[] = {
@@ -958,7 +970,7 @@ http_selftest(void)
 
 /***************************************************************************
  ***************************************************************************/
-struct ProtocolParserStream banner_http = {
+const struct ProtocolParserStream banner_http = {
     "http", 80, http_hello, sizeof(http_hello)-1, 0,
     http_selftest,
     http_init,

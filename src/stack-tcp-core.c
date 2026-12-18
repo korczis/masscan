@@ -369,6 +369,14 @@ parseInt(const void *vstr, size_t length)
 }
 
 /***************************************************************************
+ ***************************************************************************/
+const struct ProtocolParserStream *
+tcpcon_get_hello(const struct TCP_ConnectionTable *tcpcon, unsigned port)
+{
+    return tcpcon->banner1->payloads.tcp[port & 0xFFFF];
+}
+
+/***************************************************************************
  * Called at startup, when processing command-line options, to set
  * an HTTP field.
  ***************************************************************************/
@@ -379,10 +387,11 @@ tcpcon_set_http_header(struct TCP_ConnectionTable *tcpcon,
                         const void *value,
                         enum http_field_t what)
 {
-    UNUSEDPARM(tcpcon);
-    banner_http.hello_length = http_change_field(
-                            (unsigned char**)&banner_http.hello,
-                            banner_http.hello_length,
+    struct ProtocolParserStream *http = tcpcon->banner1->http;
+
+    http->hello_length = http_change_field(
+                            (unsigned char**)&http->hello,
+                            http->hello_length,
                             name,
                             (const unsigned char *)value,
                             value_length,
@@ -413,21 +422,22 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
                         const void *value)
 {
     struct Banner1 *banner1 = tcpcon->banner1;
+    struct ProtocolParserStream *http = banner1->http;
 
     if (name_equals(name, "http-payload")) {
         char lenstr[64];
         snprintf(lenstr, sizeof(lenstr), "%u", (unsigned)value_length);
 
-        banner_http.hello_length = http_change_requestline(
-                                (unsigned char**)&banner_http.hello,
-                                banner_http.hello_length,
+        http->hello_length = http_change_requestline(
+                                (unsigned char**)&http->hello,
+                                http->hello_length,
                                 (const unsigned char *)value,
                                 value_length,
                                 3); /* payload*/
 
-        banner_http.hello_length = http_change_field(
-                                (unsigned char**)&banner_http.hello,
-                                banner_http.hello_length,
+        http->hello_length = http_change_field(
+                                (unsigned char**)&http->hello,
+                                http->hello_length,
                                 "Content-Length:",
                                 (const unsigned char *)lenstr,
                                 strlen(lenstr),
@@ -442,9 +452,9 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
      * string built into masscan
      */
     if (name_equals(name, "http-user-agent")) {
-        banner_http.hello_length = http_change_field(
-                                (unsigned char**)&banner_http.hello,
-                                banner_http.hello_length,
+        http->hello_length = http_change_field(
+                                (unsigned char**)&http->hello,
+                                http->hello_length,
                                 "User-Agent:",
                                 (const unsigned char *)value,
                                 value_length,
@@ -452,9 +462,9 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
         return;
     }
     if (name_equals(name, "http-host")) {
-        banner_http.hello_length = http_change_field(
-                                (unsigned char**)&banner_http.hello,
-                                banner_http.hello_length,
+        http->hello_length = http_change_field(
+                                (unsigned char**)&http->hello,
+                                http->hello_length,
                                 "Host:",
                                 (const unsigned char *)value,
                                 value_length,
@@ -466,27 +476,27 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
      * Changes the URL
      */
     if (name_equals(name, "http-method")) {
-        banner_http.hello_length = http_change_requestline(
-                                (unsigned char**)&banner_http.hello,
-                                banner_http.hello_length,
+        http->hello_length = http_change_requestline(
+                                (unsigned char**)&http->hello,
+                                http->hello_length,
                                 (const unsigned char *)value,
                                 value_length,
                                 0); /* method*/
         return;
     }
     if (name_equals(name, "http-url")) {
-        banner_http.hello_length = http_change_requestline(
-                                (unsigned char**)&banner_http.hello,
-                                banner_http.hello_length,
+        http->hello_length = http_change_requestline(
+                                (unsigned char**)&http->hello,
+                                http->hello_length,
                                 (const unsigned char *)value,
                                 value_length,
                                 1); /* url */
         return;
     }
     if (name_equals(name, "http-version")) {
-        banner_http.hello_length = http_change_requestline(
-                                (unsigned char**)&banner_http.hello,
-                                banner_http.hello_length,
+        http->hello_length = http_change_requestline(
+                                (unsigned char**)&http->hello,
+                                http->hello_length,
                                 (const unsigned char *)value,
                                 value_length,
                                 2); /* version */
@@ -522,7 +532,7 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
      */
     if (name_equals(name, "hello") && name_equals(value, "http")) {
         LOG(2, "HELLO: setting HTTP hello message\n");
-        _set_hello_on_all_ports(banner1, &banner_http);
+        _set_hello_on_all_ports(banner1, http);
         
         return;
     }
@@ -2314,10 +2324,10 @@ tcpcon_selftest(void)
     static const struct {
         const char *name;
         const char *value;
-        const struct ProtocolParserStream *stream;
+        const struct ProtocolParserStream *stream; /* or NULL for the request of the table */
     } tests[] = {
         {"hello",       "ssl",  &banner_ssl},
-        {"hello",       "http", &banner_http},
+        {"hello",       "http", NULL},
         {"heartbleed",  "1",    &banner_ssl},
         {"ticketbleed", "1",    &banner_ssl},
         {"sslv3",       "1",    &banner_ssl},
@@ -2329,12 +2339,14 @@ tcpcon_selftest(void)
 
     for (i=0; tests[i].name; i++) {
         struct TCP_ConnectionTable *tcpcon;
+        const struct ProtocolParserStream *stream;
         unsigned port;
 
         tcpcon = tcpcon_create_table(1, 0, 0, 0, 0, 0, 0);
         tcpcon_set_parameter(tcpcon, tests[i].name, 1, tests[i].value);
+        stream = tests[i].stream ? tests[i].stream : tcpcon->banner1->http;
         for (port=0; port<65536; port++) {
-            if (tcpcon->banner1->payloads.tcp[port] != tests[i].stream) {
+            if (tcpcon->banner1->payloads.tcp[port] != stream) {
                 fprintf(stderr, "[-] tcpcon: %s=%s not set on port %u\n",
                         tests[i].name, tests[i].value, port);
                 return 1;

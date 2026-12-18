@@ -557,13 +557,18 @@ tcpcon_set_http_fields(struct TCP_ConnectionTable *tcpcon, const struct Masscan 
 }
 
 /***************************************************************************
- * The above, done twice because every adapter starts from the same request.
+ * The above, done for two adapters. Each has a table and a request of its
+ * own, so what one thread changes must not reach the other one's request.
  ***************************************************************************/
 static int
 http_fields_selftest(void)
 {
-    static const char expected[] = "GET / HTTP/1.0\r\nX-Test: abc\r\nCookie: a=1\r\n\r\n";
+    static const char * const expected[] = {
+        "GET / HTTP/1.0\r\nX-Test: abc\r\nCookie: a=1\r\n\r\n",
+        "GET /x HTTP/1.0\r\nX-Test: abc\r\nCookie: a=1\r\n\r\n",
+    };
     struct Masscan *masscan = CALLOC(1, sizeof(*masscan));
+    struct TCP_ConnectionTable *tcpcon[2];
     unsigned i;
 
     masscan_set_parameter(masscan, "http-header", "X-Test: abc");
@@ -575,17 +580,22 @@ http_fields_selftest(void)
     masscan_set_parameter(masscan, "http-field-remove", "X-Missing");
 
     for (i=0; i<2; i++) {
-        struct TCP_ConnectionTable *tcpcon = tcpcon_create_table(1, 0, 0, 0, 0, 0, 0);
-        tcpcon_set_http_fields(tcpcon, masscan);
-        tcpcon_destroy_table(tcpcon);
+        tcpcon[i] = tcpcon_create_table(1, 0, 0, 0, 0, 0, 0);
+        tcpcon_set_http_fields(tcpcon[i], masscan);
+    }
+    tcpcon_set_parameter(tcpcon[1], "http-url", 2, "/x");
+    for (i=0; i<2; i++) {
+        const struct ProtocolParserStream *http = tcpcon_get_hello(tcpcon[i], 80);
 
-        if (banner_http.hello_length != sizeof(expected)-1
-            || memcmp(banner_http.hello, expected, sizeof(expected)-1) != 0) {
+        if (http->hello_length != strlen(expected[i])
+            || memcmp(http->hello, expected[i], http->hello_length) != 0) {
             fprintf(stderr, "[-] HTTP fields, adapter %u: \"%.*s\"\n", i,
-                    (int)banner_http.hello_length, (const char *)banner_http.hello);
+                    (int)http->hello_length, (const char *)http->hello);
             return 1;
         }
     }
+    tcpcon_destroy_table(tcpcon[0]);
+    tcpcon_destroy_table(tcpcon[1]);
 
     free(masscan);
     return 0;
