@@ -2118,10 +2118,6 @@ input ResultsConvertInput {
 	"""
 	webxml: Boolean
 	"""
-	Complete the connection and read what the service says.
-	"""
-	banners: Boolean
-	"""
 	Only these banner protocols.
 	"""
 	bannerTypes: [BannerTypes!]

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "a01c402c47227560fb946e2f350564d567dee649249d365c39ea4dbcdd50814e",
+  "fingerprint": "216036f483b829688514b92fbd19c2851c00adb28f7f6326c2f0da1fabbae84f",
   "tools": [
     {
       "name": "masscan_scan_run",
@@ -9769,13 +9769,6 @@
             "description": "Refer to nmap's public stylesheet in XML output.",
             "examples": [
               false
-            ]
-          },
-          "banners": {
-            "type": "boolean",
-            "description": "Complete the connection and read what the service says.",
-            "examples": [
-              true
             ]
           },
           "banner-types": {

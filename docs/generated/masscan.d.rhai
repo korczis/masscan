@@ -53,7 +53,7 @@ fn config_parse(input: Map);
 
 /// Reads a binary scan file, a job's or one sent along, and writes it in another format.
 ///
-/// Optional: job, data, range, ports, output-format, output-show, output-noshow, output-show-open, stylesheet, no-stylesheet, webxml, banners, banner-types
+/// Optional: job, data, range, ports, output-format, output-show, output-noshow, output-show-open, stylesheet, no-stylesheet, webxml, banner-types
 fn results_convert(input: Map);
 
 /// The jobs this server knows, newest first.

@@ -600,17 +600,6 @@
           "type": "boolean",
           "description": "Use the Windows send queue."
         },
-        "nmap-payloads": {
-          "type": "string",
-          "maxLength": 4194304,
-          "description": "The content of an nmap-payloads file."
-        },
-        "pcap-payloads": {
-          "type": "string",
-          "contentEncoding": "base64",
-          "maxLength": 8388608,
-          "description": "Base64 of a capture whose UDP payloads are used."
-        },
         "pcap-filename": {
           "type": "boolean",
           "description": "Keep the received packets as the artifact capture.pcap."

@@ -9670,13 +9670,6 @@
               false
             ]
           },
-          "banners": {
-            "type": "boolean",
-            "description": "Complete the connection and read what the service says.",
-            "examples": [
-              true
-            ]
-          },
           "banner-types": {
             "type": "array",
             "uniqueItems": true,
