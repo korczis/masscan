@@ -114,14 +114,16 @@ impl Types {
     }
 
     /// Each property with its type and description; what the schema requires is never null, unless
-    /// it says `null` itself.
+    /// it says `null` itself or is an answer of any JSON, which `null` is.
     fn members<'s>(&mut self, owner: &str, schema: &'s Value, input: bool) -> Vec<Member<'s>> {
         let properties = schema["properties"].as_object().into_iter().flatten();
         let mut out = Vec::new();
         for (name, shape) in properties {
             let own = if input { pascal(name) } else { format!("{owner}{}", pascal(name)) };
             let mut ty = self.of(shape, &own, input);
-            if holds(&schema["required"], name) && !holds(&shape["type"], "null") {
+            let any = ["ref", "enum", "anyOf", "type"].iter().all(|k| shape.get(k).is_none());
+            let null = holds(&shape["type"], "null") || any && !input;
+            if holds(&schema["required"], name) && !null {
                 ty = TypeRef::NonNull(Box::new(ty));
             }
             let about = match shape["ref"].as_str() {
@@ -140,11 +142,9 @@ impl Types {
             for Member { name, ty, about, .. } in self.members(name, schema, false) {
                 let key = name.clone();
                 let field = Field::new(name, ty, move |ctx| {
-                    let mut found = None;
-                    if let Some(Gql::Object(held)) = ctx.parent_value.as_value() {
-                        found = held.get(key.as_str()).cloned();
-                    }
-                    FieldFuture::from_value(found)
+                    let held = ctx.parent_value.as_value();
+                    let Some(Gql::Object(held)) = held else { return FieldFuture::Value(None) };
+                    FieldFuture::from_value(held.get(key.as_str()).cloned())
                 });
                 object = object.field(field.description(about));
             }
@@ -269,9 +269,8 @@ impl Extension for Placed {
         // Only an operation refuses, and operations are the fields at the top.
         let field = info.alias.unwrap_or(info.name).to_owned();
         next.run(ctx, info).await.map_err(|mut error| {
-            if error.path.is_empty() {
-                error.path.push(PathSegment::Field(field));
-            }
+            let (path, own) = (std::mem::take(&mut error.path), vec![PathSegment::Field(field)]);
+            error.path = if path.is_empty() { own } else { path };
             error
         })
     }

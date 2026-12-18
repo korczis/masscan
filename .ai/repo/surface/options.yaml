@@ -593,7 +593,6 @@ options:
     group: banner
     use: input
     encode: switch
-    convert: true
     summary: Complete the connection and read what the service says.
     schema:
       type: boolean

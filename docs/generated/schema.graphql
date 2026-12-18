@@ -1926,7 +1926,7 @@ type Ran {
 	"""
 	The value of its last expression, any JSON.
 	"""
-	value: JSON!
+	value: JSON
 	"""
 	Why it did not succeed.
 	"""

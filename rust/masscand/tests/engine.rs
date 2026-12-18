@@ -324,6 +324,10 @@ async fn records_are_read_as_they_come_and_paged() {
     let page = s.call("jobs.results", json!({"job": id, "ip": "10.0.0.2"})).await.json();
     assert_eq!((&page["records"][0]["ip"], &page["total"]), (&json!("10.0.0.2"), &json!(1)));
     assert_eq!(s.call("jobs.results", json!({"job": id, "port": 81})).await.json()["total"], 0);
+    let one = json!({"job": id, "port": 80, "offset": 1, "limit": 1});
+    let page = s.call("jobs.results", one).await.json();
+    let ips: Vec<_> = page["records"].as_array().unwrap().iter().map(|r| &r["ip"]).collect();
+    assert_eq!((ips, &page["total"]), (vec![&json!("10.0.0.2")], &json!(3)), "{page}");
     let events = s.call("jobs.stream", json!({"job": id})).await.events();
     assert!(events.iter().any(|(k, e)| k == "log" && e["data"]["line"] == "odd line"));
 }
@@ -406,9 +410,10 @@ async fn a_masscan_that_answers_oddly_is_a_fault_not_an_answer() {
     let e = engine(&dir, fake, policy(&["10.0.0.0/24"])).await;
     let fault = e.call("system.adapters", json!({}), "test", None).await.unwrap_err();
     assert_eq!((fault.code.name(), fault.details[0].as_str()), ("failed", "FAIL: odd"));
-    let checked =
-        e.call("system.adapter_check", json!({"adapter": "eth0"}), "test", None).await.unwrap();
-    assert_eq!(checked["text"], "checked\n");
+    for input in [json!({"adapter": "eth0"}), json!({})] {
+        let checked = e.call("system.adapter_check", input, "test", None).await.unwrap();
+        assert_eq!(checked["text"], "checked\n");
+    }
     let said = masscand::masscan::Masscan::probe(&dir.fake("")).await.unwrap();
     let slow = masscand::masscan::Masscan { path: dir.fake("sleep 9"), ..said };
     let fault = slow.ask(&["x".into()], &dir.0, 10, 1).await.unwrap_err();

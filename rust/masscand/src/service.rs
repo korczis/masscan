@@ -204,9 +204,8 @@ impl Settings {
     /// A number the contract gives a default to, so there always is one.
     fn number<T: DeserializeOwned>(&self, name: &str) -> Result<T, Fault> {
         let value = self.held(name).0.pop().unwrap_or_default();
-        let said = text(&value);
-        serde_json::from_value(value)
-            .map_err(|_| Fault::invalid(format!("--{name}: {said} is not a number it can use")))
+        let wrong = format!("--{name}: {} is not a number it can use", text(&value));
+        serde_json::from_value(value).or(Err(Fault::invalid(wrong)))
     }
 
     fn path(&self, name: &str) -> Result<Option<PathBuf>, Fault> {

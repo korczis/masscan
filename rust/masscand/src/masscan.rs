@@ -61,9 +61,7 @@ impl Running {
     }
 
     pub fn signal(&self, signal: Signal) {
-        if let Some(group) = self.group {
-            let _ = killpg(group, signal);
-        }
+        let _ = self.group.map(|group| killpg(group, signal));
     }
 }
 
