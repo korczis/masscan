@@ -256,6 +256,72 @@ fn a_store_has_one_owner_and_names_it() {
     assert!(fault.details.is_empty() && fault.message.ends_with("another --state-dir"), "{fault}");
 }
 
+fn one_job(store: &Store) -> String {
+    let ws = store.workspace().unwrap();
+    let (job, _) = store.create(ws, "cli", "scan.start", Default::default(), "", &plan()).unwrap();
+    job.change("succeeded", json!({})).unwrap();
+    job.id.clone()
+}
+
+/// Whoever holds the usual directory next finds what the others left, and nothing stays behind.
+#[test]
+fn what_a_store_beside_another_leaves_goes_to_the_next_holder() {
+    let dir = Dir::new();
+    let usual = dir.0.join("masscand");
+    let beside = || Store::beside(&usual, 10).unwrap().unwrap();
+    let holder = Store::open(&usual, 10).unwrap();
+    assert_eq!(holder.other(), None);
+    let (ended, running) = (beside(), beside());
+    assert_eq!((ended.root(), ended.other()), (&*dir.0.join("masscand-2"), Some(&*usual)));
+    let (left, kept) = (one_job(&ended), one_job(&running));
+    drop((holder, ended));
+    let next = Store::open(&usual, 10).unwrap();
+    next.take_over().unwrap();
+    assert_eq!(next.get(&left).unwrap().state(), "succeeded");
+    assert!(next.get(&left).unwrap().work().starts_with(&usual), "it is kept in the new place");
+    assert!(!dir.0.join("masscand-2").exists());
+    assert!(next.get(&kept).is_err() && running.get(&kept).is_ok(), "a running one keeps its own");
+    drop(next);
+    assert_eq!(Store::open(&usual, 10).unwrap().list().len(), 1, "and it is there after a start");
+}
+
+/// Its name alone makes no directory masscand's: a service may keep its jobs in masscand-shared,
+/// and somebody may have named masscand-2 with --state-dir.
+#[test]
+fn a_directory_somebody_else_named_is_neither_used_nor_taken() {
+    let dir = Dir::new();
+    let usual = dir.0.join("masscand");
+    let theirs = ["masscand-shared", "masscand-2", "masscand-33"].map(|name| dir.0.join(name));
+    let jobs = theirs.clone().map(|root| one_job(&Store::open(&root, 10).unwrap()));
+    let holder = Store::open(&usual, 10).unwrap();
+    assert_eq!(Store::beside(&usual, 10).unwrap().unwrap().root(), dir.0.join("masscand-3"));
+    holder.take_over().unwrap();
+    assert!(holder.list().is_empty() && !dir.0.join("masscand-3").exists());
+    for (root, job) in theirs.iter().zip(&jobs) {
+        assert!(Store::open(root, 10).unwrap().get(job).is_ok(), "{}", root.display());
+    }
+}
+
+#[test]
+fn a_directory_is_removed_only_when_all_its_jobs_were_taken() {
+    let dir = Dir::new();
+    let usual = dir.0.join("masscand");
+    let holder = Store::open(&usual, 10).unwrap();
+    let beside = Store::beside(&usual, 10).unwrap().unwrap();
+    let (good, torn) = (one_job(&beside), one_job(&beside));
+    let root = beside.root().to_owned();
+    drop(beside);
+    std::fs::write(root.join("jobs").join(&torn).join("job.json"), "{").unwrap();
+    holder.take_over().unwrap();
+    assert!(holder.get(&good).is_ok() && holder.get(&torn).is_err());
+    assert!(root.join("jobs").join(&torn).exists(), "what could not be read is still there");
+    // A directory that cannot be opened for another reason is an error, not a reason to go on.
+    std::fs::remove_file(root.join("lock")).unwrap();
+    holder.take_over().unwrap();
+    std::fs::create_dir(root.join("lock")).unwrap();
+    assert_eq!(Store::beside(&usual, 10).err().unwrap().code.name(), "internal");
+}
+
 #[test]
 fn a_person_reads_a_fault_as_a_sentence_with_what_else_is_known_below() {
     let fault = masscand::fault::Fault::invalid("no such port").with(vec!["99999".into()]);

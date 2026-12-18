@@ -241,6 +241,94 @@ fn an_address_in_use_is_an_error_and_never_another_address() {
     assert!(code == 5 && why.contains(&first.url), "{why}");
 }
 
+/// An MCP client that starts masscan for itself, as Claude Code does, and goes on holding it.
+fn held_by_a_client(dir: &Dir) -> (Child, String) {
+    let mut client = program(dir, &["--mcp", "--mcp-transport=stdio"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let ping = json!({"jsonrpc": "2.0", "id": 1, "method": "ping"});
+    writeln!(client.stdin.as_mut().unwrap(), "{ping}").unwrap();
+    let mut answer = String::new();
+    BufReader::new(client.stdout.as_mut().unwrap()).read_line(&mut answer).unwrap();
+    (client, answer)
+}
+
+#[test]
+fn a_service_starts_beside_a_masscan_that_an_mcp_client_started() {
+    let dir = Dir::new();
+    let usual = dir.0.join("xdg/masscand");
+    let (mut client, answer) = held_by_a_client(&dir);
+    assert!(answer.contains("result") && usual.join("lock").exists(), "{answer}");
+    // A command works too, and says where its jobs are.
+    let (code, _, note) = say(&dir, &["jobs", "list"]);
+    assert!(code == 0 && note.contains("masscand-2"), "{code}: {note}");
+    // It plans, and it transmits nothing: one --max-rate counts for both. No adapter has this name,
+    // so nothing would leave this machine if it tried.
+    let scope = ["--adapter", "nosuch0", "--allow", "10.20.0.0/24"];
+    let asked = |words: &[&str]| say(&dir, &[words, &scope].concat());
+    let (code, plan, _) = asked(&["scan", "plan", "10.20.0.0/30", "-p80"]);
+    let plan: Value = serde_json::from_str(&plan).unwrap();
+    let why = plan["refusal"].as_str().unwrap();
+    assert!(code == 0 && plan["admitted"] == false && why.contains("only the holder transmits"));
+    for words in [&["scan", "run", "10.20.0.0/30", "-p80"][..], &["system", "adapter-check"]] {
+        let (code, out, err) = asked(words);
+        assert!(code == 5 && out.is_empty() && err.contains("only the holder transmits"), "{err}");
+    }
+    let (code, _, err) = asked(&["scan", "run", "10.20.0.0/30", "-p80", "--offline"]);
+    assert_eq!(code, 0, "offline work goes on: {err}");
+    let mut command = program(&dir, &["--api", "--mcp", "--webmcp", "--listen", "127.0.0.1:0"]);
+    command.stderr(Stdio::piped());
+    let mut service = Service::start(command);
+    assert_eq!(service.get("/readyz").status, 200);
+    let status = service.get("/api/v1/system/status").json();
+    assert!(status["missing"].to_string().contains("only the holder transmits"), "{status}");
+    let mut note = String::new();
+    BufReader::new(service.child.stderr.take().unwrap()).read_line(&mut note).unwrap();
+    assert!(note.starts_with("note: ") && note.contains(usual.to_str().unwrap()), "{note}");
+    assert!(dir.0.join("xdg/masscand-2/lock").exists(), "{note}");
+    // A second client starts as well: whoever opens a second window is not turned away.
+    let (mut second, answer) = held_by_a_client(&dir);
+    assert!(answer.contains("result"), "{answer}");
+    assert!(dir.0.join("xdg/masscand-3/lock").exists());
+    for client in [&mut client, &mut second] {
+        drop(client.stdin.take());
+        assert!(client.wait().unwrap().success());
+    }
+    assert_eq!(service.stop("-TERM").0, Some(0));
+}
+
+#[test]
+fn a_service_is_one_and_the_next_is_told_where_it_is() {
+    let dir = Dir::new();
+    let service = Service::start(program(&dir, &["--api", "--listen", "127.0.0.1:0"]));
+    let (code, why) = refusal(&dir, &["--api", "--listen", "127.0.0.1:0"]);
+    assert!(code == 5 && why.contains(&format!("service at {}", service.url)), "{why}");
+    // The client of a service may still start masscan for itself.
+    let (mut client, answer) = held_by_a_client(&dir);
+    assert!(answer.contains("result"), "{answer}");
+    drop(client.stdin.take());
+    assert!(client.wait().unwrap().success());
+}
+
+#[test]
+fn a_state_directory_that_was_named_is_never_another_and_the_search_ends() {
+    let dir = Dir::new();
+    let xdg = dir.0.join("xdg");
+    let open = |name: &str| masscand::jobs::Store::open(&xdg.join(name), 1).unwrap();
+    let mut held = vec![open("masscand")];
+    let named = xdg.join("masscand");
+    let (code, why) = refusal(&dir, &["jobs", "list", "--state-dir", named.to_str().unwrap()]);
+    assert!(code == 5 && why.contains("another --state-dir"), "{why}");
+    assert!(!xdg.join("masscand-2").exists());
+    held.extend((2..=32).map(|n| open(&format!("masscand-{n}"))));
+    let (code, why) = refusal(&dir, &["jobs", "list"]);
+    assert!(code == 5 && why.contains("another --state-dir"), "{why}");
+    assert!(!xdg.join("masscand-33").exists());
+}
+
 /// `script` gives the program a terminal, with its other arguments in the order of each system.
 #[test]
 fn a_person_at_a_terminal_reads_a_sentence_and_a_program_reads_json() {

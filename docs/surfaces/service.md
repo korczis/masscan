@@ -47,8 +47,14 @@ masscan --mcp --mcp-transport=stdio
 ```
 
 This serves the one client that started it. It goes with no other surface, no `--listen` and no token.
-Only MCP is written to standard output. If a service already uses the same state directory, give one of
-them another `--state-dir`, or let the client connect to the service at `/mcp`.
+Only MCP is written to standard output.
+
+One masscand holds the usual state directory, and only that one transmits, so that one `--max-rate`
+counts for all. Another one that starts meanwhile, for example in a second window, works beside it: it
+says so on standard error, plans, lists and does offline work, and refuses a scan that would transmit.
+The next holder takes over its jobs. So that every client can scan, run one service and let them
+connect to it at `/mcp`. A second service is refused with the address of the first. A directory named
+with `--state-dir` is never replaced by another, and has a budget of its own.
 
 ## Ask it how it is
 

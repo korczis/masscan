@@ -71,7 +71,7 @@ test('each kind of source makes the program built from it stale, and no other', 
   }
 });
 
-test('it is silent when told to be and in CI, and takes the settings of .envrc.local', (t) => {
+test('it is silent when told to be and in CI, and takes settings of your own', (t) => {
   const { put, run } = checkout(t, []);
   for (const env of [{ MASSCAN_BANNER: 'off' }, { CI: 'true' }]) assert.deepEqual(run(`${DIRENV}. ./.envrc`, env), { status: 0, stdout: '', stderr: '' });
   put('.envrc.local', 'export MASSCAN_BANNER=off MINE=yes\n', 0);
