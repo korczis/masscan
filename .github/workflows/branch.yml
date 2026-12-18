@@ -63,7 +63,7 @@ jobs:
           [ -z "${failed:-}" ] && ! grep -q "^test result: FAILED" "$OUT/cargo.log"
       - name: Every surface, the page and the editor
         if: ${{ !cancelled() && steps.compiles.outcome == 'success' }}
-        run: SHOTS="$OUT/shots" sh tests/suites.sh functions types waits examples parity guide page ide 2>&1 | tee "$OUT/suites.log"; exit "${PIPESTATUS[0]}"
+        run: SHOTS="$OUT/shots" sh tests/suites.sh 2>&1 | tee "$OUT/suites.log"; exit "${PIPESTATUS[0]}"
       - name: A real scan between two network namespaces, with every parameter over every surface
         if: ${{ !cancelled() && steps.compiles.outcome == 'success' }}
         run: |

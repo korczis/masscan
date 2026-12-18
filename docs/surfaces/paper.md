@@ -166,7 +166,7 @@ in [fork.md](fork.md).
 git clone https://github.com/korczis/masscan && cd masscan
 make -j4 && make surfaces && yarn --cwd web install --frozen-lockfile
 export EVIDENCE="$(mktemp -d)"
-sh tests/suites.sh functions types waits examples parity guide page
+sh tests/suites.sh
 node tests/bench/bench.mjs
 ```
 
