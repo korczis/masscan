@@ -111,6 +111,7 @@ impl Server {
         let app = router(Arc::new(Site {
             engine: engine.clone(),
             hosts: vec!["127.0.0.1".into()],
+            origins: Vec::new(),
             surfaces: Surfaces::ALL,
             address: format!("http://{address}"),
         }));

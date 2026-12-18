@@ -11,7 +11,7 @@ use async_graphql::dynamic::Schema;
 use axum::Router;
 use axum::body::{Body, Bytes, to_bytes};
 use axum::extract::{Query, RawPathParams, Request, State};
-use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
+use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::middleware::{Next, from_fn_with_state};
 use axum::response::Response;
 use axum::routing::{MethodFilter, MethodRouter, get, on, post};
@@ -66,6 +66,8 @@ pub struct Site {
     pub engine: Arc<Engine>,
     /// Names this server answers to; anything else in `Host` is a rebinding attempt.
     pub hosts: Vec<String>,
+    /// Sites whose pages may call this server; every other page is refused.
+    pub origins: Vec<String>,
     pub surfaces: Surfaces,
     /// Where it answers, for those who ask what is served.
     pub address: String,
@@ -206,15 +208,20 @@ fn fault(f: &Fault) -> Response {
     respond(f.code.status(), JSON, f.json().to_string())
 }
 
-/// Why a request may not come in: who is addressed, from which page, and with which token.
-fn turned_away(site: &Site, request: &Request) -> Option<Fault> {
-    let path = request.uri().path();
-    // A supervisor asks by whatever address it has, and these two say nothing about the machine.
-    if OPEN.contains(&path) {
-        return None;
-    }
-    let text = |name: header::HeaderName| request.headers().get(name).and_then(|v| v.to_str().ok());
-    let host = text(header::HOST).unwrap_or_default();
+fn said(request: &Request, name: header::HeaderName) -> Option<&str> {
+    request.headers().get(name).and_then(|v| v.to_str().ok())
+}
+
+/// The other site this request comes from, when the operator allowed it with --allow-origin.
+fn guest(site: &Site, request: &Request) -> Option<HeaderValue> {
+    let origin = said(request, header::ORIGIN)?;
+    let known = site.origins.iter().any(|o| o == origin);
+    known.then(|| request.headers()[header::ORIGIN].clone())
+}
+
+/// Why a request may not come in, whatever its token: who is addressed, and from which page.
+fn foreign(site: &Site, request: &Request) -> Option<Fault> {
+    let host = said(request, header::HOST).unwrap_or_default();
     let name = host
         .rsplit_once(':')
         .filter(|(_, p)| p.bytes().all(|b| b.is_ascii_digit()))
@@ -225,12 +232,25 @@ fn turned_away(site: &Site, request: &Request) -> Option<Fault> {
             "this server does not answer to that Host; see --public-host",
         ));
     }
-    if text(header::ORIGIN).is_some_and(|o| o.split_once("://").is_none_or(|(_, h)| h != host)) {
-        return Some(Fault::new(Code::ScopeDenied, "requests from another origin are refused"));
+    let own = |o: &str| o.split_once("://").is_some_and(|(_, h)| h == host);
+    let known = said(request, header::ORIGIN).is_none_or(own) || guest(site, request).is_some();
+    let why = "requests from another origin are refused; see --allow-origin";
+    (!known).then(|| Fault::new(Code::ScopeDenied, why))
+}
+
+/// Why a request may not come in: who is addressed, from which page, and with which token.
+fn turned_away(site: &Site, request: &Request) -> Option<Fault> {
+    let path = request.uri().path();
+    // A supervisor asks by whatever address it has, and these two say nothing about the machine.
+    if OPEN.contains(&path) {
+        return None;
+    }
+    if let Some(fault) = foreign(site, request) {
+        return Some(fault);
     }
     let files = API_FILES.iter().chain(&PAGE_FILES).chain(&SHARED_FILES);
     let open = files.into_iter().any(|(p, ..)| *p == path);
-    let token = text(header::AUTHORIZATION).and_then(|v| v.strip_prefix("Bearer "));
+    let token = said(request, header::AUTHORIZATION).and_then(|v| v.strip_prefix("Bearer "));
     let refused = !open && !site.engine.policy.token_matches(token);
     refused.then(|| {
         Fault::new(Code::Unauthorized, "send the operator's token as Authorization: Bearer")
@@ -238,10 +258,32 @@ fn turned_away(site: &Site, request: &Request) -> Option<Fault> {
 }
 
 async fn guard(State(site): State<Shared>, request: Request, next: Next) -> Response {
-    let mut response = match turned_away(&site, &request) {
+    let guest = guest(&site, &request);
+    // Before a page may send anything, its browser asks, and it asks without the token.
+    let asks = guest.is_some() && request.method() == Method::OPTIONS;
+    let refused = if asks { foreign(&site, &request) } else { turned_away(&site, &request) };
+    let mut response = match refused {
         Some(f) => fault(&f),
+        None if asks => respond(204, "text/plain", Body::empty()),
         None => next.run(request).await,
     };
+    if let Some(origin) = guest {
+        let headers = response.headers_mut();
+        headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin);
+        if asks {
+            for (name, value) in [
+                ("access-control-allow-methods", "GET, POST, DELETE"),
+                ("access-control-allow-headers", "authorization, content-type"),
+                // A public page reaches this machine only when the machine agrees to that as well.
+                ("access-control-allow-private-network", "true"),
+            ] {
+                headers.insert(name, HeaderValue::from_static(value));
+            }
+        }
+    }
+    if !site.origins.is_empty() {
+        response.headers_mut().insert(header::VARY, HeaderValue::from_static("Origin"));
+    }
     let csp = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'";
     for (name, value) in [
         ("content-security-policy", csp),

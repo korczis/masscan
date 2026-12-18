@@ -96,6 +96,16 @@ keeps it in the tab's own storage until the tab closes. masscand speaks plain HT
 in front of it, and name the proxy's host with `--public-host`. There is one token and no user accounts.
 Whoever has it can do all the server allows.
 
+A page of another web site is refused, whatever it sends. To let one in, name its site:
+
+```sh
+masscand --api --allow-origin https://scans.example.org
+```
+
+It is then a caller like any other: the same scope, limits and token. The whole site is let in, not one
+page, so name only a site whose every page you trust. Your browser may ask you as well before a public
+page reaches your machine.
+
 ## The right to send
 
 Only masscan needs it. On Linux:
@@ -139,6 +149,7 @@ how many. Stopping, restarting and what a supervisor can ask: [service.md](servi
 | `belongs to a surface that is off` | the service runs without that surface | start it with the switch it names |
 | `it is an option of a scan` | a scan's option on the command line of a service | send it with a request, or put it under `job-defaults` |
 | `this server does not answer to that Host` | a name the server was not told | `--public-host NAME` |
+| `requests from another origin are refused` | a page of a web site the server was not told | `--allow-origin ORIGIN` |
 | `masscan may not open the adapter` | masscan lacks the right to send | [the right to send](#the-right-to-send) |
 | `could not determine default interface` | no default route | give `adapter` and `router-ip` |
 | a scan succeeds and finds nothing | often the wrong interface, or a firewall | `masscand system adapter-check`, then `show: closed` to see refusals |

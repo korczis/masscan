@@ -44,6 +44,8 @@ pub struct Service {
     pub listen: SocketAddr,
     /// Names it answers to.
     pub hosts: Vec<String>,
+    /// Other sites whose pages may call it.
+    pub origins: Vec<String>,
     pub stop: Duration,
 }
 
@@ -240,7 +242,7 @@ impl Settings {
         if !surfaces.mcp {
             return Err(Fault::invalid("--mcp-transport=stdio is a way of --mcp; add --mcp"));
         }
-        let http = ["listen", "public-host", "token-file", "systemd-unit"];
+        let http = ["listen", "public-host", "allow-origin", "token-file", "systemd-unit"];
         let http = http.into_iter().filter(|n| !matches!(self.held(n).1, "default" | "not set"));
         let mut others = surfaces.names();
         others.retain(|name| *name != "mcp");
@@ -279,7 +281,8 @@ impl Settings {
         let ip = listen.ip();
         hosts.extend(["localhost", "127.0.0.1", "[::1]"].map(str::to_owned));
         hosts.push(if ip.is_ipv6() { format!("[{ip}]") } else { ip.to_string() });
-        Ok(Service { surfaces, listen, hosts, stop: self.stop()? })
+        let origins = self.all("allow-origin");
+        Ok(Service { surfaces, listen, hosts, origins, stop: self.stop()? })
     }
 
     /// How long the scans under way get when the process is told to stop.

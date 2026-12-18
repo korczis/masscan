@@ -157,6 +157,14 @@ switches:
       type: string
       pattern: '^(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+)$'
     summary: Further Host names to answer to, behind a proxy. A name alone, without scheme and port.
+  - name: allow-origin
+    role: setting
+    value: ORIGIN
+    repeat: true
+    schema:
+      type: string
+      pattern: '^https?://(\[[0-9a-f:.]+\]|[a-z0-9._-]+)(:[0-9]{1,5})?$'
+    summary: A web site whose pages may call this server from the operator's browser, such as https://example.org. Every page of that site may, within the same limits.
   - name: state-dir
     role: setting
     value: PATH

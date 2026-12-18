@@ -91,6 +91,14 @@
       },
       "description": "Further Host names to answer to, behind a proxy. A name alone, without scheme and port."
     },
+    "allow-origin": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https?://(\\[[0-9a-f:.]+\\]|[a-z0-9._-]+)(:[0-9]{1,5})?$"
+      },
+      "description": "A web site whose pages may call this server from the operator's browser, such as https://example.org. Every page of that site may, within the same limits."
+    },
     "state-dir": {
       "type": "string",
       "minLength": 1,

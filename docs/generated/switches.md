@@ -38,5 +38,6 @@ The file's own schema is [server-config.schema.json](server-config.schema.json).
 | `--allow-scripts` | Accept Lua scripts. They run as the server's user. | - | no |
 | `--token-file PATH` | File with the bearer token every request must carry. | - | no |
 | `--public-host NAME` | Further Host names to answer to, behind a proxy. A name alone, without scheme and port. | - | yes |
+| `--allow-origin ORIGIN` | A web site whose pages may call this server from the operator's browser, such as https://example.org. Every page of that site may, within the same limits. | - | yes |
 | `--state-dir PATH` | Where jobs are kept. Default: $XDG_STATE_HOME/masscand, or ~/.local/state/masscand. | - | no |
 | `--masscan PATH` | The masscan executable. Default: beside masscand, then PATH. One that is named must work. | - | no |

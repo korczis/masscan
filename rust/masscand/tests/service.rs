@@ -226,6 +226,58 @@ fn the_page_has_its_own_way_in_and_it_is_the_page_s_alone() {
     assert_eq!(fetch(&s.url, "POST /web/v1/scans", &foreign, SHORT).status, 403);
 }
 
+/// A page of another site is refused until the operator names that site, and then it is no more
+/// than any other caller: the same Host, the same token, and not the way made for the own page.
+#[test]
+fn a_page_of_another_site_comes_in_only_when_the_operator_names_it() {
+    let dir = Dir::new();
+    let token = write(&dir, "token", TOKEN);
+    let site = "https://demo.example";
+    let args = ["--api", "--webmcp", "--token-file", &token, "--allow-origin", site];
+    let s = Service::new(&dir, &args);
+    let bearer = format!("Bearer {TOKEN}");
+    let (with, from) = (("Authorization", bearer.as_str()), ("Origin", site));
+    let status = "GET /api/v1/system/status";
+    let named = |r: &Response| r.header("access-control-allow-origin").map(str::to_owned);
+
+    let answer = fetch(&s.url, status, &[with, from], "");
+    assert_eq!((answer.status, named(&answer).as_deref()), (200, Some(site)));
+    assert_eq!(answer.header("vary"), Some("Origin"));
+    // The page may read why it is refused, and that the server is there.
+    let answer = fetch(&s.url, status, &[from], "");
+    assert_eq!((answer.status, named(&answer).as_deref()), (401, Some(site)));
+    assert_eq!(named(&fetch(&s.url, "GET /readyz", &[from], "")).as_deref(), Some(site));
+
+    // What a browser asks before it sends: no token, and no answer but the permission.
+    let asks = fetch(&s.url, "OPTIONS /api/v1/scans/plan", &[from], "");
+    assert_eq!((asks.status, asks.body.as_str(), named(&asks).as_deref()), (204, "", Some(site)));
+    assert_eq!(asks.header("access-control-allow-headers"), Some("authorization, content-type"));
+    assert_eq!(asks.header("access-control-allow-private-network"), Some("true"));
+
+    for near in [
+        "http://demo.example",
+        "https://demo.example:8443",
+        "https://demo.example.evil.example",
+        "https://evil.example",
+        "null",
+    ] {
+        for what in [status, "OPTIONS /api/v1/scans/plan"] {
+            let answer = fetch(&s.url, what, &[with, ("Origin", near)], "");
+            assert_eq!((answer.status, named(&answer)), (403, None), "{what} from {near}");
+        }
+    }
+    for what in [status, "OPTIONS /api/v1/scans/plan"] {
+        let rebound = fetch(&s.url, what, &[with, from, ("Host", "evil.example")], "");
+        assert_eq!(rebound.status, 403, "the Host is judged all the same: {what}");
+    }
+    // Without the switch nothing of this is said, to anyone.
+    let dir = Dir::new();
+    let closed = Service::new(&dir, &["--api"]);
+    let answer = fetch(&closed.url, "OPTIONS /api/v1/scans/plan", &[from], "");
+    assert_eq!((answer.status, named(&answer), answer.header("vary")), (403, None, None));
+    assert!(answer.body.contains("--allow-origin"), "{}", answer.body);
+}
+
 #[test]
 fn an_address_in_use_is_an_error_and_never_another_address() {
     let dir = Dir::new();
@@ -302,6 +354,10 @@ fn a_service_is_not_a_scan_and_says_so() {
         (vec!["--api", "--shutdown-timeout", "2"], "--shutdown-timeout takes SECONDS"),
         (vec!["--api", "--public-host", "https://scans.example"], "--public-host takes NAME"),
         (vec!["--api", "--public-host", "scans.example:80"], "--public-host takes NAME"),
+        (vec!["--api", "--allow-origin", "*"], "--allow-origin takes ORIGIN"),
+        (vec!["--api", "--allow-origin", "null"], "--allow-origin takes ORIGIN"),
+        (vec!["--api", "--allow-origin", "scans.example"], "--allow-origin takes ORIGIN"),
+        (vec!["--api", "--allow-origin", "https://scans.example/"], "--allow-origin takes ORIGIN"),
         (vec!["--api", "--systemd-unit", "global"], "user|system"),
         (vec!["--api=false"], "nothing to serve"),
         (vec!["--listen", "127.0.0.1:0"], "nothing to serve"),
@@ -586,6 +642,7 @@ fn stdio_is_for_one_client_and_speaks_nothing_but_mcp() {
         (vec!["--webmcp", "--api"], "leave out --api, --webmcp"),
         (vec!["--listen", "127.0.0.1:0"], "leave out --listen"),
         (vec!["--public-host", "x"], "leave out --public-host"),
+        (vec!["--allow-origin", "https://x.example"], "leave out --allow-origin"),
         (vec!["--token-file", &token], "leave out --token-file"),
         (vec!["--systemd-unit=user"], "leave out --systemd-unit"),
         (vec!["--server-config", &file], "leave out --listen"),
@@ -899,6 +956,7 @@ fn the_settings_that_need_a_new_unit_are_the_documented_ones() {
         ("shutdown-timeout", "10", "20"),
         ("allow", "[10.0.0.0/24]", "[10.0.0.0/8]"),
         ("public-host", "[one.example]", "[two.example]"),
+        ("allow-origin", "['https://one.example']", "['https://two.example']"),
         ("allow-scripts", "false", "true"),
     ];
     let numbers =

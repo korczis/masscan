@@ -295,7 +295,7 @@ async fn serve(settings: &Settings, out: &mut (dyn Write + Send)) -> Result<(), 
         told.unwrap_or_else(|e| eprintln!("the service manager was not told {state}: {e}"));
     };
     let engine = settings.engine().await?;
-    let Service { surfaces, listen, hosts, stop: limit } = service;
+    let Service { surfaces, listen, hosts, origins, stop: limit } = service;
     let listener = tokio::net::TcpListener::bind(listen).await.map_err(|e| {
         let (code, then) = match e.kind() {
             std::io::ErrorKind::AddrInUse => (
@@ -309,7 +309,7 @@ async fn serve(settings: &Settings, out: &mut (dyn Write + Send)) -> Result<(), 
         Fault::new(code, format!("--listen {listen}: {e}{then}"))
     })?;
     let url = format!("http://{}", listener.local_addr()?);
-    let site = Site { engine: engine.clone(), hosts, surfaces, address: url.clone() };
+    let site = Site { engine: engine.clone(), hosts, origins, surfaces, address: url.clone() };
     let app = router(Arc::new(site));
     let (drain, drained) = tokio::sync::oneshot::channel::<()>();
     let server = axum::serve(listener, app).with_graceful_shutdown(async { drop(drained.await) });
