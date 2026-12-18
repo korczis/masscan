@@ -70,6 +70,16 @@ rangelist_is_contains(const struct RangeList *targets, unsigned addr)
 }
 
 /***************************************************************************
+ * The mask for the last 'zbits' bits of an address, from none (0) to all of
+ * them (32). It's calculated in 64-bits because a 32-bit number can't be
+ * shifted by 32.
+ ***************************************************************************/
+static unsigned
+suffix_mask(unsigned zbits) {
+    return (unsigned)((1ULL << zbits) - 1);
+}
+
+/***************************************************************************
  * Returns the first CIDR range (which can be specified with prefix bits)
  * that fits within the input range. For example, consider the range
  * [10.0.0.4->10.0.0.255]. This does't match the bigger CIDR range.
@@ -83,37 +93,24 @@ range_first_cidr(const struct Range range, unsigned *prefix_bits) {
     struct Range result = {range.begin, range.end};
     unsigned zbits = 0;
 
-    /* Kludge: Special Case:
-     * All inputs work but the boundary case of [0.0.0.0/0] or
-     * [0.0.0.0-255.255.255.255]. I can't be bothered to figure out
-     * why the algorithm doesn't work with this range, so I'm just
-     * going to special case it here*/
-    if (range.begin == 0 && range.end == 0xFFFFffff) {
-        if (prefix_bits != NULL)
-            *prefix_bits = 0;
-        return range;
-    }
-
     /* Count the number of trailing/suffix zeros, which may be range
      * from none (0) to 32 (all bits are 0) */
-    for (zbits = 0; zbits <= 32; zbits++) {
-        if ((range.begin & (1<<zbits)) != 0)
+    for (zbits = 0; zbits < 32; zbits++) {
+        if ((range.begin & (1U<<zbits)) != 0)
             break;
     }
 
     /* Now search for the largest CIDR range that starts with this
      * begining address that fits within the ending address*/
     while (zbits > 0) {
-        unsigned mask = ~(0xFFFFFFFF << zbits);
-
-        if (range.begin + mask > range.end)
+        if (range.begin + suffix_mask(zbits) > range.end)
             zbits--;
         else
             break;
     }
 
     result.begin = range.begin;
-    result.end = range.begin + ~(0xFFFFffff << zbits);
+    result.end = range.begin + suffix_mask(zbits);
     if (prefix_bits != NULL)
         *prefix_bits = 32-zbits;
 
@@ -143,6 +140,10 @@ selftest_range_first_cidr(void) {
         unsigned prefix_bits;
     } tests[] = {
         {{0x00000000, 0xffffffff}, {0x00000000, 0xffffffff}, 0},
+        {{0x00000000, 0x7fffffff}, {0x00000000, 0x7fffffff}, 1},
+        {{0x80000000, 0xffffffff}, {0x80000000, 0xffffffff}, 1},
+        {{0x00000000, 0xfffffffe}, {0x00000000, 0x7fffffff}, 1},
+        {{0x00000000, 0x00000002}, {0x00000000, 0x00000001}, 31},
         {{0x00000001, 0xffffffff}, {0x00000001, 0x00000001}, 32},
         {{0xffffffff, 0xffffffff}, {0xffffffff, 0xffffffff}, 32},
         {{0xfffffffe, 0xfffffffe}, {0xfffffffe, 0xfffffffe}, 32},

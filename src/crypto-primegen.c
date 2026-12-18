@@ -173,11 +173,13 @@ static void doit12(register uint32_t *a,register long x,register long y,int64_t 
   }
 }
 
+/* which of the 16 rows of 'buf' holds the numbers that are 'index' modulo 60,
+   or -1 when such a number can't be a prime above 5 */
 static const int deltainverse[60] = {
- -1,B32 * 0,-1,-1,-1,-1,-1,B32 * 1,-1,-1,-1,B32 * 2,-1,B32 * 3,-1
-,-1,-1,B32 * 4,-1,B32 * 5,-1,-1,-1,B32 * 6,-1,-1,-1,-1,-1,B32 * 7
-,-1,B32 * 8,-1,-1,-1,-1,-1,B32 * 9,-1,-1,-1,B32 * 10,-1,B32 * 11,-1
-,-1,-1,B32 * 12,-1,B32 * 13,-1,-1,-1,B32 * 14,-1,-1,-1,-1,-1,B32 * 15
+ -1,0,-1,-1,-1,-1,-1,1,-1,-1,-1,2,-1,3,-1
+,-1,-1,4,-1,5,-1,-1,-1,6,-1,-1,-1,-1,-1,7
+,-1,8,-1,-1,-1,-1,-1,9,-1,-1,-1,10,-1,11,-1
+,-1,-1,12,-1,13,-1,-1,-1,14,-1,-1,-1,-1,-1,15
 } ;
 
 static void squarefree1big(uint32_t (*buf)[B32],uint64_t base,uint32_t q,uint64_t qq)
@@ -199,7 +201,7 @@ static void squarefree1big(uint32_t (*buf)[B32],uint64_t base,uint32_t q,uint64_
       n = deltainverse[pos % 60];
       if (n >= 0) {
         pos /= 60;
-        (*buf)[n + (pos >> 5)] |= two[pos & 31];
+        buf[n][pos >> 5] |= two[pos & 31];
       }
     }
 
@@ -236,7 +238,7 @@ static void squarefree1(register uint32_t (*buf)[B32],uint64_t L,uint32_t q)
       while (ihigh < B) {
         n = deltainverse[ilow];
         if (n >= 0)
-          (*buf)[n + (ihigh >> 5)] |= two[ihigh & 31];
+          buf[n][ihigh >> 5] |= two[ihigh & 31];
 
         ilow += 2; ihigh += qqhigh;
         if (ilow >= 60) { ilow -= 60; ihigh += 1; }
@@ -268,7 +270,7 @@ static void squarefree49big(uint32_t (*buf)[B32],uint64_t base,uint32_t q,uint64
       n = deltainverse[pos % 60];
       if (n >= 0) {
         pos /= 60;
-        (*buf)[n + (pos >> 5)] |= two[pos & 31];
+        buf[n][pos >> 5] |= two[pos & 31];
       }
     }
 
@@ -305,7 +307,7 @@ static void squarefree49(register uint32_t (*buf)[B32],uint64_t L,uint32_t q)
       while (ihigh < B) {
         n = deltainverse[ilow];
         if (n >= 0)
-          (*buf)[n + (ihigh >> 5)] |= two[ihigh & 31];
+          buf[n][ihigh >> 5] |= two[ihigh & 31];
 
         ilow += 38; ihigh += qqhigh;
         if (ilow >= 60) { ilow -= 60; ihigh += 1; }

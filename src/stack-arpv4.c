@@ -81,13 +81,13 @@ proto_arp_parse(struct ARP_IncomingRequest *arp,
     arp->mac_src = px+offset;
     offset += arp->hardware_length;
 
-    arp->ip_src = px[offset+0]<<24 | px[offset+1]<<16 | px[offset+2]<<8 | px[offset+3];
+    arp->ip_src = (unsigned)px[offset+0]<<24 | px[offset+1]<<16 | px[offset+2]<<8 | px[offset+3];
     offset += arp->protocol_length;
 
     arp->mac_dst = px+offset;
     offset += arp->hardware_length;
 
-    arp->ip_dst = px[offset+0]<<24 | px[offset+1]<<16 | px[offset+2]<<8 | px[offset+3];
+    arp->ip_dst = (unsigned)px[offset+0]<<24 | px[offset+1]<<16 | px[offset+2]<<8 | px[offset+3];
     //offset += arp->protocol_length;
 
     arp->is_valid = 1;

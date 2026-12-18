@@ -25,3 +25,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libpcap-dev
       - name: Run regression tests
         run: make test
+
+  sanitize:
+    name: Nothing undefined, nothing out of bounds
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - run: make sanitize

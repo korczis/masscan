@@ -138,7 +138,33 @@ ftp_init(struct Banner1 *banner1)
 static int
 ftp_selftest(void)
 {
-    return 0;
+    static const char starttls[] =
+        "220-Welcome to the\r\n"
+        "220-example server.\r\n"
+        "220 ProFTPD Server ready.\r\n"
+        "234 AUTH TLS successful\r\n";
+    static const char refused[] =
+        "220 (vsFTPd 3.0.5)\r\n"
+        "530 Please login with USER and PASS.\r\n"
+        "421 Timeout.\r\n";
+    int x = 0;
+
+    x += banner1_selftest_stream(21, starttls, sizeof(starttls)-1,
+        PROTO_FTP,
+        "220-Welcome to the\n"
+        "220-example server.\n"
+        "220 ProFTPD Server ready.\n"
+        "234 AUTH TLS successful",
+        PROTO_SSL3);
+
+    /* We are done after the refusal, so the last line is ignored */
+    x += banner1_selftest_stream(21, refused, sizeof(refused)-1,
+        PROTO_FTP,
+        "220 (vsFTPd 3.0.5)\n"
+        "530 Please login with USER and PASS.",
+        PROTO_FTP);
+
+    return x;
 }
 
 /***************************************************************************

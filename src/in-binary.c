@@ -49,8 +49,8 @@ parse_status(struct Output *out,
         return;
 
     /* parse record */
-    record.timestamp = buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3];
-    record.ip.ipv4   = buf[4]<<24 | buf[5]<<16 | buf[6]<<8 | buf[7];
+    record.timestamp = (unsigned)buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3];
+    record.ip.ipv4   = (unsigned)buf[4]<<24 | buf[5]<<16 | buf[6]<<8 | buf[7];
     record.ip.version = 4;
     record.port      = buf[8]<<8 | buf[9];
     record.reason    = buf[10];
@@ -111,8 +111,8 @@ parse_status2(struct Output *out,
         return;
 
     /* parse record */
-    record.timestamp = buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3];
-    record.ip.ipv4   = buf[4]<<24 | buf[5]<<16 | buf[6]<<8 | buf[7];
+    record.timestamp = (unsigned)buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3];
+    record.ip.ipv4   = (unsigned)buf[4]<<24 | buf[5]<<16 | buf[6]<<8 | buf[7];
     record.ip.version = 4;
     record.ip_proto  = buf[8];
     record.port      = buf[9]<<8 | buf[10];
@@ -173,7 +173,7 @@ _get_integer(const unsigned char *buf, size_t length, size_t *r_offset)
     (*r_offset) += 4;
     
     if (offset + 4 <= length) {
-        result = buf[offset+0]<<24
+        result = (unsigned)buf[offset+0]<<24
                 | buf[offset+1]<<16
                 | buf[offset+2]<<8
                 | buf[offset+3]<<0;
@@ -344,8 +344,8 @@ parse_banner3(struct Output *out, unsigned char *buf, size_t buf_length)
     /*
      * Parse the parts that are common to most records
      */
-    record.timestamp = buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3];
-    record.ip.ipv4   = buf[4]<<24 | buf[5]<<16 | buf[6]<<8 | buf[7];
+    record.timestamp = (unsigned)buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3];
+    record.ip.ipv4   = (unsigned)buf[4]<<24 | buf[5]<<16 | buf[6]<<8 | buf[7];
     record.ip.version = 4;
     record.port      = buf[8]<<8 | buf[9];
     record.app_proto = buf[10]<<8 | buf[11];
@@ -383,8 +383,8 @@ parse_banner4(struct Output *out, unsigned char *buf, size_t buf_length)
     /*
      * Parse the parts that are common to most records
      */
-    record.timestamp = buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3];
-    record.ip.ipv4   = buf[4]<<24 | buf[5]<<16 | buf[6]<<8 | buf[7];
+    record.timestamp = (unsigned)buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3];
+    record.ip.ipv4   = (unsigned)buf[4]<<24 | buf[5]<<16 | buf[6]<<8 | buf[7];
     record.ip.version = 4;
     record.ip_proto  = buf[8];
     record.port      = buf[9]<<8 | buf[10];
@@ -426,8 +426,8 @@ parse_banner9(struct Output *out, unsigned char *buf, size_t buf_length,
     /*
      * Parse the parts that are common to most records
      */
-    record.timestamp = buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3];
-    record.ip.ipv4   = buf[4]<<24 | buf[5]<<16 | buf[6]<<8 | buf[7];
+    record.timestamp = (unsigned)buf[0]<<24 | buf[1]<<16 | buf[2]<<8 | buf[3];
+    record.ip.ipv4   = (unsigned)buf[4]<<24 | buf[5]<<16 | buf[6]<<8 | buf[7];
     record.ip.version = 4;
     record.ip_proto  = buf[8];
     record.port      = buf[9]<<8 | buf[10];

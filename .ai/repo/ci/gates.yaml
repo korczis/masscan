@@ -6,6 +6,11 @@ gates:
     always: true
     runs: make test
     summary: builds bin/masscan and runs its built-in selftests; CI runs it on Linux and macOS
+  - id: sanitize
+    job: sanitize
+    always: true
+    runs: make sanitize
+    summary: the selftests and an offline scan of every packet type under AddressSanitizer and UndefinedBehaviorSanitizer, on Linux and macOS
   - id: derived
     job: surfaces
     always: true

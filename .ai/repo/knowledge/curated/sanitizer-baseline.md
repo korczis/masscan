@@ -3,8 +3,8 @@ schema: knowledge/v1
 id: sanitizer-baseline
 kind: knowledge
 class: fact
-title: "What AddressSanitizer and UBSan report on an unchanged tree"
-description: "The existing sanitizer findings, so that a new one can be told from an old one."
+title: "AddressSanitizer and UBSan report nothing, and a gate keeps it so"
+description: "The sanitizer baseline is empty, so every finding is new. What the gate runs, and what it does not reach."
 status: verified
 epistemics: observed
 date: 2026-12-18
@@ -15,31 +15,29 @@ tags:
 provenance:
   origin: authored
   derived_from:
-    - file:src/templ-payloads.c
-    - file:src/proto-http.c
-    - file:src/crypto-primegen.c
+    - file:tests/sanitize.sh
+    - file:src/main-status.c
+    - file:src/stack-tcp-core.h
 ---
 
-# What AddressSanitizer and UBSan report on an unchanged tree
+# AddressSanitizer and UBSan report nothing, and a gate keeps it so
 
-Commit `309b2a5`, Apple clang 21 on arm64 macOS, built and run as in
-`.ai/repo/workflows/verify-a-change.md`. The plain `--selftest` passes; these are found beneath it.
+`make sanitize` (`tests/sanitize.sh`) builds with
+`-fsanitize=address,undefined -fno-sanitize-recover=all`, which stops at the first finding. It runs
+the selftests, the commands that only print, and offline scans of every packet type, and it reports
+nothing. A finding is therefore new: fix it, and do not add it to a list.
 
-| where | finding | cause |
-|---|---|---|
-| `src/templ-payloads.c`, `partial_checksum()` | 1-byte global over-read, at start-up of every run | reads `px[i + 1]` for an odd length; the comment there admits it |
-| `src/proto-http.c`, `_http_insert()` | heap over-read | shrinks the buffer with `REALLOC` before `memmove` copies the tail out of its old position |
-| `src/crypto-primegen.c` | index out of bounds for `uint32_t[4004]` | treats a two-dimensional array as one flat array |
-| `crypto-blackrock.c`, `proto-icmp.c`, `proto-smb.c`, `proto-zeroaccess.c`, `util-extract.c` | left shift into the sign bit | a byte shifted by 24 as `int` |
+It says nothing about code that these runs do not reach: everything that happens when a target
+answers outside the selftests. The selftests of the stream parsers give a parser each segment in
+memory of exactly its own size, so this build notices a read past the end of a segment.
 
-The `_http_insert()` case matters most: once `realloc` has given the memory back, the bytes it
-moves are no longer guaranteed. It happens when a replaced request field gets shorter, so it
-depends on the operator's `--http-*` options, not on data from the network.
+A byte shifted left by 24 as `int` is undefined when the byte is 128 or more. `src/` no longer has
+such a shift; cast the byte to `unsigned` first.
 
-Because of the first finding an AddressSanitizer build stops at start-up unless it was built with
-`-fsanitize-recover=address` and runs with `ASAN_OPTIONS=halt_on_error=0`. Remove a row here in
-the change that fixes it.
+Leaks are not checked, because masscan keeps its configuration until it ends.
 
 # Evidence
 
-Sanitizer run of 2026-12-18 over an export of `309b2a5`.
+Runs of 2026-12-18 with Apple clang 21 on arm64 macOS; CI runs the gate on Linux with gcc as well.
+Its first run found the conversion of an infinite time to an integer in `main-status.c`, which every
+scan passed in its first second.

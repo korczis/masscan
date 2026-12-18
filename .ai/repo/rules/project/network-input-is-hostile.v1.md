@@ -28,5 +28,5 @@ kind: an out-of-bounds read in the SMB parser (`c2d6bf4`) and length handling in
 
 # Verification
 
-Run the sanitizer build in `.ai/repo/workflows/verify-a-change.md`. It must report nothing that
-`.ai/repo/knowledge/curated/sanitizer-baseline.md` does not list.
+`make sanitize` ends without a finding. CI runs it on Linux and macOS for every change (gate
+`sanitize`).

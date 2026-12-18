@@ -283,7 +283,7 @@ smb_params_parse(struct SMBSTUFF *smb, const unsigned char *px, size_t offset, s
             {
                 uint32_t *x = memberat(uint32_t, &smb->parms, params[c].internal_offset);
                 //*x <<= 8;
-                *x |= px[offset] << ((smb->hdr.smb1.param_offset - params[c].external_offset)*8);
+                *x |= (uint32_t)px[offset] << ((smb->hdr.smb1.param_offset - params[c].external_offset)*8);
             }
                 break;
             case IT_uint64:

@@ -18,6 +18,55 @@
 
 
 /***************************************************************************
+ * The seconds left at this rate. Before the first packets are counted the
+ * rate is zero and the time infinite, which no integer can hold, so the
+ * result stops at the most that the status line has room for.
+ ***************************************************************************/
+static unsigned
+remaining_seconds(uint64_t count, uint64_t max_count, double rate)
+{
+    static const unsigned most = 9999*60*60 + 59*60 + 59;
+    double seconds;
+
+    if (count >= max_count)
+        return 0;
+    if (rate <= 0)
+        return most;
+    seconds = (max_count - count) / rate;
+    return (seconds < most) ? (unsigned)seconds : most;
+}
+
+/***************************************************************************
+ ***************************************************************************/
+int
+status_selftest(void)
+{
+    static const struct {
+        uint64_t count, max_count;
+        double rate;
+        unsigned seconds;
+    } tests[] = {
+        {0, 0, 0.0, 0},
+        {10, 10, 0.0, 0},
+        {11, 10, 5.0, 0},           /* retries send more than was planned */
+        {0, 10, 0.0, 9999*3600+3599},
+        {0, 0xffffffffffffffffULL, 0.5, 9999*3600+3599},
+        {0, 7200, 1.0, 7200},
+        {5400, 7200, 100.0, 18}
+    };
+    size_t i;
+
+    for (i=0; i<sizeof(tests)/sizeof(tests[0]); i++) {
+        unsigned seconds = remaining_seconds(tests[i].count, tests[i].max_count, tests[i].rate);
+        if (seconds != tests[i].seconds) {
+            fprintf(stderr, "[-] status: test #%u: %u seconds remaining\n", (unsigned)i, seconds);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/***************************************************************************
  * Print a status message about once-per-second to the command-line. This
  * algorithm is a little funky because checking the timestamp on EVERY
  * packet is slow.
@@ -38,7 +87,7 @@ status_print(
     double rate;
     double now;
     double percent_done;
-    double time_remaining;
+    unsigned time_remaining;
     uint64_t current_tcbs = 0;
     uint64_t current_synacks = 0;
     uint64_t current_syns = 0;
@@ -181,7 +230,7 @@ status_print(
     /*
      * Calculate the time remaining in the scan
      */
-    time_remaining  = (1.0 - percent_done/100.0) * (max_count / rate);
+    time_remaining = remaining_seconds(count, max_count, rate);
 
     /*
      * some other stats
@@ -250,9 +299,9 @@ status_print(
                 fmt,
                 pps/1000.0,
                 percent_done,
-                (unsigned)(time_remaining/60/60),
-                (unsigned)(time_remaining/60)%60,
-                (unsigned)(time_remaining)%60,
+                time_remaining/60/60,
+                time_remaining/60%60,
+                time_remaining%60,
                 total_synacks,
                 pps,
                 count,

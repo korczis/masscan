@@ -50,10 +50,8 @@ imap4_parse(  const struct Banner1 *banner1,
                 if (px[i] == ' ') {
                     banout_append_char(banout, PROTO_IMAP4, px[i]);
                     continue;
-                } else {
-                    state = 0xffffffff;
-                    tcpapi_close(socket);
                 }
+                state++;
                 /* fall through */
             case 2:
                 banout_append_char(banout, PROTO_IMAP4, px[i]);
@@ -207,7 +205,20 @@ imap4_init(struct Banner1 *banner1)
 static int
 imap4_selftest(void)
 {
-    return 0;
+    static const char starttls[] =
+        "* OK [CAPABILITY IMAP4rev1 STARTTLS] Dovecot ready.\r\n"
+        "* CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED\r\n"
+        "a001 OK Capability completed.\r\n"
+        "a002 OK Begin TLS negotiation now.\r\n";
+
+    /* The last line isn't recorded, except for its tag */
+    return banner1_selftest_stream(143, starttls, sizeof(starttls)-1,
+        PROTO_IMAP4,
+        "* OK [CAPABILITY IMAP4rev1 STARTTLS] Dovecot ready.\n"
+        "* CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED\n"
+        "a001 OK Capability completed.\n"
+        "a002 ",
+        PROTO_SSL3);
 }
 
 /***************************************************************************

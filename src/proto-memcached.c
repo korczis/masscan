@@ -128,6 +128,7 @@ memcached_tcp_parse(
         switch (state) {
             case 0: /* command */
                 memcached->match = 0;
+                state = 1; /* the word may be split across segments */
                 /* drop through */
             case 1:
                 id = smack_search_next(
@@ -162,7 +163,7 @@ memcached_tcp_parse(
             case 2:
                 while (i < length && px[i] != '\n')
                     i++;
-                if (px[i] == '\n')
+                if (i < length)
                     state = 0;
                 break;
             
@@ -421,7 +422,19 @@ memcached_udp_set_cookie(unsigned char *px, size_t length, uint64_t seqno)
 static int
 memcached_selftest(void)
 {
-    return 0;
+    static const char stats[] =
+        "STAT pid 1162\r\n"
+        "STAT uptime 5022\r\n"
+        "STAT time 1415208173\r\n"
+        "STAT version 1.4.21\r\n"
+        "STAT pointer_size 64\r\n"
+        "STAT curr_connections 10\r\n"
+        "END\r\n";
+
+    return banner1_selftest_stream(11211, stats, sizeof(stats)-1,
+        PROTO_MEMCACHED,
+        "uptime=5022 time=1415208173 version=1.4.21 ",
+        PROTO_MEMCACHED);
 }
 
 /***************************************************************************

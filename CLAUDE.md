@@ -28,7 +28,8 @@ bin/masscand generate && node web/docs.mjs    # after a contract or docs change;
   `case Operation_Selftest` in `src/main.c`. While debugging, reorder that list or set a breakpoint on
   one `*_selftest()`.
 - A green run does not cover every parser; see `.ai/repo/knowledge/curated/selftest-coverage.md`.
-- The sanitizer build and the rest of the checks are in `.ai/repo/workflows/verify-a-change.md`.
+- `make sanitize` runs the selftests and offline scans under ASan and UBSan; CI does too. The rest
+  of the checks are in `.ai/repo/workflows/verify-a-change.md`.
 
 ## Architecture
 

@@ -144,6 +144,10 @@ regress: bin/masscan
 
 test: regress
 
+# The same, and more, with AddressSanitizer and UndefinedBehaviorSanitizer.
+sanitize:
+	sh tests/sanitize.sh
+
 install: bin/masscan
 	install $(INSTALL_DATA) bin/masscan $(DESTDIR)$(BINDIR)/masscan
 

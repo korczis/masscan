@@ -123,7 +123,7 @@ sctp_checksum(const void *vbuffer, size_t length)
     byte2 = (result>>16) & 0xff;
     byte3 = (result>>24) & 0xff;
 
-    crc32 = ((byte0 << 24) |
+    crc32 = (((unsigned)byte0 << 24) |
             (byte1 << 16) |
             (byte2 << 8)  |
             byte3);
@@ -147,7 +147,7 @@ handle_sctp(struct Output *out, time_t timestamp,
 
     UNUSEDPARM(entropy);
 
-    verification_tag = px[offset + 4] << 24 | px[offset + 5] << 16 |
+    verification_tag = (unsigned)px[offset + 4] << 24 | px[offset + 5] << 16 |
                         px[offset + 6] << 8 | px[offset + 7];
     if (cookie != verification_tag)
         return;

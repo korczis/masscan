@@ -64,7 +64,7 @@ cc_parse(struct BannerOutput *banout, struct RDPSTUFF *rdp, const unsigned char 
                     state = EXTRA;
                 else {
                     rdp->cc.len--;
-                    rdp->cc.result = rdp->cc.result>>8 | (c << 24);
+                    rdp->cc.result = rdp->cc.result>>8 | ((unsigned)c << 24);
                     state++;
                     if (state == EXTRA) {
                         switch (rdp->cc.type) {

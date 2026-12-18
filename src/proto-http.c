@@ -105,16 +105,23 @@ _http_insert(unsigned char **r_hdr, size_t start, size_t end, size_t header_leng
 {
     size_t old_field_length = (end-start);
     size_t new_header_length = header_length + field_length - old_field_length;
+    size_t max_length = header_length;
     unsigned char *hdr;
 
-    *r_hdr = REALLOC(*r_hdr, new_header_length + 1);
+    /* Make room for the longer of the old and the new header. Even when the
+     * header gets shorter, the old one must still be there, because the data
+     * behind the field is moved from its old position. */
+    if (max_length < new_header_length)
+        max_length = new_header_length;
+    *r_hdr = REALLOC(*r_hdr, max_length + 1);
     hdr = *r_hdr;
     
     /* Shrink/expand the field */
-    memmove(&hdr[start + field_length], &hdr[end], header_length - end + 1);
+    memmove(&hdr[start + field_length], &hdr[end], header_length - end);
 
     /* Insert the new header at this location */
     memcpy(&hdr[start], field, field_length);
+    hdr[new_header_length] = '\0';
 
     return new_header_length;
 }
@@ -361,7 +368,7 @@ http_change_field(unsigned char **inout_header, size_t header_length,
         /* Replace existing field */
         memmove(&hdr[offset + name_length + 2 + value_length + 2],
                 &hdr[next_offset],
-                header_length - offset + 1);
+                header_length - next_offset + 1);
         header_length += (name_length + 2 + value_length + 2) - (next_offset - offset);
     } else {
         /* Add a new field onto the end */
@@ -460,6 +467,9 @@ http_init(struct Banner1 *b)
                           html_fields[i].is_anchored);
     smack_compile(b->html_fields);
 
+    /* Start from the original request. A previous call, for another adapter,
+     * may have been followed by options that changed its length. */
+    banner_http.hello_length = sizeof(http_hello) - 1;
     banner_http.hello = MALLOC(banner_http.hello_length);
     memcpy((char*)banner_http.hello, http_hello, banner_http.hello_length);
 
@@ -787,6 +797,7 @@ http_selftest_config(void)
         {"GET / HTTP/1.0\r\nfoobar: a\r\nHost: xyz\r\n\r\n", "GET / HTTP/1.0\r\nfoobar: a\r\nHost: xyz\r\nfoo: bar\r\n\r\n"},
         {"GET / HTTP/1.0\r\nfoo:abc\r\nHost: xyz\r\n\r\n", "GET / HTTP/1.0\r\nfoo: bar\r\nHost: xyz\r\n\r\n"},
         {"GET / HTTP/1.0\r\nfoo: abcdef\r\nHost: xyz\r\n\r\n", "GET / HTTP/1.0\r\nfoo: bar\r\nHost: xyz\r\n\r\n"},
+        {"GET / HTTP/1.0\r\nfoo: a much longer value than the new one\r\nHost: xyz\r\n\r\n", "GET / HTTP/1.0\r\nfoo: bar\r\nHost: xyz\r\n\r\n"},
         {"GET / HTTP/1.0\r\nfoo: a\r\nHost: xyz\r\n\r\n", "GET / HTTP/1.0\r\nfoo: bar\r\nHost: xyz\r\n\r\n"},
         {"GET / HTTP/1.0\r\nHost: xyz\r\n\r\n", "GET / HTTP/1.0\r\nHost: xyz\r\nfoo: bar\r\n\r\n"},
         {0,0}
@@ -812,10 +823,11 @@ http_selftest_config(void)
         /* Replace whatever URL is in the header with this new one */
         len2 = http_change_requestline(&x, len1, "/foo.html", ~(size_t)0, 1);
 
-        if (len2 != len3 && memcmp(urlsamples[i].to, x, len3) != 0) {
+        if (len2 != len3 || memcmp(urlsamples[i].to, x, len3) != 0) {
             fprintf(stderr, "[-] HTTP.selftest: config URL sample #%u\n", (unsigned)i);
             return 1;
         }
+        free(x);
     }
 
     /* Test replacing method */
@@ -827,10 +839,11 @@ http_selftest_config(void)
         
         len2 = http_change_requestline(&x, len1, "POST", ~(size_t)0, 0);
 
-        if (len2 != len3 && memcmp(methodsamples[i].to, x, len3) != 0) {
+        if (len2 != len3 || memcmp(methodsamples[i].to, x, len3) != 0) {
             fprintf(stderr, "[-] HTTP.selftest: config method sample #%u\n", (unsigned)i);
             return 1;
         }
+        free(x);
     }
 
     /* Test replacing version */
@@ -842,10 +855,11 @@ http_selftest_config(void)
         
         len2 = http_change_requestline(&x, len1, "HTTP/1.1", ~(size_t)0, 2);
 
-        if (len2 != len3 && memcmp(versionsamples[i].to, x, len3) != 0) {
+        if (len2 != len3 || memcmp(versionsamples[i].to, x, len3) != 0) {
             fprintf(stderr, "[-] HTTP.selftest: config version sample #%u\n", (unsigned)i);
             return 1;
         }
+        free(x);
     }
 
     /* Test payload */
@@ -857,10 +871,11 @@ http_selftest_config(void)
         
         len2 = http_change_requestline(&x, len1, "foo", ~(size_t)0, 3);
 
-        if (len2 != len3 && memcmp(payloadsamples[i].to, x, len3) != 0) {
+        if (len2 != len3 || memcmp(payloadsamples[i].to, x, len3) != 0) {
             fprintf(stderr, "[-] HTTP.selftest: config payload sample #%u\n", (unsigned)i);
             return 1;
         }
+        free(x);
     }
 
     /* Test adding fields */

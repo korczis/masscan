@@ -391,6 +391,18 @@ tcpcon_set_http_header(struct TCP_ConnectionTable *tcpcon,
 
 
 /***************************************************************************
+ * Sets the same "hello" for every port, including the last one, 65535.
+ ***************************************************************************/
+static void
+_set_hello_on_all_ports(struct Banner1 *banner1, const struct ProtocolParserStream *stream)
+{
+    size_t i;
+
+    for (i=0; i<sizeof(banner1->payloads.tcp)/sizeof(banner1->payloads.tcp[0]); i++)
+        banner1->payloads.tcp[i] = stream;
+}
+
+/***************************************************************************
  * Called at startup, when processing command-line options, to set
  * parameters specific to TCP processing.
  ***************************************************************************/
@@ -499,12 +511,8 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
      * Force SSL processing on all ports
      */
     if (name_equals(name, "hello") && name_equals(value, "ssl")) {
-        unsigned i;
-        
         LOG(2, "HELLO: setting SSL hello message\n");
-        for (i=0; i<65535; i++) {
-            banner1->payloads.tcp[i] = &banner_ssl;
-        }
+        _set_hello_on_all_ports(banner1, &banner_ssl);
         
         return;
     }
@@ -513,12 +521,8 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
      * Force HTTP processing on all ports
      */
     if (name_equals(name, "hello") && name_equals(value, "http")) {
-        unsigned i;
-        
         LOG(2, "HELLO: setting HTTP hello message\n");
-        for (i=0; i<65535; i++) {
-            banner1->payloads.tcp[i] = &banner_http;
-        }
+        _set_hello_on_all_ports(banner1, &banner_http);
         
         return;
     }
@@ -535,33 +539,25 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
      * 2014-04-08: scan for Neel Mehta's "heartbleed" bug
      */
     if (name_equals(name, "heartbleed")) {
-        unsigned i;
-
         /* Change the hello message to including negotiating the use of 
          * the "heartbeat" extension */
         banner_ssl.hello = ssl_hello(ssl_hello_heartbeat_template);
         banner_ssl.hello_length = ssl_hello_size(banner_ssl.hello);
         tcpcon->banner1->is_heartbleed = 1;
 
-        for (i=0; i<65535; i++) {
-            banner1->payloads.tcp[i] = &banner_ssl;
-        }
+        _set_hello_on_all_ports(banner1, &banner_ssl);
 
         return;
     }
 
     if (name_equals(name, "ticketbleed")) {
-        unsigned i;
-
         /* Change the hello message to including negotiating the use of 
          * the "heartbeat" extension */
         banner_ssl.hello = ssl_hello(ssl_hello_ticketbleed_template);
         banner_ssl.hello_length = ssl_hello_size(banner_ssl.hello);
         tcpcon->banner1->is_ticketbleed = 1;
 
-        for (i=0; i<65535; i++) {
-            banner1->payloads.tcp[i] = &banner_ssl;
-        }
+        _set_hello_on_all_ports(banner1, &banner_ssl);
 
         return;
     }
@@ -570,7 +566,6 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
      * 2014-10-16: scan for SSLv3 servers (POODLE)
      */
     if (name_equals(name, "poodle") || name_equals(name, "sslv3")) {
-        unsigned i;
         void *px;
         
         /* Change the hello message to including negotiating the use of 
@@ -580,9 +575,7 @@ tcpcon_set_parameter(struct TCP_ConnectionTable *tcpcon,
         banner_ssl.hello_length = ssl_hello_size(banner_ssl.hello);
         tcpcon->banner1->is_poodle_sslv3 = 1;
 
-        for (i=0; i<65535; i++) {
-            banner1->payloads.tcp[i] = &banner_ssl;
-        }
+        _set_hello_on_all_ports(banner1, &banner_ssl);
         
         return;
     }
@@ -2312,3 +2305,49 @@ stack_incoming_tcp(struct TCP_ConnectionTable *tcpcon,
     return TCB__okay;
 }
 
+/***************************************************************************
+ * The options that force one protocol must do so on every port.
+ ***************************************************************************/
+int
+tcpcon_selftest(void)
+{
+    static const struct {
+        const char *name;
+        const char *value;
+        const struct ProtocolParserStream *stream;
+    } tests[] = {
+        {"hello",       "ssl",  &banner_ssl},
+        {"hello",       "http", &banner_http},
+        {"heartbleed",  "1",    &banner_ssl},
+        {"ticketbleed", "1",    &banner_ssl},
+        {"sslv3",       "1",    &banner_ssl},
+        {0,0,0}
+    };
+    const void *old_hello = banner_ssl.hello;
+    size_t old_hello_length = banner_ssl.hello_length;
+    size_t i;
+
+    for (i=0; tests[i].name; i++) {
+        struct TCP_ConnectionTable *tcpcon;
+        unsigned port;
+
+        tcpcon = tcpcon_create_table(1, 0, 0, 0, 0, 0, 0);
+        tcpcon_set_parameter(tcpcon, tests[i].name, 1, tests[i].value);
+        for (port=0; port<65536; port++) {
+            if (tcpcon->banner1->payloads.tcp[port] != tests[i].stream) {
+                fprintf(stderr, "[-] tcpcon: %s=%s not set on port %u\n",
+                        tests[i].name, tests[i].value, port);
+                return 1;
+            }
+        }
+        tcpcon_destroy_table(tcpcon);
+
+        /* These options replace the SSL hello, which other tests use */
+        if (banner_ssl.hello != old_hello)
+            free((void*)banner_ssl.hello);
+        banner_ssl.hello = old_hello;
+        banner_ssl.hello_length = old_hello_length;
+    }
+
+    return 0;
+}

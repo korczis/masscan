@@ -4,6 +4,7 @@
 #include "masscan-app.h"
 #include "stack-tcp-api.h"
 #include <ctype.h>
+#include <string.h>
 
 #define PAYLOAD_BANNER  "SSH-2.0-OPENSSH_7.9\r\n"
 #define SIZE_BANNER 21
@@ -44,8 +45,6 @@
                         "\x15" /* message code */ \
                         "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00" /* padding string */
 #define SIZE_NEWKEYS (12+4)
-
-#define DEADSTORE(x) x=x
 
 /***************************************************************************
  ***************************************************************************/
@@ -102,7 +101,7 @@ ssh_parse(  const struct Banner1 *banner1,
              * message_code, payload, padding).
              * The length doesn't include the packet_length_field (+4).
              */
-            packet_length = px[i] << 24;
+            packet_length = (size_t)px[i] << 24;
             state++;
             break;
         case LENGTH_2:
@@ -131,16 +130,15 @@ ssh_parse(  const struct Banner1 *banner1,
             switch(px[i]) {
             case '\x14':
                 state = MSG_KEY_EXCHANGE_INIT;
-                DEADSTORE(state); /*remove warning*/
+                break;
             case '\x15':
                 state = MSG_NEW_KEYS;
-                DEADSTORE(state); /*remove warning*/
                 break;
             default:
                 state = CHECK_LENGTH; /* read & discard this message */
-                DEADSTORE(state); /*remove warning*/
                 break;
             }
+            break;
 
         case MSG_KEY_EXCHANGE_INIT:
             packet_length--;
@@ -192,6 +190,46 @@ ssh_init(struct Banner1 *banner1)
 static int
 ssh_selftest(void)
 {
+    static const char greeting[] = "SSH-2.0-OpenSSH_9.6\r\n";
+    /* The server's side of a key exchange, with shortened messages */
+    static const char exchange[] =
+        "SSH-2.0-OpenSSH_9.6\r\n"
+        "\x00\x00\x00\x0c" "\x04" "\x14" "cookie" "\x00\x00\x00\x00" /* KEXINIT */
+        "\x00\x00\x00\x0c" "\x04" "\x1f" "hostke" "\x00\x00\x00\x00" /* KEXDH_REPLY */
+        "\x00\x00\x00\x0c" "\x0a" "\x15"                                /* NEWKEYS */
+        "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+        "x";                            /* first encrypted byte: we close */
+    const size_t length = sizeof(exchange) - 1;
+    size_t segment;
+
+    if (banner1_selftest_stream(22, greeting, sizeof(greeting)-1,
+                                PROTO_SSH2, greeting, PROTO_SSH2))
+        return 1;
+
+    /* Do this as one segment, then byte-by-byte. The banner is everything the
+     * server sent. The parser reaches its end only if it has followed the
+     * length of every message. */
+    for (segment = length; segment; segment = (segment == 1) ? 0 : 1) {
+        struct StreamState pstate[1];
+        struct BannerOutput banout[1];
+        size_t i;
+        int is_good;
+
+        memset(pstate, 0, sizeof(pstate[0]));
+        banout_init(banout);
+        for (i=0; i<length; i += segment)
+            ssh_parse(0, 0, pstate, (const unsigned char *)exchange + i, segment, banout, 0);
+
+        is_good = pstate->state == 0xffffffff
+            && banout_string_length(banout, PROTO_SSH2) == length
+            && memcmp(banout_string(banout, PROTO_SSH2), exchange, length) == 0;
+        if (!is_good)
+            fprintf(stderr, "[-] SSH: key exchange not followed, state=%u\n", pstate->state);
+        banout_release(banout);
+        if (!is_good)
+            return 1;
+    }
+
     return 0;
 }
 

@@ -60,7 +60,7 @@ _read_number(const unsigned char *buf, size_t *offset, size_t max)
 {
     if (*offset + 4  <= max) {
         unsigned result;
-        result = buf[(*offset)++] << 24;
+        result = (unsigned)buf[(*offset)++] << 24;
         result |= buf[(*offset)++] << 16;
         result |= buf[(*offset)++] << 8;
         result |= buf[(*offset)++];

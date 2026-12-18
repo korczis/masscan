@@ -481,13 +481,16 @@ static unsigned
 partial_checksum(const unsigned char *px, size_t icmp_length)
 {
     uint64_t xsum = 0;
-    unsigned i;
+    size_t i;
 
-    for (i=0; i<icmp_length; i += 2) {
+    for (i=0; i+1<icmp_length; i += 2) {
         xsum += px[i]<<8 | px[i + 1];
     }
 
-    xsum -= (icmp_length & 1) * px[i - 1]; /* yea I know going off end of packet is bad so sue me */
+    /* The last byte of an odd length counts as if a zero followed it */
+    if (icmp_length & 1)
+        xsum += px[i]<<8;
+
     xsum = (xsum & 0xFFFF) + (xsum >> 16);
     xsum = (xsum & 0xFFFF) + (xsum >> 16);
     xsum = (xsum & 0xFFFF) + (xsum >> 16);
@@ -899,7 +902,49 @@ payloads_oproto_create(void)
 }
 
 
+/***************************************************************************
+ * Each sample is copied into memory of exactly its own size, so that a
+ * sanitizer build notices when the checksum reads past the end.
+ ***************************************************************************/
+static int
+partial_checksum_selftest(void) {
+    static const struct {
+        const char *px;
+        size_t length;
+        unsigned xsum;
+    } samples[] = {
+        {"", 0, 0},
+        {"\x12", 1, 0x1200},
+        {"\x12\x34", 2, 0x1234},
+        {"\x12\x34\x56", 3, 0x6834},
+        {"\xff\xff\xff", 3, 0xff00},
+        {"\xff\xff\x00\x01\x80", 5, 0x8001},
+        {0, 0, 0}
+    };
+    size_t i;
+
+    for (i=0; samples[i].px; i++) {
+        unsigned char *px = MALLOC(samples[i].length);
+        unsigned xsum;
+
+        memcpy(px, samples[i].px, samples[i].length);
+        xsum = partial_checksum(px, samples[i].length);
+        free(px);
+
+        if (xsum != samples[i].xsum) {
+            fprintf(stderr, "[-] payloads: checksum sample #%u: 0x%04x\n",
+                    (unsigned)i, xsum);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/***************************************************************************
+ ***************************************************************************/
 int
 templ_payloads_selftest(void) {
+    if (partial_checksum_selftest())
+        return 1;
     return templ_nmap_selftest();
 }
