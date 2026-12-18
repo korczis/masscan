@@ -1,3 +1,11 @@
+---
+# Derived by web/docs.mjs from this text and web/site/features.yaml.
+title: "What is tested, and what it costs"
+description: "Each line has its own denominator, because \"everything\" means something else in each."
+features: [proof]
+operations: [scan.run, scan.start, scan.stream, scan.plan, scan.resume, targets.list, targets.ranges, targets.cidr, config.echo, config.parse, results.convert, jobs.list, jobs.get, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel, jobs.delete, system.status, system.adapters, system.adapter_check, system.version, system.selftest, system.benchmark, system.help, system.capture_parse, contract.options, contract.operations]
+---
+
 # What is tested, and what it costs
 
 ## Coverage

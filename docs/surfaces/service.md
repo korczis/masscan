@@ -1,3 +1,11 @@
+---
+# Derived by web/docs.mjs from this text and web/site/features.yaml.
+title: "Run it as a service"
+description: "One process serves what you choose, on one address, until it is told to stop. It stays in the foreground, so a terminal, systemd or a container can watch it. It starts no scan by itself."
+features: [service]
+operations: [scan.resume, system.status]
+---
+
 # Run it as a service
 
 One process serves what you choose, on one address, until it is told to stop. It stays in the

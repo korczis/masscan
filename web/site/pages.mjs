@@ -4,15 +4,20 @@
 import { columns, gaps } from '../existence.mjs';
 import { number, reach, surfaces } from '../figures.mjs';
 import { examples } from '../src/webmcp.js';
-import { a, badge, card, chart, code, css, esc, figure, markdown, mono, page, properties, repository, table, type } from './html.mjs';
+import { a, badge, card, chart, code, css, esc, markdown, mono, page, properties, repository, rich, search, table, type } from './html.mjs';
+import * as play from './play.mjs';
+import { facts, groups, showcase } from './showcase.mjs';
+import { feature, grid, tabs } from './ui.mjs';
 
 const server = 'http://127.0.0.1:8080';
 const roles = { surface: 'on the command line, or in the settings file', setting: 'on the command line, or in the settings file', start: 'on the command line only' };
 const states = { passed: 'good', failed: 'bad', skipped: 'none' };
+const source = (t) => `${repository}/blob/master/${t.file}${t.line ? `#L${t.line}` : ''}`;
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const list = (items) => `<ul class="flex flex-wrap gap-x-5 gap-y-1">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
 const percent = (covered, lines) => (lines ? `${Math.floor((covered / lines) * 1000) / 10} %` : 'no lines');
 const bar = (covered, lines) => `<span class="block h-2 w-40 rounded-full bg-neutral-tertiary"><span class="block h-2 rounded-full bg-brand" style="width:${lines ? (covered / lines) * 100 : 100}%"></span></span>`;
+const part = (f) => (f.lines ? Math.floor((f.covered / f.lines) * 1000) / 10 : 100);
 const tiles = (facts) => `<dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">${facts.map(([value, name, href]) => `<div class="${css.card} flex flex-col-reverse justify-end"><dt class="text-base text-body">${href ? a(href, name, 'row') : name}</dt><dd class="text-3xl font-extrabold tracking-tight text-heading">${value}</dd></div>`).join('')}</dl>`;
 
 export function routes(d) {
@@ -25,8 +30,11 @@ export function routes(d) {
   const files = new Map([...documents.map((doc) => [doc.path, `docs/${doc.name}/`]), ...samples.map((s) => [s.path, `examples/${s.name}/`]),
     ['docs/surfaces/README.md', 'docs/'], ['examples/surfaces/README.md', 'examples/'], ['docs/generated/operations.md', 'operations/'], ['docs/generated/options.md', 'options/'], ['docs/generated/switches.md', 'switches/'],
     ...Object.entries(d.data).map(([name]) => [`docs/generated/${name}`, `data/${name}`])]);
-  const written = (root, { path, text }) => markdown(text, { path, root, routes: files, operations: operation, figures });
-  const calls = (t, input) => examples(t, input, server).map(([name, language, text]) => `<h3 class="${css.h3}">${name}</h3>${code(text, language)}`).join('\n');
+  // Where a document lists the features for GitHub, the site shows them as cards.
+  const written = (root, { path, text }) => markdown(text.replace(/<!-- begin features -->[\s\S]*?<!-- end features -->/, '<div data-shown="features"></div>'), {
+    path, root, routes: files, operations: operation, figures, leads: d.leads, shown: { features: `<div class="my-6 grid gap-4 md:grid-cols-2">${d.features.map((f) => feature(root, { ...f, ...facts(f, d) })).join('')}</div>` },
+  });
+  const calls = (t, input) => tabs('Surface', examples(t, input, server).map(([name, language, text]) => [name, code(text, language)]));
   const tests = suites.flatMap((s) => s.tests);
   const count = (state, of = tests) => of.filter((t) => t.state === state).length;
   const covered = suites.flatMap((s) => s.coverage ?? []);
@@ -36,28 +44,16 @@ export function routes(d) {
   const pages = [];
   const add = (p) => pages.push(p);
 
-  add({
-    route: '', title: 'masscan, derived: HTTP, MCP, WebMCP, GraphQL', lead: d.config.description, html: (root) => `
-<section class="py-6 lg:py-12"><h1 class="mb-5 max-w-4xl text-4xl font-extrabold tracking-tight text-heading md:text-6xl">The Internet-scale port scanner, for programs and agents</h1>
-<p class="mb-8 max-w-2xl text-xl text-body">This fork of masscan gives every function of the command line a typed HTTP API, MCP and WebMCP tools, GraphQL and a web page. One contract describes them; every surface is derived from it.</p>
-<div class="flex flex-col gap-3 sm:flex-row">${a(`${root}docs/install/`, 'Install it', 'primary')}${a(`${root}docs/fork/`, 'What the fork changes', 'button')}${a(`${root}examples/`, 'Seven examples', 'button')}</div></section>
-${tiles([[matrix.operations.length, 'operations on every surface', `${root}operations/`], [`${settable.length} of ${matrix.options.length}`, 'options of masscan are typed inputs', `${root}options/`], [`${count('passed')} of ${tests.length}`, 'tests passed', `${root}tests/`], [percent(ran, lines), 'of lines run by a test', `${root}coverage/`]])}
-<h2 class="${css.h2}">Start</h2>${code('git clone https://github.com/korczis/masscan && cd masscan\nmake -j4 && make surfaces\nbin/masscan --api --mcp --webmcp   # then open http://127.0.0.1:8080', 'sh')}
-<p class="max-w-3xl text-base leading-7">Nothing is transmitted until the operator names a network with ${mono('--allow')}. Scan only networks you are authorised to scan.</p>
-<h2 class="${css.h2}">Where to go</h2><div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${[
-    ['You write a program', 'HTTP with OpenAPI, or GraphQL. Plan a scan, start it, follow its events.', [['swagger/', 'Swagger UI'], ['graphiql/', 'GraphiQL'], ['examples/05-stream/', 'A streamed scan']]],
-    ['You run an agent', 'An MCP server over HTTP or standard streams, with typed tools and live progress.', [['examples/06-mcp/', 'An MCP client'], ['docs/integrate/', 'Set it up']]],
-    ['You work in a browser', 'A web page that offers the same tools to the browser itself, through WebMCP.', [['examples/07-webmcp/', 'WebMCP'], ['docs/integrate/', 'Set it up']]],
-    ['You operate the server', 'A scope, a rate and a budget that no request can change.', [['docs/service/', 'Run it as a service'], ['docs/operate/', 'Operate it'], ['switches/', 'Every switch']]],
-    ['You know masscan', 'It scans as it did, with old defects repaired. See where each option went, and why its order looks random.', [['options/', 'Every option'], ['order/', 'The order of probes']]],
-    ['You want proof', 'Each test, the lines it ran, and what each surface costs.', [['tests/', 'Test results'], ['matrix/', 'What exists where'], ['docs/verification/', 'What it costs']]],
-  ].map(([name, text, links]) => card(name, `<p class="mb-3">${text}</p>${list(links.map(([to, label]) => a(root + to, label, 'row')))}`)).join('\n')}</div>
-${chart('options', figures.options, root)}`,
-  });
+  const stats = (root) => [[matrix.operations.length, 'operations on every surface', `${root}operations/`], [`${settable.length} of ${matrix.options.length}`, 'options of masscan are typed inputs', `${root}options/`], [`${count('passed')} of ${tests.length}`, 'tests passed', `${root}tests/`], [percent(ran, lines), 'of lines run by a test', `${root}coverage/`]];
+  showcase(d, { written, tiles, list, stats }).forEach(add);
 
+  const told = (id) => d.features.filter((f) => f.operations?.includes(id));
   add({
     route: 'operations/', title: 'Operations', lead: `${matrix.operations.length} operations, each reachable over HTTP, MCP, WebMCP, GraphQL and the command line.`,
-    html: (root) => table('Operations', ['Operation', 'What it does', 'HTTP', 'MCP and WebMCP tool', 'GraphQL', 'Effect'], matrix.operations.map((o) => [toOperation(root, o.id), esc(o.summary), mono(o.http), mono(o.mcp), mono(o.graphql), badge(o.effect, o.effect === 'network' ? 'bad' : 'none')]), true),
+    html: (root) => `${grid('Operations', ['Operation', 'What it does', { name: 'Group', facet: true }, { name: 'Effect', facet: true }, { name: 'Answers', facet: true }, { name: 'HTTP, ms', number: true }, { name: 'MCP, ms', number: true }, { name: 'Feature', facet: true, hidden: true }], matrix.operations.map((o) => ({
+      cells: [{ html: toOperation(root, o.id), value: o.id }, esc(o.summary), o.id.split('.')[0], badge(o.effect, o.effect === 'network' ? 'bad' : 'none'), { sync: 'at once', job: 'as a job', stream: 'as a stream' }[o.mode], String(bench.operations[o.id].http.p50), String(bench.operations[o.id].mcp.p50), { html: told(o.id).map((f) => a(`${root}features/${f.id}/`, esc(f.title))).join(', '), value: told(o.id)[0].title }],
+      more: table(`Names of ${o.id}`, ['Surface', 'Name'], [['HTTP', mono(o.http)], ['MCP and WebMCP tool', mono(o.mcp)], ['GraphQL', mono(o.graphql)], ['Command', mono(o.cli)]]),
+    })), { size: 50, file: 'masscan-operations' })}${play.maps.costs(matrix.operations.length)}<p>${a(`${root}compose/`, 'Compose a call of any operation', 'row')}</p>`,
   });
   matrix.operations.forEach((o, i) => {
     const t = tool.get(o.id);
@@ -82,7 +78,7 @@ ${table('Benchmark', ['Surface', 'Median', '95th percentile', 'Longest'], ['http
   const uses = { input: 'typed input', content: 'typed input, the content of a file', artifact: 'typed input, kept as a file of the job', operation: 'an operation of its own', managed: 'set by the operator or the server', refused: 'refused by masscan itself', inert: 'accepted by masscan without effect' };
   add({
     route: 'options/', title: 'Options', lead: `Every one of the ${matrix.options.length} options masscan's command line and configuration file know, and where it went.`,
-    html: (root) => `${chart('options', figures.options, root)}${table('Options', ['Option', 'Also', 'Reached as', 'Meaning'], matrix.options.map((o) => [a(`${root}options/${o.name}/`, mono(o.name), 'row'), [...(o.aliases ?? []), ...(o.short ?? [])].map(mono).join(' '), uses[o.use], esc(o.summary ?? o.reason ?? operation.get(o.operation).summary)]), true)}`,
+    html: (root) => `${grid('Options', ['Option', 'Also', { name: 'Group', facet: true }, { name: 'Reached as', facet: true }, 'Meaning'], matrix.options.map((o) => [{ html: a(`${root}options/${o.name}/`, mono(o.name), 'row'), value: o.name }, [...(o.aliases ?? []), ...(o.short ?? [])].map(mono).join(' '), esc(o.group), uses[o.use], rich(o.summary ?? o.reason ?? operation.get(o.operation).summary)]), { file: 'masscan-options' })}${play.maps.options()}${play.maps.flow()}${chart('options', figures.options, root)}`,
   });
   const echo = tool.get('config.echo');
   for (const o of matrix.options) {
@@ -115,48 +111,42 @@ ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOpe
   for (const s of samples) add({ route: `examples/${s.name}/`, title: s.title, lead: `${sentence(s.waits)}. The file ${s.path} as a test runs it.`, trail: [['examples/', 'Examples']], html: (root) => `${s.about ? written(root, { path: 'docs/surfaces/integrate.md', text: s.about }) : ''}${code(s.text, s.language)}<p>${a(`${repository}/blob/master/${s.path}`, 'The file on GitHub', 'row')}</p>` });
 
   add({ route: 'docs/', title: 'Documents', lead: 'How to install, operate and integrate the server, what the fork changes, and what is verified.', html: (root) => `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${documents.map((doc) => card(a(`${root}docs/${doc.name}/`, esc(doc.title), 'row'), `<p>${esc(doc.lead)}</p>`)).join('\n')}</div>${written(root, d.overview)}` });
-  for (const doc of documents) add({ route: `docs/${doc.name}/`, title: doc.title, lead: doc.lead, trail: [['docs/', 'Docs']], html: (root) => written(root, doc) });
+  for (const doc of documents) add({ route: `docs/${doc.name}/`, title: doc.title, lead: doc.lead, toc: true, trail: [['docs/', 'Docs']], html: (root) => {
+    const about = d.features.filter((f) => f.documents?.includes(doc.name));
+    return `${written(root, { ...doc, text: doc.rest })}${about.length ? `<h2 class="${css.h2}" id="about">Features in this document</h2><div class="grid gap-4 md:grid-cols-2">${about.map((f) => feature(root, { ...f, ...facts(f, d) })).join('')}</div>` : ''}`;
+  } });
 
   const names = { swagger: ['Swagger UI', 'Every HTTP operation with its types, limits and an example, from the OpenAPI document of the server.'], graphiql: ['GraphiQL', 'The GraphQL schema with its documentation and an editor that completes and checks queries.'] };
   for (const [id, [title, lead]] of Object.entries(names)) add({ route: `${id}/`, title, lead, wide: true, html: () => `<p class="mb-4 max-w-3xl">This page has no server behind it, so nothing is sent. ${mono(`masscand`)} serves the same at ${mono(`/${id}`)}, where it works.</p><div id="tool" data-tool="${id}" class="min-h-[70vh]${id === 'graphiql' ? ' h-[70vh]' : ''} rounded-base border border-default">Loading</div>` });
 
   add({
-    route: 'graph/', title: 'The contract as a graph', lead: 'Which surface leads to which operation, what each may do, and what it answers.', wide: true, html: (root) => `${figure({
-      id: 'contract', component: 'graph', name: 'From a surface to an answer', about: 'Choose a card to follow its edges. Ctrl or Cmd with the wheel, or two fingers, zoom; a drag moves the drawing. A narrow screen leaves the answers to the table below.',
-      controls: `<label class="block"><span class="mb-1 block text-base font-medium text-heading">Operations</span><select x-model="group" class="${css.field}">${[...new Set(matrix.operations.map((o) => o.id.split('.')[0]))].map((g) => `<option>${g}</option>`).join('')}</select></label><button type="button" class="${css.button}" @click="zoom(0.8)" aria-label="Zoom out">−</button><button type="button" class="${css.button}" @click="zoom(1.25)" aria-label="Zoom in">+</button><button type="button" class="${css.button}" @click="fit()">Fit</button>`,
-      inner: '<div x-ref="box" tabindex="0" role="application" aria-label="The contract as a graph; its text version is below" @keydown="key($event)" @wheel="wheel($event)" @pointerdown="drag($event)" @pointermove="drag($event)" @pointerup="drag($event)" @touchstart="touch($event)" @touchmove="touch($event)" @touchend="touch($event)" class="h-96 w-full cursor-grab touch-pan-y overflow-hidden rounded-base border border-default bg-neutral-primary-soft focus:outline-none focus:ring-4 focus:ring-brand-medium" :class="full && \'min-h-0 flex-1 touch-none\'"></div>',
-      under: `<p class="mt-3 flex min-h-11 flex-wrap items-center gap-3" aria-live="polite"><template x-if="chosen"><span><strong class="text-heading" x-text="chosen.label"></strong> <span x-text="chosen.about"></span> <a :href="root + chosen.href" class="${css.link}">Open its page</a></span></template></p>`,
-    })}<h2 class="${css.h2}">Text version</h2>${table('The graph', ['Operation', 'Reached through', 'Effect', 'Answers'], matrix.operations.map((o) => [toOperation(root, o.id), Object.values(surfaces).join(', '), o.effect, mono(d.answers[o.id])]), true)}`,
+    route: 'graph/', title: 'The contract as a graph', lead: 'Which surface leads to which operation, what each may do, and what it answers.', wide: true, html: (root) => `${play.contract(d)}<h2 class="${css.h2}">Text version</h2>${grid('The graph', ['Operation', 'Reached through', { name: 'Effect', facet: true }, { name: 'Answers', facet: true }], matrix.operations.map((o) => [{ html: toOperation(root, o.id), value: o.id }, Object.values(surfaces).join(', '), o.effect, mono(d.answers[o.id])]), { size: 50, file: 'masscan-contract' })}`,
   });
 
-  const slider = (name, label, min, max) => `<label class="block"><span class="mb-1 block text-base font-medium text-heading">${label}: <span x-text="${name}"></span></span><input type="range" min="${min}" max="${max}" x-model.number="${name}" class="h-11 w-full min-w-32 accent-brand"></label>`;
   add({
-    route: 'order/', title: 'The order of probes', lead: 'masscan visits every address and port once, in an order that looks random and is computed, not stored. This page computes the same order.', html: (root) => `${figure({
-      id: 'probes', component: 'order', name: 'One square is one port of one address', about: 'A column is an address, a row a port. Squares fade with age.',
-      inner: '<canvas x-ref="alt" class="hidden"></canvas><div x-ref="box" role="img" aria-label="A grid of addresses and ports; the squares light up in the order masscan sends its probes" class="w-full overflow-hidden rounded-base border border-default" :class="full && \'min-h-0 flex-1\'"></div>',
-      under: `<p class="my-3 text-base text-heading" aria-live="off" x-text="says"></p><div class="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-4">${slider('bits', 'Addresses, as a power of two', 1, 8)}${slider('ports', 'Ports', 1, 32)}${slider('speed', 'Probes per second', 1, 400)}<label class="block"><span class="mb-1 block text-base font-medium text-heading">Seed</span><input type="number" min="0" max="999999999" x-model.number="seed" class="${css.field}"></label></div>
-<div class="mt-4 flex flex-wrap gap-3"><button type="button" class="${css.primary}" @click="playing = !playing" x-text="playing ? 'Pause' : 'Play'">Play</button><button type="button" class="${css.button}" @click="step()">One probe</button><button type="button" class="${css.button}" @click="again()">Start again</button><label class="inline-flex min-h-11 items-center gap-2"><input type="checkbox" x-model="plain" class="size-5 rounded-sm border border-default-medium text-brand"> In plain order instead</label></div>`,
-    })}<h2 class="${css.h2}">Why it is done</h2><p class="max-w-3xl text-base leading-7">Probes that arrive in order hit one network as a burst. Spread over the whole range, each network sees a few at a time, so the scan can be fast without flooding anyone, and a scanner with no memory of what it sent can still stop, resume and share the work.</p>
+    route: 'order/', title: 'The order of probes', lead: 'masscan visits every address and port once, in an order that looks random and is computed, not stored. This page computes the same order.', html: (root) => `${play.order()}<h2 class="${css.h2}">Why it is done</h2><p class="max-w-3xl text-base leading-7">Probes that arrive in order hit one network as a burst. Spread over the whole range, each network sees a few at a time, so the scan can be fast without flooding anyone, and a scanner with no memory of what it sent can still stop, resume and share the work.</p>
 <h2 class="${css.h2}">Check it against masscan</h2><p class="max-w-3xl text-base leading-7">The number of a probe goes through a small cipher, the Black-Rock permutation with ${d.rounds} rounds, and comes out as a place in the range. The table it uses is read from ${a(`${repository}/blob/master/src/crypto-blackrock.c`, 'src/crypto-blackrock.c')} when this site is built, and a test compares the result with this command:</p>${code('bin/masscan -sL 10.0.0.0/27 -p1-16 --seed 1', 'sh')}<p>${toOperation(root, 'targets.list')} answers the same through the server.</p>`,
   });
 
   add({
     route: 'tests/', title: 'Test results', lead: `${count('passed')} of ${tests.length} tests passed, ${count('failed')} failed and ${count('skipped')} were skipped, on ${verified.date}.`,
-    html: (root) => table('Suites', ['Suite', 'What it proves', 'Passed', 'Failed', 'Skipped'], suites.map((s) => [a(`${root}tests/${s.id}/`, esc(s.name), 'row'), esc(s.proves), ...['passed', 'failed', 'skipped'].map((state) => String(count(state, s.tests)))])),
+    html: (root) => `${tiles([[count('passed'), 'tests passed'], [count('skipped'), 'were skipped, with the reason'], [percent(ran, lines), 'of lines run by a test', `${root}coverage/`], [`${matrix.operations.length} × ${Object.keys(surfaces).length}`, 'operations on surfaces compared', `${root}matrix/`]])}
+<h2 class="${css.h2}" id="suites">Suites</h2><div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${suites.map((s) => card(a(`${root}tests/${s.id}/`, esc(s.name), 'row'), `<p class="mb-4">${esc(s.proves)}</p><div class="mb-2 flex h-2.5 w-full overflow-hidden rounded-full bg-neutral-quaternary" aria-hidden="true"><span class="bg-success" style="width:${(count('passed', s.tests) / s.tests.length) * 100}%"></span></div><p class="font-medium text-heading">${count('passed', s.tests)} of ${s.tests.length} passed${s.coverage ? `, ${percent(s.coverage.reduce((n, f) => n + f.covered, 0), s.coverage.reduce((n, f) => n + f.lines, 0))} of lines` : ''}</p>`)).join('')}</div>
+<h2 class="${css.h2}" id="all">Every test</h2>${grid('Every test', ['Test', { name: 'Suite', facet: true }, { name: 'Result', facet: true }, { name: 'Time, ms', number: true }, { name: 'File', facet: true }], suites.flatMap((s) => s.tests.map((t) => [esc(t.name), a(`${root}tests/${s.id}/`, esc(s.name)), badge(t.state, states[t.state]), String(t.ms ?? ''), a(source(t), esc(t.file.split('/').pop()))])), { file: 'masscan-tests' })}${play.maps.coverage()}`,
   });
   for (const s of suites) {
     add({
-      route: `tests/${s.id}/`, title: s.name, lead: s.proves, trail: [['tests/', 'Tests']], html: () => `${code(s.run, 'sh')}${table(s.name, ['Test', 'Result', 'Time', 'Source'], s.tests.map((t) => [`${t.part ? '<span class="text-body-subtle">↳ </span>' : ''}${esc(t.name)}`, `${badge(t.state, states[t.state])}${t.why ? ` ${esc(t.why)}` : ''}`, t.ms === undefined ? '' : `${number(t.ms)} ms`, a(`${repository}/blob/master/${t.file}${t.line ? `#L${t.line}` : ''}`, esc(t.file.split('/').pop()))]), s.tests.length > 12)}`,
+      route: `tests/${s.id}/`, title: s.name, lead: s.proves, trail: [['tests/', 'Tests']], html: () => `${code(s.run, 'sh')}${grid(s.name, ['Test', { name: 'Result', facet: true }, { name: 'Time, ms', number: true }, { name: 'Source', facet: true }], s.tests.map((t) => [{ html: `${t.part ? '<span class="text-body-subtle">↳ </span>' : ''}${esc(t.name)}`, value: t.name }, { html: `${badge(t.state, states[t.state])}${t.why ? ` ${esc(t.why)}` : ''}`, value: t.state }, String(t.ms ?? ''), a(source(t), esc(t.file.split('/').pop()))]), { size: 50, file: `masscan-tests-${s.id}` })}`,
     });
   }
   add({
     route: 'coverage/', title: 'Coverage', lead: `${number(ran)} of ${number(lines)} lines of the fork's own code were run by a test (${percent(ran, lines)}).`,
-    html: (root) => `<p class="max-w-3xl">Rust is measured with cargo llvm-cov, the scripts with Chrome's and node's own counters. The C code of masscan is not in this number; ${mono('make test')} runs masscan's own checks of it.</p>${suites.filter((s) => s.coverage).map((s) => `<h2 class="${css.h2}">${esc(s.name)}</h2>${table(`Coverage of ${s.name}`, ['File', 'Lines run', '', 'Share'], s.coverage.map((f) => [a(`${repository}/blob/master/${f.file}`, esc(f.file)), `${f.covered} of ${f.lines}`, bar(f.covered, f.lines), percent(f.covered, f.lines)]))}`).join('\n')}<p class="mt-6">${a(`${root}tests/`, 'The tests themselves', 'row')}</p>`,
+    html: (root) => `<p class="max-w-3xl">Rust is measured with cargo llvm-cov, the scripts with Chrome's and node's own counters. The C code of masscan is not in this number; ${mono('make test')} runs masscan's own checks of it.</p>${play.maps.coverage()}${grid('Coverage of every file', ['File', { name: 'Suite', facet: true }, { name: 'Lines', number: true }, { name: 'Not run', number: true }, { name: 'Share, %', number: true }], suites.filter((s) => s.coverage).flatMap((s) => s.coverage.map((f) => [a(`${repository}/blob/master/${f.file}`, esc(f.file)), esc(s.name), String(f.lines), String(f.lines - f.covered), { html: `<span class="inline-flex items-center gap-3">${bar(f.covered, f.lines)}<span class="w-10 text-right tabular-nums">${part(f)}</span></span>`, value: String(part(f)) }])), { size: 50, file: 'masscan-coverage' })}<p class="mt-6">${a(`${root}tests/`, 'The tests themselves', 'row')}</p>`,
   });
 
   add({
     route: 'matrix/', title: 'What exists where', lead: `Each operation on each surface with its documentation, example, test and page, found in the generated files and not claimed. ${gaps(d.existence).length} gaps.`,
-    html: (root) => table('What exists where', ['Operation', ...Object.values(columns)], d.existence.map((row) => [toOperation(root, row.id), ...Object.keys(columns).map((c) => (row[c] ? `<span title="${esc(row[c])}">${badge(['bench', 'named'].includes(c) ? row[c] : 'yes', 'good')}</span>` : badge('missing', 'bad')))])),
+    html: (root) => table('What exists where', ['Operation', ...Object.values(columns)], d.existence.map((row) => [toOperation(root, row.id), ...Object.keys(columns).map((c) => (row[c] ? `<span class="font-medium text-fg-success-strong" title="${esc(row[c])}">${['bench', 'named'].includes(c) ? row[c] : 'yes'}</span>` : badge('missing', 'bad')))])),
   });
 
   add({
@@ -165,7 +155,7 @@ ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOpe
   });
   add({
     route: 'search/', title: 'Search', lead: 'Find an operation, an option, a switch, an example, a document or a test suite.',
-    html: () => `<div x-data="search"><label class="mb-6 block max-w-xl"><span class="mb-1 block text-base font-medium text-heading">Search</span><input type="search" x-model="want" class="${css.field}" autofocus></label><p role="status" class="mb-4" x-text="says"></p><ul class="space-y-4"><template x-for="hit in hits" :key="hit.route"><li class="${css.card}"><a class="${css.row}" :href="root + hit.route" x-text="hit.title"></a><p x-text="hit.lead"></p></li></template></ul></div>`,
+    html: () => `<div x-data="search(true)" class="max-w-3xl">${search(true)}</div>`,
   });
-  return pages.map((p) => ({ ...p, render: () => page(p, d.build) }));
+  return pages.map((p) => ({ ...p, render: () => page(p, { ...d.build, features: d.features, groups }) }));
 }

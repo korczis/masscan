@@ -771,6 +771,37 @@ export interface components {
             };
             /** @description Where the source of this server is (AGPL-3.0). */
             source: string;
+            /** @description What this process serves; null when the command line carries out one operation. */
+            service: {
+                /** @description The surfaces switched on. */
+                surfaces: ("api" | "mcp" | "webmcp")[];
+                /**
+                 * @description How they are reached.
+                 * @enum {string}
+                 */
+                transport: "http" | "stdio";
+                /** @description The one address of all of them; null on standard streams. */
+                address: string | null;
+                /** @description The server was told to stop and takes no new scan. */
+                stopping: boolean;
+                /** @description SHA-256 of the contract this build carries. */
+                contract: string;
+            } | null;
+            /** @description The masscan that does the scans, a process of its own for each. */
+            worker: {
+                /** @description It answers and this server can drive it. */
+                available: boolean;
+                /** @description Why it cannot be used. */
+                reason: string | null;
+                /** @description The operator named it, so the server is not ready without it. */
+                required: boolean;
+                /** @description Whether it may send raw packets, which every scan that transmits needs. null when this system gives no way to tell. */
+                "raw-packets": boolean | null;
+                /** @description What gives it that right, or what is missing. */
+                how: string;
+            };
+            /** @description Options of a scan that apply when the caller leaves them out. */
+            "job-defaults": Record<string, never>;
         };
         /** @description Why a request was refused or failed. */
         Error: {

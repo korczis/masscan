@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use the fork's server or its method, cite it together with masscan.
+type: software
+title: "masscan over HTTP, MCP, WebMCP and GraphQL: one contract, every surface"
+abstract: A fork of masscan that derives typed interfaces for programs, agents and browsers from one contract, with a policy no caller can widen.
+license: AGPL-3.0-only
+repository-code: https://github.com/korczis/masscan
+url: https://korczis.github.io/masscan/
+authors:
+  - family-names: Korcak
+    given-names: Tomas
+references:
+  - type: software
+    title: "MASSCAN: Mass IP port scanner"
+    authors:
+      - family-names: Graham
+        given-names: Robert David
+    repository-code: https://github.com/robertdavidgraham/masscan
