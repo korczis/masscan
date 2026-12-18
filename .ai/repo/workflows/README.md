@@ -23,3 +23,6 @@ and the workflows show when to apply them.
 | [`task-lifecycle.md`](task-lifecycle.md) | every session: start, orient, checkpoint, check, hand over or finish |
 | [`plan.md`](plan.md) | the repository has a plan under `../project/` and work is taken from it |
 | [`continuity.md`](continuity.md) | resuming after a session ended, or leaving work for one that has not begun |
+| [`verify-a-change.md`](verify-a-change.md) | before saying a change to `src/` works |
+| [`add-a-banner-protocol.md`](add-a-banner-protocol.md) | teaching masscan a new TCP or UDP protocol |
+| [`add-an-output-format.md`](add-an-output-format.md) | adding a result format |

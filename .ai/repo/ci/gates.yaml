@@ -1,0 +1,8 @@
+# The CI model of this repository, read by majordomus (check, evidence, finish).
+version: 1
+gates:
+  - id: regress
+    job: regress
+    always: true
+    runs: make test
+    summary: builds bin/masscan and runs its built-in selftests; CI runs it on Linux and macOS

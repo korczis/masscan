@@ -10,6 +10,8 @@ providers: ["*"]
 audience: [human, agent]
 composition: extend
 order: 100
+children:
+  require_contract: false
 ---
 
 # Product features

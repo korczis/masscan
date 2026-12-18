@@ -216,6 +216,7 @@ projections:
     always_loaded: true
   - provider: claude-code
     target: CLAUDE.md
+    mode: region
   - provider: gemini
     target: GEMINI.md
 
@@ -230,6 +231,9 @@ projections:
 # `exempt` (declared in the schema, absent here until the first one) lists the surfaces the
 # kit-use judge does not hold to the kit, each `- {path: <glob>, because: <why>}` with both
 # keys; the never-publish gate exempts nothing.
+#
+# masscan is a command-line program: it has no UI, no web target and no published site, so
+# the fleet rules about pages, deployments and production checks have nothing to apply to.
 ui:
   kit: ""
   visibility: public

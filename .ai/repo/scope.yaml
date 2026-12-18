@@ -33,6 +33,15 @@ in:
   - docs/**
   - README.md
   - AGENTS.md
+  - CLAUDE.md
+  - GEMINI.md
+  - VULNINFO.md
+  - doc/**
+  - data/*.conf
+  - debian/**
+  - vs10/**
+  - xcode4/**
+  - .github/**
   - Makefile
   - justfile
 

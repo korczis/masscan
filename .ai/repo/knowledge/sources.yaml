@@ -216,6 +216,13 @@ sources:
     pathspec: ':(glob)docs/**/*.md'
     required: false
 
+  # This repository's manual and how-tos live in doc/, not docs/.
+  - id: manual
+    kind: document
+    discovery: vcs
+    pathspec: ':(glob)doc/**/*.md'
+    required: false
+
   - id: readme
     kind: document
     discovery: vcs
