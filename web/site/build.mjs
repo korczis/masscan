@@ -8,6 +8,7 @@ import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { build as bundle } from 'esbuild';
+import { buildSchema, getNamedType } from 'graphql';
 import { gaps, naming, operations as existence, options as optionsExist } from '../existence.mjs';
 import { figures } from '../figures.mjs';
 import { routes } from './pages.mjs';
@@ -36,7 +37,12 @@ export function read({ commit = git('rev-parse', 'HEAD') } = {}) {
   const generated = Object.fromEntries(['matrix', 'openapi', 'mcp-tools', 'webmcp', 'verified', 'tests', 'benchmarks'].map((name) => [name, text(`docs/generated/${name}.json`)]));
   const [matrix, openapi, mcp, webmcp, verified, tests, bench] = Object.values(generated).map((t) => JSON.parse(t));
   const schema = text('docs/generated/schema.graphql');
-  const answers = Object.fromEntries(matrix.operations.map((o) => [o.id, schema.match(new RegExp(`^\\t${o.graphql.split(' ')[1]}(?:\\(.*\\))?: (\\w+)!`, 'm'))[1]]));
+  const typed = buildSchema(schema);
+  const roots = { query: typed.getQueryType(), mutation: typed.getMutationType(), subscription: typed.getSubscriptionType() };
+  const answers = Object.fromEntries(matrix.operations.map((o) => {
+    const [root, name] = o.graphql.split(' ');
+    return [o.id, getNamedType(roots[root].getFields()[name].type).name];
+  }));
   const suites = Object.entries(json('web/suites.json')).map(([id, about]) => ({ id, ...about, ...tests[id] }));
   const integrate = text('docs/surfaces/integrate.md');
   const samples = [...text('README.md').matchAll(/^\| \d \| \[(.+?)\]\((examples\/surfaces\/(.+?)\.(\w+))\) \| (.+?) \|$/gm)].map(([, title, path, name, language, waits], i) => ({
@@ -128,7 +134,7 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   kit('seo.mjs');
   const said = kit('links.mjs').trim();
   const first = ['index.html', 'assets/site.css', 'assets/flowbite.js', 'assets/app.js'].reduce((n, f) => n + statSync(join(out, f)).size, 0);
-  const late = [...walk(out).filter((f) => /\.(html|json|graphql|txt|xml|svg)$/.test(f)).flatMap((f) => leaks(relative(out, f), readFileSync(f, 'utf8'))),
+  const late = [...walk(out).filter((f) => /\.(html|json|graphql|txt|xml|svg|map)$/.test(f)).flatMap((f) => leaks(relative(out, f), readFileSync(f, 'utf8'))),
     ...(first / 1024 > policy['first-load-kilobytes'] ? [`the first page loads ${Math.round(first / 1024)} KB, and the policy allows ${policy['first-load-kilobytes']}`] : [])];
   if (late.length) throw new Error(late.join('\n'));
   return { pages: pages.length, first: Math.round(first / 1024), said };

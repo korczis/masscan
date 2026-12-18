@@ -1,5 +1,5 @@
 {
-  "fingerprint": "5de3407cd3b736a5ea646e9c709b190feba530baaa49c13853a06ec44a0d9ffc",
+  "fingerprint": "6537e6b369e098a7591c17c4246a3014223c067ef0fa447744c4c8112be6cc4d",
   "tools": [
     {
       "name": "masscan_scan_run",
@@ -566,11 +566,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "pattern": "^[A-Za-z0-9+/]+={0,2}$"
@@ -599,11 +601,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "contentEncoding": "base64"
@@ -682,6 +686,21 @@
             "examples": [
               [
                 "Accept:text/html"
+              ]
+            ]
+          },
+          "http-field-remove": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "maxLength": 256
+            },
+            "description": "Names of HTTP headers to leave out; each removes the first field with that name.",
+            "examples": [
+              [
+                "User-Agent"
               ]
             ]
           },
@@ -1042,6 +1061,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "A scan that ended, with its records.",
         "additionalProperties": false,
         "required": [
           "job",
@@ -1051,6 +1071,7 @@
         "properties": {
           "job": {
             "type": "object",
+            "description": "One scan this server keeps.",
             "additionalProperties": false,
             "required": [
               "id",
@@ -1077,7 +1098,8 @@
                 "description": "A job's id."
               },
               "operation": {
-                "type": "string"
+                "type": "string",
+                "description": "The operation that made it."
               },
               "state": {
                 "type": "string",
@@ -1088,7 +1110,8 @@
                   "failed",
                   "cancelled",
                   "interrupted"
-                ]
+                ],
+                "description": "Where it stands."
               },
               "partial": {
                 "type": "boolean",
@@ -1105,7 +1128,8 @@
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "The note its caller gave it."
               },
               "caller": {
                 "type": "string",
@@ -1119,19 +1143,23 @@
                 "type": [
                   "integer",
                   "null"
-                ]
+                ],
+                "description": "Unix milliseconds; null while it waits."
               },
               "finished": {
                 "type": [
                   "integer",
                   "null"
-                ]
+                ],
+                "description": "Unix milliseconds; null until it ends."
               },
               "records": {
-                "type": "integer"
+                "type": "integer",
+                "description": "How many records it has."
               },
               "progress": {
                 "type": "object",
+                "description": "How far a scan has come.",
                 "additionalProperties": false,
                 "required": [
                   "percent",
@@ -1143,19 +1171,24 @@
                 ],
                 "properties": {
                   "percent": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Probes sent, in percent of all."
                   },
                   "sent": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Probes sent."
                   },
                   "total": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Probes to send."
                   },
                   "found": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Answers counted by masscan."
                   },
                   "pps": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Probes a second now."
                   },
                   "phase": {
                     "type": "string",
@@ -1165,6 +1198,7 @@
               },
               "plan": {
                 "type": "object",
+                "description": "What a scan would do, and whether this server would run it.",
                 "additionalProperties": false,
                 "required": [
                   "ranges",
@@ -1188,7 +1222,8 @@
                     "description": "What masscan will scan, after exclusions."
                   },
                   "ports": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "What masscan will probe on each address."
                   },
                   "addresses": {
                     "type": "string",
@@ -1199,14 +1234,16 @@
                     "description": "Addresses times ports times tries, as a decimal string."
                   },
                   "rate": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Probes a second."
                   },
                   "seconds": {
                     "type": "number",
                     "description": "Least time the probes take at this rate."
                   },
                   "transmits": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Whether packets would leave this host."
                   },
                   "admitted": {
                     "type": "boolean",
@@ -1231,6 +1268,7 @@
               },
               "artifacts": {
                 "type": "array",
+                "description": "Names to ask jobs.artifact for.",
                 "items": {
                   "type": "string"
                 }
@@ -1240,7 +1278,8 @@
                 "description": "Sequence number of the last event."
               },
               "resumable": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether scan.resume can continue it."
               }
             }
           },
@@ -1248,6 +1287,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "description": "One answer of a scanned host.",
               "additionalProperties": false,
               "required": [
                 "ip",
@@ -1258,15 +1298,18 @@
               ],
               "properties": {
                 "ip": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The host that answered."
                 },
                 "port": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 65535
+                  "maximum": 65535,
+                  "description": "The port it answered from."
                 },
                 "proto": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "tcp, udp, sctp, icmp or arp."
                 },
                 "time": {
                   "type": "integer",
@@ -1277,21 +1320,26 @@
                   "enum": [
                     "status",
                     "banner"
-                  ]
+                  ],
+                  "description": "A port state or a banner."
                 },
                 "status": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "open or closed, or up for an ARP answer; only for a port state."
                 },
                 "reason": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "What the answer was, such as syn-ack; only for a port state."
                 },
                 "ttl": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 255
+                  "maximum": 255,
+                  "description": "Time to live of the answer; only for a port state."
                 },
                 "service": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The protocol that the banner belongs to; only for a banner."
                 },
                 "banner": {
                   "type": "string",
@@ -1302,7 +1350,8 @@
             "description": "The first 10000."
           },
           "truncated": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "More records exist; read them with jobs.results."
           }
         }
       },
@@ -1896,11 +1945,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "pattern": "^[A-Za-z0-9+/]+={0,2}$"
@@ -1929,11 +1980,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "contentEncoding": "base64"
@@ -2012,6 +2065,21 @@
             "examples": [
               [
                 "Accept:text/html"
+              ]
+            ]
+          },
+          "http-field-remove": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "maxLength": 256
+            },
+            "description": "Names of HTTP headers to leave out; each removes the first field with that name.",
+            "examples": [
+              [
+                "User-Agent"
               ]
             ]
           },
@@ -2372,6 +2440,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "One scan this server keeps.",
         "additionalProperties": false,
         "required": [
           "id",
@@ -2398,7 +2467,8 @@
             "description": "A job's id."
           },
           "operation": {
-            "type": "string"
+            "type": "string",
+            "description": "The operation that made it."
           },
           "state": {
             "type": "string",
@@ -2409,7 +2479,8 @@
               "failed",
               "cancelled",
               "interrupted"
-            ]
+            ],
+            "description": "Where it stands."
           },
           "partial": {
             "type": "boolean",
@@ -2426,7 +2497,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "The note its caller gave it."
           },
           "caller": {
             "type": "string",
@@ -2440,19 +2512,23 @@
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Unix milliseconds; null while it waits."
           },
           "finished": {
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Unix milliseconds; null until it ends."
           },
           "records": {
-            "type": "integer"
+            "type": "integer",
+            "description": "How many records it has."
           },
           "progress": {
             "type": "object",
+            "description": "How far a scan has come.",
             "additionalProperties": false,
             "required": [
               "percent",
@@ -2464,19 +2540,24 @@
             ],
             "properties": {
               "percent": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes sent, in percent of all."
               },
               "sent": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Probes sent."
               },
               "total": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Probes to send."
               },
               "found": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Answers counted by masscan."
               },
               "pps": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes a second now."
               },
               "phase": {
                 "type": "string",
@@ -2486,6 +2567,7 @@
           },
           "plan": {
             "type": "object",
+            "description": "What a scan would do, and whether this server would run it.",
             "additionalProperties": false,
             "required": [
               "ranges",
@@ -2509,7 +2591,8 @@
                 "description": "What masscan will scan, after exclusions."
               },
               "ports": {
-                "type": "string"
+                "type": "string",
+                "description": "What masscan will probe on each address."
               },
               "addresses": {
                 "type": "string",
@@ -2520,14 +2603,16 @@
                 "description": "Addresses times ports times tries, as a decimal string."
               },
               "rate": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes a second."
               },
               "seconds": {
                 "type": "number",
                 "description": "Least time the probes take at this rate."
               },
               "transmits": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether packets would leave this host."
               },
               "admitted": {
                 "type": "boolean",
@@ -2552,6 +2637,7 @@
           },
           "artifacts": {
             "type": "array",
+            "description": "Names to ask jobs.artifact for.",
             "items": {
               "type": "string"
             }
@@ -2561,7 +2647,8 @@
             "description": "Sequence number of the last event."
           },
           "resumable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether scan.resume can continue it."
           }
         }
       },
@@ -3150,11 +3237,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "pattern": "^[A-Za-z0-9+/]+={0,2}$"
@@ -3183,11 +3272,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "contentEncoding": "base64"
@@ -3266,6 +3357,21 @@
             "examples": [
               [
                 "Accept:text/html"
+              ]
+            ]
+          },
+          "http-field-remove": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "maxLength": 256
+            },
+            "description": "Names of HTTP headers to leave out; each removes the first field with that name.",
+            "examples": [
+              [
+                "User-Agent"
               ]
             ]
           },
@@ -3626,6 +3732,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "A scan that ended, with its records.",
         "additionalProperties": false,
         "required": [
           "job",
@@ -3635,6 +3742,7 @@
         "properties": {
           "job": {
             "type": "object",
+            "description": "One scan this server keeps.",
             "additionalProperties": false,
             "required": [
               "id",
@@ -3661,7 +3769,8 @@
                 "description": "A job's id."
               },
               "operation": {
-                "type": "string"
+                "type": "string",
+                "description": "The operation that made it."
               },
               "state": {
                 "type": "string",
@@ -3672,7 +3781,8 @@
                   "failed",
                   "cancelled",
                   "interrupted"
-                ]
+                ],
+                "description": "Where it stands."
               },
               "partial": {
                 "type": "boolean",
@@ -3689,7 +3799,8 @@
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "The note its caller gave it."
               },
               "caller": {
                 "type": "string",
@@ -3703,19 +3814,23 @@
                 "type": [
                   "integer",
                   "null"
-                ]
+                ],
+                "description": "Unix milliseconds; null while it waits."
               },
               "finished": {
                 "type": [
                   "integer",
                   "null"
-                ]
+                ],
+                "description": "Unix milliseconds; null until it ends."
               },
               "records": {
-                "type": "integer"
+                "type": "integer",
+                "description": "How many records it has."
               },
               "progress": {
                 "type": "object",
+                "description": "How far a scan has come.",
                 "additionalProperties": false,
                 "required": [
                   "percent",
@@ -3727,19 +3842,24 @@
                 ],
                 "properties": {
                   "percent": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Probes sent, in percent of all."
                   },
                   "sent": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Probes sent."
                   },
                   "total": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Probes to send."
                   },
                   "found": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Answers counted by masscan."
                   },
                   "pps": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Probes a second now."
                   },
                   "phase": {
                     "type": "string",
@@ -3749,6 +3869,7 @@
               },
               "plan": {
                 "type": "object",
+                "description": "What a scan would do, and whether this server would run it.",
                 "additionalProperties": false,
                 "required": [
                   "ranges",
@@ -3772,7 +3893,8 @@
                     "description": "What masscan will scan, after exclusions."
                   },
                   "ports": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "What masscan will probe on each address."
                   },
                   "addresses": {
                     "type": "string",
@@ -3783,14 +3905,16 @@
                     "description": "Addresses times ports times tries, as a decimal string."
                   },
                   "rate": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Probes a second."
                   },
                   "seconds": {
                     "type": "number",
                     "description": "Least time the probes take at this rate."
                   },
                   "transmits": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Whether packets would leave this host."
                   },
                   "admitted": {
                     "type": "boolean",
@@ -3815,6 +3939,7 @@
               },
               "artifacts": {
                 "type": "array",
+                "description": "Names to ask jobs.artifact for.",
                 "items": {
                   "type": "string"
                 }
@@ -3824,7 +3949,8 @@
                 "description": "Sequence number of the last event."
               },
               "resumable": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether scan.resume can continue it."
               }
             }
           },
@@ -3832,6 +3958,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "description": "One answer of a scanned host.",
               "additionalProperties": false,
               "required": [
                 "ip",
@@ -3842,15 +3969,18 @@
               ],
               "properties": {
                 "ip": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The host that answered."
                 },
                 "port": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 65535
+                  "maximum": 65535,
+                  "description": "The port it answered from."
                 },
                 "proto": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "tcp, udp, sctp, icmp or arp."
                 },
                 "time": {
                   "type": "integer",
@@ -3861,21 +3991,26 @@
                   "enum": [
                     "status",
                     "banner"
-                  ]
+                  ],
+                  "description": "A port state or a banner."
                 },
                 "status": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "open or closed, or up for an ARP answer; only for a port state."
                 },
                 "reason": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "What the answer was, such as syn-ack; only for a port state."
                 },
                 "ttl": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 255
+                  "maximum": 255,
+                  "description": "Time to live of the answer; only for a port state."
                 },
                 "service": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The protocol that the banner belongs to; only for a banner."
                 },
                 "banner": {
                   "type": "string",
@@ -3886,7 +4021,8 @@
             "description": "The first 10000."
           },
           "truncated": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "More records exist; read them with jobs.results."
           }
         }
       },
@@ -4464,11 +4600,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "pattern": "^[A-Za-z0-9+/]+={0,2}$"
@@ -4497,11 +4635,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "contentEncoding": "base64"
@@ -4580,6 +4720,21 @@
             "examples": [
               [
                 "Accept:text/html"
+              ]
+            ]
+          },
+          "http-field-remove": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "maxLength": 256
+            },
+            "description": "Names of HTTP headers to leave out; each removes the first field with that name.",
+            "examples": [
+              [
+                "User-Agent"
               ]
             ]
           },
@@ -4941,6 +5096,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "What a scan would do, and whether this server would run it.",
         "additionalProperties": false,
         "required": [
           "ranges",
@@ -4964,7 +5120,8 @@
             "description": "What masscan will scan, after exclusions."
           },
           "ports": {
-            "type": "string"
+            "type": "string",
+            "description": "What masscan will probe on each address."
           },
           "addresses": {
             "type": "string",
@@ -4975,14 +5132,16 @@
             "description": "Addresses times ports times tries, as a decimal string."
           },
           "rate": {
-            "type": "number"
+            "type": "number",
+            "description": "Probes a second."
           },
           "seconds": {
             "type": "number",
             "description": "Least time the probes take at this rate."
           },
           "transmits": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether packets would leave this host."
           },
           "admitted": {
             "type": "boolean",
@@ -5050,6 +5209,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "One scan this server keeps.",
         "additionalProperties": false,
         "required": [
           "id",
@@ -5076,7 +5236,8 @@
             "description": "A job's id."
           },
           "operation": {
-            "type": "string"
+            "type": "string",
+            "description": "The operation that made it."
           },
           "state": {
             "type": "string",
@@ -5087,7 +5248,8 @@
               "failed",
               "cancelled",
               "interrupted"
-            ]
+            ],
+            "description": "Where it stands."
           },
           "partial": {
             "type": "boolean",
@@ -5104,7 +5266,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "The note its caller gave it."
           },
           "caller": {
             "type": "string",
@@ -5118,19 +5281,23 @@
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Unix milliseconds; null while it waits."
           },
           "finished": {
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Unix milliseconds; null until it ends."
           },
           "records": {
-            "type": "integer"
+            "type": "integer",
+            "description": "How many records it has."
           },
           "progress": {
             "type": "object",
+            "description": "How far a scan has come.",
             "additionalProperties": false,
             "required": [
               "percent",
@@ -5142,19 +5309,24 @@
             ],
             "properties": {
               "percent": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes sent, in percent of all."
               },
               "sent": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Probes sent."
               },
               "total": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Probes to send."
               },
               "found": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Answers counted by masscan."
               },
               "pps": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes a second now."
               },
               "phase": {
                 "type": "string",
@@ -5164,6 +5336,7 @@
           },
           "plan": {
             "type": "object",
+            "description": "What a scan would do, and whether this server would run it.",
             "additionalProperties": false,
             "required": [
               "ranges",
@@ -5187,7 +5360,8 @@
                 "description": "What masscan will scan, after exclusions."
               },
               "ports": {
-                "type": "string"
+                "type": "string",
+                "description": "What masscan will probe on each address."
               },
               "addresses": {
                 "type": "string",
@@ -5198,14 +5372,16 @@
                 "description": "Addresses times ports times tries, as a decimal string."
               },
               "rate": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes a second."
               },
               "seconds": {
                 "type": "number",
                 "description": "Least time the probes take at this rate."
               },
               "transmits": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether packets would leave this host."
               },
               "admitted": {
                 "type": "boolean",
@@ -5230,6 +5406,7 @@
           },
           "artifacts": {
             "type": "array",
+            "description": "Names to ask jobs.artifact for.",
             "items": {
               "type": "string"
             }
@@ -5239,7 +5416,8 @@
             "description": "Sequence number of the last event."
           },
           "resumable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether scan.resume can continue it."
           }
         }
       },
@@ -5824,11 +6002,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "pattern": "^[A-Za-z0-9+/]+={0,2}$"
@@ -5857,11 +6037,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "contentEncoding": "base64"
@@ -5940,6 +6122,21 @@
             "examples": [
               [
                 "Accept:text/html"
+              ]
+            ]
+          },
+          "http-field-remove": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "maxLength": 256
+            },
+            "description": "Names of HTTP headers to leave out; each removes the first field with that name.",
+            "examples": [
+              [
+                "User-Agent"
               ]
             ]
           },
@@ -6307,8 +6504,10 @@
         "properties": {
           "targets": {
             "type": "array",
+            "description": "In the order of the scan.",
             "items": {
               "type": "object",
+              "description": "One probe a scan would send.",
               "additionalProperties": false,
               "required": [
                 "ip",
@@ -6317,15 +6516,18 @@
               ],
               "properties": {
                 "ip": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "IPv4 or IPv6 address."
                 },
                 "port": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 65535
+                  "maximum": 65535,
+                  "description": "Port, or the protocol number of an IP protocol scan."
                 },
                 "proto": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "tcp, udp, sctp, oproto, or another protocol masscan names."
                 }
               }
             }
@@ -6910,11 +7112,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "pattern": "^[A-Za-z0-9+/]+={0,2}$"
@@ -6943,11 +7147,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "contentEncoding": "base64"
@@ -7026,6 +7232,21 @@
             "examples": [
               [
                 "Accept:text/html"
+              ]
+            ]
+          },
+          "http-field-remove": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "maxLength": 256
+            },
+            "description": "Names of HTTP headers to leave out; each removes the first field with that name.",
+            "examples": [
+              [
+                "User-Agent"
               ]
             ]
           },
@@ -7384,6 +7605,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "Address ranges.",
         "additionalProperties": false,
         "required": [
           "ranges"
@@ -7391,6 +7613,7 @@
         "properties": {
           "ranges": {
             "type": "array",
+            "description": "One range or block in each.",
             "items": {
               "type": "string"
             }
@@ -7971,11 +8194,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "pattern": "^[A-Za-z0-9+/]+={0,2}$"
@@ -8004,11 +8229,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "contentEncoding": "base64"
@@ -8087,6 +8314,21 @@
             "examples": [
               [
                 "Accept:text/html"
+              ]
+            ]
+          },
+          "http-field-remove": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "maxLength": 256
+            },
+            "description": "Names of HTTP headers to leave out; each removes the first field with that name.",
+            "examples": [
+              [
+                "User-Agent"
               ]
             ]
           },
@@ -8447,6 +8689,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "Address ranges.",
         "additionalProperties": false,
         "required": [
           "ranges"
@@ -8454,6 +8697,7 @@
         "properties": {
           "ranges": {
             "type": "array",
+            "description": "One range or block in each.",
             "items": {
               "type": "string"
             }
@@ -9039,11 +9283,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "pattern": "^[A-Za-z0-9+/]+={0,2}$"
@@ -9072,11 +9318,13 @@
               ],
               "properties": {
                 "port": {
+                  "description": "The TCP port that gets these bytes.",
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 65535
                 },
                 "data": {
+                  "description": "The bytes, in base64.",
                   "type": "string",
                   "maxLength": 16384,
                   "contentEncoding": "base64"
@@ -9155,6 +9403,21 @@
             "examples": [
               [
                 "Accept:text/html"
+              ]
+            ]
+          },
+          "http-field-remove": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "maxLength": 256
+            },
+            "description": "Names of HTTP headers to leave out; each removes the first field with that name.",
+            "examples": [
+              [
+                "User-Agent"
               ]
             ]
           },
@@ -9514,13 +9777,15 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "What masscan printed.",
         "additionalProperties": false,
         "required": [
           "text"
         ],
         "properties": {
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "The text as masscan wrote it."
           }
         }
       },
@@ -9581,6 +9846,7 @@
           },
           "skipped": {
             "type": "array",
+            "description": "Lines that name nothing a caller may set.",
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -9591,13 +9857,16 @@
               ],
               "properties": {
                 "line": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "Line of the text, from 1."
                 },
                 "name": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The name on it."
                 },
                 "reason": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "Why it was left out."
                 }
               }
             }
@@ -9828,6 +10097,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "A piece of a file that a scan wrote.",
         "additionalProperties": false,
         "required": [
           "name",
@@ -9838,20 +10108,24 @@
         ],
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "The file."
           },
           "size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Bytes in the whole file."
           },
           "encoding": {
             "type": "string",
             "enum": [
               "utf-8",
               "base64"
-            ]
+            ],
+            "description": "How content is written."
           },
           "content": {
-            "type": "string"
+            "type": "string",
+            "description": "The piece."
           },
           "next": {
             "type": [
@@ -9929,8 +10203,10 @@
         "properties": {
           "jobs": {
             "type": "array",
+            "description": "Newest first.",
             "items": {
               "type": "object",
+              "description": "One scan this server keeps.",
               "additionalProperties": false,
               "required": [
                 "id",
@@ -9957,7 +10233,8 @@
                   "description": "A job's id."
                 },
                 "operation": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The operation that made it."
                 },
                 "state": {
                   "type": "string",
@@ -9968,7 +10245,8 @@
                     "failed",
                     "cancelled",
                     "interrupted"
-                  ]
+                  ],
+                  "description": "Where it stands."
                 },
                 "partial": {
                   "type": "boolean",
@@ -9985,7 +10263,8 @@
                   "type": [
                     "string",
                     "null"
-                  ]
+                  ],
+                  "description": "The note its caller gave it."
                 },
                 "caller": {
                   "type": "string",
@@ -9999,19 +10278,23 @@
                   "type": [
                     "integer",
                     "null"
-                  ]
+                  ],
+                  "description": "Unix milliseconds; null while it waits."
                 },
                 "finished": {
                   "type": [
                     "integer",
                     "null"
-                  ]
+                  ],
+                  "description": "Unix milliseconds; null until it ends."
                 },
                 "records": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "How many records it has."
                 },
                 "progress": {
                   "type": "object",
+                  "description": "How far a scan has come.",
                   "additionalProperties": false,
                   "required": [
                     "percent",
@@ -10023,19 +10306,24 @@
                   ],
                   "properties": {
                     "percent": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "Probes sent, in percent of all."
                     },
                     "sent": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Probes sent."
                     },
                     "total": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Probes to send."
                     },
                     "found": {
-                      "type": "integer"
+                      "type": "integer",
+                      "description": "Answers counted by masscan."
                     },
                     "pps": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "Probes a second now."
                     },
                     "phase": {
                       "type": "string",
@@ -10045,6 +10333,7 @@
                 },
                 "plan": {
                   "type": "object",
+                  "description": "What a scan would do, and whether this server would run it.",
                   "additionalProperties": false,
                   "required": [
                     "ranges",
@@ -10068,7 +10357,8 @@
                       "description": "What masscan will scan, after exclusions."
                     },
                     "ports": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "What masscan will probe on each address."
                     },
                     "addresses": {
                       "type": "string",
@@ -10079,14 +10369,16 @@
                       "description": "Addresses times ports times tries, as a decimal string."
                     },
                     "rate": {
-                      "type": "number"
+                      "type": "number",
+                      "description": "Probes a second."
                     },
                     "seconds": {
                       "type": "number",
                       "description": "Least time the probes take at this rate."
                     },
                     "transmits": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Whether packets would leave this host."
                     },
                     "admitted": {
                       "type": "boolean",
@@ -10111,6 +10403,7 @@
                 },
                 "artifacts": {
                   "type": "array",
+                  "description": "Names to ask jobs.artifact for.",
                   "items": {
                     "type": "string"
                   }
@@ -10120,7 +10413,8 @@
                   "description": "Sequence number of the last event."
                 },
                 "resumable": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "Whether scan.resume can continue it."
                 }
               }
             }
@@ -10179,6 +10473,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "One scan this server keeps.",
         "additionalProperties": false,
         "required": [
           "id",
@@ -10205,7 +10500,8 @@
             "description": "A job's id."
           },
           "operation": {
-            "type": "string"
+            "type": "string",
+            "description": "The operation that made it."
           },
           "state": {
             "type": "string",
@@ -10216,7 +10512,8 @@
               "failed",
               "cancelled",
               "interrupted"
-            ]
+            ],
+            "description": "Where it stands."
           },
           "partial": {
             "type": "boolean",
@@ -10233,7 +10530,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "The note its caller gave it."
           },
           "caller": {
             "type": "string",
@@ -10247,19 +10545,23 @@
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Unix milliseconds; null while it waits."
           },
           "finished": {
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Unix milliseconds; null until it ends."
           },
           "records": {
-            "type": "integer"
+            "type": "integer",
+            "description": "How many records it has."
           },
           "progress": {
             "type": "object",
+            "description": "How far a scan has come.",
             "additionalProperties": false,
             "required": [
               "percent",
@@ -10271,19 +10573,24 @@
             ],
             "properties": {
               "percent": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes sent, in percent of all."
               },
               "sent": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Probes sent."
               },
               "total": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Probes to send."
               },
               "found": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Answers counted by masscan."
               },
               "pps": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes a second now."
               },
               "phase": {
                 "type": "string",
@@ -10293,6 +10600,7 @@
           },
           "plan": {
             "type": "object",
+            "description": "What a scan would do, and whether this server would run it.",
             "additionalProperties": false,
             "required": [
               "ranges",
@@ -10316,7 +10624,8 @@
                 "description": "What masscan will scan, after exclusions."
               },
               "ports": {
-                "type": "string"
+                "type": "string",
+                "description": "What masscan will probe on each address."
               },
               "addresses": {
                 "type": "string",
@@ -10327,14 +10636,16 @@
                 "description": "Addresses times ports times tries, as a decimal string."
               },
               "rate": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes a second."
               },
               "seconds": {
                 "type": "number",
                 "description": "Least time the probes take at this rate."
               },
               "transmits": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether packets would leave this host."
               },
               "admitted": {
                 "type": "boolean",
@@ -10359,6 +10670,7 @@
           },
           "artifacts": {
             "type": "array",
+            "description": "Names to ask jobs.artifact for.",
             "items": {
               "type": "string"
             }
@@ -10368,7 +10680,8 @@
             "description": "Sequence number of the last event."
           },
           "resumable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether scan.resume can continue it."
           }
         }
       },
@@ -10451,8 +10764,10 @@
         "properties": {
           "records": {
             "type": "array",
+            "description": "In the order masscan wrote them.",
             "items": {
               "type": "object",
+              "description": "One answer of a scanned host.",
               "additionalProperties": false,
               "required": [
                 "ip",
@@ -10463,15 +10778,18 @@
               ],
               "properties": {
                 "ip": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The host that answered."
                 },
                 "port": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 65535
+                  "maximum": 65535,
+                  "description": "The port it answered from."
                 },
                 "proto": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "tcp, udp, sctp, icmp or arp."
                 },
                 "time": {
                   "type": "integer",
@@ -10482,21 +10800,26 @@
                   "enum": [
                     "status",
                     "banner"
-                  ]
+                  ],
+                  "description": "A port state or a banner."
                 },
                 "status": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "open or closed, or up for an ARP answer; only for a port state."
                 },
                 "reason": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "What the answer was, such as syn-ack; only for a port state."
                 },
                 "ttl": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 255
+                  "maximum": 255,
+                  "description": "Time to live of the answer; only for a port state."
                 },
                 "service": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The protocol that the banner belongs to; only for a banner."
                 },
                 "banner": {
                   "type": "string",
@@ -10595,8 +10918,10 @@
         "properties": {
           "events": {
             "type": "array",
+            "description": "Oldest first.",
             "items": {
               "type": "object",
+              "description": "One step of a job.",
               "additionalProperties": false,
               "required": [
                 "seq",
@@ -10606,7 +10931,8 @@
               ],
               "properties": {
                 "seq": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "Its number; a job counts from 1."
                 },
                 "time": {
                   "type": "integer",
@@ -10620,10 +10946,12 @@
                     "record",
                     "log",
                     "missed"
-                  ]
+                  ],
+                  "description": "What happened; missed says that older events are gone."
                 },
                 "data": {
-                  "type": "object"
+                  "type": "object",
+                  "description": "What the type calls for, such as a record or the progress."
                 }
               }
             }
@@ -10693,6 +11021,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "A scan that ended, with its records.",
         "additionalProperties": false,
         "required": [
           "job",
@@ -10702,6 +11031,7 @@
         "properties": {
           "job": {
             "type": "object",
+            "description": "One scan this server keeps.",
             "additionalProperties": false,
             "required": [
               "id",
@@ -10728,7 +11058,8 @@
                 "description": "A job's id."
               },
               "operation": {
-                "type": "string"
+                "type": "string",
+                "description": "The operation that made it."
               },
               "state": {
                 "type": "string",
@@ -10739,7 +11070,8 @@
                   "failed",
                   "cancelled",
                   "interrupted"
-                ]
+                ],
+                "description": "Where it stands."
               },
               "partial": {
                 "type": "boolean",
@@ -10756,7 +11088,8 @@
                 "type": [
                   "string",
                   "null"
-                ]
+                ],
+                "description": "The note its caller gave it."
               },
               "caller": {
                 "type": "string",
@@ -10770,19 +11103,23 @@
                 "type": [
                   "integer",
                   "null"
-                ]
+                ],
+                "description": "Unix milliseconds; null while it waits."
               },
               "finished": {
                 "type": [
                   "integer",
                   "null"
-                ]
+                ],
+                "description": "Unix milliseconds; null until it ends."
               },
               "records": {
-                "type": "integer"
+                "type": "integer",
+                "description": "How many records it has."
               },
               "progress": {
                 "type": "object",
+                "description": "How far a scan has come.",
                 "additionalProperties": false,
                 "required": [
                   "percent",
@@ -10794,19 +11131,24 @@
                 ],
                 "properties": {
                   "percent": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Probes sent, in percent of all."
                   },
                   "sent": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Probes sent."
                   },
                   "total": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Probes to send."
                   },
                   "found": {
-                    "type": "integer"
+                    "type": "integer",
+                    "description": "Answers counted by masscan."
                   },
                   "pps": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Probes a second now."
                   },
                   "phase": {
                     "type": "string",
@@ -10816,6 +11158,7 @@
               },
               "plan": {
                 "type": "object",
+                "description": "What a scan would do, and whether this server would run it.",
                 "additionalProperties": false,
                 "required": [
                   "ranges",
@@ -10839,7 +11182,8 @@
                     "description": "What masscan will scan, after exclusions."
                   },
                   "ports": {
-                    "type": "string"
+                    "type": "string",
+                    "description": "What masscan will probe on each address."
                   },
                   "addresses": {
                     "type": "string",
@@ -10850,14 +11194,16 @@
                     "description": "Addresses times ports times tries, as a decimal string."
                   },
                   "rate": {
-                    "type": "number"
+                    "type": "number",
+                    "description": "Probes a second."
                   },
                   "seconds": {
                     "type": "number",
                     "description": "Least time the probes take at this rate."
                   },
                   "transmits": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Whether packets would leave this host."
                   },
                   "admitted": {
                     "type": "boolean",
@@ -10882,6 +11228,7 @@
               },
               "artifacts": {
                 "type": "array",
+                "description": "Names to ask jobs.artifact for.",
                 "items": {
                   "type": "string"
                 }
@@ -10891,7 +11238,8 @@
                 "description": "Sequence number of the last event."
               },
               "resumable": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether scan.resume can continue it."
               }
             }
           },
@@ -10899,6 +11247,7 @@
             "type": "array",
             "items": {
               "type": "object",
+              "description": "One answer of a scanned host.",
               "additionalProperties": false,
               "required": [
                 "ip",
@@ -10909,15 +11258,18 @@
               ],
               "properties": {
                 "ip": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The host that answered."
                 },
                 "port": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 65535
+                  "maximum": 65535,
+                  "description": "The port it answered from."
                 },
                 "proto": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "tcp, udp, sctp, icmp or arp."
                 },
                 "time": {
                   "type": "integer",
@@ -10928,21 +11280,26 @@
                   "enum": [
                     "status",
                     "banner"
-                  ]
+                  ],
+                  "description": "A port state or a banner."
                 },
                 "status": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "open or closed, or up for an ARP answer; only for a port state."
                 },
                 "reason": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "What the answer was, such as syn-ack; only for a port state."
                 },
                 "ttl": {
                   "type": "integer",
                   "minimum": 0,
-                  "maximum": 255
+                  "maximum": 255,
+                  "description": "Time to live of the answer; only for a port state."
                 },
                 "service": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The protocol that the banner belongs to; only for a banner."
                 },
                 "banner": {
                   "type": "string",
@@ -10953,7 +11310,8 @@
             "description": "The first 10000."
           },
           "truncated": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "More records exist; read them with jobs.results."
           }
         }
       },
@@ -11022,6 +11380,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "A piece of a file that a scan wrote.",
         "additionalProperties": false,
         "required": [
           "name",
@@ -11032,20 +11391,24 @@
         ],
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "The file."
           },
           "size": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Bytes in the whole file."
           },
           "encoding": {
             "type": "string",
             "enum": [
               "utf-8",
               "base64"
-            ]
+            ],
+            "description": "How content is written."
           },
           "content": {
-            "type": "string"
+            "type": "string",
+            "description": "The piece."
           },
           "next": {
             "type": [
@@ -11101,6 +11464,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "One scan this server keeps.",
         "additionalProperties": false,
         "required": [
           "id",
@@ -11127,7 +11491,8 @@
             "description": "A job's id."
           },
           "operation": {
-            "type": "string"
+            "type": "string",
+            "description": "The operation that made it."
           },
           "state": {
             "type": "string",
@@ -11138,7 +11503,8 @@
               "failed",
               "cancelled",
               "interrupted"
-            ]
+            ],
+            "description": "Where it stands."
           },
           "partial": {
             "type": "boolean",
@@ -11155,7 +11521,8 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "description": "The note its caller gave it."
           },
           "caller": {
             "type": "string",
@@ -11169,19 +11536,23 @@
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Unix milliseconds; null while it waits."
           },
           "finished": {
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "Unix milliseconds; null until it ends."
           },
           "records": {
-            "type": "integer"
+            "type": "integer",
+            "description": "How many records it has."
           },
           "progress": {
             "type": "object",
+            "description": "How far a scan has come.",
             "additionalProperties": false,
             "required": [
               "percent",
@@ -11193,19 +11564,24 @@
             ],
             "properties": {
               "percent": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes sent, in percent of all."
               },
               "sent": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Probes sent."
               },
               "total": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Probes to send."
               },
               "found": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Answers counted by masscan."
               },
               "pps": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes a second now."
               },
               "phase": {
                 "type": "string",
@@ -11215,6 +11591,7 @@
           },
           "plan": {
             "type": "object",
+            "description": "What a scan would do, and whether this server would run it.",
             "additionalProperties": false,
             "required": [
               "ranges",
@@ -11238,7 +11615,8 @@
                 "description": "What masscan will scan, after exclusions."
               },
               "ports": {
-                "type": "string"
+                "type": "string",
+                "description": "What masscan will probe on each address."
               },
               "addresses": {
                 "type": "string",
@@ -11249,14 +11627,16 @@
                 "description": "Addresses times ports times tries, as a decimal string."
               },
               "rate": {
-                "type": "number"
+                "type": "number",
+                "description": "Probes a second."
               },
               "seconds": {
                 "type": "number",
                 "description": "Least time the probes take at this rate."
               },
               "transmits": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether packets would leave this host."
               },
               "admitted": {
                 "type": "boolean",
@@ -11281,6 +11661,7 @@
           },
           "artifacts": {
             "type": "array",
+            "description": "Names to ask jobs.artifact for.",
             "items": {
               "type": "string"
             }
@@ -11290,7 +11671,8 @@
             "description": "Sequence number of the last event."
           },
           "resumable": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether scan.resume can continue it."
           }
         }
       },
@@ -11385,6 +11767,7 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "What this server is and allows.",
         "additionalProperties": false,
         "required": [
           "name",
@@ -11398,10 +11781,12 @@
         ],
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Always masscand."
           },
           "version": {
-            "type": "string"
+            "type": "string",
+            "description": "Version of the server."
           },
           "masscan": {
             "type": [
@@ -11423,6 +11808,7 @@
           },
           "policy": {
             "type": "object",
+            "description": "What the operator allows.",
             "additionalProperties": false,
             "required": [
               "allow",
@@ -11438,34 +11824,42 @@
             "properties": {
               "allow": {
                 "type": "array",
+                "description": "Ranges that may receive packets.",
                 "items": {
                   "type": "string"
                 }
               },
               "max-rate": {
-                "type": "number"
+                "type": "number",
+                "description": "Most packets a second, over all jobs."
               },
               "max-packets": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Most packets of one scan."
               },
               "max-duration": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Most seconds of one scan."
               },
               "max-jobs": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Most scans at the same time."
               },
               "max-output": {
-                "type": "integer"
+                "type": "integer",
+                "description": "Most bytes of output of one scan."
               },
               "allow-scripts": {
-                "type": "boolean"
+                "type": "boolean",
+                "description": "Whether a caller may send a Lua script."
               },
               "token": {
                 "type": "boolean",
                 "description": "A bearer token is required."
               },
               "fingerprint": {
-                "type": "string"
+                "type": "string",
+                "description": "SHA-256 of this policy."
               }
             }
           },
@@ -11473,7 +11867,8 @@
             "type": "object",
             "additionalProperties": {
               "type": "integer"
-            }
+            },
+            "description": "How many jobs are in each state."
           },
           "source": {
             "type": "string",
@@ -11522,6 +11917,7 @@
         "properties": {
           "adapters": {
             "type": "array",
+            "description": "What libpcap offers.",
             "items": {
               "type": "object",
               "additionalProperties": false,
@@ -11532,13 +11928,16 @@
               ],
               "properties": {
                 "index": {
-                  "type": "integer"
+                  "type": "integer",
+                  "description": "Its place in masscan's list."
                 },
                 "name": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "What the option adapter takes."
                 },
                 "description": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "What the system calls it."
                 }
               }
             }
@@ -11585,13 +11984,15 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "What masscan printed.",
         "additionalProperties": false,
         "required": [
           "text"
         ],
         "properties": {
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "The text as masscan wrote it."
           }
         }
       },
@@ -11636,13 +12037,15 @@
         ],
         "properties": {
           "version": {
-            "type": "string"
+            "type": "string",
+            "description": "Version of the driven masscan."
           },
           "details": {
             "type": "object",
             "additionalProperties": {
               "type": "string"
-            }
+            },
+            "description": "What else masscan says of its build."
           }
         }
       },
@@ -11687,10 +12090,12 @@
         ],
         "properties": {
           "passed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether every self-test passed."
           },
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "What masscan printed."
           }
         }
       },
@@ -11728,13 +12133,15 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "What masscan printed.",
         "additionalProperties": false,
         "required": [
           "text"
         ],
         "properties": {
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "The text as masscan wrote it."
           }
         }
       },
@@ -11785,13 +12192,15 @@
       },
       "outputSchema": {
         "type": "object",
+        "description": "What masscan printed.",
         "additionalProperties": false,
         "required": [
           "text"
         ],
         "properties": {
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "The text as masscan wrote it."
           }
         }
       },
@@ -11848,10 +12257,12 @@
         ],
         "properties": {
           "parsed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether masscan could read the capture."
           },
           "text": {
-            "type": "string"
+            "type": "string",
+            "description": "What masscan made of it."
           }
         }
       },
@@ -11918,12 +12329,14 @@
         "properties": {
           "options": {
             "type": "array",
+            "description": "Each with its type, its use and its reason.",
             "items": {
               "type": "object"
             }
           },
           "total": {
-            "type": "integer"
+            "type": "integer",
+            "description": "How many there are."
           }
         }
       },
@@ -11973,6 +12386,7 @@
           },
           "operations": {
             "type": "array",
+            "description": "Each with its name on every surface and whether it works here.",
             "items": {
               "type": "object"
             }

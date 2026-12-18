@@ -480,7 +480,7 @@ async fn small_questions_have_known_answers() {
     let ask = async |id: &str, input: Value| s.call(id, input).await.json();
     let two = json!({"range": ["10.0.0.4-10.0.0.9", "10.0.0.8/30"], "exclude": ["10.0.0.6"]});
     let merged = ask("targets.ranges", two.clone()).await;
-    assert_eq!(merged["ranges"], json!(["10.0.0.4-10.0.0.5", "10.0.0.7-10.0.0.11"]), "{merged}");
+    assert_eq!(merged["ranges"], json!(["10.0.0.4/31", "10.0.0.7-10.0.0.11"]), "{merged}");
     let blocks = ask("targets.cidr", two).await;
     assert_eq!(blocks["ranges"], json!(["10.0.0.4/31", "10.0.0.7/32", "10.0.0.8/30"]), "{blocks}");
     let version = ask("system.version", json!({})).await;

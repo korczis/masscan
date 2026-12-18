@@ -6,7 +6,6 @@ mod common;
 use common::{Response, Server, TOKEN, policy, real, with_token};
 use masscand::contract::{Contract, camel};
 use serde_json::{Value, json};
-use std::time::Duration;
 use tokio::io::AsyncReadExt;
 
 const JSON: (&str, &str) = ("Content-Type", "application/json");
@@ -131,7 +130,8 @@ async fn a_mutation_scans_and_the_jobs_are_queries() {
     assert_eq!(seen["jobsList"], json!({"jobs": [{"id": job["id"]}], "next": null}));
     assert!(seen["jobsGet"]["created"].as_u64().unwrap() > 1 << 40, "a Long holds milliseconds");
     assert_eq!(seen["jobsEvents"]["events"][0]["type"], "state");
-    assert_eq!(seen["jobsArtifact"]["encoding"], "base64");
+    // Nothing answers offline, so the file is empty; GraphQL spells `utf-8` without its dash.
+    assert_eq!(seen["jobsArtifact"], json!({"encoding": "utf_8", "size": 0}));
     let gone = format!("mutation {{ jobsDelete(job: {}) {{ deleted }} }}", job["id"]);
     assert_eq!(ask(&s, &gone, json!({})).await["jobsDelete"]["deleted"], job["id"]);
 }
@@ -217,12 +217,7 @@ async fn a_closed_subscription_cancels_its_scan() {
     let follow = "subscription { scanStream(input: {range: \"10.0.0.0/30\", ports: \"80\", offline: true, wait: 30}) { event { seq } } }";
     let body = json!({"query": follow}).to_string();
     let mut stream = s.open("POST", "/graphql", &[JSON, EVENTS], &body).await;
-    let job = loop {
-        tokio::time::sleep(Duration::from_millis(50)).await;
-        if let Some(job) = s.engine.store.list().iter().find(|j| j.state() == "running") {
-            break job.id.clone();
-        }
-    };
+    let job = s.running(|_| true).await;
     assert!(stream.read(&mut [0; 16]).await.unwrap() > 0);
     drop(stream);
     assert_eq!(s.until(&job, "cancelled").await["caller"], "graphql");

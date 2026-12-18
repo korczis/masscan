@@ -5,7 +5,7 @@
 use masscand::contract::{Contract, sha256};
 use masscand::engine::Engine;
 use masscand::http::{Site, router};
-use masscand::jobs::{Store, random_hex};
+use masscand::jobs::{Job, Store, random_hex};
 use masscand::policy::{Policy, Span};
 use serde_json::{Value, json};
 use std::os::unix::fs::PermissionsExt;
@@ -183,6 +183,23 @@ impl Server {
         ];
         all.extend(headers);
         self.raw("POST", "/mcp", &all, &message.to_string()).await
+    }
+
+    /// The first job `wanted` accepts once it runs. A scan that ended instead fails here and says
+    /// how, where waiting for it to run would only end with the whole suite.
+    pub async fn running(&self, wanted: impl Fn(&Job) -> bool) -> String {
+        for _ in 0..600 {
+            let jobs = self.engine.store.list();
+            if let Some(job) = jobs.iter().find(|j| wanted(j)) {
+                match job.state().as_str() {
+                    "running" => return job.id.clone(),
+                    "queued" => {}
+                    _ => panic!("the scan ended before it ran: {}", job.view()),
+                }
+            }
+            tokio::time::sleep(Duration::from_millis(50)).await;
+        }
+        panic!("no scan ran within 30 s");
     }
 
     /// Waits until a job has reached `state`, or fails saying where it got to.

@@ -140,6 +140,9 @@ fn complaints_are_found_whatever_the_exit_status_says() {
         ["ERROR: bad IP address/range: x", "CONF: unknown config option: y"]
     );
     assert!(complaints("Starting masscan").is_empty());
+    let optional = "pfring: error: dlopen('libpfring.so'): No such file or directory";
+    assert!(complaints(optional).is_empty(), "what every verbose run on Linux says");
+    assert_eq!(complaints("pfring:'zc:eth1': OPEN ERROR: x").len(), 1, "asked for and not there");
     assert!(
         needs_privilege("FAIL: Permission denied") && !needs_privilege("FAIL: no such adapter")
     );

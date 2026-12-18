@@ -141,7 +141,8 @@ impl Masscan {
     }
 }
 
-/// The complaints in what masscan wrote to standard error.
+/// The complaints in what masscan wrote to standard error. On Linux every verbose run looks for
+/// PF_RING and says it found none: that is a remark about an optional library, not a complaint.
 pub fn complaints(err: &str) -> Vec<String> {
     const MARKS: [&str; 8] = [
         "FAIL",
@@ -153,8 +154,12 @@ pub fn complaints(err: &str) -> Vec<String> {
         "bad index",
         "needs both a name",
     ];
+    const NO_PFRING: &str = "pfring: error: dlopen(";
     let lines = err.split(['\n', '\r']).map(str::trim);
-    lines.filter(|l| MARKS.iter().any(|m| l.contains(m))).map(str::to_owned).collect()
+    lines
+        .filter(|l| MARKS.iter().any(|m| l.contains(m)) && !l.starts_with(NO_PFRING))
+        .map(str::to_owned)
+        .collect()
 }
 
 /// A complaint that means the process may not send raw packets here.

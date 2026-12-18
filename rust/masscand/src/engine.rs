@@ -226,7 +226,7 @@ impl Engine {
                 let mut bytes = Vec::new();
                 file.seek(SeekFrom::Start(offset))?;
                 file.take(number("limit")).read_to_end(&mut bytes)?;
-                Ok(artifact(name, size, offset, bytes))
+                Ok(artifact(name, size, offset, &bytes))
             }
             "jobs.cancel" => {
                 let job = job()?;
@@ -529,7 +529,7 @@ impl Engine {
         args.extend(["--readscan".into(), "input.scan".into()]);
         let said =
             self.heard(self.ask(&args, &ws.dir, self.policy.max_output, ASK_SECONDS).await?)?;
-        Ok(artifact(&format!("converted.{format}"), said.out.len() as u64, 0, said.out))
+        Ok(artifact(&format!("converted.{format}"), said.out.len() as u64, 0, &said.out))
     }
 
     /// Where masscan paused, as the input of a new scan.
@@ -747,11 +747,12 @@ fn bytes_of(data: &Value) -> Result<Vec<u8>, Fault> {
         .map_err(|e| Fault::invalid(format!("data: not base64: {e}")))
 }
 
-fn artifact(name: &str, size: u64, offset: u64, bytes: Vec<u8>) -> Value {
+fn artifact(name: &str, size: u64, offset: u64, bytes: &[u8]) -> Value {
     let next = offset + bytes.len() as u64;
-    let (encoding, content) = match String::from_utf8(bytes) {
-        Ok(text) => ("utf-8", text),
-        Err(e) => ("base64", BASE64.encode(e.as_bytes())),
+    let (encoding, content) = match std::str::from_utf8(bytes) {
+        // masscan fills the head of its binary file with zeros; those are bytes, not text.
+        Ok(text) if !text.contains('\0') => ("utf-8", text.to_owned()),
+        _ => ("base64", BASE64.encode(bytes)),
     };
     json!({"name": name, "size": size, "encoding": encoding, "content": content, "next": (next < size).then_some(next)})
 }

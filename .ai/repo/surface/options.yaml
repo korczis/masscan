@@ -749,10 +749,12 @@ options:
           - data
         properties:
           port:
+            description: The TCP port that gets these bytes.
             type: integer
             minimum: 0
             maximum: 65535
           data:
+            description: The bytes, in base64.
             type: string
             maxLength: 16384
             pattern: ^[A-Za-z0-9+/]+={0,2}$
@@ -778,10 +780,12 @@ options:
           - data
         properties:
           port:
+            description: The TCP port that gets these bytes.
             type: integer
             minimum: 0
             maximum: 65535
           data:
+            description: The bytes, in base64.
             type: string
             maxLength: 16384
             contentEncoding: base64
@@ -864,6 +868,20 @@ options:
         maxLength: 8192
     example:
       - Accept:text/html
+  - name: http-field-remove
+    group: http
+    use: input
+    encode: list
+    summary: Names of HTTP headers to leave out; each removes the first field with that name.
+    schema:
+      type: array
+      maxItems: 16
+      items:
+        type: string
+        pattern: ^[!-~]+$
+        maxLength: 256
+    example:
+      - User-Agent
   - name: http-cookie
     group: http
     use: input

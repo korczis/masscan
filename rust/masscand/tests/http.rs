@@ -5,7 +5,6 @@ mod common;
 use common::{Dir, Server, TOKEN, policy, real, with_token};
 use masscand::contract::Contract;
 use serde_json::{Value, json};
-use std::time::Duration;
 use tokio::io::AsyncReadExt;
 
 fn offline(wait: u64) -> Value {
@@ -41,7 +40,8 @@ async fn a_started_job_is_followed_read_and_deleted() {
     let first = s.call("jobs.events", json!({"job": id, "limit": 1})).await.json();
     assert_eq!((&first["cursor"], &first["finished"]), (&json!(1), &json!(false)));
     let (mut after, mut kinds) = (0, Vec::new());
-    loop {
+    for page in 0.. {
+        assert!(page < 200, "the job does not end: {kinds:?}");
         let page =
             s.call("jobs.events", json!({"job": id, "after": after, "wait-ms": 5000})).await.json();
         after = page["cursor"].as_u64().unwrap();
@@ -96,16 +96,11 @@ async fn a_stream_carries_every_event_and_then_the_answer() {
 async fn a_closed_request_cancels_its_own_scan_and_no_other() {
     let s = Server::offline().await;
     let other = s.call("scan.start", offline(30)).await.json()["id"].as_str().unwrap().to_owned();
+    let mut known = vec![other.clone()];
     for path in ["/api/v1/scans/stream", "/api/v1/scans/run"] {
         let mut stream = s.open("POST", path, &[JSON], &offline(30).to_string()).await;
-        let job = loop {
-            tokio::time::sleep(Duration::from_millis(50)).await;
-            let jobs = s.engine.store.list();
-            let newest = jobs.iter().find(|j| j.id != other && !j.finished());
-            if let Some(job) = newest.filter(|j| j.state() == "running") {
-                break job.id.clone();
-            }
-        };
+        let job = s.running(|j| !known.contains(&j.id)).await;
+        known.push(job.clone());
         if path.ends_with("stream") {
             assert!(stream.read(&mut [0; 16]).await.unwrap() > 0);
         }

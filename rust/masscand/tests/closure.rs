@@ -99,20 +99,33 @@ fn the_built_masscan_knows_every_configuration_name() {
     assert_eq!(unknown, Vec::<String>::new());
 }
 
+/// A schema's text without its descriptions, each field with its arguments on one line.
+fn bare(sdl: &str) -> String {
+    let mut said = false;
+    let mut lines = Vec::new();
+    for line in sdl.lines() {
+        if line.trim() == "\"\"\"" {
+            said = !said;
+        } else if !said {
+            lines.push(line);
+        }
+    }
+    let text = lines.join("\n");
+    text.replace("(\n\t\t", "(").replace(",\n\t\t", ", ").replace("\n\t)", ")")
+}
+
 /// The root fields a schema's text declares, as `query scanPlan`. Read from the text, so that the
 /// schema's builder does not vouch for itself.
 fn fields(sdl: &str) -> Vec<String> {
+    let sdl = bare(sdl);
     let roots = sdl.split("\ntype ").filter_map(|block| {
         let (name, rest) = block.split_once(" {")?;
         let root = name.to_lowercase();
-        let body = rest.split("\n}").next()?;
-        let lines = body.lines().filter(|l| l.starts_with('\t') && !l.starts_with("\t\t"));
-        let names = lines.filter(|l| l.contains("): ") || l.contains("!")).filter_map(|l| {
-            l.trim().split(['(', ':']).next().map(|field| format!("{root} {field}"))
-        });
+        let lines = rest.split("\n}").next()?.lines().filter(|l| l.starts_with('\t'));
+        let names = lines.filter_map(|l| l.trim().split(['(', ':']).next());
         ["query", "mutation", "subscription"]
             .contains(&root.as_str())
-            .then(|| names.collect::<Vec<_>>())
+            .then(|| names.map(|field| format!("{root} {field}")).collect::<Vec<_>>())
     });
     roots.flatten().collect()
 }
@@ -177,6 +190,9 @@ fn every_input_and_every_part_of_an_answer_is_described() {
         gaps.extend(silent(c, &op.id, &json!({"properties": op.input})));
         gaps.extend(silent(c, &op.id, &op.output));
     }
+    for o in c.options.iter().filter(|o| o.is_input()) {
+        gaps.extend(silent(c, &o.name, o.schema.as_ref().unwrap()));
+    }
     assert_eq!(gaps, Vec::<String>::new());
     let gap = json!({"properties": {"a": {"items": {"properties": {"b": {"type": "string"}}}}}});
     assert_eq!(silent(c, "x", &gap), ["x.a", "x.a.b"]);
@@ -230,7 +246,7 @@ fn what_the_contract_gains_every_surface_gains() {
         let scan = tool("masscan_scan_start");
         assert_eq!(scan["inputSchema"]["properties"]["brand-new"]["maximum"], 9);
     }
-    let sdl = graphql::schema(c).sdl();
+    let sdl = bare(&graphql::schema(c).sdl());
     assert!(sdl.contains("brandNewOp(howMany: Int = 2): BrandNewOpResult!"), "{sdl}");
     assert!(sdl.contains("\tsoMany: Long!\n"), "{sdl}");
     assert!(sdl.contains("\tbrandNew: Int\n"), "{sdl}");

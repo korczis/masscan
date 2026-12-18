@@ -3,7 +3,7 @@
 
 Every name masscan's command line and configuration file know.
 
-## Inputs of a scan (87)
+## Inputs of a scan (88)
 
 | Name | Also | Meaning | Type | Example |
 |---|---|---|---|---|
@@ -65,6 +65,7 @@ Every name masscan's command line and configuration file know.
 | `http-host` | - | HTTP Host header. | string | `example.org` |
 | `http-user-agent` | `--http-useragent` | HTTP User-Agent header. | string | `masscan-example` |
 | `http-header` | `--http-field` | Further HTTP headers, each `Name:value`. | array | `["Accept:text/html"]` |
+| `http-field-remove` | - | Names of HTTP headers to leave out; each removes the first field with that name. | array | `["User-Agent"]` |
 | `http-cookie` | - | HTTP cookies. | array | `["a=b"]` |
 | `http-payload` | - | HTTP request body. | string | `q=1` |
 | `ttl` | - | IP time to live. | integer | `64` |

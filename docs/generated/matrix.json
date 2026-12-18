@@ -1,5 +1,5 @@
 {
-  "fingerprint": "5de3407cd3b736a5ea646e9c709b190feba530baaa49c13853a06ec44a0d9ffc",
+  "fingerprint": "6537e6b369e098a7591c17c4246a3014223c067ef0fa447744c4c8112be6cc4d",
   "options": [
     {
       "name": "range",
@@ -974,11 +974,13 @@
           ],
           "properties": {
             "port": {
+              "description": "The TCP port that gets these bytes.",
               "type": "integer",
               "minimum": 0,
               "maximum": 65535
             },
             "data": {
+              "description": "The bytes, in base64.",
               "type": "string",
               "maxLength": 16384,
               "pattern": "^[A-Za-z0-9+/]+={0,2}$"
@@ -1014,11 +1016,13 @@
           ],
           "properties": {
             "port": {
+              "description": "The TCP port that gets these bytes.",
               "type": "integer",
               "minimum": 0,
               "maximum": 65535
             },
             "data": {
+              "description": "The bytes, in base64.",
               "type": "string",
               "maxLength": 16384,
               "contentEncoding": "base64"
@@ -1134,6 +1138,25 @@
       },
       "example": [
         "Accept:text/html"
+      ]
+    },
+    {
+      "name": "http-field-remove",
+      "group": "http",
+      "use": "input",
+      "encode": "list",
+      "summary": "Names of HTTP headers to leave out; each removes the first field with that name.",
+      "schema": {
+        "type": "array",
+        "maxItems": 16,
+        "items": {
+          "type": "string",
+          "pattern": "^[!-~]+$",
+          "maxLength": 256
+        }
+      },
+      "example": [
+        "User-Agent"
       ]
     },
     {
@@ -2146,7 +2169,7 @@
       "graphql": "mutation scanRun",
       "cli": "masscand scan run",
       "resource": null,
-      "options": 87
+      "options": 88
     },
     {
       "id": "scan.start",
@@ -2160,7 +2183,7 @@
       "graphql": "mutation scanStart",
       "cli": "masscand scan start",
       "resource": null,
-      "options": 87
+      "options": 88
     },
     {
       "id": "scan.stream",
@@ -2174,7 +2197,7 @@
       "graphql": "subscription scanStream",
       "cli": "masscand scan stream",
       "resource": null,
-      "options": 87
+      "options": 88
     },
     {
       "id": "scan.plan",
@@ -2188,7 +2211,7 @@
       "graphql": "query scanPlan",
       "cli": "masscand scan plan",
       "resource": null,
-      "options": 87
+      "options": 88
     },
     {
       "id": "scan.resume",
@@ -2216,7 +2239,7 @@
       "graphql": "query targetsList",
       "cli": "masscand targets list",
       "resource": null,
-      "options": 87
+      "options": 88
     },
     {
       "id": "targets.ranges",
@@ -2230,7 +2253,7 @@
       "graphql": "query targetsRanges",
       "cli": "masscand targets ranges",
       "resource": null,
-      "options": 87
+      "options": 88
     },
     {
       "id": "targets.cidr",
@@ -2244,7 +2267,7 @@
       "graphql": "query targetsCidr",
       "cli": "masscand targets cidr",
       "resource": null,
-      "options": 87
+      "options": 88
     },
     {
       "id": "config.echo",
@@ -2258,7 +2281,7 @@
       "graphql": "query configEcho",
       "cli": "masscand config echo",
       "resource": null,
-      "options": 87
+      "options": 88
     },
     {
       "id": "config.parse",

@@ -8,8 +8,14 @@ use async_graphql::dynamic::{
     Enum, EnumItem, Field, FieldFuture, InputObject, InputValue, Object, ResolverContext, Scalar,
     Schema, Subscription, SubscriptionField, SubscriptionFieldFuture, Type, TypeRef,
 };
+use async_graphql::async_trait::async_trait;
+use async_graphql::extensions::{
+    Extension, ExtensionContext, ExtensionFactory, NextResolve, ResolveInfo,
+};
 use async_graphql::registry::MetaType;
-use async_graphql::{Error, ErrorExtensionValues, Name, Value as Gql};
+use async_graphql::{
+    Error, ErrorExtensionValues, Name, PathSegment, ServerResult, Value as Gql,
+};
 use futures_util::StreamExt;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -240,6 +246,35 @@ fn refusal(fault: &Fault) -> Error {
     Error { message: fault.message.clone(), source: None, extensions: Some(extensions) }
 }
 
+/// Says which field a refusal belongs to. The library leaves that out for a schema that is made at
+/// run time, and the GraphQL specification asks for it.
+struct Placed;
+
+impl ExtensionFactory for Placed {
+    fn create(&self) -> Arc<dyn Extension> {
+        Arc::new(Self)
+    }
+}
+
+#[async_trait]
+impl Extension for Placed {
+    async fn resolve(
+        &self,
+        ctx: &ExtensionContext<'_>,
+        info: ResolveInfo<'_>,
+        next: NextResolve<'_>,
+    ) -> ServerResult<Option<Gql>> {
+        // Only an operation refuses, and operations are the fields at the top.
+        let field = info.alias.unwrap_or(info.name).to_owned();
+        next.run(ctx, info).await.map_err(|mut error| {
+            if error.path.is_empty() {
+                error.path.push(PathSegment::Field(field));
+            }
+            error
+        })
+    }
+}
+
 /// One operation with its schemas written out, ready to be called.
 struct Bound {
     op: &'static Operation,
@@ -330,6 +365,7 @@ pub fn schema(contract: &'static Contract) -> Schema {
     let roots =
         roots.register(query).register(mutation).register(follow).register(long).register(any);
     let all = types.out.into_iter().fold(roots, |all, ty| all.register(ty));
+    let all = all.extension(Placed);
     let schema = all.limit_depth(DEPTH).limit_complexity(COMPLEXITY).finish();
     schema.expect("every type the contract names is registered")
 }
