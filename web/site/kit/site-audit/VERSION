@@ -1,0 +1,5 @@
+The owner's site-audit, kept here for CI (rule fleet.public-surfaces-stay-modern).
+version: 2.1.1
+upstream-sha256: b51edf558ced9f73dffc9c342d6d984481f60e23c48da680f77d98d99b5d9f8a
+change: DEFAULT_NODE_MODULES is this repository's web/node_modules
+sha256: 2e1854101fc35b1a5faa847d7052fff380008ebb2f3e72dcfa7b9fb8935f54dd

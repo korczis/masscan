@@ -20,6 +20,7 @@
 #include "masscan-status.h"     /* open or closed */
 #include "massip-parse.h"
 #include "massip-port.h"
+#include "main-surfaces.h"          /* --api, --mcp, --webmcp, --call */
 #include "main-status.h"        /* printf() regular status updates */
 #include "main-throttle.h"      /* rate limit */
 #include "main-dedup.h"         /* ignore duplicate responses */
@@ -56,6 +57,7 @@
 #include "proto-banner1.h"      /* for snatching banners from systems */
 #include "stack-tcp-core.h"          /* for TCP/IP connection table */
 #include "proto-preprocess.h"   /* quick parse of packets */
+#include "proto-http.h"         /* the HTTP request that we send */
 #include "proto-icmp.h"         /* handle ICMP responses */
 #include "proto-udp.h"          /* handle UDP responses */
 #include "proto-snmp.h"         /* parse SNMP responses */
@@ -66,6 +68,7 @@
 #include "proto-oproto.h"       /* Other protocols on top of IP */
 #include "util-malloc.h"
 #include "util-checksum.h"
+#include "xring.h"
 
 #include <assert.h>
 #include <limits.h>
@@ -521,6 +524,84 @@ is_ipv6_multicast(ipaddress ip_me)
 
 
 /***************************************************************************
+ * Changes the fields of the HTTP request as configured: first replaces or
+ * inserts (--http-header), then adds (--http-cookie), then removes
+ * (--http-field-remove).
+ ***************************************************************************/
+static void
+tcpcon_set_http_fields(struct TCP_ConnectionTable *tcpcon, const struct Masscan *masscan)
+{
+    size_t i;
+
+    for (i=0; i<masscan->http.headers_count; i++) {
+        tcpcon_set_http_header(tcpcon,
+                    masscan->http.headers[i].name,
+                    masscan->http.headers[i].value_length,
+                    masscan->http.headers[i].value,
+                    http_field_replace);
+    }
+    for (i=0; i<masscan->http.cookies_count; i++) {
+        tcpcon_set_http_header(tcpcon,
+                    "Cookie",
+                    masscan->http.cookies[i].value_length,
+                    masscan->http.cookies[i].value,
+                    http_field_add);
+    }
+    for (i=0; i<masscan->http.remove_count; i++) {
+        tcpcon_set_http_header(tcpcon,
+                    (const char *)masscan->http.remove[i].name,
+                    0,
+                    0,
+                    http_field_remove);
+    }
+}
+
+/***************************************************************************
+ * The above, done for two adapters. Each has a table and a request of its
+ * own, so what one thread changes must not reach the other one's request.
+ ***************************************************************************/
+static int
+http_fields_selftest(void)
+{
+    static const char * const expected[] = {
+        "GET / HTTP/1.0\r\nX-Test: abc\r\nCookie: a=1\r\n\r\n",
+        "GET /x HTTP/1.0\r\nX-Test: abc\r\nCookie: a=1\r\n\r\n",
+    };
+    struct Masscan *masscan = CALLOC(1, sizeof(*masscan));
+    struct TCP_ConnectionTable *tcpcon[2];
+    unsigned i;
+
+    masscan_set_parameter(masscan, "http-header", "X-Test: abc");
+    masscan_set_parameter(masscan, "http-cookie", "a=1");
+    masscan_set_parameter(masscan, "http-cookie", "b=2");
+    masscan_set_parameter(masscan, "http-field-remove", "Accept");
+    masscan_set_parameter(masscan, "http-field-remove", "user-agent:");
+    masscan_set_parameter(masscan, "http-field-remove", "Cookie"); /* the newest is the first */
+    masscan_set_parameter(masscan, "http-field-remove", "X-Missing");
+
+    for (i=0; i<2; i++) {
+        tcpcon[i] = tcpcon_create_table(1, 0, 0, 0, 0, 0, 0);
+        tcpcon_set_http_fields(tcpcon[i], masscan);
+    }
+    tcpcon_set_parameter(tcpcon[1], "http-url", 2, "/x");
+    for (i=0; i<2; i++) {
+        const struct ProtocolParserStream *http = tcpcon_get_hello(tcpcon[i], 80);
+
+        if (http->hello_length != strlen(expected[i])
+            || memcmp(http->hello, expected[i], http->hello_length) != 0) {
+            fprintf(stderr, "[-] HTTP fields, adapter %u: \"%.*s\"\n", i,
+                    (int)http->hello_length, (const char *)http->hello);
+            return 1;
+        }
+    }
+    tcpcon_destroy_table(tcpcon[0]);
+    tcpcon_destroy_table(tcpcon[1]);
+
+    free(masscan);
+    return 0;
+}
+
+/***************************************************************************
  *
  * Asynchronous receive thread
  *
@@ -604,7 +685,6 @@ receive_thread(void *v)
      */
     if (masscan->is_banners) {
         struct TcpCfgPayloads *pay;
-        size_t i;
 
         /*
          * Create TCP connection table
@@ -702,27 +782,7 @@ receive_thread(void *v)
                                  foo);
         }
         
-        for (i=0; i<masscan->http.headers_count; i++) {
-            tcpcon_set_http_header(tcpcon,
-                        masscan->http.headers[i].name,
-                        masscan->http.headers[i].value_length,
-                        masscan->http.headers[i].value,
-                        http_field_replace);
-        }
-        for (i=0; i<masscan->http.cookies_count; i++) {
-            tcpcon_set_http_header(tcpcon,
-                        "Cookie",
-                        masscan->http.cookies[i].value_length,
-                        masscan->http.cookies[i].value,
-                        http_field_add);
-        }
-        for (i=0; i<masscan->http.remove_count; i++) {
-            tcpcon_set_http_header(tcpcon,
-                        masscan->http.headers[i].name,
-                        0,
-                        0,
-                        http_field_remove);
-        }
+        tcpcon_set_http_fields(tcpcon, masscan);
 
         for (pay = masscan->payloads.tcp; pay; pay = pay->next) {
             char name[64];
@@ -1567,7 +1627,13 @@ int main(int argc, char *argv[])
     unsigned i;
     int has_target_addresses = 0;
     int has_target_ports = 0;
+    int surface;
     
+    /* The other surfaces are another program; nothing below concerns it */
+    surface = main_surfaces(argc, argv);
+    if (surface != -1)
+        return surface;
+
     usec_start = pixie_gettime();
 #if defined(WIN32)
     {WSADATA x; WSAStartup(0x101, &x);}
@@ -1801,7 +1867,7 @@ int main(int argc, char *argv[])
         break;
 
     case Operation_EchoAll:
-        masscan_echo(masscan, stdout, 0);
+        masscan_echo(masscan, stdout, 1);
         exit(0);
         break;
 
@@ -1836,6 +1902,7 @@ int main(int argc, char *argv[])
             x += proto_isakmp_selftest();
             x += templ_payloads_selftest();
             x += blackrock_selftest();
+            x += blackrock2_selftest();
             x += rawsock_selftest();
             x += lcg_selftest();
             x += template_selftest();
@@ -1843,12 +1910,16 @@ int main(int argc, char *argv[])
             x += massip_parse_selftest();
             x += pixie_time_selftest();
             x += rte_ring_selftest();
+            x += xring_selftest();
             x += mainconf_selftest();
             x += zeroaccess_selftest();
             x += nmapserviceprobes_selftest();
             x += rstfilter_selftest();
             x += masscan_app_selftest();
             x += icmp_selftest();
+            x += tcpcon_selftest();
+            x += http_fields_selftest();
+            x += status_selftest();
 
 
             if (x != 0) {

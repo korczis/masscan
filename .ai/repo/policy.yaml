@@ -22,6 +22,7 @@ verification:
     - state_updated
     - no_open_blockers
     - note_present
+    - publication_current                # web/site/published.mjs: on the trunk, served, verified
   # A push whose tree is not the tree the branch's last finished task verified, as the
   # pre-push `finish --check` finds it: off, info, warning (absent) or error, which refuses.
   # A merge of the trunk after the verification changes the tree legitimately.
@@ -232,10 +233,11 @@ projections:
 # kit-use judge does not hold to the kit, each `- {path: <glob>, because: <why>}` with both
 # keys; the never-publish gate exempts nothing.
 #
-# masscan is a command-line program: it has no UI, no web target and no published site, so
-# the fleet rules about pages, deployments and production checks have nothing to apply to.
+# masscand serves one local page (web/src/), and GitHub Pages serves the public site (web/site/).
+# Both are built on Flowbite's open-source package; no licensed file of the kit is in this tree.
 ui:
   kit: ""
   visibility: public
-  publish: []
+  publish:
+    - web/public
   evidence: []

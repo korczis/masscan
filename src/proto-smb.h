@@ -4,14 +4,16 @@
 
 extern struct ProtocolParserStream banner_smb0;
 extern struct ProtocolParserStream banner_smb1;
+extern struct ProtocolParserStream banner_smb1_v1;
 
 /**
- * Called when command line parameter:
+ * What opens an SMB conversation. The command line parameter:
  *   --hello smbv1
- * is set, in order to force negotiation down to SMBv1. This is because some machines
+ * forces negotiation down to SMBv1. This is because some machines
  * have faulty SMBv2 implementations. SMBv2, though, is the default negotiation
  * because Win10 disables SMBv1 by default.
  */
-void smb_set_hello_v1(struct ProtocolParserStream *smb);
+const struct ProtocolParserStream *
+smb1_stream(const struct Banner1 *banner1);
 
 #endif

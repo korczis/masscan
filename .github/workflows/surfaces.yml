@@ -1,0 +1,311 @@
+# Proves every surface, and publishes what it proved.
+#
+#   build      masscan and masscand, once, and the documents masscand derives from the contract
+#   current    what is committed is what is derived, and this repository still publishes its site
+#   rust       lints and tests of the server, and no line they leave out
+#   surfaces   every surface, the page, native WebMCP and the examples
+#   network    a real scan between two network namespaces, and the service under a real systemd;
+#              the only job that transmits, installs or starts anything
+#   install    the command every page shows: a real build from source, three times, then used and removed
+#   bench      what every operation costs on every surface, on a machine that does nothing else
+#   site       the public site, built from the results of this very run and used in a real Chrome
+#   deploy     master only, and only after all of them: the branch gh-pages
+#   verify     GitHub Pages serves this commit, the same browser tests pass on it, and its install
+#              command installs
+name: surfaces
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# Two publications never overlap. A pull request publishes nothing, so its runs need not wait.
+concurrency:
+  group: surfaces-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EVIDENCE: ${{ github.workspace }}/evidence
+
+jobs:
+  build:
+    name: masscan and its server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: release-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust-toolchain.toml') }}
+      - run: make -j4 && make surfaces
+      - name: The contract names everything masscan parses
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq libpcap0.8
+          bin/masscand closure && bin/masscand generate
+      - run: tar czf built.tgz bin/masscan bin/masscand docs/generated
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built
+          path: built.tgz
+
+  current:
+    name: What is derived is committed
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ready
+      - run: git checkout -- docs/generated && bin/masscand generate --check
+      - run: node web/build.mjs --check && node web/docs.mjs --check
+      - run: node web/site/published.mjs --wired
+
+  rust:
+    name: The server, every line
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: sudo apt-get update -q && sudo apt-get install -yq libpcap0.8 liblua5.3-0
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: tests-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust-toolchain.toml') }}
+      - run: make -j4
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      # Each of the next four speaks for itself, so one run tells everything there is to repair.
+      - run: cargo fmt --manifest-path rust/Cargo.toml --check
+      - run: cargo clippy --manifest-path rust/Cargo.toml --locked --all-targets -- -D warnings
+        if: ${{ !cancelled() }}
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$EVIDENCE"
+          cargo llvm-cov --manifest-path rust/Cargo.toml --locked --no-fail-fast --json --output-path "$RUNNER_TEMP/coverage.json" 2>&1 | tee "$RUNNER_TEMP/cargo.log"
+          node web/evidence.mjs cargo "$RUNNER_TEMP/cargo.log" "$RUNNER_TEMP/coverage.json" > "$EVIDENCE/suite-rust.json"
+      - name: No line the tests leave out
+        if: ${{ !cancelled() }}
+        run: cargo llvm-cov report --manifest-path rust/Cargo.toml --fail-uncovered-lines 0 --show-missing-lines
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence-rust
+          path: evidence
+
+  surfaces:
+    name: Every surface, the page and the examples
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ready
+      - run: google-chrome --version
+      - run: sh tests/suites.sh
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence-surfaces
+          path: evidence
+
+  network:
+    name: A real scan, and a real systemd service
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ready
+      - name: A network of one other host, with two open ports
+        run: |
+          sudo ip netns add other
+          sudo ip link add scan0 type veth peer name host0 netns other
+          sudo ip addr add 10.77.0.1/24 dev scan0
+          sudo ip link set scan0 up
+          sudo ip -n other addr add 10.77.0.2/24 dev host0
+          sudo ip -n other link set host0 up
+          for port in 80 8080; do
+            sudo ip netns exec other python3 -m http.server $port --directory docs/generated > /dev/null 2>&1 &
+          done
+          timeout 20 sh -c 'until curl -sf http://10.77.0.2:80/ && curl -sf http://10.77.0.2:8080/; do sleep 0.2; done' > /dev/null
+      - name: Only masscan may send raw packets
+        run: sudo setcap cap_net_raw,cap_net_admin+ep bin/masscan
+      - name: Scan it
+        env:
+          LAN: 10.77.0.0/28
+          LAN_FREE_IP: 10.77.0.9
+          LAN_OPTIONS: '{"adapter": ["scan0"], "router-ip": ["10.77.0.2"]}'
+          LAN_IS: two network namespaces of one Linux machine
+        run: sh tests/suites.sh lan
+      - name: Install it, run it and remove it, for the machine and for a user
+        env:
+          SYSTEMD: 1
+          LAN: 10.77.0.0/28
+          LAN_OPEN: 10.77.0.2:8080
+          LAN_OPTIONS: '{"adapter": ["scan0"], "router-ip": ["10.77.0.2"]}'
+        run: sh tests/suites.sh systemd
+      - name: What the service said
+        if: failure()
+        run: |
+          sudo journalctl --no-pager -n 200 -u masscan.service
+          journalctl --no-pager -n 200 --user -u masscan.service || true
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence-network
+          path: evidence
+
+  # It needs nothing from `build`: a newcomer has neither the programs nor the packages of web/.
+  install:
+    name: The install command, for real
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: yarn --cwd web install --frozen-lockfile --ignore-scripts
+      - run: sh tests/suites.sh install
+        env:
+          INSTALL: 1
+          INSTALL_TIMES: 3
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence-install
+          path: evidence
+
+  bench:
+    name: What each operation costs on each surface
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ready
+      - run: node tests/bench/bench.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmarks
+          path: docs/generated/benchmarks.json
+
+  site:
+    name: The public site, from these results
+    needs: [rust, surfaces, network, install, bench]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ready
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: evidence-*
+          merge-multiple: true
+          path: evidence
+      - uses: actions/download-artifact@v4
+        with:
+          name: benchmarks
+          path: docs/generated
+      - name: Documents, and the site used in Chrome
+        run: |
+          node web/docs.mjs --evidence "$EVIDENCE"
+          sh tests/suites.sh site
+          node web/docs.mjs --evidence "$EVIDENCE"
+      - name: The documents of this run, to be committed
+        uses: actions/upload-artifact@v4
+        with:
+          name: documents
+          path: |
+            docs
+            README.md
+      - name: The site with its own results, tested and audited
+        run: |
+          node web/site/build.mjs --commit "$GITHUB_SHA"
+          SITE=web/public node --test tests/web/site.test.mjs
+          node web/site/audit.mjs web/public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: web/public
+          include-hidden-files: true
+
+  deploy:
+    name: GitHub Pages
+    needs: [current, site]
+    if: github.ref == 'refs/heads/master' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: web/public
+      - name: Publish it on the branch gh-pages
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: sh web/site/deploy.sh web/public
+      - name: Ask Pages to build it, unless the push did
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head="$(git ls-remote origin refs/heads/gh-pages | cut -f1)"
+          for _ in 1 2 3 4 5 6; do
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq .commit)" = "$head" ] && exit 0
+            sleep 5
+          done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+
+  verify:
+    name: What a reader gets
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SITE_URL: https://korczis.github.io/masscan/
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/ready
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: web/public
+      - name: Pages serves this commit
+        run: |
+          for attempt in $(seq 1 60); do
+            served="$(curl -fsS "${SITE_URL}revision.txt?at=$(date +%s)" || true)"
+            if [ "$served" = "$GITHUB_SHA" ]; then exit 0; fi
+            echo "attempt $attempt: $served"; sleep 10
+          done
+          echo "::error::Pages does not serve $GITHUB_SHA"; exit 1
+      - name: Every kind of page, in Chrome, on production
+        run: |
+          cp -R web/public/data/. docs/generated/
+          SITE=web/public node --test tests/web/site.test.mjs
+          node web/site/audit.mjs "$SITE_URL"
+      - name: Its install command installs
+        if: ${{ !cancelled() }}
+        run: INSTALL="$SITE_URL" node --test --test-timeout=900000 tests/service/install.test.mjs

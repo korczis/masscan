@@ -1,0 +1,39 @@
+{
+  "name": "masscand-web",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node build.mjs --check"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@tailwindcss/cli": "4.3.5",
+    "alpinejs": "3.17.6",
+    "axe-core": "^4.11.0",
+    "cytoscape": "3.35.1",
+    "echarts": "6.1.0",
+    "elkjs": "0.12.2",
+    "esbuild": "^0.25.0",
+    "flowbite": "^4.0.2",
+    "flowbite-typography": "1.0.5",
+    "graphiql": "4.1.2",
+    "graphql": "16.11.0",
+    "highlight.js": "11.13.0",
+    "js-yaml": "4.3.3",
+    "marked": "18.4.2",
+    "mermaid": "13.0.0",
+    "openapi-typescript": "7.13.0",
+    "p5": "2.4.0",
+    "playwright-core": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "swagger-ui-dist": "5.36.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "^5.9.0"
+  },
+  "scarfSettings": {
+    "enabled": false
+  }
+}

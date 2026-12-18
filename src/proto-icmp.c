@@ -32,8 +32,8 @@ parse_port_unreachable(const unsigned char *px, unsigned length,
 {
     if (length < 24)
         return -1;
-    *r_ip_me = px[12]<<24 | px[13]<<16 | px[14]<<8 | px[15];
-    *r_ip_them = px[16]<<24 | px[17]<<16 | px[18]<<8 | px[19];
+    *r_ip_me = (unsigned)px[12]<<24 | px[13]<<16 | px[14]<<8 | px[15];
+    *r_ip_them = (unsigned)px[16]<<24 | px[17]<<16 | px[18]<<8 | px[19];
     *r_ip_proto = px[9]; /* TCP=6, UDP=17 */
 
     length -= (px[0]&0xF)<<2;
@@ -110,7 +110,7 @@ handle_icmp(struct Output *out, time_t timestamp,
     if (!echo_reply_dedup)
         echo_reply_dedup = dedup_create();
 
-    seqno_me = px[parsed->transport_offset+4]<<24
+    seqno_me = (unsigned)px[parsed->transport_offset+4]<<24
                 | px[parsed->transport_offset+5]<<16
                 | px[parsed->transport_offset+6]<<8
                 | px[parsed->transport_offset+7]<<0;

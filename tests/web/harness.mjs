@@ -1,0 +1,171 @@
+// A masscand of its own for each test file, a real Chrome with WebMCP, and the lines of the page's
+// scripts that ran. Coverage is kept per page load and merged: a byte counts when any load ran it.
+import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { leaks } from '../../web/site/leaks.mjs';
+
+export const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
+export const load = createRequire(join(root, 'web/package.json'));
+const { chromium } = load('playwright-core');
+
+export const masscand = process.env.MASSCAND ?? join(root, 'bin/masscand');
+
+/** Starts the service, with every surface unless `args` choose; resolves with its address and a way to stop it. */
+export async function serve(...args) {
+  const surfaces = args.some((a) => /^--(api|mcp|webmcp)$/.test(a)) ? [] : ['--api', '--mcp', '--webmcp'];
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'masscand-web-')));
+  const child = spawn(masscand, [...surfaces, '--listen', '127.0.0.1:0', '--masscan', join(root, 'bin/masscan'), '--state-dir', join(dir, 'state'), ...args], { stdio: ['ignore', 'pipe', 'inherit'] });
+  // A test that fails before its `stop` must not keep this program, and so the whole suite, waiting.
+  const left = () => { child.kill('SIGKILL'); rmSync(dir, { recursive: true, force: true }); };
+  process.once('exit', left);
+  child.unref();
+  const lines = createInterface({ input: child.stdout });
+  const url = await new Promise((resolve, reject) => {
+    lines.once('line', (line) => resolve(line.match(/http:\/\/\S+/)[0]));
+    child.once('exit', (code) => reject(new Error(`masscand ended with ${code}`)));
+  });
+  child.stdout.unref();
+  return {
+    url, dir,
+    stop: () => new Promise((resolve) => {
+      child.ref();
+      child.once('exit', () => { process.off('exit', left); rmSync(dir, { recursive: true, force: true }); resolve(); });
+      child.kill();
+    }),
+  };
+}
+
+/**
+ * What `seen` finds, as soon as it finds something. When time is up it says what did not come, and
+ * why the last look failed: a test that hangs names nothing.
+ */
+export async function until(what, seen, seconds = 30) {
+  const end = performance.now() + seconds * 1000;
+  let cause;
+  let timer;
+  // A look can hang as well, so none is waited for longer than the whole.
+  const late = new Promise((resolve) => {
+    timer = setTimeout(resolve, seconds * 1000, { error: new Error('the last look has not come back') });
+  });
+  try {
+    while (performance.now() < end) {
+      const look = Promise.resolve().then(seen).then((found) => ({ found }), (error) => ({ error }));
+      const { found, error } = await Promise.race([look, late]);
+      if (found) return found;
+      cause = error;
+      await new Promise((resolve) => { setTimeout(resolve, 20); });
+    }
+  } finally { clearTimeout(timer); }
+  throw new Error(`not within ${seconds} seconds: ${what}`, { cause });
+}
+
+/**
+ * Waits until the page has offered `count` tools. page.waitForFunction cannot: it takes the promise
+ * of an async predicate for a yes and returns at once.
+ */
+export const offered = (page, count) => page.evaluate(async (n) => {
+  const end = performance.now() + 20_000;
+  for (;;) {
+    const { length } = await document.modelContext.getTools();
+    if (length === n) return;
+    if (performance.now() > end) throw new Error(`${length} of ${n} tools after 20 seconds`);
+    await new Promise((resolve) => { setTimeout(resolve, 20); });
+  }
+}, count);
+
+const counted = ['app.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js'];
+const ran = new Map(counted.map((name) => [name, null]));
+
+/** Marks the bytes one load ran. Ranges nest, and an inner one overrides the outer. */
+function merge(entries) {
+  for (const { url, source, functions } of entries) {
+    const name = counted.find((n) => url.endsWith(`/${n}`));
+    if (!name || !source) continue;
+    const here = new Uint8Array(source.length);
+    const ranges = functions.flatMap((f) => f.ranges).sort((a, b) => (b.endOffset - b.startOffset) - (a.endOffset - a.startOffset));
+    for (const r of ranges) here.fill(r.count ? 1 : 0, r.startOffset, r.endOffset);
+    const all = ran.get(name) ?? new Uint8Array(source.length);
+    here.forEach((v, i) => { all[i] |= v; });
+    ran.set(name, all);
+  }
+}
+
+/** Lines holding code no load ran, as `file:line: from the first character that did not run`. */
+export function unrun() {
+  return counted.flatMap((name) => {
+    const bytes = ran.get(name);
+    const source = readFileSync(join(root, 'web/src', name), 'utf8');
+    let at = 0;
+    return source.split('\n').flatMap((line, i) => {
+      const start = at;
+      at += line.length + 1;
+      const from = [...line].findIndex((c, k) => /[\w$]/.test(c) && !bytes?.[start + k]);
+      const comment = /^\s*(\/\/|\/?\*)/.test(line);
+      return from >= 0 && !comment ? [`${name}:${i + 1}: ${line.slice(from)}`] : [];
+    });
+  });
+}
+
+/** How many lines of each script ran, and those that did not. */
+export function coverage() {
+  const missed = unrun();
+  const lines = (name) => readFileSync(join(root, 'web/src', name), 'utf8').split('\n').filter((l) => l.trim() && !/^\s*(\/\/|\/?\*)/.test(l)).length;
+  return { missed, files: counted.map((name) => ({ file: `web/src/${name}`, lines: lines(name), covered: lines(name) - missed.filter((m) => m.startsWith(`${name}:`)).length })) };
+}
+
+/** A browser; `webmcp: false` is the browser most people have today. */
+export async function browser({ webmcp = true } = {}) {
+  const args = webmcp ? ['--enable-features=WebMCP'] : ['--disable-features=WebMCP'];
+  return chromium.launch({ channel: process.env.CHROME_CHANNEL ?? 'chrome', args });
+}
+
+const opened = new Set();
+
+/** Closes, and so counts, every page a test left open. */
+export const closeAll = () => Promise.all([...opened].map((close) => close()));
+
+/** Opens a page, collecting what ran and everything the page complained about. */
+export async function open(chrome, url, options = {}) {
+  const context = await chrome.newContext({ viewport: { width: 1280, height: 900 }, ...options });
+  const page = await context.newPage();
+  const faults = [];
+  page.on('pageerror', (e) => faults.push(`pageerror ${e.message}`));
+  page.on('console', (m) => { if (m.type() === 'error') faults.push(`console ${m.text()}`); });
+  const start = () => page.coverage.startJSCoverage({ resetOnNavigation: false });
+  const stop = async () => merge(await page.coverage.stopJSCoverage());
+  await start();
+  await page.goto(url);
+  const close = async () => { if (opened.delete(close)) { await stop(); await context.close(); } };
+  opened.add(close);
+  // The counts of a document are gone once it is left, so each load is counted apart.
+  const leave = (how) => async (...args) => { await stop(); await start(); return how.apply(page, args); };
+  page.goto = leave(page.goto);
+  page.reload = leave(page.reload);
+  return {
+    page, faults, reload: () => page.reload(),
+    close,
+  };
+}
+
+export function shot(page, name) {
+  const dir = process.env.SHOTS;
+  if (!dir) return undefined;
+  mkdirSync(dir, { recursive: true });
+  return page.screenshot({ path: join(dir, `${name}.png`) });
+}
+
+/** Keeps what a suite found. It is published, so it may hold nothing private; said here, where it arises. */
+export function save(name, value) {
+  const text = `${JSON.stringify(value, null, 2)}\n`;
+  const found = leaks(name, text);
+  if (found.length) throw new Error(found.join('\n'));
+  if (process.env.EVIDENCE) {
+    mkdirSync(process.env.EVIDENCE, { recursive: true });
+    writeFileSync(join(process.env.EVIDENCE, name), text);
+  }
+}

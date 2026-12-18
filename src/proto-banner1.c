@@ -48,7 +48,7 @@ struct Patterns patterns[] = {
     {"SSH-1.",      6, PROTO_SSH1, SMACK_ANCHOR_BEGIN, 0},
     {"SSH-2.",      6, PROTO_SSH2, SMACK_ANCHOR_BEGIN, 0},
     {"HTTP/1.",     7, PROTO_HTTP, SMACK_ANCHOR_BEGIN, 0},
-    {"220-",        4, PROTO_FTP, SMACK_ANCHOR_BEGIN, 0},
+    {"220-",        4, PROTO_FTP, SMACK_ANCHOR_BEGIN, 1},
     {"220 ",        4, PROTO_FTP, SMACK_ANCHOR_BEGIN, 1},
     {"+OK ",        4, PROTO_POP3, SMACK_ANCHOR_BEGIN, 0},
     {"* OK ",       5, PROTO_IMAP4, SMACK_ANCHOR_BEGIN, 0},
@@ -519,11 +519,8 @@ banner1_create(void)
     /*
      * [TODO] These need to be moved into the 'init' functions
      */
-    b->payloads.tcp[80] = &banner_http;
-    b->payloads.tcp[8080] = &banner_http;
     b->payloads.tcp[139] = (void*)&banner_smb0;
     b->payloads.tcp[445] = (void*)&banner_smb1;
-    b->payloads.tcp[8530] = (void*)&banner_http; /* WSUS */
     b->payloads.tcp[8531] = (void*)&banner_ssl;  /* WSUS/s */
     /* https://www.nomotion.net/blog/sharknatto/ */
     b->payloads.tcp[49955] = (void*)&banner_ssl; /* AT&T box */
@@ -647,6 +644,12 @@ banner1_destroy(struct Banner1 *b)
         smack_destroy(b->smack);
     if (b->http_fields)
         smack_destroy(b->http_fields);
+    if (b->html_fields)
+        smack_destroy(b->html_fields);
+    if (b->http) {
+        free((void*)b->http->hello);
+        free(b->http);
+    }
     free(b);
 }
 
@@ -698,6 +701,52 @@ banner1_test(const char *filename)
     }
 
     pcapfile_close(cap);
+}
+
+/***************************************************************************
+ ***************************************************************************/
+int
+banner1_selftest_stream(unsigned port,
+                        const char *server, size_t length,
+                        unsigned proto, const char *expected,
+                        unsigned app_proto)
+{
+    size_t segment_length;
+
+    for (segment_length = length; segment_length; segment_length = (segment_length == 1) ? 0 : 1) {
+        struct Banner1 *b = banner1_create();
+        struct StreamState tcb_state[1];
+        struct BannerOutput banout[1];
+        struct stack_handle_t socket = {0,0};
+        size_t i;
+        int is_good;
+
+        memset(tcb_state, 0, sizeof(tcb_state[0]));
+        tcb_state->port = (unsigned short)port;
+        banout_init(banout);
+
+        for (i=0; i<length; i += segment_length) {
+            unsigned char *segment = MALLOC(segment_length);
+            memcpy(segment, server + i, segment_length);
+            banner1_parse(b, tcb_state, segment, segment_length, banout, &socket);
+            free(segment);
+        }
+
+        is_good = banout_is_equal(banout, proto, expected)
+                    && tcb_state->app_proto == app_proto;
+        if (!is_good)
+            fprintf(stderr, "[-] %s on port %u, %u-byte segments: got \"%.*s\", next is %s\n",
+                    masscan_app_to_string(proto), port, (unsigned)segment_length,
+                    (int)banout_string_length(banout, proto),
+                    (const char *)banout_string(banout, proto),
+                    masscan_app_to_string(tcb_state->app_proto));
+
+        banout_release(banout);
+        banner1_destroy(b);
+        if (!is_good)
+            return 1;
+    }
+    return 0;
 }
 
 /***************************************************************************
@@ -825,6 +874,20 @@ banner1_selftest()
         if (x) {
             fprintf(stderr, "RDP banner: selftest failed\n");
             return 1;
+        }
+
+        {
+            const struct ProtocolParserStream *parsers[] = {
+                &banner_ftp, &banner_imap4, &banner_memcached, &banner_pop3,
+                &banner_smtp, &banner_ssh, &banner_vnc, 0};
+
+            for (i=0; parsers[i]; i++) {
+                x = parsers[i]->selftest();
+                if (x) {
+                    fprintf(stderr, "%s banner: selftest failed\n", parsers[i]->name);
+                    return 1;
+                }
+            }
         }
 
         if (x)

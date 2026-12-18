@@ -166,7 +166,39 @@ pop3_init(struct Banner1 *banner1)
 static int
 pop3_selftest(void)
 {
-    return 0;
+    static const char starttls[] =
+        "+OK Dovecot ready.\r\n"
+        "+OK\r\n"
+        "CAPA\r\n"
+        "TOP\r\n"
+        "STLS\r\n"
+        ".\r\n"
+        "+OK Begin TLS negotiation now.\r\n";
+    static const char refused[] =
+        "+OK POP3 server ready\r\n"
+        "-ERR unknown command\r\n"
+        "-ERR autologout\r\n";
+    int x = 0;
+
+    x += banner1_selftest_stream(110, starttls, sizeof(starttls)-1,
+        PROTO_POP3,
+        "+OK Dovecot ready.\n"
+        "+OK\n"
+        "CAPA\n"
+        "TOP\n"
+        "STLS\n"
+        ".\n"
+        "+OK Begin TLS negotiation now.\n",
+        PROTO_SSL3);
+
+    /* We are done after the refusal, so the last line is ignored */
+    x += banner1_selftest_stream(110, refused, sizeof(refused)-1,
+        PROTO_POP3,
+        "+OK POP3 server ready\n"
+        "-ERR unknown command\n",
+        PROTO_POP3);
+
+    return x;
 }
 
 /***************************************************************************

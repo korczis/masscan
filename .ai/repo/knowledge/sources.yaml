@@ -239,3 +239,23 @@ sources:
 
   # A claim's detail page, docs/claims/<id>.md, is a document the `document` class already
   # discovers: a second class of the same kind over it would claim every page twice.
+
+  # The surface contract: one entry per masscan option, per operation and per server switch.
+  # The Rust server embeds the same three files, so what Majordomus serves is what runs.
+  - id: surface_options
+    kind: masscan-option
+    discovery: vcs
+    pathspec: ':(glob).ai/repo/surface/options.yaml'
+    required: true
+
+  - id: surface_operations
+    kind: masscan-operation
+    discovery: vcs
+    pathspec: ':(glob).ai/repo/surface/operations.yaml'
+    required: true
+
+  - id: surface_switches
+    kind: masscan-switch
+    discovery: vcs
+    pathspec: ':(glob).ai/repo/surface/switches.yaml'
+    required: true

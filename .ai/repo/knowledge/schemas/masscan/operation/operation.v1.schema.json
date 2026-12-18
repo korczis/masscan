@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "x-majordomus-schema": "masscan.operation/v1",
+  "title": "masscan operation",
+  "description": "One operation of the derived surfaces: its contract, effect and route.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title",
+    "summary",
+    "method",
+    "path",
+    "effect",
+    "mode",
+    "output"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z]+\\.[a-z0-9_]+$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "method": {
+      "enum": [
+        "GET",
+        "POST",
+        "DELETE"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^/api/v1/"
+    },
+    "effect": {
+      "enum": [
+        "read",
+        "process",
+        "state",
+        "network"
+      ]
+    },
+    "mode": {
+      "enum": [
+        "sync",
+        "job",
+        "stream"
+      ]
+    },
+    "destructive": {
+      "type": "boolean"
+    },
+    "accepts": {
+      "enum": [
+        "scan",
+        "convert"
+      ]
+    },
+    "input": {
+      "type": "object"
+    },
+    "required": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "output": {
+      "type": "object"
+    },
+    "example": {
+      "type": "object"
+    }
+  }
+}

@@ -15,14 +15,14 @@
 #include <stdio.h>
 #include <string.h>
 
-#define ex32be(px)  (   *((unsigned char*)(px)+0)<<24 \
+#define ex32be(px)  (   (unsigned)*((unsigned char*)(px)+0)<<24 \
                     |   *((unsigned char*)(px)+1)<<16 \
                     |   *((unsigned char*)(px)+2)<< 8 \
                     |   *((unsigned char*)(px)+3)<< 0 )
 #define ex32le(px)  (   *((unsigned char*)(px)+0)<< 0 \
                     |   *((unsigned char*)(px)+1)<< 8 \
                     |   *((unsigned char*)(px)+2)<<16 \
-                    |   *((unsigned char*)(px)+3)<<24 )
+                    |   (unsigned)*((unsigned char*)(px)+3)<<24 )
 #define ex16be(px)  (   *((unsigned char*)(px)+0)<< 8 \
                     |   *((unsigned char*)(px)+1)<< 0 )
 #define ex16le(px)  (   *((unsigned char*)(px)+0)<< 0 \
@@ -113,12 +113,12 @@ parse_ipv4:
         info->ip_version = (px[offset]>>4)&0xF;
         info->_ip_src = px+offset+12;
         info->_ip_dst = px+offset+16;
-        info->src_ip.ipv4 = px[offset+12] << 24
+        info->src_ip.ipv4 = (unsigned)px[offset+12] << 24
                             | px[offset+13] << 16
                             | px[offset+14] << 8
                             | px[offset+15] << 0;
         info->src_ip.version = 4;
-        info->dst_ip.ipv4 = px[offset+16] << 24
+        info->dst_ip.ipv4 = (unsigned)px[offset+16] << 24
                             | px[offset+17] << 16
                             | px[offset+18] << 8
                             | px[offset+19] << 0;
@@ -519,8 +519,13 @@ parse_linktype:
                 case 0x02000000:
                 case 0x00000002:
                     goto parse_ipv4;
-                /* Depending on operating system, these can have
-                 different values: 24, 28, or 30 */
+                /* AF_INET6 is a different number on each operating system:
+                 * 10 on Linux, 23 on Windows, and 24, 28 or 30 on BSD and
+                 * macOS. This is also how we read back our own template. */
+                case 0x0a000000:
+                case 0x0000000a:
+                case 0x17000000:
+                case 0x00000017:
                 case 0x18000000:
                 case 0x00000018:
                 case 0x1c000000:
@@ -612,12 +617,12 @@ parse_arp:
         info->_ip_dst = px + offset + 2*hardware_length + protocol_length;
 
         info->src_ip.version = 4;
-        info->src_ip.ipv4 = px[offset + hardware_length + 0] << 24
+        info->src_ip.ipv4 = (unsigned)px[offset + hardware_length + 0] << 24
                             | px[offset + hardware_length + 1] << 16
                             | px[offset + hardware_length + 2] << 8
                             | px[offset + hardware_length + 3] << 0;
         info->dst_ip.version = 4;
-        info->dst_ip.ipv4 = px[offset + 2*hardware_length + protocol_length + 0] << 24
+        info->dst_ip.ipv4 = (unsigned)px[offset + 2*hardware_length + protocol_length + 0] << 24
                             | px[offset + 2*hardware_length + protocol_length + 1] << 16
                             | px[offset + 2*hardware_length + protocol_length + 2] << 8
                             | px[offset + 2*hardware_length + protocol_length + 3] << 0;

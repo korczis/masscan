@@ -213,7 +213,7 @@ vnc_parse(  const struct Banner1 *banner1,
                 break;
             case RFB_SECURITYERROR+3:
                 pstate->sub.vnc.sectype <<= 8;
-                pstate->sub.vnc.sectype = px[i];
+                pstate->sub.vnc.sectype |= px[i];
                 banout_append(banout, PROTO_VNC_INFO, "ERROR: ", AUTO_LEN);
                 state++;
                 break;
@@ -351,7 +351,47 @@ vnc_init(struct Banner1 *banner1)
 static int
 vnc_selftest(void)
 {
-    return 0;
+    /* Version 3.8 lets us choose "none", then describes the desktop */
+    static const char open[] =
+        "RFB 003.008\n"
+        "\x02\x01\x02"           /* two types: none, VNC authentication */
+        "\x00\x00\x00\x00"       /* security result: OK */
+        "\x04\x00\x03\x00"       /* width=1024, height=768 */
+        "\x20\x18\x00\x01\x00\xff\x00\xff" /* pixel format */
+        "\x00\xff\x10\x08\x00\x00\x00\x00"
+        "\x00\x00\x00\x07" "desktop";
+    /* Version 3.3 tells us which type to use */
+    static const char password[] =
+        "RFB 003.003\n"
+        "\x00\x00\x00\x02";
+    /* No types, instead the reason why: 300 bytes of text */
+#define X50 "Too many security failures. Try again, but later. "
+    static const char refused[] =
+        "RFB 003.008\n"
+        "\x00"
+        "\x00\x00\x01\x2c"
+        X50 X50 X50 X50 X50 X50;
+    int x = 0;
+
+    x += banner1_selftest_stream(5900, open, sizeof(open)-1,
+        PROTO_VNC_RFB,
+        "RFB 003.008\n width=1024 height=768",
+        PROTO_VNC_RFB);
+    x += banner1_selftest_stream(5900, open, sizeof(open)-1,
+        PROTO_VNC_INFO,
+        "Security types:\n  none\n  VNC-chap\nName: desktop\n",
+        PROTO_VNC_RFB);
+    x += banner1_selftest_stream(5900, password, sizeof(password)-1,
+        PROTO_VNC_INFO,
+        "Security types:\n  VNC-chap",
+        PROTO_VNC_RFB);
+    x += banner1_selftest_stream(5900, refused, sizeof(refused)-1,
+        PROTO_VNC_INFO,
+        "ERROR: " X50 X50 X50 X50 X50 X50,
+        PROTO_VNC_RFB);
+#undef X50
+
+    return x;
 }
 
 /***************************************************************************

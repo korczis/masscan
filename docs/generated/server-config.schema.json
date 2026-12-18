@@ -1,0 +1,640 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Configuration of masscan as a service",
+  "description": "The file of --server-config, in YAML. The command line counts more than this file, and this file more than the defaults. Paths count from the file's own directory.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "api": {
+      "type": "boolean",
+      "description": "Serve the HTTP API under /api/v1 with OpenAPI, GraphQL, Swagger UI and GraphiQL."
+    },
+    "mcp": {
+      "type": "boolean",
+      "description": "Serve MCP at /mcp (Streamable HTTP), or on standard streams with --mcp-transport=stdio."
+    },
+    "webmcp": {
+      "type": "boolean",
+      "description": "Serve the web page, which offers every operation to the browser's agent as a WebMCP tool."
+    },
+    "listen": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The one address of every surface. Anything but loopback needs --token-file.",
+      "default": "127.0.0.1:8642"
+    },
+    "shutdown-timeout": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 600,
+      "description": "How long running scans may take to write down where they stopped when the server stops.",
+      "default": 10
+    },
+    "allow": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Addresses a scan may transmit to, CIDR or first-last. Without it only offline work runs."
+    },
+    "max-rate": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Packets per second over all running jobs together.",
+      "default": 1000
+    },
+    "max-packets": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Most probes one scan may plan.",
+      "default": 10000000
+    },
+    "max-duration": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Deadline of every job; the rest of the scan is cut and marked interrupted.",
+      "default": 3600
+    },
+    "max-jobs": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Jobs running at once; the others wait in the queue.",
+      "default": 2
+    },
+    "max-output": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Most bytes one job may write.",
+      "default": 268435456
+    },
+    "keep-jobs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Finished jobs kept; the oldest are removed.",
+      "default": 200
+    },
+    "allow-scripts": {
+      "type": "boolean",
+      "description": "Accept Lua scripts. They run as the server's user."
+    },
+    "token-file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "File with the bearer token every request must carry."
+    },
+    "public-host": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(\\[[0-9A-Fa-f:.]+\\]|[A-Za-z0-9._-]+)$"
+      },
+      "description": "Further Host names to answer to, behind a proxy. A name alone, without scheme and port."
+    },
+    "state-dir": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where jobs are kept. Default: $XDG_STATE_HOME/masscand, or ~/.local/state/masscand."
+    },
+    "masscan": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The masscan executable. Default: beside masscand, then PATH. One that is named must work."
+    },
+    "job-defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Options of a scan that apply when its caller leaves them out. A default is not a limit: a caller may send another value, and the limits above still hold.",
+      "properties": {
+        "scan-types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "tcp",
+              "udp",
+              "sctp",
+              "oproto"
+            ]
+          },
+          "description": "What an unprefixed port means: tcp, udp, sctp or another IP protocol."
+        },
+        "ping": {
+          "type": "boolean",
+          "description": "Send ICMP echo requests too."
+        },
+        "arpscan": {
+          "type": "boolean",
+          "description": "ARP-scan the local segment instead of scanning ports."
+        },
+        "vuln": {
+          "type": "string",
+          "enum": [
+            "heartbleed",
+            "ticketbleed",
+            "poodle",
+            "sslv3",
+            "ntp-monlist"
+          ],
+          "description": "Run one built-in vulnerability check."
+        },
+        "heartbleed": {
+          "type": "boolean",
+          "description": "Check TLS servers for Heartbleed."
+        },
+        "ticketbleed": {
+          "type": "boolean",
+          "description": "Check TLS servers for Ticketbleed."
+        },
+        "rate": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100000000,
+          "description": "Packets per second; the server's budget is the upper bound."
+        },
+        "wait": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            {
+              "type": "string",
+              "const": "forever"
+            }
+          ],
+          "description": "Seconds to listen after the last packet; `forever` until the deadline."
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 999,
+          "description": "How often to repeat each probe."
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "string",
+              "const": "time"
+            }
+          ],
+          "description": "Seed of the scan order and the SYN cookies; `time` for the clock."
+        },
+        "shard": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,8}/[1-9][0-9]{0,8}$",
+          "description": "This scan's part of the whole, as 1/4."
+        },
+        "resume-index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Start at this position of the permuted order."
+        },
+        "resume-count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Stop after this many probes."
+        },
+        "infinite": {
+          "type": "boolean",
+          "description": "Repeat the scan until the deadline or a cancel."
+        },
+        "blackrock-rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Rounds of the permutation that orders the scan."
+        },
+        "offline": {
+          "type": "boolean",
+          "description": "Do everything except transmit."
+        },
+        "output-format": {
+          "type": "string",
+          "enum": [
+            "ndjson",
+            "json",
+            "xml",
+            "binary",
+            "grepable",
+            "list",
+            "unicornscan",
+            "certs",
+            "hostonly",
+            "none"
+          ],
+          "description": "Result format. `ndjson` is streamed as records; any other is kept as an artifact."
+        },
+        "output-show": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "host",
+              "all"
+            ]
+          },
+          "description": "Port states to report."
+        },
+        "output-noshow": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "host",
+              "all"
+            ]
+          },
+          "description": "Port states to leave out."
+        },
+        "output-show-open": {
+          "type": "boolean",
+          "description": "Report open ports only."
+        },
+        "reason": {
+          "type": "boolean",
+          "description": "Keep the reason a port was judged open or closed."
+        },
+        "stylesheet": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 1024,
+          "description": "Stylesheet reference written into XML output."
+        },
+        "no-stylesheet": {
+          "type": "boolean",
+          "description": "Write no stylesheet reference into XML output."
+        },
+        "webxml": {
+          "type": "boolean",
+          "description": "Refer to nmap's public stylesheet in XML output."
+        },
+        "rotate": {
+          "type": "string",
+          "pattern": "^([0-9]{1,9}[A-Za-z]{0,8}|hourly|daily)$",
+          "description": "Start a new result file at this interval; needs a file format."
+        },
+        "rotate-offset": {
+          "type": "string",
+          "pattern": "^[0-9]{1,9}[A-Za-z]{0,8}$",
+          "description": "Offset of the rotation from the hour."
+        },
+        "rotate-size": {
+          "type": "string",
+          "pattern": "^[0-9]{1,12}[kKmMgGtT]?$",
+          "description": "Start a new result file at this size."
+        },
+        "redis": {
+          "type": "string",
+          "pattern": "^[0-9.]+(:[0-9]{1,5})?$",
+          "maxLength": 21,
+          "description": "Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope."
+        },
+        "banners": {
+          "type": "boolean",
+          "description": "Complete the connection and read what the service says."
+        },
+        "nobanners": {
+          "type": "boolean",
+          "description": "Do not grab banners."
+        },
+        "rawudp": {
+          "type": "boolean",
+          "description": "Report unparsed UDP answers as banners."
+        },
+        "banner-types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "ssh1",
+              "ssh2",
+              "ssh",
+              "http",
+              "ftp",
+              "dns-ver",
+              "snmp",
+              "nbtstat",
+              "ssl",
+              "smtp",
+              "smb",
+              "pop",
+              "imap",
+              "x509",
+              "zeroaccess",
+              "title",
+              "html",
+              "ntp",
+              "vuln",
+              "heartbleed",
+              "ticketbleed",
+              "vnc-old",
+              "safe",
+              "memcached",
+              "scripting",
+              "versioning",
+              "coap",
+              "telnet",
+              "rdp",
+              "minecraft",
+              "vnc",
+              "vnc-info",
+              "isakmp"
+            ]
+          },
+          "description": "Only these banner protocols."
+        },
+        "capture": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "cert",
+              "servername",
+              "html",
+              "heartbleed",
+              "ticketbleed"
+            ]
+          },
+          "description": "Banner parts to keep."
+        },
+        "nocapture": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": [
+              "cert",
+              "servername",
+              "html",
+              "heartbleed",
+              "ticketbleed"
+            ]
+          },
+          "description": "Banner parts to drop."
+        },
+        "connection-timeout": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400,
+          "description": "Seconds a banner connection may last."
+        },
+        "hello": {
+          "type": "string",
+          "enum": [
+            "ssl",
+            "smbv1",
+            "http"
+          ],
+          "description": "What to say first on every port."
+        },
+        "hello-timeout": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3600,
+          "description": "Seconds to wait for the server to speak first."
+        },
+        "http-method": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{1,32}$",
+          "description": "HTTP method."
+        },
+        "http-version": {
+          "type": "string",
+          "pattern": "^[!-~]{1,32}$",
+          "description": "HTTP version text."
+        },
+        "http-host": {
+          "type": "string",
+          "pattern": "^[!-~]{1,255}$",
+          "description": "HTTP Host header."
+        },
+        "http-user-agent": {
+          "type": "string",
+          "pattern": "^[!-~]([ -~]{0,510}[!-~])?$",
+          "description": "HTTP User-Agent header."
+        },
+        "http-field-remove": {
+          "type": "array",
+          "maxItems": 16,
+          "items": {
+            "type": "string",
+            "pattern": "^[!-~]+$",
+            "maxLength": 256
+          },
+          "description": "Names of HTTP headers to leave out; each removes the first field with that name."
+        },
+        "ttl": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "IP time to live."
+        },
+        "badsum": {
+          "type": "boolean",
+          "description": "Send wrong checksums."
+        },
+        "data-length": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1459,
+          "description": "Random bytes appended to each packet."
+        },
+        "min-packet": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1514,
+          "description": "Smallest frame to send."
+        },
+        "tcp-mss": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "TCP MSS option: a value, or true/false to add or remove it."
+        },
+        "tcp-wscale": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 255
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "TCP window scale option: a value, or true/false."
+        },
+        "tcp-tsecho": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4294967295
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "description": "TCP timestamp option: a value, or true/false."
+        },
+        "tcp-sackok": {
+          "type": "boolean",
+          "description": "TCP SACK-permitted option."
+        },
+        "noreset": {
+          "type": "boolean",
+          "description": "Do not reset connections after a SYN-ACK."
+        },
+        "bpf": {
+          "type": "string",
+          "pattern": "^[!-~]([ -~]*[!-~])?$",
+          "maxLength": 4096,
+          "description": "BPF filter for PF_RING."
+        },
+        "adapter": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._@-]{0,62}$"
+          },
+          "description": "Network interfaces to send from."
+        },
+        "adapter-ip": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f:./\\[\\]-]+$",
+            "maxLength": 128
+          },
+          "description": "Source addresses, one entry per adapter."
+        },
+        "adapter-port": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9]{1,5}(-[0-9]{1,5})?$"
+          },
+          "description": "Source port or a power-of-two range, one entry per adapter."
+        },
+        "adapter-mac": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+          },
+          "description": "Source MAC addresses, one entry per adapter."
+        },
+        "vlan": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4095
+          },
+          "description": "VLAN tags, one entry per adapter."
+        },
+        "router-mac": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+          },
+          "description": "Gateway MAC addresses, one entry per adapter."
+        },
+        "router-mac-ipv4": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+          },
+          "description": "Gateway MAC addresses for IPv4."
+        },
+        "router-mac-ipv6": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+          },
+          "description": "Gateway MAC addresses for IPv6."
+        },
+        "router-ip": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9.]{7,15}$"
+          },
+          "description": "Gateway IPv4 addresses whose MAC is resolved by ARP."
+        },
+        "pfring": {
+          "type": "boolean",
+          "description": "Use the PF_RING driver."
+        },
+        "sendq": {
+          "type": "boolean",
+          "description": "Use the Windows send queue."
+        },
+        "pcap-filename": {
+          "type": "boolean",
+          "description": "Keep the received packets as the artifact capture.pcap."
+        },
+        "verbosity": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Log level; the lines arrive as log events."
+        },
+        "packet-trace": {
+          "type": "boolean",
+          "description": "Log every packet."
+        },
+        "debug-tcp": {
+          "type": "boolean",
+          "description": "Log the user-mode TCP stack."
+        }
+      }
+    }
+  }
+}

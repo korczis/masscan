@@ -147,14 +147,14 @@ ntlmssp_decode(struct NtlmsspDecode *x,
     
     /* Verify this is a "challenge" packet, which has all the interesting
      * fields. */
-    message_type = px[8] | px[9]<<8 | px[10]<<16 | px[11]<<24;
+    message_type = px[8] | px[9]<<8 | px[10]<<16 | (unsigned)px[11]<<24;
     if (message_type != 2)
         goto end;
     
     /* Grab the Domain field. This is a pointer in these 8 bytes here
      * that points into the payload section of the chunk */
     name_length = px[12] | px[13]<<8;
-    name_offset = px[16] | px[17]<<8 | px[18]<<16 | px[19]<<24;
+    name_offset = px[16] | px[17]<<8 | px[18]<<16 | (unsigned)px[19]<<24;
     if (name_length && name_offset <= length && name_length <= length - name_offset) {
         append_unicode_string(banout, PROTO_SMB, "domain", px+name_offset, name_length);
     }
@@ -164,7 +164,7 @@ ntlmssp_decode(struct NtlmsspDecode *x,
     
     /* Info field */
     info_length = px[40] | px[41]<<8;
-    info_offset = px[44] | px[45]<<8 | px[46]<<16 | px[47]<<24;
+    info_offset = px[44] | px[45]<<8 | px[46]<<16 | (unsigned)px[47]<<24;
 
     /* Version field */
     {

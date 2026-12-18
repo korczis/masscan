@@ -1,0 +1,173 @@
+# The operator's switches: what the server serves, how it starts and what it may ever do.
+#
+# Canonical for the service (`masscan --api --mcp --webmcp`, or masscand itself), for its
+# configuration file, for the help, for the systemd units and for docs/generated/. A caller of the
+# API can never set one; a caller can only be refused by one.
+#
+#   role: surface   what is served; any of them together, in one process on one address
+#   role: setting   on the command line, or in the file that --server-config names
+#   role: start     on the command line only: it says what this one start does
+#
+# `schema` is the type of one value. A path in the file counts from the file's own directory.
+version: 1
+switches:
+  - name: api
+    role: surface
+    schema:
+      type: boolean
+    summary: Serve the HTTP API under /api/v1 with OpenAPI, GraphQL, Swagger UI and GraphiQL.
+  - name: mcp
+    role: surface
+    schema:
+      type: boolean
+    summary: Serve MCP at /mcp (Streamable HTTP), or on standard streams with --mcp-transport=stdio.
+  - name: webmcp
+    role: surface
+    schema:
+      type: boolean
+    summary: Serve the web page, which offers every operation to the browser's agent as a WebMCP tool.
+  - name: mcp-transport
+    role: start
+    value: http|stdio
+    schema:
+      type: string
+      enum:
+        - http
+        - stdio
+    default: http
+    summary: How MCP is spoken. A client starts stdio by itself, so it goes with no other surface.
+  - name: server-config
+    role: start
+    value: PATH
+    schema:
+      type: string
+      minLength: 1
+    summary: A YAML file with any of these settings and with job-defaults. The command line counts more.
+  - name: check-server-config
+    role: start
+    schema:
+      type: boolean
+    summary: Say what would be in effect, or what is wrong with it, and end. Nothing is opened.
+  - name: systemd-unit
+    role: start
+    value: user|system
+    schema:
+      type: string
+      enum:
+        - user
+        - system
+    summary: Print the systemd unit of this very service and end. Nothing is installed or started.
+  - name: service-executable
+    role: start
+    value: PATH
+    schema:
+      type: string
+      pattern: ^/
+    summary: 'The program the unit starts. Default: the masscand that prints it.'
+  - name: listen
+    role: setting
+    value: ADDRESS
+    schema:
+      type: string
+      minLength: 1
+    default: 127.0.0.1:8642
+    summary: The one address of every surface. Anything but loopback needs --token-file.
+  - name: shutdown-timeout
+    role: setting
+    value: SECONDS
+    schema:
+      type: integer
+      minimum: 3
+      maximum: 600
+    default: '10'
+    summary: How long running scans may take to write down where they stopped when the server stops.
+  - name: allow
+    role: setting
+    value: RANGE
+    repeat: true
+    schema:
+      type: string
+      minLength: 1
+    summary: Addresses a scan may transmit to, CIDR or first-last. Without it only offline work runs.
+  - name: max-rate
+    role: setting
+    value: PPS
+    schema:
+      type: number
+      exclusiveMinimum: 0
+    default: '1000'
+    summary: Packets per second over all running jobs together.
+  - name: max-packets
+    role: setting
+    value: N
+    schema:
+      type: integer
+      minimum: 0
+    default: '10000000'
+    summary: Most probes one scan may plan.
+  - name: max-duration
+    role: setting
+    value: SECONDS
+    schema:
+      type: integer
+      minimum: 1
+    default: '3600'
+    summary: Deadline of every job; the rest of the scan is cut and marked interrupted.
+  - name: max-jobs
+    role: setting
+    value: N
+    schema:
+      type: integer
+      minimum: 1
+    default: '2'
+    summary: Jobs running at once; the others wait in the queue.
+  - name: max-output
+    role: setting
+    value: BYTES
+    schema:
+      type: integer
+      minimum: 1
+    default: '268435456'
+    summary: Most bytes one job may write.
+  - name: keep-jobs
+    role: setting
+    value: N
+    schema:
+      type: integer
+      minimum: 0
+    default: '200'
+    summary: Finished jobs kept; the oldest are removed.
+  - name: allow-scripts
+    role: setting
+    schema:
+      type: boolean
+    summary: "Accept Lua scripts. They run as the server's user."
+  - name: token-file
+    role: setting
+    value: PATH
+    schema:
+      type: string
+      minLength: 1
+    summary: File with the bearer token every request must carry.
+  - name: public-host
+    role: setting
+    value: NAME
+    repeat: true
+    schema:
+      type: string
+      pattern: '^(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+)$'
+    summary: Further Host names to answer to, behind a proxy. A name alone, without scheme and port.
+  - name: state-dir
+    role: setting
+    value: PATH
+    schema:
+      type: string
+      minLength: 1
+    summary: 'Where jobs are kept. Default: $XDG_STATE_HOME/masscand, or ~/.local/state/masscand.'
+  - name: masscan
+    role: setting
+    value: PATH
+    schema:
+      type: string
+      minLength: 1
+    summary: 'The masscan executable. Default: beside masscand, then PATH. One that is named must work.'

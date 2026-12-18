@@ -6,3 +6,49 @@ gates:
     always: true
     runs: make test
     summary: builds bin/masscan and runs its built-in selftests; CI runs it on Linux and macOS
+  - id: sanitize
+    job: sanitize
+    always: true
+    runs: make sanitize
+    summary: the selftests and an offline scan of every packet type under AddressSanitizer and UndefinedBehaviorSanitizer, on Linux and macOS
+  - id: derived
+    job: surfaces
+    always: true
+    runs: make surfaces && bin/masscand closure && bin/masscand generate --check
+    summary: the contract names everything masscan parses, and the derived documents are current
+  - id: docs
+    job: surfaces
+    always: true
+    runs: node web/build.mjs --check && node web/docs.mjs --check
+    summary: the page, the figures and every derived region of the Markdown are current, and links resolve
+  - id: surfaces
+    job: surfaces
+    always: true
+    runs: EVIDENCE=/tmp/evidence sh tests/suites.sh
+    summary: every wait has an end, every operation and option gives one answer on every surface, the page and native WebMCP work in Chrome, the examples run, and every public C function is reached or listed
+  - id: service
+    job: network
+    always: true
+    runs: SYSTEMD=1 LAN=10.77.0.0/28 LAN_OPEN=10.77.0.2:8080 node --test tests/service/systemd.test.mjs
+    summary: the service installs, starts, scans, stops without an orphan, comes back after a kill and is removed under a real systemd; it changes the machine it runs on, so CI runs it
+  - id: install
+    job: install
+    always: true
+    runs: INSTALL=1 node --test tests/service/install.test.mjs
+    summary: the command every page shows fetches the script, builds both programs from source, installs them, and they run, serve Claude Code and come off again
+  - id: site
+    job: surfaces
+    always: true
+    runs: node web/site/build.mjs && SITE=web/public node --test tests/web/site.test.mjs && node web/site/audit.mjs web/public
+    summary: the public site has no gap in its matrix, no old figure and nothing private, works in Chrome, and passes the site audit but for the findings web/site/allowed.json explains
+  - id: site-wired
+    job: surfaces
+    always: true
+    runs: node web/site/published.mjs --wired
+    summary: this fork still publishes its site on every push to master, and production is checked every day
+  - id: published
+    job: surfaces
+    at-finish: true
+    network: true
+    runs: node web/site/published.mjs
+    summary: the commit is on master, GitHub Pages serves it, and its tests passed on production; 10 is not yet, 12 is cannot tell

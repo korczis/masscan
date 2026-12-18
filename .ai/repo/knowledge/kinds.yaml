@@ -1,0 +1,39 @@
+# The object kinds this repository adds to the distribution's: the surface contract.
+schema: majordomus-kinds/v1
+kinds:
+  masscan-option:
+    format: yaml
+    members: options
+    schema: masscan.option/v1
+    identity:
+      - name
+    title: name
+    description: summary
+    schema_version:
+      field: version
+      supported:
+        - 1
+  masscan-operation:
+    format: yaml
+    members: operations
+    schema: masscan.operation/v1
+    identity:
+      - id
+    title: title
+    description: summary
+    schema_version:
+      field: version
+      supported:
+        - 1
+  masscan-switch:
+    format: yaml
+    members: switches
+    schema: masscan.switch/v1
+    identity:
+      - name
+    title: name
+    description: summary
+    schema_version:
+      field: version
+      supported:
+        - 1

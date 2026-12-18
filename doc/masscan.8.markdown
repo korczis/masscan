@@ -470,6 +470,33 @@ Despite the Internet being a public, end-to-end network, you are still
 "guilty until proven innocent" when you do a scan.
 
 
+## SERVER
+
+These belong to the fork at https://github.com/korczis/masscan. They start `masscand`, which has to be
+installed beside `masscan`, and which runs in the foreground in its place. A scan's targets and
+options cannot stand beside the first three.
+
+  * `--api`: serves an HTTP API with OpenAPI, GraphQL and their editors.
+
+  * `--mcp`: serves MCP over HTTP at `/mcp`; with `--mcp-transport=stdio`, on standard input and
+    output for the one client that starts it.
+
+  * `--webmcp`: serves a web page that offers the same operations to the browser through WebMCP.
+
+    These three go together in any combination and answer on one address, `--listen <ADDRESS>`,
+    by default 127.0.0.1:8642. Nothing is transmitted unless `--allow <RANGE>` names a network.
+
+  * `--server-config <PATH>`: reads their settings from a YAML file; this is not `-c`.
+    `--check-server-config` says what would be in effect, and ends.
+
+  * `--systemd-unit <user|system>`: prints a systemd unit for the service, and ends.
+
+  * `--call <OPERATION>`: one operation from the command line, for example
+    `--call scan plan 10.0.0.0/30 -p80`. It must be the first argument.
+
+Add `--help` to see every switch.
+
+
 ## COMPATIBILITY
 
 While not listed in this document, a lot of parameters compatible with

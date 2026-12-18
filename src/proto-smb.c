@@ -108,25 +108,22 @@ smb1_hello_template[] = {
     
 };
 
+/* Offers the dialect of SMBv1 and no other, so that the server cannot choose a newer one */
 static const char
 smb1_hello_template_v1[] = {
-    0x00, 0x00, 0x00, 0x45, 0xff, 0x53, 0x4d, 0x42,
+    0x00, 0x00, 0x00, 0x2f, 0xff, 0x53, 0x4d, 0x42,
     0x72, 0x00, 0x00, 0x00, 0x00, 0x08, 0x01, 0xc8,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0x01, 0x00,
-    0xff, 0xff, 0x00, 0x00, 0x00, 0x22, 0x00, 0x02,
+    0xff, 0xff, 0x00, 0x00, 0x00, 0x0c, 0x00, 0x02,
     0x4e, 0x54, 0x20, 0x4c, 0x4d, 0x20, 0x30, 0x2e,
-    0x31, 0x32, 0x00, 0x02, 0x53, 0x4d, 0x42, 0x20,
-    0x32, 0x2e, 0x30, 0x30, 0x32, 0x00, 0x02, 0x53,
-    0x4d, 0x42, 0x20, 0x32, 0x2e, 0x3f, 0x3f, 0x3f,
-    0x00
-    
+    0x31, 0x32, 0x00
 };
 
-void smb_set_hello_v1(struct ProtocolParserStream *smb)
+const struct ProtocolParserStream *
+smb1_stream(const struct Banner1 *banner1)
 {
-    smb->hello = smb1_hello_template_v1;
-    smb->hello_length = sizeof(smb1_hello_template_v1);
+    return banner1->is_smbv1 ? &banner_smb1_v1 : &banner_smb1;
 }
 
 static unsigned char smb1_null_session_setup[] = {
@@ -283,7 +280,7 @@ smb_params_parse(struct SMBSTUFF *smb, const unsigned char *px, size_t offset, s
             {
                 uint32_t *x = memberat(uint32_t, &smb->parms, params[c].internal_offset);
                 //*x <<= 8;
-                *x |= px[offset] << ((smb->hdr.smb1.param_offset - params[c].external_offset)*8);
+                *x |= (uint32_t)px[offset] << ((smb->hdr.smb1.param_offset - params[c].external_offset)*8);
             }
                 break;
             case IT_uint64:
@@ -1737,7 +1734,7 @@ smb_parse_record(
                         state = NBT_UNKNOWN;
                         break;
                     case 0x82:
-                    tcpapi_send(socket, smb1_hello_template, sizeof(smb1_hello_template), 0);
+                        tcpapi_send(socket, smb1_stream(banner1)->hello, smb1_stream(banner1)->hello_length, 0);
                         state = NBT_DRAIN;
                         break;
                     case 0x85:
@@ -1924,6 +1921,26 @@ smb_selftest(void)
 {
     int x = 0;
 
+    /* Both hellos have the lengths they state, and only the default one offers SMBv2 */
+    {
+        const struct ProtocolParserStream *hellos[] = {&banner_smb1, &banner_smb1_v1};
+        unsigned i;
+
+        for (i=0; i<2; i++) {
+            const unsigned char *px = hellos[i]->hello;
+            size_t length = hellos[i]->hello_length;
+            size_t j;
+            unsigned dialects = 0;
+
+            for (j=39; j<length; j++)
+                dialects += (px[j] == 0x02);
+            if (px[3] != length - 4 || px[37] != length - 39 || dialects != (i ? 1u : 3u)) {
+                printf("smb: hello %u is malformed\n", i);
+                return 1;
+            }
+        }
+    }
+
     /*****************************************************************************
      *****************************************************************************/
     {
@@ -2089,6 +2106,13 @@ struct ProtocolParserStream banner_smb0 = {
 };
 struct ProtocolParserStream banner_smb1 = {
     "smb", 445, smb1_hello_template, sizeof(smb1_hello_template), 0,
+    smb_selftest,
+    smb_init,
+    smb_parse_record,
+    smb_cleanup
+};
+struct ProtocolParserStream banner_smb1_v1 = {
+    "smb", 445, smb1_hello_template_v1, sizeof(smb1_hello_template_v1), 0,
     smb_selftest,
     smb_init,
     smb_parse_record,

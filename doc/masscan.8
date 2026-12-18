@@ -353,6 +353,35 @@ One solution is to work with your ISP, to be clear about precisely what we are d
 .P
 Ultimately, I don\'t know if it\'s possible to completely solve this problem\. Despite the Internet being a public, end\-to\-end network, you are still "guilty until proven innocent" when you do a scan\.
 .
+.SH "SERVER"
+These belong to the fork at https://github\.com/korczis/masscan\. They start \fBmasscand\fR, which has to be installed beside \fBmasscan\fR, and which runs in the foreground in its place\. A scan\'s targets and options cannot stand beside the first three\.
+.
+.IP "\(bu" 4
+\fB\-\-api\fR: serves an HTTP API with OpenAPI, GraphQL and their editors\.
+.
+.IP "\(bu" 4
+\fB\-\-mcp\fR: serves MCP over HTTP at \fB/mcp\fR; with \fB\-\-mcp\-transport=stdio\fR, on standard input and output for the one client that starts it\.
+.
+.IP "\(bu" 4
+\fB\-\-webmcp\fR: serves a web page that offers the same operations to the browser through WebMCP\.
+.
+.IP
+These three go together in any combination and answer on one address, \fB\-\-listen <ADDRESS>\fR, by default 127\.0\.0\.1:8642\. Nothing is transmitted unless \fB\-\-allow <RANGE>\fR names a network\.
+.
+.IP "\(bu" 4
+\fB\-\-server\-config <PATH>\fR: reads their settings from a YAML file; this is not \fB\-c\fR\. \fB\-\-check\-server\-config\fR says what would be in effect, and ends\.
+.
+.IP "\(bu" 4
+\fB\-\-systemd\-unit <user|system>\fR: prints a systemd unit for the service, and ends\.
+.
+.IP "\(bu" 4
+\fB\-\-call <OPERATION>\fR: one operation from the command line, for example \fB\-\-call scan plan 10\.0\.0\.0/30 \-p80\fR\. It must be the first argument\.
+.
+.IP "" 0
+.
+.P
+Add \fB\-\-help\fR to see every switch\.
+.
 .SH "COMPATIBILITY"
 While not listed in this document, a lot of parameters compatible with \fBnmap\fR will also work\.
 .

@@ -123,16 +123,57 @@ OBJ = $(addprefix tmp/, $(notdir $(addsuffix .o, $(basename $(SRC)))))
 bin/masscan: $(OBJ)
 	$(CC) $(CFLAGS) -o $@ $(OBJ) $(LDFLAGS) $(LIBS)
 
+# The HTTP, MCP, WebMCP and command-line surfaces (rust/masscand). They need
+# cargo; masscan itself does not need them.
+CARGO ?= cargo
+
+surfaces: bin/masscan
+	$(CARGO) build --release --locked --manifest-path rust/Cargo.toml --target-dir rust/target
+	cp rust/target/release/masscand bin/masscand
+
+# The git hooks of this fork: what .ai/repo enforces, on every commit and push.
+hooks:
+	git config core.hooksPath .githooks
+
 clean:
 	rm -f tmp/*.o
-	rm -f bin/masscan
+	rm -f bin/masscan bin/masscand
 
 regress: bin/masscan
 	bin/masscan --selftest
 
 test: regress
 
+# The same, and more, with AddressSanitizer and UndefinedBehaviorSanitizer.
+sanitize:
+	sh tests/sanitize.sh
+
 install: bin/masscan
 	install $(INSTALL_DATA) bin/masscan $(DESTDIR)$(BINDIR)/masscan
-	
+
+# It installs what `make surfaces` built, so root needs no cargo and leaves no
+# files of its own in the checkout.
+install-surfaces:
+	@test -x bin/masscand || { echo "run make surfaces first, not as root" >&2; exit 1; }
+	install $(INSTALL_DATA) bin/masscand $(DESTDIR)$(BINDIR)/masscand
+
+# masscan as a service under systemd, for the machine or for yourself, after
+# the two above. SERVICE holds its switches. Nothing is started.
+#   sudo make install install-surfaces install-service SERVICE="--api --allow 10.20.0.0/16"
+LIBEXECDIR ?= $(PREFIX)/libexec
+SERVICE ?= --api --mcp --webmcp
+SERVICE_SH = BINDIR=$(BINDIR) LIBEXECDIR=$(LIBEXECDIR) sh scripts/service.sh
+
+install-service:
+	$(SERVICE_SH) install system $(SERVICE)
+
+install-service-user:
+	$(SERVICE_SH) install user $(SERVICE)
+
+uninstall-service:
+	$(SERVICE_SH) uninstall system
+
+uninstall-service-user:
+	$(SERVICE_SH) uninstall user
+
 default: bin/masscan

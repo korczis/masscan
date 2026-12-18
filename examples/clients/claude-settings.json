@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__masscan__masscan_scan_plan",
+      "mcp__masscan__masscan_targets_list",
+      "mcp__masscan__masscan_targets_ranges",
+      "mcp__masscan__masscan_targets_cidr",
+      "mcp__masscan__masscan_config_echo",
+      "mcp__masscan__masscan_config_parse",
+      "mcp__masscan__masscan_results_convert",
+      "mcp__masscan__masscan_jobs_list",
+      "mcp__masscan__masscan_jobs_get",
+      "mcp__masscan__masscan_jobs_results",
+      "mcp__masscan__masscan_jobs_events",
+      "mcp__masscan__masscan_jobs_stream",
+      "mcp__masscan__masscan_jobs_artifact",
+      "mcp__masscan__masscan_system_status",
+      "mcp__masscan__masscan_system_adapters",
+      "mcp__masscan__masscan_system_version",
+      "mcp__masscan__masscan_system_selftest",
+      "mcp__masscan__masscan_system_benchmark",
+      "mcp__masscan__masscan_system_help",
+      "mcp__masscan__masscan_system_capture_parse",
+      "mcp__masscan__masscan_contract_options",
+      "mcp__masscan__masscan_contract_operations"
+    ],
+    "ask": [
+      "mcp__masscan__masscan_scan_run",
+      "mcp__masscan__masscan_scan_start",
+      "mcp__masscan__masscan_scan_stream",
+      "mcp__masscan__masscan_scan_resume",
+      "mcp__masscan__masscan_jobs_cancel",
+      "mcp__masscan__masscan_jobs_delete",
+      "mcp__masscan__masscan_system_adapter_check"
+    ]
+  }
+}

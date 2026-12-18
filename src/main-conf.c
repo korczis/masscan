@@ -1178,6 +1178,14 @@ static int SET_capture(struct Masscan *masscan, const char *name, const char *va
     return CONF_OK;
 }
 
+/* SET_capture() echoes both 'capture' and 'nocapture', so this echoes nothing */
+static int SET_nocapture(struct Masscan *masscan, const char *name, const char *value)
+{
+    if (masscan->echo)
+        return 0;
+    return SET_capture(masscan, name, value);
+}
+
 static int SET_hello(struct Masscan *masscan, const char *name, const char *value)
 {
     UNUSEDPARM(name);
@@ -1358,9 +1366,10 @@ static int SET_http_header(struct Masscan *masscan, const char *name, const char
     /* 
      * allocate a new name 
      */
-    name += 11;
+    while (*name && *name != '[')
+        name++;
     if (*name == '[') {
-        /* Specified as: "--http-header[name] value" */
+        /* Specified as: "--http-header[name] value", or with "--http-field" */
         while (ispunct(*name))
             name++;
         name_length = (unsigned)strlen(name);
@@ -1403,6 +1412,39 @@ static int SET_http_header(struct Masscan *masscan, const char *name, const char
         masscan->http.headers[x].value = newvalue;
         masscan->http.headers[x].value_length = value_length;
         masscan->http.headers_count++;
+    }
+    return CONF_OK;
+}
+
+static int SET_http_field_remove(struct Masscan *masscan, const char *name, const char *value)
+{
+    size_t name_length;
+    unsigned char *newname;
+
+    if (masscan->echo) {
+        size_t i;
+        for (i=0; i<masscan->http.remove_count; i++)
+            fprintf(masscan->echo, "http-field-remove = %s\n", masscan->http.remove[i].name);
+        return 0;
+    }
+
+    /* allocate a new name */
+    name_length = strlen(value);
+    if (name_length == 0) {
+        fprintf(stderr, "[-] --%s needs the name of a field\n", name);
+        return CONF_ERR;
+    }
+    newname = MALLOC(name_length+1);
+    memcpy(newname, value, name_length+1);
+
+    /* Add to our list of headers to remove */
+    if (masscan->http.remove_count < sizeof(masscan->http.remove)/sizeof(masscan->http.remove[0])) {
+        masscan->http.remove[masscan->http.remove_count].name = newname;
+        masscan->http.remove_count++;
+    } else {
+        fprintf(stderr, "[-] --%s: too many fields\n", name);
+        free(newname);
+        return CONF_ERR;
     }
     return CONF_OK;
 }
@@ -1571,7 +1613,8 @@ static int SET_nmap_payloads(struct Masscan *masscan, const char *name, const ch
     
     if (masscan->echo) {
         if ((masscan->payloads.nmap_payloads_filename && masscan->payloads.nmap_payloads_filename[0]) || masscan->echo_all)
-            fprintf(masscan->echo, "nmap-payloads = %s\n", masscan->payloads.nmap_payloads_filename);
+            fprintf(masscan->echo, "nmap-payloads = %s\n",
+                masscan->payloads.nmap_payloads_filename ? masscan->payloads.nmap_payloads_filename : "");
         return 0;
     }
     
@@ -1588,7 +1631,8 @@ static int SET_nmap_service_probes(struct Masscan *masscan, const char *name, co
     
     if (masscan->echo) {
         if ((masscan->payloads.nmap_service_probes_filename && masscan->payloads.nmap_service_probes_filename[0]) || masscan->echo_all)
-            fprintf(masscan->echo, "nmap-service-probes = %s\n", masscan->payloads.nmap_service_probes_filename);
+            fprintf(masscan->echo, "nmap-service-probes = %s\n",
+                masscan->payloads.nmap_service_probes_filename ? masscan->payloads.nmap_service_probes_filename : "");
         return 0;
     }
     
@@ -1834,7 +1878,8 @@ static int SET_pcap_payloads(struct Masscan *masscan, const char *name, const ch
     UNUSEDPARM(name);
     if (masscan->echo) {
         if ((masscan->payloads.pcap_payloads_filename && masscan->payloads.pcap_payloads_filename[0]) || masscan->echo_all)
-            fprintf(masscan->echo, "pcap-payloads = %s\n", masscan->payloads.pcap_payloads_filename);
+            fprintf(masscan->echo, "pcap-payloads = %s\n",
+                masscan->payloads.pcap_payloads_filename ? masscan->payloads.pcap_payloads_filename : "");
         return 0;
     }
     
@@ -2014,7 +2059,8 @@ static int SET_script(struct Masscan *masscan, const char *name, const char *val
     UNUSEDPARM(name);
     if (masscan->echo) {
         if ((masscan->scripting.name && masscan->scripting.name[0]) || masscan->echo_all)
-            fprintf(masscan->echo, "script = %s\n", masscan->scripting.name);
+            fprintf(masscan->echo, "script = %s\n",
+                masscan->scripting.name ? masscan->scripting.name : "");
         return 0;
     }
     if (value && value[0])
@@ -2390,6 +2436,7 @@ struct ConfigParameter config_parameters[] = {
     {"hello-timeout",   SET_hello_timeout,      0,      {0}},
     {"http-cookie",     SET_http_cookie,        0,      {0}},
     {"http-header",     SET_http_header,        0,      {"http-field", 0}},
+    {"http-field-remove",SET_http_field_remove, 0,      {0}},
     {"http-method",     SET_http_method,        0,      {0}},
     {"http-version",    SET_http_version,       0,      {0}},
     {"http-url",        SET_http_url,           0,      {"http-uri",0}},
@@ -2400,7 +2447,7 @@ struct ConfigParameter config_parameters[] = {
     {"json-status",     SET_status_json,        F_BOOL, {"status-json", 0}},
     {"min-packet",      SET_min_packet,         0,      {"min-pkt",0}},
     {"capture",         SET_capture,            0,      {0}},
-    {"nocapture",       SET_capture,            0,      {"no-capture", 0}},
+    {"nocapture",       SET_nocapture,          0,      {"no-capture", 0}},
     {"SPACE",           SET_space,              0,      {0}},
     {"output-filename", SET_output_filename,    0,      {"output-file",0}},
     {"output-format",   SET_output_format,      0,      {0}},
@@ -3146,6 +3193,13 @@ masscan_help()
 "about. I suggest you try it now:\n"
 "\n"
 "    masscan -p1234 --echo\n"
+"\n"
+"The same functions are there as an HTTP API with a web page, as an MCP\n"
+"server, and one by one. These hand over to masscand, when it is built:\n"
+"\n"
+"    masscan --api --mcp --webmcp --allow 10.0.0.0/8\n"
+"    masscan --mcp --mcp-transport=stdio\n"
+"    masscan --call scan plan 10.0.0.0/24 -p80\n"
 "\n");
     exit(1);
 }
@@ -3963,6 +4017,55 @@ mainconf_selftest()
 
         if (!masscan_conf_contains("--readscan", argc, argv))
             goto failure;
+    }
+
+    /* Every setting must be echoed once, so that it can be read back */
+    {
+        static const char *lines[] = {
+            "nocapture = cert\n",
+            "nocapture = servername\n",
+            "capture = html\n",
+            "http-field-remove = Accept\n",
+            "http-field-remove = Cookie\n",
+            "http-header = X-One:1\n",
+            "http-header = X-Two:2\n",
+            "http-header = X-Three:3\n",
+            0};
+        unsigned counts[sizeof(lines)/sizeof(lines[0])] = {0};
+        struct Masscan *masscan = CALLOC(1, sizeof(*masscan));
+        FILE *fp = tmpfile();
+        char line[256];
+        unsigned i;
+
+        if (fp == NULL) {
+            perror("tmpfile");
+            goto failure;
+        }
+
+        masscan_set_parameter(masscan, "nocapture", "cert");
+        masscan_set_parameter(masscan, "no-capture", "servername");
+        masscan_set_parameter(masscan, "capture", "html");
+        masscan_set_parameter(masscan, "http-field-remove", "Accept");
+        masscan_set_parameter(masscan, "http-field-remove", "Cookie");
+        masscan_set_parameter(masscan, "http-header[X-One]", "1");
+        masscan_set_parameter(masscan, "http-field[X-Two]", "2");
+        masscan_set_parameter(masscan, "http-field", "X-Three: 3");
+        masscan_echo(masscan, fp, 0);
+
+        rewind(fp);
+        while (fgets(line, sizeof(line), fp)) {
+            for (i=0; lines[i]; i++)
+                counts[i] += (strcmp(line, lines[i]) == 0);
+        }
+        fclose(fp);
+        free(masscan);
+
+        for (i=0; lines[i]; i++) {
+            if (counts[i] != 1) {
+                fprintf(stderr, "[-] echoed %u times: %s", counts[i], lines[i]);
+                goto failure;
+            }
+        }
     }
 
     return 0;

@@ -29,6 +29,9 @@ in:
   - apps/**/src/**
   - test/**
   - tests/**
+  - rust/**
+  - web/**
+  - examples/**
   - config/**
   - docs/**
   - README.md

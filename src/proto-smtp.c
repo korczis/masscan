@@ -183,7 +183,39 @@ smtp_init(struct Banner1 *banner1)
 static int
 smtp_selftest(void)
 {
-    return 0;
+    static const char starttls[] =
+        "220-mail.example.com ESMTP Postfix\r\n"
+        "220 No unsolicited mail\r\n"
+        "250-mail.example.com\r\n"
+        "250-PIPELINING\r\n"
+        "250 STARTTLS\r\n"
+        "220 2.0.0 Ready to start TLS\r\n";
+    static const char refused[] =
+        "220 mail.example.com ESMTP\r\n"
+        "250 mail.example.com\r\n"
+        "502 5.5.1 Command not implemented\r\n"
+        "421 4.4.2 Timeout\r\n";
+    int x = 0;
+
+    x += banner1_selftest_stream(25, starttls, sizeof(starttls)-1,
+        PROTO_SMTP,
+        "220-mail.example.com ESMTP Postfix\n"
+        "220 No unsolicited mail\n"
+        "250-mail.example.com\n"
+        "250-PIPELINING\n"
+        "250 STARTTLS\n"
+        "220 2.0.0 Ready to start TLS",
+        PROTO_SSL3);
+
+    /* We are done after the refusal, so the last line is ignored */
+    x += banner1_selftest_stream(587, refused, sizeof(refused)-1,
+        PROTO_SMTP,
+        "220 mail.example.com ESMTP\n"
+        "250 mail.example.com\n"
+        "502 5.5.1 Command not implemented",
+        PROTO_SMTP);
+
+    return x;
 }
 
 /***************************************************************************

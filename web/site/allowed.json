@@ -1,0 +1,26 @@
+[
+  {
+    "check": "a11y.axe-light",
+    "page": "/swagger/",
+    "rule": "nested-interactive",
+    "reason": "Swagger UI draws a link and a button inside the clickable summary of an operation"
+  },
+  {
+    "check": "a11y.axe-light",
+    "page": "/graphiql/",
+    "rule": "nested-interactive",
+    "reason": "GraphiQL draws the close button of a tab inside the tab"
+  },
+  {
+    "check": "a11y.axe-dark",
+    "page": "/swagger/",
+    "rule": "nested-interactive",
+    "reason": "Swagger UI draws a link and a button inside the clickable summary of an operation"
+  },
+  {
+    "check": "a11y.axe-dark",
+    "page": "/graphiql/",
+    "rule": "nested-interactive",
+    "reason": "GraphiQL draws the close button of a tab inside the tab"
+  }
+]

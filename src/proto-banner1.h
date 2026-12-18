@@ -28,6 +28,10 @@ struct Banner1
     struct SMACK *memcached_responses;
     struct SMACK *memcached_stats;
 
+    /** The HTTP request that the options change. Every receive thread has
+     * its own 'Banner1', so none changes the request of another one. */
+    struct ProtocolParserStream *http;
+
     unsigned is_capture_html:1;
     unsigned is_capture_cert:1;
     unsigned is_capture_servername:1;
@@ -36,6 +40,7 @@ struct Banner1
     unsigned is_heartbleed:1;
     unsigned is_ticketbleed:1;
     unsigned is_poodle_sslv3:1;
+    unsigned is_smbv1:1;
 
     struct {
         const struct ProtocolParserStream *tcp[65536];
@@ -356,5 +361,29 @@ banner1_parse(
 void banner1_test(const char *filename);
 
 int banner1_selftest(void);
+
+/**
+ * Used by the selftests of the stream parsers. This sends what a server says
+ * through banner1_parse(), first as one segment, then with every byte in a
+ * segment of its own, and checks the result both times. Every segment is in
+ * memory of exactly its own size, so that a sanitizer build notices when a
+ * parser reads past the end.
+ * @param port
+ *      The server's port, because "220 " means SMTP on port 25, else FTP.
+ * @param proto
+ *      The banner to check, such as PROTO_FTP.
+ * @param expected
+ *      What that banner must be.
+ * @param app_proto
+ *      Who must parse the data that comes next. This is PROTO_SSL3 after the
+ *      server has agreed to STARTTLS.
+ * @return
+ *      0 for success, 1 for failure
+ */
+int
+banner1_selftest_stream(unsigned port,
+                        const char *server, size_t length,
+                        unsigned proto, const char *expected,
+                        unsigned app_proto);
 
 #endif

@@ -12,8 +12,8 @@ struct TCP_ConnectionTable;
 struct lua_State;
 struct ProtocolParserStream;
 
-#define TCP_SEQNO(px,i) (px[i+4]<<24|px[i+5]<<16|px[i+6]<<8|px[i+7])
-#define TCP_ACKNO(px,i) (px[i+8]<<24|px[i+9]<<16|px[i+10]<<8|px[i+11])
+#define TCP_SEQNO(px,i) ((unsigned)px[i+4]<<24|px[i+5]<<16|px[i+6]<<8|px[i+7])
+#define TCP_ACKNO(px,i) ((unsigned)px[i+8]<<24|px[i+9]<<16|px[i+10]<<8|px[i+11])
 #define TCP_FLAGS(px,i) (px[(i)+13])
 #define TCP_IS_SYNACK(px,i) ((TCP_FLAGS(px,i) & 0x12) == 0x12)
 #define TCP_IS_ACK(px,i) ((TCP_FLAGS(px,i) & 0x10) == 0x10)
@@ -46,6 +46,12 @@ tcpcon_set_http_header(struct TCP_ConnectionTable *tcpcon,
                         size_t value_length,
                         const void *value,
                         enum http_field_t what);
+
+/**
+ * What this table says first to a port, or NULL when it waits for the server.
+ */
+const struct ProtocolParserStream *
+tcpcon_get_hello(const struct TCP_ConnectionTable *tcpcon, unsigned port);
 
 void scripting_init_tcp(struct TCP_ConnectionTable *tcpcon, struct lua_State *L);
 
@@ -91,6 +97,9 @@ void tcpcon_set_banner_flags(struct TCP_ConnectionTable *tcpcon,
  */
 void
 tcpcon_destroy_table(struct TCP_ConnectionTable *tcpcon);
+
+int
+tcpcon_selftest(void);
 
 
 void

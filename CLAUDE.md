@@ -12,17 +12,25 @@ send nothing are in `.ai/repo/knowledge/curated/running-without-sending-packets.
 
 ```sh
 make -j4                  # builds bin/masscan; needs only a C compiler
-make test                 # bin/masscan --selftest, the whole test suite; CI runs exactly this
+make test                 # bin/masscan --selftest, the whole test suite of the C code
 make clean                # needed after changing CFLAGS, which make does not track
 bin/masscan -p80 10.0.0.0/30 --echo       # parse options and print them as a config file
 bin/masscan -sL 10.0.0.0/29 --seed 1      # list targets in scan order, sends nothing
+
+make surfaces             # bin/masscand, the HTTP/MCP/WebMCP/GraphQL server; needs Rust
+bin/masscand --api --mcp --webmcp    # run it; sends nothing without --allow
+cargo test --manifest-path rust/Cargo.toml --test engine some_name    # one Rust test
+node --test tests/surfaces/parity.test.mjs    # all surfaces agree; needs yarn --cwd web install
+node web/site/build.mjs && node --test tests/web/site.test.mjs    # the public site, into web/public
+bin/masscand generate && node web/docs.mjs    # after a contract or docs change; --check in CI
 ```
 
-- There is no linter and no way to run a single test: `--selftest` runs the list under
+- The C code has no linter and no way to run a single test: `--selftest` runs the list under
   `case Operation_Selftest` in `src/main.c`. While debugging, reorder that list or set a breakpoint on
   one `*_selftest()`.
 - A green run does not cover every parser; see `.ai/repo/knowledge/curated/selftest-coverage.md`.
-- The sanitizer build and the rest of the checks are in `.ai/repo/workflows/verify-a-change.md`.
+- `make sanitize` runs the selftests and offline scans under ASan and UBSan; CI does too. The rest
+  of the checks are in `.ai/repo/workflows/verify-a-change.md`.
 
 ## Architecture
 
@@ -55,12 +63,21 @@ message can be split anywhere. UDP replies are dispatched by port in `proto-udp.
 **Platform layers.** `pixie-*` (threads, time), `rawsock-*` (adapters, routes) and `stub-*` (libpcap,
 PF_RING and Lua, loaded at run time, never linked).
 
+**Surfaces (`rust/masscand`, `web/`).** `.ai/repo/surface/` is the contract: every option, operation and
+operator switch. `contract.rs` reads it and derives the HTTP routes and OpenAPI (`http.rs`), MCP tools
+(`mcp.rs`), the GraphQL schema (`graphql.rs`), command line (`cli.rs`) and reference documents (`docs.rs`); the page in `web/src` builds its
+forms and WebMCP tools from `/webmcp.json`. All of them call `engine.rs`, the one place with handlers,
+which plans a scan, lets masscan `--echo` it, asks `policy.rs`, and runs masscan as a process (`masscan.rs`)
+under a job (`jobs.rs`). `src/main-surfaces.c` only execs masscand. The binary embeds `web/src` and
+`web/dist`, so rebuild it after changing the page. `web/docs.mjs` writes the figures and the derived regions of
+the Markdown, and `web/site/` builds the GitHub Pages site from the same files and the test results.
+
 ## Where the rest is
 
 - Binding rules: `.ai/repo/rules/project/`. Read them before changing `src/`.
 - Why it is built this way: `.ai/repo/adrs/`.
 - Adding a protocol or an output format: `.ai/repo/workflows/`. Registration is manual and spread over
-  several files.
+  several files. Changing a surface: `.ai/repo/workflows/change-a-surface.md`.
 - Existing defects and sanitizer findings: `.ai/repo/knowledge/curated/`.
 
 <!-- majordomus:begin 74549a2592a6 f2d9a1017395dba3 -->

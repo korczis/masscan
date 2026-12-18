@@ -26,3 +26,4 @@ and the workflows show when to apply them.
 | [`verify-a-change.md`](verify-a-change.md) | before saying a change to `src/` works |
 | [`add-a-banner-protocol.md`](add-a-banner-protocol.md) | teaching masscan a new TCP or UDP protocol |
 | [`add-an-output-format.md`](add-an-output-format.md) | adding a result format |
+| [`change-a-surface.md`](change-a-surface.md) | changing an option, an operation, the server or its page |

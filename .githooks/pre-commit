@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# The gate .ai/repo/policy.yaml wires to this hook (doctor-on-commit), then rule
+# project.surfaces-are-derived: a commit that touches the contract or a document takes along what
+# is derived from it. `make hooks` turns these hooks on.
+set -euo pipefail
+command -v majordomus >/dev/null 2>&1 || { echo "pre-commit: majordomus is required (https://majordomus.dev)" >&2; exit 1; }
+git diff --cached --check || exit $?
+MAJORDOMUS_DOCTOR_CONTEXT=commit majordomus doctor || exit $?
+changed="$(git diff --cached --name-only)"
+if grep -qE '^(\.ai/repo/surface/|rust/|src/main-conf\.c$|docs/generated/)' <<<"$changed"; then
+  [ -x bin/masscand ] || { echo "pre-commit: build the server first: make surfaces" >&2; exit 1; }
+  bin/masscand closure && bin/masscand generate --check || exit $?
+fi
+if grep -qE '(\.md$|^docs/|^web/|^\.ai/repo/surface/)' <<<"$changed"; then
+  node web/build.mjs --check && node web/docs.mjs --check && node web/site/published.mjs --wired || exit $?
+fi

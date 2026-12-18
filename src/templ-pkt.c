@@ -359,10 +359,16 @@ struct TemplateSet templ_copy(const struct TemplateSet *templset)
     for (i=0; i<templset->count; i++) {
         const struct TemplatePacket *p1 = &templset->pkts[i];
         struct TemplatePacket *p2 = &result.pkts[i];
+
+        /* A protocol that only one IP version has (ARP, ICMP echo) has no
+         * packet for the other, and memcpy() takes no null pointer, not
+         * even for zero bytes. */
         p2->ipv4.packet = MALLOC(2048+p2->ipv4.length);
-        memcpy(p2->ipv4.packet, p1->ipv4.packet, p2->ipv4.length);
+        if (p2->ipv4.length)
+            memcpy(p2->ipv4.packet, p1->ipv4.packet, p2->ipv4.length);
         p2->ipv6.packet = MALLOC(2048+p2->ipv6.length);
-        memcpy(p2->ipv6.packet, p1->ipv6.packet, p2->ipv6.length);
+        if (p2->ipv6.length)
+            memcpy(p2->ipv6.packet, p1->ipv6.packet, p2->ipv6.length);
     }
 
     return result;
@@ -1157,7 +1163,8 @@ _template_init_ipv6(struct TemplatePacket *tmpl, macaddress_t router_mac_ipv6, u
     
     switch (data_link_type) {
         case PCAP_DLT_NULL: /* Null VPN tunnel */
-            /* FIXME: insert platform dependent value here */
+            /* This is a different number on each platform, so every one of
+             * them must be known to preprocess_frame() */
             *(int*)buf = AF_INET6;
             break;
 	case PCAP_DLT_RAW: /* Raw (nothing before IP header) */
@@ -1553,6 +1560,43 @@ template_selftest(void)
     failures += tmplset->pkts[Proto_ICMP_ping].proto != Proto_ICMP_ping;
     //failures += tmplset->pkts[Proto_ICMP_timestamp].proto != Proto_ICMP_timestamp;
     //failures += tmplset->pkts[Proto_ARP].proto  != Proto_ARP;
+
+    /* The same packets behind the header of a loopback or VPN interface,
+     * which is also what "--offline" uses. Building them exits the program
+     * when the IPv6 header isn't understood. */
+    memset(tmplset, 0, sizeof(tmplset[0]));
+    template_packet_init(
+            tmplset,
+            macaddress_from_bytes("\x00\x11\x22\x33\x44\x55"),
+            macaddress_from_bytes("\x66\x55\x44\x33\x22\x11"),
+            macaddress_from_bytes("\x66\x55\x44\x33\x22\x11"),
+            0, 0,
+            PCAP_DLT_NULL,
+            0,
+            &templ_opts
+            );
+    failures += tmplset->pkts[Proto_TCP].ipv4.offset_ip != 4;
+    failures += tmplset->pkts[Proto_TCP].ipv6.offset_ip != 4;
+
+    /* A capture can come from another platform than this one */
+    {
+        static const unsigned char families[] = {10, 23, 24, 28, 30};
+        unsigned char *px = tmplset->pkts[Proto_TCP].ipv6.packet;
+        unsigned length = tmplset->pkts[Proto_TCP].ipv6.length;
+        struct PreprocessedInfo parsed;
+        size_t i;
+
+        for (i=0; i<sizeof(families); i++) {
+            memset(px, 0, 4);
+            px[0] = families[i]; /* little-endian */
+            failures += !preprocess_frame(px, length, PCAP_DLT_NULL, &parsed)
+                        || parsed.ip_version != 6;
+            memset(px, 0, 4);
+            px[3] = families[i]; /* big-endian */
+            failures += !preprocess_frame(px, length, PCAP_DLT_NULL, &parsed)
+                        || parsed.ip_version != 6;
+        }
+    }
 
     if (failures)
         fprintf(stderr, "template: failed\n");

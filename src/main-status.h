@@ -29,5 +29,11 @@ void status_print(struct Status *status, uint64_t count, uint64_t max_count, dou
 void status_finish(struct Status *status);
 void status_start(struct Status *status);
 
+/**
+ * Tests the time remaining.
+ * @return 0 on success, 1 on failure
+ */
+int status_selftest(void);
+
 
 #endif

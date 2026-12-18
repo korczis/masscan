@@ -4,3 +4,6 @@ paused.conf
 vs10/.vs/
 .ai/local/
 .ai/repo/**/.tmp.*
+web/node_modules/
+rust/target/
+web/public/

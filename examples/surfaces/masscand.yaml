@@ -1,0 +1,17 @@
+# Settings of masscan as a service. Run it:
+#   masscand --server-config examples/surfaces/masscand.yaml
+api: true
+mcp: true
+webmcp: true
+listen: 127.0.0.1:8642
+
+# What may ever be scanned, and how hard. Without `allow`, nothing is transmitted.
+allow: [10.20.0.0/16]
+max-rate: 5000
+max-jobs: 2
+max-duration: 1800
+
+# Options of a scan that its caller may leave out.
+job-defaults:
+  rate: 1000
+  retries: 1

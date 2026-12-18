@@ -1,6 +1,15 @@
-[![unittests](https://github.com/robertdavidgraham/masscan/actions/workflows/unittests.yml/badge.svg?branch=master)](https://github.com/robertdavidgraham/masscan/actions/workflows/unittests.yml/?branch=master)
+[![unittests](https://github.com/korczis/masscan/actions/workflows/unittests.yml/badge.svg?branch=master)](https://github.com/korczis/masscan/actions/workflows/unittests.yml/?branch=master)
+[![surfaces](https://github.com/korczis/masscan/actions/workflows/surfaces.yml/badge.svg?branch=master)](https://github.com/korczis/masscan/actions/workflows/surfaces.yml/?branch=master)
+[![production](https://github.com/korczis/masscan/actions/workflows/production.yml/badge.svg)](https://github.com/korczis/masscan/actions/workflows/production.yml)
+[![site](https://img.shields.io/website?url=https%3A%2F%2Fkorczis.github.io%2Fmasscan%2F&label=site)](https://korczis.github.io/masscan/)
 
 # MASSCAN: Mass IP port scanner
+
+> **This is a fork** of [robertdavidgraham/masscan](https://github.com/robertdavidgraham/masscan). The
+> scanner is the original. The fork adds a server that gives every function of the command line an
+> HTTP API, MCP tools for agents, WebMCP tools for the browser's agent, and a web page, all derived
+> from one contract. Start with [This fork](#this-fork-http-mcp-webmcp-graphql-and-a-web-page); the original
+> documentation follows it unchanged.
 
 This is an Internet-scale port scanner. It can scan the entire Internet
 in under 5 minutes, transmitting 10 million packets per second,
@@ -24,6 +33,275 @@ from the rest of the operating system.
 
 This tool is free, but consider contributing money to its development:
 Bitcoin wallet address: 1MASSCANaHUiyTtR3bJ2sLGuMw5kDBaj4T
+
+
+# This fork: HTTP, MCP, WebMCP, GraphQL and a web page
+
+```sh
+make -j4 && make surfaces      # the second needs Rust; masscan alone still needs only a C compiler
+bin/masscand --api --mcp --webmcp   # then open http://127.0.0.1:8642
+```
+
+Nothing is transmitted until the operator names a network with `--allow`.
+
+Or let the script build both programs into your home directory and connect Claude Code to them, allowed
+to scan the one network you name:
+
+```sh
+curl -fsSL https://korczis.github.io/masscan/install.sh | sh -s -- --claude --allow 10.20.0.0/24
+```
+
+[Read it first](scripts/install.sh). Other clients have their configuration in
+[`examples/clients/`](examples/clients/README.md).
+
+**[korczis.github.io/masscan](https://korczis.github.io/masscan/)** shows it working: a
+[tutorial](https://korczis.github.io/masscan/tutorial/), a
+[example session in Claude Code](https://korczis.github.io/masscan/claude/), a
+[planner](https://korczis.github.io/masscan/plan/) that gives the server's own verdict, a page for every
+feature, operation and option, Swagger UI, GraphiQL, the results of every test and the coverage of
+every file.
+
+<!-- begin summary -->
+**29 operations**, each on **5 surfaces**; **88** of masscan's **149 options** are typed inputs, 17 became operations, 18 belong to the operator, and 26 are refused or have no effect in masscan itself, each with its reason.
+<!-- end summary -->
+
+<!-- begin figure options -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/options-dark.svg">
+  <img alt="Bar chart: how the 149 options of masscan are reached, by group" src="docs/figures/options-light.svg">
+</picture>
+<!-- end figure options -->
+
+## Why it exists, and what is different
+
+masscan does what its command line says, for whoever may start it. A program or an agent has to build
+that line from text, guess what went wrong from text, and hold the right to send raw packets. This fork
+puts a typed server in front: requests are checked before anything starts, the operator decides which
+network may be scanned and how fast, and only masscan itself sends packets.
+[The fork](docs/surfaces/fork.md) has the reasons, the features and the comparison with masscan.
+
+| | masscan | This fork |
+|---|---|---|
+| Ways in | command line, configuration file | the same, and HTTP, MCP, WebMCP, GraphQL and a web page |
+| Options | text | typed, with ranges and examples, refused before anything starts |
+| Who may scan what | whoever can start it | a network, a rate and a budget set by the operator |
+| A long scan | a process in a terminal | a job with events, cancelling and resuming |
+
+### Features
+
+<!-- begin features -->
+| Feature | What it gives you |
+|---|---|
+| [One contract](https://korczis.github.io/masscan/features/one-contract/) | Every option, operation and operator switch is described in one place, and routes, tools, types, forms and reference pages are derived from it. |
+| [HTTP API](https://korczis.github.io/masscan/features/http-api/) | A route for every operation, described by OpenAPI 3.1 and shown in Swagger UI, with server-sent events for whatever streams. |
+| [MCP for agents](https://korczis.github.io/masscan/features/mcp/) | An MCP server over HTTP or standard streams, with one typed tool for each operation and annotations that say what each may do. |
+| [WebMCP and a web page](https://korczis.github.io/masscan/features/webmcp/) | The server's web page has a form for every operation, and it offers the same operations as tools to the agent built into the browser. |
+| [GraphQL](https://korczis.github.io/masscan/features/graphql/) | One typed schema in which reading is a query, acting is a mutation and streaming is a subscription, with GraphiQL to explore it. |
+| [A scope no caller can widen](https://korczis.github.io/masscan/features/scope/) | Networks, rate, number of probes, duration and jobs are limits set when the server starts, and every request is judged by them. |
+| [Plans](https://korczis.github.io/masscan/features/plans/) | A plan says how many probes a scan sends, how long that takes at least and whether the server would admit it, without sending a packet. |
+| [Jobs and streams](https://korczis.github.io/masscan/features/jobs/) | A scan is a job with states, numbered events and records, which can be followed, cancelled and resumed over any surface. |
+| [Typed results](https://korczis.github.io/masscan/features/results/) | Findings arrive as typed records, and a saved scan converts to each of masscan's own formats. |
+| [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets. |
+| [One service](https://korczis.github.io/masscan/features/service/) | One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit. |
+| [One kind of error](https://korczis.github.io/masscan/features/errors/) | Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details. |
+| [Proof, not promises](https://korczis.github.io/masscan/features/proof/) | Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all. |
+<!-- end features -->
+
+## What the fork adds
+
+| Added | Where |
+|---|---|
+| `masscan --api`, `--mcp`, `--webmcp` and `--call`, which hand over to the server program | `src/main-surfaces.c` |
+| One service in the foreground for any of them, its settings file and its systemd unit | `rust/masscand/src/service.rs`, `scripts/service.sh` |
+| The server `masscand`, in Rust: HTTP API, MCP, GraphQL, command line, jobs, policy | `rust/masscand/` |
+| The web page, on Flowbite, which is also the WebMCP provider, with Swagger UI at `/swagger` and GraphiQL at `/graphiql` | `web/src/` |
+| The public site, built from the same generated documents | `web/site/` |
+| The contract everything above is derived from | `.ai/repo/surface/` |
+| Documents, figures, schemas and benchmarks derived from it | `docs/` |
+| Examples, parity tests, browser tests and a test that scans a network you name | `examples/surfaces/`, `tests/` |
+
+How masscan scans is unchanged, and `make` without Rust builds it as before. Defects the tests found in
+its C code are fixed here, among them offline scans on Linux, the banner parsers of IMAP4, SMTP, SSH,
+memcached and VNC, and an HTTP request that two adapters shared.
+
+```mermaid
+flowchart LR
+  U["program"] -->|"HTTP, GraphQL"| S
+  A["agent"] -->|MCP| S
+  B["browser and its agent"] -->|"page, WebMCP"| S
+  T["terminal"] -->|"masscan --call"| S
+  S["masscand<br>one contract, one policy<br>no privilege"] -->|"checked plan"| M["masscan<br>sends the packets"]
+  M -->|"records, progress"| S
+```
+
+## Use it
+
+Ask what a scan would do, then run it. Any of the surfaces can do both:
+
+```sh
+bin/masscand --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
+
+curl -sS http://127.0.0.1:8642/api/v1/scans/plan -H 'content-type: application/json' \
+  -d '{"range": ["10.20.0.0/24"], "ports": "80,443", "rate": 500}'
+
+bin/masscand scan stream 10.20.0.0/24 -p80,443 --rate 500 --server http://127.0.0.1:8642
+
+curl -sS http://127.0.0.1:8642/graphql -H 'content-type: application/json' \
+  -d '{"query": "{ scanPlan(input: {range: \"10.20.0.0/24\", ports: \"80\"}) { probes admitted } }"}'
+
+claude mcp add masscan -- $PWD/bin/masscan --mcp --mcp-transport=stdio --allow 10.20.0.0/24
+```
+
+Scan only networks you are authorised to scan. An address outside `--allow` is refused on every
+surface, the rate limit is shared by all jobs, and no request can change either.
+[operate.md](docs/surfaces/operate.md) has tokens, limits and the rights masscan needs, and
+[service.md](docs/surfaces/service.md) keeps it running with systemd.
+
+## Integrate it
+
+[Use it from an agent](docs/surfaces/agents.md) is for MCP and WebMCP: the configuration of each client,
+what an agent may do without asking, prompts, an example session and what goes over the wire.
+
+Seven examples, from one request to a streamed scan. Each is a file in
+[`examples/surfaces/`](examples/surfaces/README.md), and a test runs it as it stands.
+
+| | Example | How it waits |
+|---|---|---|
+| 1 | [Plan a scan with curl](examples/surfaces/01-plan.sh) | one synchronous request |
+| 2 | [The command line](examples/surfaces/02-command-line.sh) | one synchronous command, no server |
+| 3 | [A job in Python](examples/surfaces/03-job.py) | asynchronous, asks now and then |
+| 4 | [Events with a cursor](examples/surfaces/04-events.mjs) | asynchronous, long polling |
+| 5 | [A stream](examples/surfaces/05-stream.mjs) | streamed and asynchronous, can be cancelled |
+| 6 | [An MCP client](examples/surfaces/06-mcp.mjs) | a tool call with live progress |
+| 7 | [WebMCP](examples/surfaces/07-webmcp.mjs) | the browser's agent calls the open page |
+
+The simplest:
+
+<!-- begin example 01-plan.sh -->
+```sh
+# 1. Synchronous HTTP: what would this scan do? Sends nothing.
+set -eu
+url=${MASSCAND_URL:-http://127.0.0.1:8642}
+
+curl -sS --fail-with-body "$url/api/v1/scans/plan" \
+  -H "authorization: Bearer ${MASSCAND_TOKEN:-}" \
+  -H 'content-type: application/json' \
+  -d '{"range": ["10.0.0.0/24"], "exclude": ["10.0.0.1"], "ports": "80,443", "rate": 500}'
+```
+<!-- end example 01-plan.sh -->
+
+And the streamed one, where leaving the loop cancels the scan:
+
+<!-- begin example 05-stream.mjs -->
+```js
+// 5. Streaming: one request, server-sent events as they happen, then the result. Leaving the loop
+// or aborting closes the request, and that cancels the scan.
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8642';
+const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
+
+async function* events(signal) {
+  const response = await fetch(`${url}/api/v1/scans/stream`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.MASSCAND_TOKEN ?? ''}` },
+    body: JSON.stringify(scan),
+    signal,
+  });
+  if (!response.ok) throw new Error(await response.text());
+  let held = '';
+  for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+    const frames = (held + chunk).split('\n\n');
+    held = frames.pop();
+    for (const frame of frames) {
+      const [, event, data] = frame.match(/^event: (.*)\ndata: (.*)$/m) ?? [];
+      if (event) yield { event, data: JSON.parse(data) };
+    }
+  }
+}
+
+for await (const { event, data } of events(AbortSignal.timeout(60_000))) {
+  if (event === 'progress') console.log(`${data.data.percent} %`);
+  if (event === 'record') console.log(data.data.ip, data.data.port, data.data.kind);
+  if (event === 'error') throw new Error(data.error.message);
+  if (event === 'done') console.log(data.job.state, data.records.length, 'records');
+}
+```
+<!-- end example 05-stream.mjs -->
+
+[integrate.md](docs/surfaces/integrate.md) explains all seven and the MCP and WebMCP setup.
+
+## Every operation
+
+<!-- begin operations -->
+| Operation | HTTP | MCP and WebMCP tool | GraphQL | Command |
+|---|---|---|---|---|
+| [`scan.run`](https://korczis.github.io/masscan/operations/scan.run/) | `POST /api/v1/scans/run` | `masscan_scan_run` | `mutation scanRun` | `masscand scan run` |
+| [`scan.start`](https://korczis.github.io/masscan/operations/scan.start/) | `POST /api/v1/scans` | `masscan_scan_start` | `mutation scanStart` | `masscand scan start` |
+| [`scan.stream`](https://korczis.github.io/masscan/operations/scan.stream/) | `POST /api/v1/scans/stream` | `masscan_scan_stream` | `subscription scanStream` | `masscand scan stream` |
+| [`scan.plan`](https://korczis.github.io/masscan/operations/scan.plan/) | `POST /api/v1/scans/plan` | `masscan_scan_plan` | `query scanPlan` | `masscand scan plan` |
+| [`scan.resume`](https://korczis.github.io/masscan/operations/scan.resume/) | `POST /api/v1/jobs/{job}/resume` | `masscan_scan_resume` | `mutation scanResume` | `masscand scan resume` |
+| [`targets.list`](https://korczis.github.io/masscan/operations/targets.list/) | `POST /api/v1/targets/list` | `masscan_targets_list` | `query targetsList` | `masscand targets list` |
+| [`targets.ranges`](https://korczis.github.io/masscan/operations/targets.ranges/) | `POST /api/v1/targets/ranges` | `masscan_targets_ranges` | `query targetsRanges` | `masscand targets ranges` |
+| [`targets.cidr`](https://korczis.github.io/masscan/operations/targets.cidr/) | `POST /api/v1/targets/cidr` | `masscan_targets_cidr` | `query targetsCidr` | `masscand targets cidr` |
+| [`config.echo`](https://korczis.github.io/masscan/operations/config.echo/) | `POST /api/v1/config/echo` | `masscan_config_echo` | `query configEcho` | `masscand config echo` |
+| [`config.parse`](https://korczis.github.io/masscan/operations/config.parse/) | `POST /api/v1/config/parse` | `masscan_config_parse` | `query configParse` | `masscand config parse` |
+| [`results.convert`](https://korczis.github.io/masscan/operations/results.convert/) | `POST /api/v1/results/convert` | `masscan_results_convert` | `query resultsConvert` | `masscand results convert` |
+| [`jobs.list`](https://korczis.github.io/masscan/operations/jobs.list/) | `GET /api/v1/jobs` | `masscan_jobs_list` | `query jobsList` | `masscand jobs list` |
+| [`jobs.get`](https://korczis.github.io/masscan/operations/jobs.get/) | `GET /api/v1/jobs/{job}` | `masscan_jobs_get` | `query jobsGet` | `masscand jobs get` |
+| [`jobs.results`](https://korczis.github.io/masscan/operations/jobs.results/) | `GET /api/v1/jobs/{job}/results` | `masscan_jobs_results` | `query jobsResults` | `masscand jobs results` |
+| [`jobs.events`](https://korczis.github.io/masscan/operations/jobs.events/) | `GET /api/v1/jobs/{job}/events` | `masscan_jobs_events` | `query jobsEvents` | `masscand jobs events` |
+| [`jobs.stream`](https://korczis.github.io/masscan/operations/jobs.stream/) | `GET /api/v1/jobs/{job}/stream` | `masscan_jobs_stream` | `subscription jobsStream` | `masscand jobs stream` |
+| [`jobs.artifact`](https://korczis.github.io/masscan/operations/jobs.artifact/) | `GET /api/v1/jobs/{job}/artifacts/{name}` | `masscan_jobs_artifact` | `query jobsArtifact` | `masscand jobs artifact` |
+| [`jobs.cancel`](https://korczis.github.io/masscan/operations/jobs.cancel/) | `POST /api/v1/jobs/{job}/cancel` | `masscan_jobs_cancel` | `mutation jobsCancel` | `masscand jobs cancel` |
+| [`jobs.delete`](https://korczis.github.io/masscan/operations/jobs.delete/) | `DELETE /api/v1/jobs/{job}` | `masscan_jobs_delete` | `mutation jobsDelete` | `masscand jobs delete` |
+| [`system.status`](https://korczis.github.io/masscan/operations/system.status/) | `GET /api/v1/system/status` | `masscan_system_status` | `query systemStatus` | `masscand system status` |
+| [`system.adapters`](https://korczis.github.io/masscan/operations/system.adapters/) | `GET /api/v1/system/adapters` | `masscan_system_adapters` | `query systemAdapters` | `masscand system adapters` |
+| [`system.adapter_check`](https://korczis.github.io/masscan/operations/system.adapter_check/) | `POST /api/v1/system/adapter-check` | `masscan_system_adapter_check` | `mutation systemAdapterCheck` | `masscand system adapter-check` |
+| [`system.version`](https://korczis.github.io/masscan/operations/system.version/) | `GET /api/v1/system/version` | `masscan_system_version` | `query systemVersion` | `masscand system version` |
+| [`system.selftest`](https://korczis.github.io/masscan/operations/system.selftest/) | `POST /api/v1/system/selftest` | `masscan_system_selftest` | `query systemSelftest` | `masscand system selftest` |
+| [`system.benchmark`](https://korczis.github.io/masscan/operations/system.benchmark/) | `POST /api/v1/system/benchmark` | `masscan_system_benchmark` | `query systemBenchmark` | `masscand system benchmark` |
+| [`system.help`](https://korczis.github.io/masscan/operations/system.help/) | `GET /api/v1/system/help` | `masscan_system_help` | `query systemHelp` | `masscand system help` |
+| [`system.capture_parse`](https://korczis.github.io/masscan/operations/system.capture_parse/) | `POST /api/v1/system/capture-parse` | `masscan_system_capture_parse` | `query systemCaptureParse` | `masscand system capture-parse` |
+| [`contract.options`](https://korczis.github.io/masscan/operations/contract.options/) | `GET /api/v1/contract/options` | `masscan_contract_options` | `query contractOptions` | `masscand contract options` |
+| [`contract.operations`](https://korczis.github.io/masscan/operations/contract.operations/) | `GET /api/v1/contract/operations` | `masscan_contract_operations` | `query contractOperations` | `masscand contract operations` |
+<!-- end operations -->
+
+[Options](docs/generated/options.md), [switches](docs/generated/switches.md),
+[OpenAPI](docs/generated/openapi.json), [jobs, events and errors](docs/surfaces/jobs.md).
+
+## What it costs
+
+<!-- begin figure latency -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/latency-dark.svg">
+  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="docs/figures/latency-light.svg">
+</picture>
+<!-- end figure latency -->
+
+<!-- begin scans -->
+- An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,870 ms as a job.
+- A stream carried 50,000 of 50,000 records at 83,056 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 3.21 ms.
+- The service answers 112 ms after it was started. It ends 7.4 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
+- `--check-server-config` takes 12.1 ms and `--systemd-unit` 9.38 ms.
+- The install command takes 88 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- masscand is 14.1 MB and held 114 MB of memory after the run; the page loads 560 KB.
+- The full tool list is 178 KB of JSON, which an agent pays for in its context.
+<!-- end scans -->
+
+<!-- begin machine -->
+Measured on 2026-12-18: INTEL(R) XEON(R) PLATINUM 8573C, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 1.39 before and 0.32 after, so read the figures as an upper bound.
+<!-- end machine -->
+
+[verification.md](docs/surfaces/verification.md) has the other figures, what is tested with which
+denominator, and what is not tested.
+
+## Limits
+
+- The tool list is large for an agent's context; let the client load tools on demand if it can.
+- One token, no user accounts, no TLS of its own.
+- WebMCP works today in Chrome with a feature flag. Elsewhere the page says so and works without it.
+- masscand drives masscan as a process. It is not a library binding.
+- masscand does not run on Windows.
 
 
 # Building
@@ -618,4 +896,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ## AI agents
 
-This repository is supervised by Majordomus. An agent starts at [AGENTS.md](AGENTS.md).
+This repository is supervised by Majordomus. An agent starts at [AGENTS.md](AGENTS.md). `make hooks` turns
+on the checks of every commit and push, and [What is
+tested](docs/surfaces/verification.md#the-public-site-is-enforced) lists what enforces the public site.

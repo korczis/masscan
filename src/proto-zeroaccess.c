@@ -203,7 +203,7 @@ handle_zeroaccess(  struct Output *out, time_t timestamp,
         unsigned old_crc;
         unsigned new_crc;
 
-        old_crc = buf[0] | buf[1]<<8 | buf[2]<<16 | buf[3]<<24;
+        old_crc = buf[0] | buf[1]<<8 | buf[2]<<16 | (unsigned)buf[3]<<24;
         memset(buf, 0, 4);
         new_crc = crc_calc(buf, len);
         if (old_crc != new_crc)
@@ -219,7 +219,7 @@ handle_zeroaccess(  struct Output *out, time_t timestamp,
 
     {
         unsigned i;
-        unsigned ip_count = buf[12] | buf[13]<<8 | buf[14]<<16 | buf[15]<<24;
+        unsigned ip_count = buf[12] | buf[13]<<8 | buf[14]<<16 | (unsigned)buf[15]<<24;
         if (ip_count > 256)
             return 0; /* too many addresses */
         if (16 + ip_count*8 > len)
@@ -228,7 +228,7 @@ handle_zeroaccess(  struct Output *out, time_t timestamp,
             unsigned ip_found;
             char szaddr[20];
 
-            ip_found =  buf[16 + i*8 + 0] <<24
+            ip_found =  (unsigned)buf[16 + i*8 + 0] <<24
                       | buf[16 + i*8 + 1] <<16
                       | buf[16 + i*8 + 2] << 8
                       | buf[16 + i*8 + 3] << 0;
@@ -279,7 +279,7 @@ zeroaccess_selftest(void)
 
     zadecrypt(sample, sizeof(sample), buf, sizeof(buf));
 
-    old_crc = buf[0] | buf[1]<<8 | buf[2]<<16 | buf[3]<<24;
+    old_crc = buf[0] | buf[1]<<8 | buf[2]<<16 | (unsigned)buf[3]<<24;
 
 
     memset(buf, 0, 4);

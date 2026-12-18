@@ -42,7 +42,7 @@ PFRING_is_installed(void)
         if (memcmp(line, "ixgbe ", 6) == 0) {
             LOG(2, "pfring: found 'ixgbe' driver\n");
         }
-        if (memcmp(line, "e1000e ", 8) == 0) {
+        if (memcmp(line, "e1000e ", 7) == 0) {
             LOG(2, "pfring: found 'e1000e' driver\n");
         }
     }

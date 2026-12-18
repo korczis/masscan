@@ -1,0 +1,63 @@
+# The tutorial, one entry per step. A test runs each `run` as printed, with the two programs on the
+# PATH, and looks for `expect` in what they say. `show` is printed and not run, with the reason in
+# `because`. Nothing here transmits except the step that says so.
+
+- id: install
+  title: Install both programs
+  why: masscan sends the packets. masscand is the server in front of it. The script builds both from source into your home directory and needs no administrator.
+  show: curl -fsSL https://korczis.github.io/masscan/install.sh | sh
+  because: the installer has a test of its own
+  note: You need git, make, a C compiler and Rust 1.90 or newer. The script checks for them first and changes nothing when one is missing. If masscan then answers "unknown config option", your shell still starts an older one; hash -r makes it look again.
+
+- id: look
+  title: See what a scan would probe
+  why: This lists the first addresses and ports in masscan's own order. It looks random and it is computed, so the same seed gives the same order. Nothing is sent.
+  run: masscand targets list 10.0.0.0/30 -p80,443 --seed 1 --limit 4
+  expect: ['"port"', '10.0.0.']
+  learn: [order/, Watch the order of probes]
+
+- id: plan
+  title: Plan it, and meet a refusal
+  why: A plan counts the probes and gives a verdict. No network is allowed yet, so the verdict is no, and the answer says why.
+  run: masscand scan plan 10.20.0.0/24 -p80,443 --rate 500
+  expect: ['"probes": "512"', '"admitted": false', '--allow']
+  learn: [plan/, Try other networks and limits]
+
+- id: allow
+  title: Allow one network
+  why: The scope belongs to the person who starts the program. Name only a network you are authorised to scan.
+  run: masscand scan plan 10.20.0.0/24 -p80,443 --rate 500 --allow 10.20.0.0/24
+  expect: ['"admitted": true']
+  learn: [features/scope/, How the scope works]
+
+- id: rehearse
+  title: Rehearse a scan
+  why: With offline, masscan does everything except transmit. You see the states, the progress and the end of a real job.
+  run: masscand scan run 10.20.0.0/30 -p80 --offline --wait 0
+  expect: ['"succeeded"']
+  learn: [job/, Follow a job step by step]
+
+- id: connect
+  title: Connect Claude Code
+  why: The same program is an MCP server. Claude Code starts it, with the limits you give here.
+  show: claude mcp add masscan -- masscand --mcp --mcp-transport=stdio --allow 10.20.0.0/24 --max-rate 1000
+  because: it changes the configuration of Claude Code
+  learn: [claude/, Other clients, permissions and prompts]
+
+- id: ask
+  title: Ask for a plan
+  why: Start claude and paste this. The agent reads the limits, plans, and waits for you.
+  show: Read the limits with system.status, then plan a scan of 10.20.0.0/24 for ports 80 and 443 with scan.plan. Do not start it.
+  language: text
+  because: it needs an agent
+  learn: [claude/#prompts, More prompts]
+
+- id: scan
+  title: Scan for real
+  why: This is the step that sends packets. masscan needs the right to do so, and you need permission for the network.
+  show: |
+    sudo setcap cap_net_raw,cap_net_admin+ep "$(command -v masscan)"     # Linux
+    masscand scan stream 10.20.0.0/24 -p80,443 --rate 300 --allow 10.20.0.0/24
+  because: it transmits
+  note: On macOS your user needs access to /dev/bpf*, for example through Wireshark's ChmodBPF.
+  learn: [docs/operate/, Rights and limits]

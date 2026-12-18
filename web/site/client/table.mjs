@@ -1,0 +1,74 @@
+// The advanced table over rows that are already in the page: words, facets, sorting, columns, pages
+// and export. What the reader chose is in the address.
+import { give, query } from './address.mjs';
+
+/** Numbers by size, everything else as a person would sort it. */
+const order = (a, b) => (a !== '' && b !== '' && !Number.isNaN(a - b) ? a - b : a.localeCompare(b, 'en', { numeric: true }));
+const quoted = (s) => (/[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s);
+
+export function grid(size, file) {
+  let rows = [];
+  let shown = [];
+  return {
+    want: query.get('filter', ''), picked: {}, sort: null, down: false, page: 1, pages: 1, size, hidden: [], says: '',
+    init() {
+      const heads = [...this.$root.querySelectorAll('thead th')];
+      this.hidden = heads.flatMap((head, i) => (head.hidden ? [i] : []));
+      rows = [...this.$root.querySelectorAll('[data-row]')].map((el) => {
+        const values = [...el.querySelectorAll('[data-value]')].map((cell) => cell.dataset.value);
+        return { el, values, text: values.join(' ').toLowerCase() };
+      });
+      this.$root.dataset.ready = '';
+      const sorted = Number(query.get('sort', 0));
+      if (heads[Math.abs(sorted) - 1]) [this.sort, this.down] = [Math.abs(sorted) - 1, sorted < 0];
+      heads.forEach((_, i) => { const values = query.get(`f${i}`); if (values) this.picked[i] = values.split('|'); });
+      this.$watch('want', (want) => { query.set('filter', want); this.page = 1; this.draw(); });
+      this.$watch('size', () => { this.page = 1; this.draw(); });
+      this.draw();
+    },
+    draw() {
+      const words = this.want.toLowerCase().split(/\s+/).filter(Boolean);
+      const picked = Object.entries(this.picked).filter(([, values]) => values.length);
+      shown = rows.filter((row) => words.every((w) => row.text.includes(w)) && picked.every(([i, values]) => values.includes(row.values[i])));
+      if (this.sort !== null) shown.sort((a, b) => order(a.values[this.sort], b.values[this.sort]) * (this.down ? -1 : 1));
+      this.pages = Math.max(1, Math.ceil(shown.length / this.size));
+      const from = (this.page - 1) * this.size;
+      const here = new Set(shown.slice(from, from + this.size));
+      for (const row of rows) row.el.hidden = !here.has(row);
+      this.$root.querySelector('table').append(...shown.map((row) => row.el));
+      this.says = shown.length ? `${from + 1} to ${from + here.size} of ${shown.length}${shown.length < rows.length ? `, from ${rows.length} in all` : ''}` : `None of ${rows.length} rows fits`;
+    },
+    by(column) {
+      [this.down, this.sort] = [this.sort === column && !this.down, column];
+      query.set('sort', String((column + 1) * (this.down ? -1 : 1)));
+      this.draw();
+    },
+    pick(column, value) {
+      const now = this.picked[column] ?? [];
+      this.picked[column] = now.includes(value) ? now.filter((v) => v !== value) : [...now, value];
+      query.set(`f${column}`, this.picked[column].join('|'));
+      this.page = 1;
+      this.draw();
+    },
+    column(i) {
+      const hide = !this.hidden.includes(i);
+      this.hidden = hide ? [...this.hidden, i] : this.hidden.filter((c) => c !== i);
+      this.$root.querySelectorAll('thead th')[i].hidden = hide;
+      for (const { el } of rows) el.querySelectorAll('[data-value]')[i].hidden = hide;
+    },
+    turn(by) { this.page += by; this.draw(); },
+    open(button) {
+      const more = button.closest('tbody').querySelector('[data-more]');
+      const opened = more.toggleAttribute('data-open');
+      button.setAttribute('aria-expanded', String(opened));
+    },
+    save(kind) {
+      const names = [...this.$root.querySelectorAll('thead th')].map((head) => head.textContent.trim());
+      const columns = names.flatMap((name, i) => (this.hidden.includes(i) ? [] : [[name, i]]));
+      const content = kind === 'csv'
+        ? [columns.map(([name]) => name), ...shown.map((row) => columns.map(([, i]) => row.values[i]))].map((line) => line.map(quoted).join(',')).join('\n')
+        : JSON.stringify(shown.map((row) => Object.fromEntries(columns.map(([name, i]) => [name, row.values[i]]))), null, 2);
+      give(`${file}.${kind}`, kind === 'csv' ? 'text/csv' : 'application/json', `${content}\n`);
+    },
+  };
+}

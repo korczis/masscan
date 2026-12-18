@@ -1,0 +1,2927 @@
+{
+  "fingerprint": "ad9f3f5e8400f40d62627d6ad28d2d6cc1a92efaa005efa09822e3a0bbf7a11c",
+  "options": [
+    {
+      "name": "range",
+      "aliases": [
+        "ranges",
+        "ip",
+        "ipv4",
+        "dst-ip",
+        "dest-ip",
+        "destination-ip",
+        "target-ip"
+      ],
+      "short": [
+        "-iR"
+      ],
+      "group": "targets",
+      "use": "input",
+      "encode": "list",
+      "summary": "Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 4096,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f:.,/\\[\\] -]+$",
+          "maxLength": 256
+        }
+      },
+      "example": [
+        "10.0.0.0/30"
+      ],
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "ports",
+      "aliases": [
+        "port",
+        "dst-port",
+        "dest-port",
+        "destination-port",
+        "target-port"
+      ],
+      "short": [
+        "-p"
+      ],
+      "group": "targets",
+      "use": "input",
+      "encode": "value",
+      "summary": "Ports to scan; U: and S: prefixes select UDP and SCTP.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z:,-]+$",
+        "maxLength": 32768
+      },
+      "example": "80,443,U:53",
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "tcp-ports",
+      "aliases": [
+        "tcp-port"
+      ],
+      "group": "targets",
+      "use": "input",
+      "encode": "value",
+      "summary": "TCP ports to scan.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9,-]+$",
+        "maxLength": 32768
+      },
+      "example": "22,80",
+      "credential": false
+    },
+    {
+      "name": "udp-ports",
+      "aliases": [
+        "udp-port"
+      ],
+      "group": "targets",
+      "use": "input",
+      "encode": "value",
+      "summary": "UDP ports to scan.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9,-]+$",
+        "maxLength": 32768
+      },
+      "example": "53,161",
+      "credential": false
+    },
+    {
+      "name": "oprotos",
+      "aliases": [
+        "oproto"
+      ],
+      "group": "targets",
+      "use": "input",
+      "encode": "value",
+      "summary": "Other IP protocol numbers to scan.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9,-]+$",
+        "maxLength": 1024
+      },
+      "example": "47",
+      "credential": false
+    },
+    {
+      "name": "top-ports",
+      "aliases": [
+        "top-port"
+      ],
+      "group": "targets",
+      "use": "input",
+      "encode": "value",
+      "summary": "The N most common ports; true means 20.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "example": 20,
+      "credential": false
+    },
+    {
+      "name": "exclude",
+      "aliases": [
+        "exclude-range",
+        "exclude-ranges",
+        "exclude-ip",
+        "exclude-ipv4"
+      ],
+      "group": "targets",
+      "use": "input",
+      "encode": "list",
+      "summary": "Addresses never to scan, whatever the targets say.",
+      "schema": {
+        "type": "array",
+        "maxItems": 4096,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f:.,/\\[\\] -]+$",
+          "maxLength": 256
+        }
+      },
+      "example": [
+        "10.0.0.1"
+      ],
+      "credential": false
+    },
+    {
+      "name": "exclude-ports",
+      "aliases": [
+        "exclude-port"
+      ],
+      "group": "targets",
+      "use": "input",
+      "encode": "value",
+      "summary": "Ports never to scan.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9A-Za-z:,-]+$",
+        "maxLength": 32768
+      },
+      "example": "25",
+      "credential": false
+    },
+    {
+      "name": "includefile",
+      "short": [
+        "-iL"
+      ],
+      "group": "targets",
+      "use": "content",
+      "encode": "value",
+      "summary": "The content of a target file, one range per line.",
+      "schema": {
+        "type": "string",
+        "maxLength": 4194304
+      },
+      "example": "10.0.0.0/31\n",
+      "credential": false
+    },
+    {
+      "name": "excludefile",
+      "group": "targets",
+      "use": "content",
+      "encode": "value",
+      "summary": "The content of an exclusion file, one range per line.",
+      "schema": {
+        "type": "string",
+        "maxLength": 4194304
+      },
+      "example": "10.0.0.1\n",
+      "credential": false
+    },
+    {
+      "name": "scan-types",
+      "short": [
+        "-sS",
+        "-sU",
+        "-sZ",
+        "-sO",
+        "-sT",
+        "-sY"
+      ],
+      "pseudo": true,
+      "group": "type",
+      "use": "input",
+      "encode": "argv",
+      "argv": {
+        "tcp": "-sS",
+        "udp": "-sU",
+        "sctp": "-sZ",
+        "oproto": "-sO"
+      },
+      "summary": "What an unprefixed port means: tcp, udp, sctp or another IP protocol.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "tcp",
+            "udp",
+            "sctp",
+            "oproto"
+          ]
+        }
+      },
+      "example": [
+        "udp"
+      ],
+      "credential": false
+    },
+    {
+      "name": "ping",
+      "aliases": [
+        "ping-sweep"
+      ],
+      "group": "type",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Send ICMP echo requests too.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true,
+      "credential": false
+    },
+    {
+      "name": "arpscan",
+      "aliases": [
+        "arp"
+      ],
+      "group": "type",
+      "use": "input",
+      "encode": "switch",
+      "summary": "ARP-scan the local segment instead of scanning ports.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "vuln",
+      "group": "type",
+      "use": "input",
+      "encode": "value",
+      "summary": "Run one built-in vulnerability check.",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "heartbleed",
+          "ticketbleed",
+          "poodle",
+          "sslv3",
+          "ntp-monlist"
+        ]
+      },
+      "example": "ntp-monlist",
+      "credential": false
+    },
+    {
+      "name": "heartbleed",
+      "group": "type",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Check TLS servers for Heartbleed.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "ticketbleed",
+      "group": "type",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Check TLS servers for Ticketbleed.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "rate",
+      "aliases": [
+        "max-rate"
+      ],
+      "group": "rate",
+      "use": "input",
+      "encode": "value",
+      "summary": "Packets per second; the server's budget is the upper bound.",
+      "schema": {
+        "type": "number",
+        "exclusiveMinimum": 0,
+        "maximum": 100000000
+      },
+      "example": 100,
+      "credential": false
+    },
+    {
+      "name": "wait",
+      "group": "rate",
+      "use": "input",
+      "encode": "value",
+      "summary": "Seconds to listen after the last packet; `forever` until the deadline.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 86400
+          },
+          {
+            "type": "string",
+            "const": "forever"
+          }
+        ]
+      },
+      "example": 0,
+      "credential": false
+    },
+    {
+      "name": "retries",
+      "aliases": [
+        "retry",
+        "max-retries",
+        "max-retry"
+      ],
+      "group": "rate",
+      "use": "input",
+      "encode": "value",
+      "summary": "How often to repeat each probe.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 999
+      },
+      "example": 0,
+      "credential": false
+    },
+    {
+      "name": "seed",
+      "group": "rate",
+      "use": "input",
+      "encode": "value",
+      "summary": "Seed of the scan order and the SYN cookies; `time` for the clock.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "string",
+            "const": "time"
+          }
+        ]
+      },
+      "example": 7,
+      "credential": false
+    },
+    {
+      "name": "shard",
+      "aliases": [
+        "shards"
+      ],
+      "group": "rate",
+      "use": "input",
+      "encode": "value",
+      "summary": "This scan's part of the whole, as 1/4.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,8}/[1-9][0-9]{0,8}$"
+      },
+      "example": "1/2",
+      "credential": false
+    },
+    {
+      "name": "resume-index",
+      "group": "rate",
+      "use": "input",
+      "encode": "value",
+      "summary": "Start at this position of the permuted order.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "example": 0,
+      "credential": false
+    },
+    {
+      "name": "resume-count",
+      "group": "rate",
+      "use": "input",
+      "encode": "value",
+      "summary": "Stop after this many probes.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "example": 10,
+      "credential": false
+    },
+    {
+      "name": "infinite",
+      "group": "rate",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Repeat the scan until the deadline or a cancel.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "blackrock-rounds",
+      "group": "rate",
+      "use": "input",
+      "encode": "value",
+      "summary": "Rounds of the permutation that orders the scan.",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 100
+      },
+      "example": 14,
+      "credential": false
+    },
+    {
+      "name": "randomize-hosts",
+      "group": "rate",
+      "use": "inert",
+      "reason": "The order is always randomised.",
+      "credential": false
+    },
+    {
+      "name": "offline",
+      "aliases": [
+        "notransmit",
+        "nosend",
+        "dry-run"
+      ],
+      "group": "rate",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Do everything except transmit.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true,
+      "credential": false
+    },
+    {
+      "name": "output-format",
+      "short": [
+        "-oB",
+        "-oD",
+        "-oJ",
+        "-oX",
+        "-oG",
+        "-oL",
+        "-oU",
+        "-oH",
+        "-oR"
+      ],
+      "group": "output",
+      "use": "input",
+      "encode": "value",
+      "summary": "Result format. `ndjson` is streamed as records; any other is kept as an artifact.",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "ndjson",
+          "json",
+          "xml",
+          "binary",
+          "grepable",
+          "list",
+          "unicornscan",
+          "certs",
+          "hostonly",
+          "none"
+        ]
+      },
+      "example": "ndjson",
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "output-show",
+      "aliases": [
+        "output-status",
+        "show"
+      ],
+      "group": "output",
+      "use": "input",
+      "encode": "csv",
+      "summary": "Port states to report.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "open",
+            "closed",
+            "host",
+            "all"
+          ]
+        }
+      },
+      "example": [
+        "open",
+        "closed"
+      ],
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "output-noshow",
+      "aliases": [
+        "noshow"
+      ],
+      "group": "output",
+      "use": "input",
+      "encode": "csv",
+      "summary": "Port states to leave out.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "open",
+            "closed",
+            "host",
+            "all"
+          ]
+        }
+      },
+      "example": [
+        "closed"
+      ],
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "output-show-open",
+      "aliases": [
+        "open",
+        "open-only"
+      ],
+      "group": "output",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Report open ports only.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true,
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "reason",
+      "group": "output",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Keep the reason a port was judged open or closed.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true,
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "stylesheet",
+      "group": "output",
+      "use": "input",
+      "encode": "value",
+      "summary": "Stylesheet reference written into XML output.",
+      "schema": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 1024
+      },
+      "example": "https://example.org/style.xsl",
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "no-stylesheet",
+      "group": "output",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Write no stylesheet reference into XML output.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "webxml",
+      "group": "output",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Refer to nmap's public stylesheet in XML output.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "rotate",
+      "aliases": [
+        "output-rotate",
+        "rotate-output",
+        "rotate-time"
+      ],
+      "group": "output",
+      "use": "input",
+      "encode": "value",
+      "summary": "Start a new result file at this interval; needs a file format.",
+      "schema": {
+        "type": "string",
+        "pattern": "^([0-9]{1,9}[A-Za-z]{0,8}|hourly|daily)$"
+      },
+      "example": "hourly",
+      "credential": false
+    },
+    {
+      "name": "rotate-offset",
+      "aliases": [
+        "output-rotate-offset"
+      ],
+      "group": "output",
+      "use": "input",
+      "encode": "value",
+      "summary": "Offset of the rotation from the hour.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9]{1,9}[A-Za-z]{0,8}$"
+      },
+      "example": "5min",
+      "credential": false
+    },
+    {
+      "name": "rotate-size",
+      "aliases": [
+        "output-rotate-filesize",
+        "rotate-filesize"
+      ],
+      "group": "output",
+      "use": "input",
+      "encode": "value",
+      "summary": "Start a new result file at this size.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9]{1,12}[kKmMgGtT]?$"
+      },
+      "example": "10m",
+      "credential": false
+    },
+    {
+      "name": "redis",
+      "group": "output",
+      "use": "input",
+      "encode": "value",
+      "summary": "Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[0-9.]+(:[0-9]{1,5})?$",
+        "maxLength": 21
+      },
+      "example": "10.0.0.9:6379",
+      "effect": "network",
+      "credential": false
+    },
+    {
+      "name": "redis-pwd",
+      "group": "output",
+      "use": "input",
+      "encode": "value",
+      "summary": "Password of the Redis server; never stored in a record or a log.",
+      "schema": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512
+      },
+      "example": "example-only",
+      "secret": true,
+      "credential": false
+    },
+    {
+      "name": "output-filename",
+      "aliases": [
+        "output-file"
+      ],
+      "group": "output",
+      "use": "managed",
+      "reason": "The server owns every path; read the file with jobs.artifact.",
+      "credential": false
+    },
+    {
+      "name": "output-append",
+      "aliases": [
+        "append-output"
+      ],
+      "group": "output",
+      "use": "managed",
+      "reason": "Each job writes its own file; a resumed scan is a job of its own.",
+      "credential": false
+    },
+    {
+      "name": "output-flush",
+      "group": "output",
+      "use": "managed",
+      "reason": "Always on, so that results stream.",
+      "credential": false
+    },
+    {
+      "name": "rotate-dir",
+      "aliases": [
+        "output-rotate-dir",
+        "rotate-directory"
+      ],
+      "group": "output",
+      "use": "managed",
+      "reason": "Rotated files stay in the job's directory.",
+      "credential": false
+    },
+    {
+      "name": "ndjson-status",
+      "aliases": [
+        "status-ndjson"
+      ],
+      "group": "output",
+      "use": "managed",
+      "reason": "Always on: the progress events are read from it.",
+      "credential": false
+    },
+    {
+      "name": "status",
+      "group": "output",
+      "use": "managed",
+      "reason": "Always on: the progress events are read from it.",
+      "credential": false
+    },
+    {
+      "name": "nostatus",
+      "group": "output",
+      "use": "managed",
+      "reason": "Progress is read from the status lines; ignore the progress events instead.",
+      "credential": false
+    },
+    {
+      "name": "interactive",
+      "group": "output",
+      "use": "managed",
+      "reason": "It prints for a terminal; use jobs.stream.",
+      "credential": false
+    },
+    {
+      "name": "nointeractive",
+      "group": "output",
+      "use": "managed",
+      "reason": "Always the case.",
+      "credential": false
+    },
+    {
+      "name": "json-status",
+      "aliases": [
+        "status-json"
+      ],
+      "group": "output",
+      "use": "refused",
+      "reason": "masscan answers that the option was renamed to --ndjson-status.",
+      "credential": false
+    },
+    {
+      "name": "banners",
+      "aliases": [
+        "banner"
+      ],
+      "group": "banner",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Complete the connection and read what the service says.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true,
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "nobanners",
+      "aliases": [
+        "nobanner"
+      ],
+      "group": "banner",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Do not grab banners.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "rawudp",
+      "group": "banner",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Report unparsed UDP answers as banners.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "banner-types",
+      "aliases": [
+        "banner-type",
+        "banner-apps",
+        "banner-app"
+      ],
+      "group": "banner",
+      "use": "input",
+      "encode": "list",
+      "summary": "Only these banner protocols.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "ssh1",
+            "ssh2",
+            "ssh",
+            "http",
+            "ftp",
+            "dns-ver",
+            "snmp",
+            "nbtstat",
+            "ssl",
+            "smtp",
+            "smb",
+            "pop",
+            "imap",
+            "x509",
+            "zeroaccess",
+            "title",
+            "html",
+            "ntp",
+            "vuln",
+            "heartbleed",
+            "ticketbleed",
+            "vnc-old",
+            "safe",
+            "memcached",
+            "scripting",
+            "versioning",
+            "coap",
+            "telnet",
+            "rdp",
+            "minecraft",
+            "vnc",
+            "vnc-info",
+            "isakmp"
+          ]
+        }
+      },
+      "example": [
+        "http"
+      ],
+      "convert": true,
+      "credential": false
+    },
+    {
+      "name": "capture",
+      "group": "banner",
+      "use": "input",
+      "encode": "list",
+      "summary": "Banner parts to keep.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "cert",
+            "servername",
+            "html",
+            "heartbleed",
+            "ticketbleed"
+          ]
+        }
+      },
+      "example": [
+        "html"
+      ],
+      "credential": false
+    },
+    {
+      "name": "nocapture",
+      "aliases": [
+        "no-capture"
+      ],
+      "group": "banner",
+      "use": "input",
+      "encode": "list",
+      "summary": "Banner parts to drop.",
+      "schema": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "enum": [
+            "cert",
+            "servername",
+            "html",
+            "heartbleed",
+            "ticketbleed"
+          ]
+        }
+      },
+      "example": [
+        "cert"
+      ],
+      "credential": false
+    },
+    {
+      "name": "connection-timeout",
+      "aliases": [
+        "tcp-timeout"
+      ],
+      "group": "banner",
+      "use": "input",
+      "encode": "value",
+      "summary": "Seconds a banner connection may last.",
+      "schema": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400
+      },
+      "example": 30,
+      "credential": false
+    },
+    {
+      "name": "hello",
+      "group": "banner",
+      "use": "input",
+      "encode": "value",
+      "summary": "What to say first on every port.",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "ssl",
+          "smbv1",
+          "http"
+        ]
+      },
+      "example": "http",
+      "credential": false
+    },
+    {
+      "name": "hello-string",
+      "group": "banner",
+      "use": "input",
+      "encode": "indexed-port",
+      "summary": "Base64 of what to say first, per TCP port.",
+      "schema": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "port",
+            "data"
+          ],
+          "properties": {
+            "port": {
+              "description": "The TCP port that gets these bytes.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "data": {
+              "description": "The bytes, in base64.",
+              "type": "string",
+              "maxLength": 16384,
+              "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+            }
+          }
+        }
+      },
+      "example": [
+        {
+          "port": 80,
+          "data": "R0VUIC8gSFRUUC8xLjANCg0K"
+        }
+      ],
+      "credential": true
+    },
+    {
+      "name": "hello-file",
+      "aliases": [
+        "hello-filename"
+      ],
+      "group": "banner",
+      "use": "content",
+      "encode": "indexed-port",
+      "summary": "Base64 content of a file to send first, per TCP port.",
+      "schema": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "port",
+            "data"
+          ],
+          "properties": {
+            "port": {
+              "description": "The TCP port that gets these bytes.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            },
+            "data": {
+              "description": "The bytes, in base64.",
+              "type": "string",
+              "maxLength": 16384,
+              "contentEncoding": "base64"
+            }
+          }
+        }
+      },
+      "example": [
+        {
+          "port": 80,
+          "data": "R0VUIC8gSFRUUC8xLjANCg0K"
+        }
+      ],
+      "credential": false,
+      "content": "base64"
+    },
+    {
+      "name": "hello-timeout",
+      "group": "banner",
+      "use": "input",
+      "encode": "value",
+      "summary": "Seconds to wait for the server to speak first.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3600
+      },
+      "example": 2,
+      "credential": false
+    },
+    {
+      "name": "http-method",
+      "group": "http",
+      "use": "input",
+      "encode": "value",
+      "summary": "HTTP method.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{1,32}$"
+      },
+      "example": "HEAD",
+      "credential": false
+    },
+    {
+      "name": "http-url",
+      "aliases": [
+        "http-uri"
+      ],
+      "group": "http",
+      "use": "input",
+      "encode": "value",
+      "summary": "HTTP request target.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]+$",
+        "maxLength": 8192
+      },
+      "example": "/status",
+      "credential": true
+    },
+    {
+      "name": "http-version",
+      "group": "http",
+      "use": "input",
+      "encode": "value",
+      "summary": "HTTP version text.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]{1,32}$"
+      },
+      "example": "HTTP/1.1",
+      "credential": false
+    },
+    {
+      "name": "http-host",
+      "group": "http",
+      "use": "input",
+      "encode": "value",
+      "summary": "HTTP Host header.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]{1,255}$"
+      },
+      "example": "example.org",
+      "credential": false
+    },
+    {
+      "name": "http-user-agent",
+      "aliases": [
+        "http-useragent"
+      ],
+      "group": "http",
+      "use": "input",
+      "encode": "value",
+      "summary": "HTTP User-Agent header.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]([ -~]{0,510}[!-~])?$"
+      },
+      "example": "masscan-example",
+      "credential": false
+    },
+    {
+      "name": "http-header",
+      "aliases": [
+        "http-field"
+      ],
+      "group": "http",
+      "use": "input",
+      "encode": "list",
+      "summary": "Further HTTP headers, each `Name:value`.",
+      "schema": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "string",
+          "pattern": "^[!-9;-~]+:[ -~]*[!-~]$",
+          "maxLength": 8192
+        }
+      },
+      "example": [
+        "Accept:text/html"
+      ],
+      "credential": true
+    },
+    {
+      "name": "http-field-remove",
+      "group": "http",
+      "use": "input",
+      "encode": "list",
+      "summary": "Names of HTTP headers to leave out; each removes the first field with that name.",
+      "schema": {
+        "type": "array",
+        "maxItems": 16,
+        "items": {
+          "type": "string",
+          "pattern": "^[!-~]+$",
+          "maxLength": 256
+        }
+      },
+      "example": [
+        "User-Agent"
+      ],
+      "credential": false
+    },
+    {
+      "name": "http-cookie",
+      "group": "http",
+      "use": "input",
+      "encode": "list",
+      "summary": "HTTP cookies.",
+      "schema": {
+        "type": "array",
+        "maxItems": 64,
+        "items": {
+          "type": "string",
+          "pattern": "^[!-~]([ -~]*[!-~])?$",
+          "maxLength": 8192
+        }
+      },
+      "example": [
+        "a=b"
+      ],
+      "credential": true
+    },
+    {
+      "name": "http-payload",
+      "group": "http",
+      "use": "input",
+      "encode": "value",
+      "summary": "HTTP request body.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]([ -~]*[!-~])?$",
+        "maxLength": 16384
+      },
+      "example": "q=1",
+      "credential": true
+    },
+    {
+      "name": "ttl",
+      "group": "packet",
+      "use": "input",
+      "encode": "value",
+      "summary": "IP time to live.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      },
+      "example": 64,
+      "credential": false
+    },
+    {
+      "name": "badsum",
+      "group": "packet",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Send wrong checksums.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "data-length",
+      "group": "packet",
+      "use": "input",
+      "encode": "value",
+      "summary": "Random bytes appended to each packet.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1459
+      },
+      "example": 8,
+      "credential": false
+    },
+    {
+      "name": "min-packet",
+      "aliases": [
+        "min-pkt"
+      ],
+      "group": "packet",
+      "use": "input",
+      "encode": "value",
+      "summary": "Smallest frame to send.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1514
+      },
+      "example": 60,
+      "credential": false
+    },
+    {
+      "name": "tcp-mss",
+      "aliases": [
+        "tcpmss"
+      ],
+      "group": "packet",
+      "use": "input",
+      "encode": "value",
+      "summary": "TCP MSS option: a value, or true/false to add or remove it.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "example": 1460,
+      "credential": false
+    },
+    {
+      "name": "tcp-wscale",
+      "group": "packet",
+      "use": "input",
+      "encode": "value",
+      "summary": "TCP window scale option: a value, or true/false.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "example": 3,
+      "credential": false
+    },
+    {
+      "name": "tcp-tsecho",
+      "group": "packet",
+      "use": "input",
+      "encode": "value",
+      "summary": "TCP timestamp option: a value, or true/false.",
+      "schema": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          {
+            "type": "boolean"
+          }
+        ]
+      },
+      "example": true,
+      "credential": false
+    },
+    {
+      "name": "tcp-sackok",
+      "group": "packet",
+      "use": "input",
+      "encode": "value",
+      "summary": "TCP SACK-permitted option.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": true,
+      "credential": false
+    },
+    {
+      "name": "noreset",
+      "group": "packet",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Do not reset connections after a SYN-ACK.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "bpf",
+      "group": "packet",
+      "use": "input",
+      "encode": "value",
+      "summary": "BPF filter for PF_RING.",
+      "schema": {
+        "type": "string",
+        "pattern": "^[!-~]([ -~]*[!-~])?$",
+        "maxLength": 4096
+      },
+      "example": "tcp",
+      "credential": false
+    },
+    {
+      "name": "adapter",
+      "aliases": [
+        "if",
+        "interface"
+      ],
+      "short": [
+        "-e",
+        "-i"
+      ],
+      "group": "adapter",
+      "use": "input",
+      "encode": "indexed",
+      "summary": "Network interfaces to send from.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._@-]{0,62}$"
+        }
+      },
+      "example": [
+        "eth0"
+      ],
+      "credential": false
+    },
+    {
+      "name": "adapter-ip",
+      "aliases": [
+        "source-ip",
+        "source-address",
+        "spoof-ip",
+        "spoof-address",
+        "src-ip"
+      ],
+      "short": [
+        "-S"
+      ],
+      "group": "adapter",
+      "use": "input",
+      "encode": "indexed",
+      "summary": "Source addresses, one entry per adapter.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f:./\\[\\]-]+$",
+          "maxLength": 128
+        }
+      },
+      "example": [
+        "10.0.0.9"
+      ],
+      "credential": false
+    },
+    {
+      "name": "adapter-port",
+      "aliases": [
+        "source-port",
+        "src-port",
+        "sourceport"
+      ],
+      "short": [
+        "-g"
+      ],
+      "group": "adapter",
+      "use": "input",
+      "encode": "indexed",
+      "summary": "Source port or a power-of-two range, one entry per adapter.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9]{1,5}(-[0-9]{1,5})?$"
+        }
+      },
+      "example": [
+        "40000"
+      ],
+      "credential": false
+    },
+    {
+      "name": "adapter-mac",
+      "aliases": [
+        "spoof-mac",
+        "source-mac",
+        "src-mac"
+      ],
+      "group": "adapter",
+      "use": "input",
+      "encode": "indexed",
+      "summary": "Source MAC addresses, one entry per adapter.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+        }
+      },
+      "example": [
+        "00-11-22-33-44-55"
+      ],
+      "credential": false
+    },
+    {
+      "name": "vlan",
+      "aliases": [
+        "adapter-vlan"
+      ],
+      "group": "adapter",
+      "use": "input",
+      "encode": "indexed",
+      "summary": "VLAN tags, one entry per adapter.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4095
+        }
+      },
+      "example": [
+        10
+      ],
+      "credential": false
+    },
+    {
+      "name": "router-mac",
+      "aliases": [
+        "router",
+        "dest-mac",
+        "destination-mac",
+        "dst-mac",
+        "target-mac"
+      ],
+      "group": "adapter",
+      "use": "input",
+      "encode": "indexed",
+      "summary": "Gateway MAC addresses, one entry per adapter.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+        }
+      },
+      "example": [
+        "66-55-44-33-22-11"
+      ],
+      "credential": false
+    },
+    {
+      "name": "router-mac-ipv4",
+      "aliases": [
+        "router-ipv4"
+      ],
+      "group": "adapter",
+      "use": "input",
+      "encode": "indexed",
+      "summary": "Gateway MAC addresses for IPv4.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+        }
+      },
+      "example": [
+        "66-55-44-33-22-11"
+      ],
+      "credential": false
+    },
+    {
+      "name": "router-mac-ipv6",
+      "aliases": [
+        "router-ipv6"
+      ],
+      "group": "adapter",
+      "use": "input",
+      "encode": "indexed",
+      "summary": "Gateway MAC addresses for IPv6.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+        }
+      },
+      "example": [
+        "66-55-44-33-22-11"
+      ],
+      "credential": false
+    },
+    {
+      "name": "router-ip",
+      "group": "adapter",
+      "use": "input",
+      "encode": "indexed",
+      "summary": "Gateway IPv4 addresses whose MAC is resolved by ARP.",
+      "schema": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 8,
+        "items": {
+          "type": "string",
+          "pattern": "^[0-9.]{7,15}$"
+        }
+      },
+      "example": [
+        "10.0.0.1"
+      ],
+      "credential": false
+    },
+    {
+      "name": "pfring",
+      "group": "adapter",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Use the PF_RING driver.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "sendq",
+      "aliases": [
+        "sendqueue"
+      ],
+      "group": "adapter",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Use the Windows send queue.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "nmap-payloads",
+      "aliases": [
+        "nmap-payload"
+      ],
+      "group": "payload",
+      "use": "content",
+      "encode": "value",
+      "summary": "The content of an nmap-payloads file.",
+      "schema": {
+        "type": "string",
+        "maxLength": 4194304
+      },
+      "example": "udp 9999 \"x\"\n",
+      "credential": false
+    },
+    {
+      "name": "nmap-service-probes",
+      "aliases": [
+        "nmap-service-probe"
+      ],
+      "group": "payload",
+      "use": "content",
+      "encode": "value",
+      "summary": "The content of an nmap-service-probes file.",
+      "schema": {
+        "type": "string",
+        "maxLength": 8388608
+      },
+      "example": "Probe TCP NULL q||\n",
+      "credential": false
+    },
+    {
+      "name": "pcap-payloads",
+      "aliases": [
+        "pcap-payload"
+      ],
+      "group": "payload",
+      "use": "content",
+      "encode": "value",
+      "summary": "Base64 of a capture whose UDP payloads are used.",
+      "schema": {
+        "type": "string",
+        "contentEncoding": "base64",
+        "maxLength": 8388608
+      },
+      "example": "1MOyoQIABAAAAAAAAAAAAP//AAABAAAA",
+      "credential": false,
+      "content": "base64"
+    },
+    {
+      "name": "pcap-filename",
+      "aliases": [
+        "pcap"
+      ],
+      "group": "payload",
+      "use": "artifact",
+      "encode": "value",
+      "summary": "Keep the received packets as the artifact capture.pcap.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false,
+      "file": "capture.pcap"
+    },
+    {
+      "name": "script",
+      "group": "payload",
+      "use": "content",
+      "encode": "value",
+      "summary": "The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.",
+      "schema": {
+        "type": "string",
+        "maxLength": 1048576
+      },
+      "example": "-- nothing",
+      "credential": false,
+      "requires": "allow-scripts"
+    },
+    {
+      "name": "verbosity",
+      "short": [
+        "-v",
+        "-d"
+      ],
+      "pseudo": true,
+      "group": "run",
+      "use": "input",
+      "encode": "argv",
+      "argv": {
+        "flag": "-v"
+      },
+      "summary": "Log level; the lines arrive as log events.",
+      "schema": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 5
+      },
+      "example": 1,
+      "credential": false
+    },
+    {
+      "name": "packet-trace",
+      "aliases": [
+        "trace-packet"
+      ],
+      "group": "run",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Log every packet.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "debug-tcp",
+      "aliases": [
+        "tcp-debug"
+      ],
+      "group": "run",
+      "use": "input",
+      "encode": "switch",
+      "summary": "Log the user-mode TCP stack.",
+      "schema": {
+        "type": "boolean"
+      },
+      "example": false,
+      "credential": false
+    },
+    {
+      "name": "conf",
+      "aliases": [
+        "config"
+      ],
+      "short": [
+        "-c"
+      ],
+      "group": "run",
+      "use": "operation",
+      "operation": "config.parse",
+      "credential": false
+    },
+    {
+      "name": "resume",
+      "group": "run",
+      "use": "operation",
+      "operation": "scan.resume",
+      "credential": false
+    },
+    {
+      "name": "readscan",
+      "group": "run",
+      "use": "operation",
+      "operation": "results.convert",
+      "credential": false
+    },
+    {
+      "name": "readrange",
+      "aliases": [
+        "readranges"
+      ],
+      "group": "run",
+      "use": "operation",
+      "operation": "targets.ranges",
+      "credential": false
+    },
+    {
+      "name": "list-scan",
+      "short": [
+        "-sL"
+      ],
+      "pseudo": true,
+      "group": "run",
+      "use": "operation",
+      "operation": "targets.list",
+      "credential": false
+    },
+    {
+      "name": "echo",
+      "group": "run",
+      "use": "operation",
+      "operation": "config.echo",
+      "credential": false
+    },
+    {
+      "name": "echo-all",
+      "group": "run",
+      "use": "operation",
+      "operation": "config.echo",
+      "credential": false
+    },
+    {
+      "name": "echo-cidr",
+      "group": "run",
+      "use": "operation",
+      "operation": "targets.cidr",
+      "credential": false
+    },
+    {
+      "name": "iflist",
+      "short": [
+        "-W"
+      ],
+      "group": "run",
+      "use": "operation",
+      "operation": "system.adapters",
+      "credential": false
+    },
+    {
+      "name": "debug",
+      "group": "run",
+      "use": "operation",
+      "operation": "system.adapter_check",
+      "credential": false
+    },
+    {
+      "name": "selftest",
+      "aliases": [
+        "self-test",
+        "regress"
+      ],
+      "group": "run",
+      "use": "operation",
+      "operation": "system.selftest",
+      "credential": false
+    },
+    {
+      "name": "benchmark",
+      "group": "run",
+      "use": "operation",
+      "operation": "system.benchmark",
+      "credential": false
+    },
+    {
+      "name": "banner1",
+      "group": "run",
+      "use": "operation",
+      "operation": "system.capture_parse",
+      "credential": false
+    },
+    {
+      "name": "version",
+      "short": [
+        "-V"
+      ],
+      "group": "run",
+      "use": "operation",
+      "operation": "system.version",
+      "credential": false
+    },
+    {
+      "name": "help",
+      "short": [
+        "-h",
+        "-?"
+      ],
+      "group": "run",
+      "use": "operation",
+      "operation": "system.help",
+      "credential": false
+    },
+    {
+      "name": "nmap",
+      "group": "run",
+      "use": "operation",
+      "operation": "system.help",
+      "credential": false
+    },
+    {
+      "name": "datadir",
+      "group": "run",
+      "use": "inert",
+      "reason": "Stored and never read.",
+      "credential": false
+    },
+    {
+      "name": "backtrace",
+      "aliases": [
+        "nobacktrace"
+      ],
+      "group": "run",
+      "use": "inert",
+      "reason": "Only the crash handler looks at it.",
+      "credential": false
+    },
+    {
+      "name": "test",
+      "aliases": [
+        "notest"
+      ],
+      "group": "run",
+      "use": "operation",
+      "operation": "targets.list",
+      "credential": false
+    },
+    {
+      "name": "send-eth",
+      "group": "nmap",
+      "use": "inert",
+      "reason": "Always the case.",
+      "credential": false
+    },
+    {
+      "name": "release-memory",
+      "group": "nmap",
+      "use": "inert",
+      "reason": "Always the case.",
+      "credential": false
+    },
+    {
+      "name": "min-rate",
+      "group": "nmap",
+      "use": "inert",
+      "reason": "masscan goes as fast as the rate allows.",
+      "credential": false
+    },
+    {
+      "name": "nmap-defaults",
+      "short": [
+        "-Pn",
+        "-n",
+        "-6"
+      ],
+      "pseudo": true,
+      "group": "nmap",
+      "use": "inert",
+      "reason": "Already how masscan works.",
+      "credential": false
+    },
+    {
+      "name": "send-ip",
+      "group": "nmap",
+      "use": "refused",
+      "reason": "masscan only sends raw Ethernet frames.",
+      "credential": false
+    },
+    {
+      "name": "dns-servers",
+      "group": "nmap",
+      "use": "refused",
+      "reason": "masscan does no DNS.",
+      "credential": false
+    },
+    {
+      "name": "system-dns",
+      "group": "nmap",
+      "use": "refused",
+      "reason": "masscan does no DNS.",
+      "credential": false
+    },
+    {
+      "name": "host-timeout",
+      "group": "nmap",
+      "use": "refused",
+      "reason": "masscan is asynchronous and keeps no host timeouts.",
+      "credential": false
+    },
+    {
+      "name": "ip-options",
+      "group": "nmap",
+      "use": "refused",
+      "reason": "Not implemented by masscan.",
+      "credential": false
+    },
+    {
+      "name": "log-errors",
+      "group": "nmap",
+      "use": "refused",
+      "reason": "Not implemented by masscan.",
+      "credential": false
+    },
+    {
+      "name": "min-hostgroup",
+      "aliases": [
+        "max-hostgroup"
+      ],
+      "group": "nmap",
+      "use": "refused",
+      "reason": "masscan randomises all groups.",
+      "credential": false
+    },
+    {
+      "name": "min-parallelism",
+      "aliases": [
+        "max-parallelism"
+      ],
+      "group": "nmap",
+      "use": "refused",
+      "reason": "masscan has no parallelism setting; use rate.",
+      "credential": false
+    },
+    {
+      "name": "min-rtt-timeout",
+      "aliases": [
+        "max-rtt-timeout",
+        "initial-rtt-timeout"
+      ],
+      "group": "nmap",
+      "use": "refused",
+      "reason": "masscan tracks no round-trip times.",
+      "credential": false
+    },
+    {
+      "name": "scan-delay",
+      "aliases": [
+        "max-scan-delay"
+      ],
+      "group": "nmap",
+      "use": "refused",
+      "reason": "masscan times by rate.",
+      "credential": false
+    },
+    {
+      "name": "mtu",
+      "group": "nmap",
+      "use": "refused",
+      "reason": "Fragmentation is not implemented.",
+      "credential": false
+    },
+    {
+      "name": "osscan-limit",
+      "aliases": [
+        "osscan-guess"
+      ],
+      "group": "nmap",
+      "use": "refused",
+      "reason": "masscan detects no operating systems.",
+      "credential": false
+    },
+    {
+      "name": "privileged",
+      "aliases": [
+        "unprivileged"
+      ],
+      "group": "nmap",
+      "use": "refused",
+      "reason": "Not implemented by masscan.",
+      "credential": false
+    },
+    {
+      "name": "port-ratio",
+      "group": "nmap",
+      "use": "refused",
+      "reason": "Not implemented by masscan.",
+      "credential": false
+    },
+    {
+      "name": "scanflags",
+      "group": "nmap",
+      "use": "refused",
+      "reason": "TCP flags cannot be chosen.",
+      "credential": false
+    },
+    {
+      "name": "traceroute",
+      "group": "nmap",
+      "use": "refused",
+      "reason": "Not implemented by masscan.",
+      "credential": false
+    },
+    {
+      "name": "version-intensity",
+      "aliases": [
+        "version-light",
+        "version-all",
+        "version-trace"
+      ],
+      "group": "nmap",
+      "use": "refused",
+      "reason": "Not implemented by masscan.",
+      "credential": false
+    },
+    {
+      "name": "nmap-refused",
+      "short": [
+        "-A",
+        "-b",
+        "-f",
+        "-F",
+        "-O",
+        "-r",
+        "-R",
+        "-T",
+        "-oA",
+        "-oN",
+        "-oS",
+        "-sA",
+        "-sC",
+        "-sF",
+        "-sI",
+        "-sM",
+        "-sn",
+        "-sN",
+        "-sV",
+        "-sW",
+        "-sX"
+      ],
+      "pseudo": true,
+      "group": "nmap",
+      "use": "refused",
+      "reason": "nmap switches masscan refuses.",
+      "credential": false
+    },
+    {
+      "name": "api",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Starts this server with its HTTP API. How a server starts is never a tool of that server.",
+      "credential": false
+    },
+    {
+      "name": "mcp",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Starts this server with MCP, over HTTP or on standard streams.",
+      "credential": false
+    },
+    {
+      "name": "webmcp",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Starts this server with its web page and the WebMCP tools in it.",
+      "credential": false
+    },
+    {
+      "name": "mcp-transport",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Says how the server it starts speaks MCP, http or stdio.",
+      "credential": false
+    },
+    {
+      "name": "server-config",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Names the server's own configuration file. The configuration of a scan is -c.",
+      "credential": false
+    },
+    {
+      "name": "check-server-config",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Checks the server's settings and ends. system.status shows those of a running one.",
+      "credential": false
+    },
+    {
+      "name": "systemd-unit",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Prints the systemd unit of a server for whoever installs it, and ends.",
+      "credential": false
+    },
+    {
+      "name": "service-executable",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Names the program that a printed systemd unit starts.",
+      "credential": false
+    },
+    {
+      "name": "call",
+      "group": "surfaces",
+      "use": "managed",
+      "reason": "Carries out one operation from the command line, as the first argument of masscan.",
+      "credential": false
+    }
+  ],
+  "switches": [
+    {
+      "name": "api",
+      "role": "surface",
+      "value": null,
+      "schema": {
+        "type": "boolean"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Serve the HTTP API under /api/v1 with OpenAPI, GraphQL, Swagger UI and GraphiQL."
+    },
+    {
+      "name": "mcp",
+      "role": "surface",
+      "value": null,
+      "schema": {
+        "type": "boolean"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Serve MCP at /mcp (Streamable HTTP), or on standard streams with --mcp-transport=stdio."
+    },
+    {
+      "name": "webmcp",
+      "role": "surface",
+      "value": null,
+      "schema": {
+        "type": "boolean"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Serve the web page, which offers every operation to the browser's agent as a WebMCP tool."
+    },
+    {
+      "name": "mcp-transport",
+      "role": "start",
+      "value": "http|stdio",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "http",
+          "stdio"
+        ]
+      },
+      "default": "http",
+      "repeat": false,
+      "summary": "How MCP is spoken. A client starts stdio by itself, so it goes with no other surface."
+    },
+    {
+      "name": "server-config",
+      "role": "start",
+      "value": "PATH",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "A YAML file with any of these settings and with job-defaults. The command line counts more."
+    },
+    {
+      "name": "check-server-config",
+      "role": "start",
+      "value": null,
+      "schema": {
+        "type": "boolean"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Say what would be in effect, or what is wrong with it, and end. Nothing is opened."
+    },
+    {
+      "name": "systemd-unit",
+      "role": "start",
+      "value": "user|system",
+      "schema": {
+        "type": "string",
+        "enum": [
+          "user",
+          "system"
+        ]
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Print the systemd unit of this very service and end. Nothing is installed or started."
+    },
+    {
+      "name": "service-executable",
+      "role": "start",
+      "value": "PATH",
+      "schema": {
+        "type": "string",
+        "pattern": "^/"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "The program the unit starts. Default: the masscand that prints it."
+    },
+    {
+      "name": "listen",
+      "role": "setting",
+      "value": "ADDRESS",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": "127.0.0.1:8642",
+      "repeat": false,
+      "summary": "The one address of every surface. Anything but loopback needs --token-file."
+    },
+    {
+      "name": "shutdown-timeout",
+      "role": "setting",
+      "value": "SECONDS",
+      "schema": {
+        "type": "integer",
+        "minimum": 3,
+        "maximum": 600
+      },
+      "default": "10",
+      "repeat": false,
+      "summary": "How long running scans may take to write down where they stopped when the server stops."
+    },
+    {
+      "name": "allow",
+      "role": "setting",
+      "value": "RANGE",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": null,
+      "repeat": true,
+      "summary": "Addresses a scan may transmit to, CIDR or first-last. Without it only offline work runs."
+    },
+    {
+      "name": "max-rate",
+      "role": "setting",
+      "value": "PPS",
+      "schema": {
+        "type": "number",
+        "exclusiveMinimum": 0
+      },
+      "default": "1000",
+      "repeat": false,
+      "summary": "Packets per second over all running jobs together."
+    },
+    {
+      "name": "max-packets",
+      "role": "setting",
+      "value": "N",
+      "schema": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "default": "10000000",
+      "repeat": false,
+      "summary": "Most probes one scan may plan."
+    },
+    {
+      "name": "max-duration",
+      "role": "setting",
+      "value": "SECONDS",
+      "schema": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "default": "3600",
+      "repeat": false,
+      "summary": "Deadline of every job; the rest of the scan is cut and marked interrupted."
+    },
+    {
+      "name": "max-jobs",
+      "role": "setting",
+      "value": "N",
+      "schema": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "default": "2",
+      "repeat": false,
+      "summary": "Jobs running at once; the others wait in the queue."
+    },
+    {
+      "name": "max-output",
+      "role": "setting",
+      "value": "BYTES",
+      "schema": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "default": "268435456",
+      "repeat": false,
+      "summary": "Most bytes one job may write."
+    },
+    {
+      "name": "keep-jobs",
+      "role": "setting",
+      "value": "N",
+      "schema": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "default": "200",
+      "repeat": false,
+      "summary": "Finished jobs kept; the oldest are removed."
+    },
+    {
+      "name": "allow-scripts",
+      "role": "setting",
+      "value": null,
+      "schema": {
+        "type": "boolean"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Accept Lua scripts. They run as the server's user."
+    },
+    {
+      "name": "token-file",
+      "role": "setting",
+      "value": "PATH",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "File with the bearer token every request must carry."
+    },
+    {
+      "name": "public-host",
+      "role": "setting",
+      "value": "NAME",
+      "schema": {
+        "type": "string",
+        "pattern": "^(\\[[0-9A-Fa-f:.]+\\]|[A-Za-z0-9._-]+)$"
+      },
+      "default": null,
+      "repeat": true,
+      "summary": "Further Host names to answer to, behind a proxy. A name alone, without scheme and port."
+    },
+    {
+      "name": "state-dir",
+      "role": "setting",
+      "value": "PATH",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Where jobs are kept. Default: $XDG_STATE_HOME/masscand, or ~/.local/state/masscand."
+    },
+    {
+      "name": "masscan",
+      "role": "setting",
+      "value": "PATH",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "The masscan executable. Default: beside masscand, then PATH. One that is named must work."
+    }
+  ],
+  "operations": [
+    {
+      "id": "scan.run",
+      "title": "Scan and wait",
+      "summary": "Runs one scan and answers with its records. Closing the request cancels the scan.",
+      "effect": "network",
+      "mode": "sync",
+      "http": "POST /api/v1/scans/run",
+      "mcp": "masscan_scan_run",
+      "webmcp": "masscan_scan_run",
+      "graphql": "mutation scanRun",
+      "cli": "masscand scan run",
+      "resource": null,
+      "options": 88
+    },
+    {
+      "id": "scan.start",
+      "title": "Start a scan",
+      "summary": "Queues a scan and answers at once with its job. The job outlives the request.",
+      "effect": "network",
+      "mode": "job",
+      "http": "POST /api/v1/scans",
+      "mcp": "masscan_scan_start",
+      "webmcp": "masscan_scan_start",
+      "graphql": "mutation scanStart",
+      "cli": "masscand scan start",
+      "resource": null,
+      "options": 88
+    },
+    {
+      "id": "scan.stream",
+      "title": "Scan and stream",
+      "summary": "Runs one scan and streams its events while it runs. Closing the stream cancels the scan.",
+      "effect": "network",
+      "mode": "stream",
+      "http": "POST /api/v1/scans/stream",
+      "mcp": "masscan_scan_stream",
+      "webmcp": "masscan_scan_stream",
+      "graphql": "subscription scanStream",
+      "cli": "masscand scan stream",
+      "resource": null,
+      "options": 88
+    },
+    {
+      "id": "scan.plan",
+      "title": "Plan a scan",
+      "summary": "Says what a scan would do, and whether this server would admit it, without sending anything.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/scans/plan",
+      "mcp": "masscan_scan_plan",
+      "webmcp": "masscan_scan_plan",
+      "graphql": "query scanPlan",
+      "cli": "masscand scan plan",
+      "resource": null,
+      "options": 88
+    },
+    {
+      "id": "scan.resume",
+      "title": "Resume a scan",
+      "summary": "Continues a cancelled or interrupted scan from where masscan paused it, as a new job.",
+      "effect": "network",
+      "mode": "job",
+      "http": "POST /api/v1/jobs/{job}/resume",
+      "mcp": "masscan_scan_resume",
+      "webmcp": "masscan_scan_resume",
+      "graphql": "mutation scanResume",
+      "cli": "masscand scan resume",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "targets.list",
+      "title": "List targets",
+      "summary": "The first address and port pairs, in the order a scan would probe them.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/targets/list",
+      "mcp": "masscan_targets_list",
+      "webmcp": "masscan_targets_list",
+      "graphql": "query targetsList",
+      "cli": "masscand targets list",
+      "resource": null,
+      "options": 88
+    },
+    {
+      "id": "targets.ranges",
+      "title": "Normalise ranges",
+      "summary": "The targets as masscan merged them, after exclusions.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/targets/ranges",
+      "mcp": "masscan_targets_ranges",
+      "webmcp": "masscan_targets_ranges",
+      "graphql": "query targetsRanges",
+      "cli": "masscand targets ranges",
+      "resource": null,
+      "options": 88
+    },
+    {
+      "id": "targets.cidr",
+      "title": "Ranges as CIDR",
+      "summary": "The targets after exclusions, as the fewest CIDR blocks.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/targets/cidr",
+      "mcp": "masscan_targets_cidr",
+      "webmcp": "masscan_targets_cidr",
+      "graphql": "query targetsCidr",
+      "cli": "masscand targets cidr",
+      "resource": null,
+      "options": 88
+    },
+    {
+      "id": "config.echo",
+      "title": "Echo the configuration",
+      "summary": "The configuration masscan understood, in its own file format. Secrets are left out.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/config/echo",
+      "mcp": "masscan_config_echo",
+      "webmcp": "masscan_config_echo",
+      "graphql": "query configEcho",
+      "cli": "masscand config echo",
+      "resource": null,
+      "options": 88
+    },
+    {
+      "id": "config.parse",
+      "title": "Read a configuration",
+      "summary": "Turns the text of a masscan configuration file into typed options, and says which lines it left out and why.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "POST /api/v1/config/parse",
+      "mcp": "masscan_config_parse",
+      "webmcp": "masscan_config_parse",
+      "graphql": "query configParse",
+      "cli": "masscand config parse",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "results.convert",
+      "title": "Convert saved results",
+      "summary": "Reads a binary scan file, a job's or one sent along, and writes it in another format.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/results/convert",
+      "mcp": "masscan_results_convert",
+      "webmcp": "masscan_results_convert",
+      "graphql": "query resultsConvert",
+      "cli": "masscand results convert",
+      "resource": null,
+      "options": 12
+    },
+    {
+      "id": "jobs.list",
+      "title": "List jobs",
+      "summary": "The jobs this server knows, newest first.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/jobs",
+      "mcp": "masscan_jobs_list",
+      "webmcp": "masscan_jobs_list",
+      "graphql": "query jobsList",
+      "cli": "masscand jobs list",
+      "resource": "masscan://jobs/list",
+      "options": 0
+    },
+    {
+      "id": "jobs.get",
+      "title": "Show a job",
+      "summary": "One job with its state, plan and progress.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/jobs/{job}",
+      "mcp": "masscan_jobs_get",
+      "webmcp": "masscan_jobs_get",
+      "graphql": "query jobsGet",
+      "cli": "masscand jobs get",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.results",
+      "title": "Read records",
+      "summary": "The records of a job, page by page, also while it runs.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/jobs/{job}/results",
+      "mcp": "masscan_jobs_results",
+      "webmcp": "masscan_jobs_results",
+      "graphql": "query jobsResults",
+      "cli": "masscand jobs results",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.events",
+      "title": "Read events",
+      "summary": "A job's events after a cursor; with wait-ms the answer is held until there is one.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/jobs/{job}/events",
+      "mcp": "masscan_jobs_events",
+      "webmcp": "masscan_jobs_events",
+      "graphql": "query jobsEvents",
+      "cli": "masscand jobs events",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.stream",
+      "title": "Follow a job",
+      "summary": "Streams a job's events from a cursor until it ends. Closing the stream leaves the job alone.",
+      "effect": "read",
+      "mode": "stream",
+      "http": "GET /api/v1/jobs/{job}/stream",
+      "mcp": "masscan_jobs_stream",
+      "webmcp": "masscan_jobs_stream",
+      "graphql": "subscription jobsStream",
+      "cli": "masscand jobs stream",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.artifact",
+      "title": "Read an artifact",
+      "summary": "A file a job kept, in pieces.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/jobs/{job}/artifacts/{name}",
+      "mcp": "masscan_jobs_artifact",
+      "webmcp": "masscan_jobs_artifact",
+      "graphql": "query jobsArtifact",
+      "cli": "masscand jobs artifact",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.cancel",
+      "title": "Cancel a job",
+      "summary": "Stops the job's whole process group; what was found so far stays, marked partial.",
+      "effect": "state",
+      "mode": "sync",
+      "http": "POST /api/v1/jobs/{job}/cancel",
+      "mcp": "masscan_jobs_cancel",
+      "webmcp": "masscan_jobs_cancel",
+      "graphql": "mutation jobsCancel",
+      "cli": "masscand jobs cancel",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "jobs.delete",
+      "title": "Delete a job",
+      "summary": "Removes a finished job and its files.",
+      "effect": "state",
+      "mode": "sync",
+      "http": "DELETE /api/v1/jobs/{job}",
+      "mcp": "masscan_jobs_delete",
+      "webmcp": "masscan_jobs_delete",
+      "graphql": "mutation jobsDelete",
+      "cli": "masscand jobs delete",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.status",
+      "title": "Server status",
+      "summary": "What this server is, what it may do, and what it is missing.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/system/status",
+      "mcp": "masscan_system_status",
+      "webmcp": "masscan_system_status",
+      "graphql": "query systemStatus",
+      "cli": "masscand system status",
+      "resource": "masscan://system/status",
+      "options": 0
+    },
+    {
+      "id": "system.adapters",
+      "title": "List adapters",
+      "summary": "The network adapters masscan can see.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "GET /api/v1/system/adapters",
+      "mcp": "masscan_system_adapters",
+      "webmcp": "masscan_system_adapters",
+      "graphql": "query systemAdapters",
+      "cli": "masscand system adapters",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.adapter_check",
+      "title": "Check an adapter",
+      "summary": "Opens the adapter and says what masscan detects on it. It resolves the gateway by ARP, so it needs an allowed scope.",
+      "effect": "network",
+      "mode": "sync",
+      "http": "POST /api/v1/system/adapter-check",
+      "mcp": "masscan_system_adapter_check",
+      "webmcp": "masscan_system_adapter_check",
+      "graphql": "mutation systemAdapterCheck",
+      "cli": "masscand system adapter-check",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.version",
+      "title": "masscan's version",
+      "summary": "Version, compiler and platform of the masscan this server drives.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "GET /api/v1/system/version",
+      "mcp": "masscan_system_version",
+      "webmcp": "masscan_system_version",
+      "graphql": "query systemVersion",
+      "cli": "masscand system version",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.selftest",
+      "title": "Run the self-test",
+      "summary": "masscan's own regression test.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/system/selftest",
+      "mcp": "masscan_system_selftest",
+      "webmcp": "masscan_system_selftest",
+      "graphql": "query systemSelftest",
+      "cli": "masscand system selftest",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.benchmark",
+      "title": "Run the benchmark",
+      "summary": "masscan's own benchmark of its permutation and pattern matcher.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/system/benchmark",
+      "mcp": "masscan_system_benchmark",
+      "webmcp": "masscan_system_benchmark",
+      "graphql": "query systemBenchmark",
+      "cli": "masscand system benchmark",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.help",
+      "title": "masscan's help",
+      "summary": "The help text of the command line.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "GET /api/v1/system/help",
+      "mcp": "masscan_system_help",
+      "webmcp": "masscan_system_help",
+      "graphql": "query systemHelp",
+      "cli": "masscand system help",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "system.capture_parse",
+      "title": "Parse a capture",
+      "summary": "Feeds a capture through masscan's frame parser (--banner1) and says whether it survived.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/system/capture-parse",
+      "mcp": "masscan_system_capture_parse",
+      "webmcp": "masscan_system_capture_parse",
+      "graphql": "query systemCaptureParse",
+      "cli": "masscand system capture-parse",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "contract.options",
+      "title": "Describe the options",
+      "summary": "Every name masscan's command line knows, and how it is reached here.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/contract/options",
+      "mcp": "masscan_contract_options",
+      "webmcp": "masscan_contract_options",
+      "graphql": "query contractOptions",
+      "cli": "masscand contract options",
+      "resource": "masscan://contract/options",
+      "options": 0
+    },
+    {
+      "id": "contract.operations",
+      "title": "Describe the operations",
+      "summary": "Every operation with its name on each surface, its effect and its availability on this server.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/contract/operations",
+      "mcp": "masscan_contract_operations",
+      "webmcp": "masscan_contract_operations",
+      "graphql": "query contractOperations",
+      "cli": "masscand contract operations",
+      "resource": "masscan://contract/operations",
+      "options": 0
+    }
+  ]
+}

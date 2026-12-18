@@ -1,0 +1,19 @@
+# What every job after `build` starts with: Node, the packages, and the two programs and the
+# generated documents that `build` made, so nothing is compiled twice.
+name: ready
+description: Node, the packages of web/, and what the build job made
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version-file: .node-version
+    - uses: actions/download-artifact@v4
+      with:
+        name: built
+        path: ${{ runner.temp }}/built
+    - shell: bash
+      run: |
+        tar xzf "$RUNNER_TEMP/built/built.tgz"
+        sudo apt-get update -q && sudo apt-get install -yq libpcap0.8 liblua5.3-0 librsvg2-bin
+        yarn --cwd web install --frozen-lockfile --ignore-scripts

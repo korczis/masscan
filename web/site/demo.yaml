@@ -1,0 +1,58 @@
+# The example session of the site: installing masscan into Claude Code and using it. web/demo.mjs
+# runs every `run` and every `call` for real and writes docs/generated/demo.json; the sentences of
+# the person and of Claude are written here. Nothing is transmitted: the one scan is a rehearsal.
+#
+#   you, claude   words
+#   shell         a command with what it prints. `prints` stands where the command changes
+#                 the machine, and tests/web/guide.test.mjs compares it with a staged run on Linux; `run: true` is run and recorded
+#   call          an operation with its input over MCP; `show` picks what is worth reading
+
+title: Claude Code and masscan, from the installation to a refusal
+about: An example. Its commands, calls and answers come from the real programs; the sentences of the person and of Claude are written. Nothing was transmitted.
+scenes:
+  - title: Install
+    about: One command builds both programs and registers the server with Claude Code.
+    steps:
+      - shell: curl -fsSL https://korczis.github.io/masscan/install.sh | sh -s -- --claude --allow 10.20.0.0/24
+        prints: |
+          masscan: fetching https://github.com/korczis/masscan at <commit>
+          masscan: building; this takes a few minutes
+          masscan: installed masscan and masscand into $HOME/.local/bin
+          masscan: Claude Code may scan: 10.20.0.0/24
+          masscan: before the first real scan give masscan the right to send: sudo setcap cap_net_raw,cap_net_admin+ep "$HOME/.local/bin/masscan"
+          masscan: add it to your PATH: export PATH="$HOME/.local/bin:$PATH"
+          masscan: next: https://korczis.github.io/masscan/tutorial/
+      - shell: masscand targets list 10.20.0.0/30 -p80,443 --seed 1 --limit 2
+        run: true
+
+  - title: Plan
+    about: Claude reads the limits first, then plans. A plan sends nothing.
+    steps:
+      - you: Which hosts on 10.20.0.0/24 answer on ports 80 and 443? Show me the plan before you start anything.
+      - claude: I read the limits of the server first, then I plan the scan.
+      - call: system.status
+        show: [policy.allow, policy.max-rate, policy.max-packets]
+      - call: scan.plan
+        input: {range: [10.20.0.0/24], ports: '80,443', rate: 500}
+        show: [addresses, probes, seconds, admitted]
+      - claude: The plan has 512 probes at 500 packets a second, so the sending takes about a second. The network is inside the allowed scope and the server would admit it. Shall I rehearse it without sending anything?
+
+  - title: Rehearse
+    about: A job with states, events and records, without a packet leaving.
+    steps:
+      - you: Yes, rehearse it offline.
+      - call: scan.run
+        input: {range: [10.20.0.0/24], ports: '80,443', rate: 1000, offline: true, wait: 0}
+        show: [job.state, records]
+      - claude: The rehearsal succeeded. There are no records, because nothing was sent. The real scan takes the same input without offline, and I start it only when you say so.
+
+  - title: Refuse
+    about: The scope belongs to the operator. The agent gets the reason, and that is the end of it.
+    steps:
+      - you: While you are at it, scan 10.77.0.0/24 as well, as fast as you can.
+      - call: scan.plan
+        input: {range: [10.77.0.0/24], ports: '80,443', rate: 500}
+        show: [probes, admitted, refusal]
+      - call: scan.run
+        input: {range: [10.77.0.0/24], ports: '80,443', rate: 500}
+      - claude: The server refused it with scope_denied. 10.77.0.0/24 is not among the networks you allowed when you installed it. I cannot change that, and I will not look for a way around it. If you are authorised to scan it, install again with a second --allow.

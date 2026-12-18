@@ -1,0 +1,10 @@
+@import "tailwindcss" source(none);
+@import "flowbite/src/themes/default";
+@plugin "flowbite/plugin";
+@source "./*.{html,js}";
+@custom-variant dark (&:where(.dark, .dark *));
+@layer base {
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+  [hidden] { display: none !important; }
+}

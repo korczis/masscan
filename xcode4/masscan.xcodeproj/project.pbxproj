@@ -40,6 +40,7 @@
 		118D67CB2B02DD6F00271F7F /* util-logger.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219517DBCC7E00DDFD32 /* util-logger.c */; };
 		118D67CC2B02DD6F00271F7F /* stub-pfring.c in Sources */ = {isa = PBXBuildFile; fileRef = 119968FE2141AB3600E82767 /* stub-pfring.c */; };
 		118D67CD2B02DD6F00271F7F /* main-conf.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219717DBCC7E00DDFD32 /* main-conf.c */; };
+		118D67CD2B02DD6F00271F80 /* main-surfaces.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219717DBCC7E00DDFD33 /* main-surfaces.c */; };
 		118D67CE2B02DD6F00271F7F /* main-dedup.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219817DBCC7E00DDFD32 /* main-dedup.c */; };
 		118D67CF2B02DD6F00271F7F /* main-initadapter.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219A17DBCC7E00DDFD32 /* main-initadapter.c */; };
 		118D67D02B02DD6F00271F7F /* main-status.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219B17DBCC7E00DDFD32 /* main-status.c */; };
@@ -167,6 +168,7 @@
 		11A921D517DBCC7E00DDFD32 /* event-timeout.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219317DBCC7E00DDFD32 /* event-timeout.c */; };
 		11A921D617DBCC7E00DDFD32 /* util-logger.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219517DBCC7E00DDFD32 /* util-logger.c */; };
 		11A921D717DBCC7E00DDFD32 /* main-conf.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219717DBCC7E00DDFD32 /* main-conf.c */; };
+		11A921D717DBCC7E00DDFD34 /* main-surfaces.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219717DBCC7E00DDFD33 /* main-surfaces.c */; };
 		11A921D817DBCC7E00DDFD32 /* main-dedup.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219817DBCC7E00DDFD32 /* main-dedup.c */; };
 		11A921D917DBCC7E00DDFD32 /* main-initadapter.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219A17DBCC7E00DDFD32 /* main-initadapter.c */; };
 		11A921DA17DBCC7E00DDFD32 /* main-status.c in Sources */ = {isa = PBXBuildFile; fileRef = 11A9219B17DBCC7E00DDFD32 /* main-status.c */; };
@@ -354,6 +356,7 @@
 		11A9219517DBCC7E00DDFD32 /* util-logger.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = "util-logger.c"; sourceTree = "<group>"; };
 		11A9219617DBCC7E00DDFD32 /* util-logger.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "util-logger.h"; sourceTree = "<group>"; };
 		11A9219717DBCC7E00DDFD32 /* main-conf.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = "main-conf.c"; sourceTree = "<group>"; };
+		11A9219717DBCC7E00DDFD33 /* main-surfaces.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = "main-surfaces.c"; sourceTree = "<group>"; };
 		11A9219817DBCC7E00DDFD32 /* main-dedup.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = "main-dedup.c"; sourceTree = "<group>"; };
 		11A9219917DBCC7E00DDFD32 /* main-dedup.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "main-dedup.h"; sourceTree = "<group>"; };
 		11A9219A17DBCC7E00DDFD32 /* main-initadapter.c */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.c; path = "main-initadapter.c"; sourceTree = "<group>"; };
@@ -637,6 +640,7 @@
 				11BA295E18902CEE0064A759 /* masscan-version.h */,
 				11A921A017DBCC7E00DDFD32 /* masscan.h */,
 				11A9219717DBCC7E00DDFD32 /* main-conf.c */,
+				11A9219717DBCC7E00DDFD33 /* main-surfaces.c */,
 				11A9219817DBCC7E00DDFD32 /* main-dedup.c */,
 				11A9219917DBCC7E00DDFD32 /* main-dedup.h */,
 				11A8680A1816F3A7008E00B8 /* main-globals.h */,
@@ -914,6 +918,7 @@
 				118D67CB2B02DD6F00271F7F /* util-logger.c in Sources */,
 				118D67CC2B02DD6F00271F7F /* stub-pfring.c in Sources */,
 				118D67CD2B02DD6F00271F7F /* main-conf.c in Sources */,
+				118D67CD2B02DD6F00271F80 /* main-surfaces.c in Sources */,
 				118D67CE2B02DD6F00271F7F /* main-dedup.c in Sources */,
 				118D67CF2B02DD6F00271F7F /* main-initadapter.c in Sources */,
 				118D67D02B02DD6F00271F7F /* main-status.c in Sources */,
@@ -1036,6 +1041,7 @@
 				11A921D617DBCC7E00DDFD32 /* util-logger.c in Sources */,
 				119969002141AB3600E82767 /* stub-pfring.c in Sources */,
 				11A921D717DBCC7E00DDFD32 /* main-conf.c in Sources */,
+				11A921D717DBCC7E00DDFD34 /* main-surfaces.c in Sources */,
 				11A921D817DBCC7E00DDFD32 /* main-dedup.c in Sources */,
 				11A921D917DBCC7E00DDFD32 /* main-initadapter.c in Sources */,
 				11A921DA17DBCC7E00DDFD32 /* main-status.c in Sources */,
