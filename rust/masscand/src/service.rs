@@ -2,7 +2,7 @@
 //! command line, then from the file of `--server-config`, then from the contract's defaults, and
 //! every name and type in them is the contract's.
 
-use crate::contract::{Contract, Opt, Role, Switch, sha256, text};
+use crate::contract::{Contract, Opt, Role, Switch, Use, sha256, text};
 use crate::engine::{Engine, Setup};
 use crate::fault::{Code, Fault};
 use crate::jobs::Store;
@@ -63,12 +63,10 @@ fn switch(name: &str) -> &'static Switch {
 
 /// The options that may stand under `job-defaults`. What a scan is aimed at is never one of them,
 /// because then a request without targets would scan. Nothing that may hold a credential is one
-/// either, because `system.status` shows the defaults to every caller.
+/// either, a whole file included, because `system.status` shows the defaults to every caller.
 fn defaultable(contract: &Contract) -> impl Iterator<Item = &Opt> {
-    contract
-        .options
-        .iter()
-        .filter(|o| o.is_input() && !o.secret && !o.credential && o.group != "targets")
+    let open = |o: &&Opt| !o.secret && !o.credential && o.reach != Use::Content;
+    contract.options.iter().filter(move |o| o.is_input() && open(o) && o.group != "targets")
 }
 
 /// The JSON Schema of the file that `--server-config` names.
@@ -291,8 +289,10 @@ impl Settings {
 
     pub fn token(&self) -> Result<Option<String>, Fault> {
         let Some(path) = self.one("token-file") else { return Ok(None) };
-        let token = std::fs::read_to_string(&path)
-            .map_err(|e| Fault::invalid(format!("--token-file {path}: {e}")))?;
+        // The name is not repeated: it may be the token itself, given where its file belongs.
+        let token = std::fs::read_to_string(&path).map_err(|e| {
+            Fault::invalid(format!("--token-file: {e}; it names the file that holds the token"))
+        })?;
         match token.trim() {
             t if t.len() < 16 => Err(Fault::invalid("the token is shorter than 16 characters")),
             t => Ok(Some(t.to_owned())),
@@ -303,7 +303,10 @@ impl Settings {
         let allow = self.all("allow");
         let spans = allow.iter().map(|r| Span::parse(r)).collect::<Result<_, _>>();
         let max_rate = self.number("max-rate")?;
-        if self.job_defaults.get("rate").and_then(Value::as_f64).is_some_and(|r| r > max_rate) {
+        // The ceiling is for what transmits.
+        let sends = self.job_defaults.get("offline") != Some(&json!(true));
+        let rate = self.job_defaults.get("rate").and_then(Value::as_f64);
+        if sends && rate.is_some_and(|rate| rate > max_rate) {
             return Err(Fault::invalid(
                 "job-defaults/rate: above --max-rate, so every scan that follows it would be refused",
             ));
@@ -377,7 +380,7 @@ impl Settings {
             "transport": if stdio { "stdio" } else { "http" },
             "settings": settings.collect::<Map<_, _>>(), "job-defaults": self.job_defaults,
             "policy": policy.json()["fingerprint"], "state-dir": self.state_dir()?,
-            "worker": masscan::describe(&worker, self.one("masscan").is_some()),
+            "worker": masscan::describe(worker.as_ref().map_err(Clone::clone), self.one("masscan").is_some()),
             "contract": Contract::get().fingerprint,
         }))
     }
@@ -398,8 +401,11 @@ impl Settings {
             None if system => Path::new(STATE).join(ACCOUNT),
             _ => self.state_dir()?,
         };
-        if state.components().any(|step| step == Component::ParentDir) {
-            return Err(Fault::invalid("--state-dir: a unit takes no path with a step up (..)"));
+        for (name, path) in [("state-dir", Some(&state)), ("token-file", token.as_ref())] {
+            if path.is_some_and(|p| p.components().any(|step| step == Component::ParentDir)) {
+                let why = format!("--{name}: a unit takes no path with a step up (..)");
+                return Err(Fault::invalid(why));
+            }
         }
         // LoadCredential= takes the rest of its line as it is, so a path cannot be quoted there.
         let whole = |path: &Path| {
@@ -409,7 +415,7 @@ impl Settings {
         if system && !token.iter().all(|path| whole(path)) {
             return Err(Fault::invalid("--token-file: systemd cannot take a path like this one"));
         }
-        // What the file decides stays out of the unit, so that a restart is enough to change it.
+        // What the file decides stays off this line, so that a restart is enough to change it.
         let chosen = if self.selects() { service.surfaces.names() } else { Vec::new() };
         let mut args: Vec<String> = chosen.iter().map(|name| format!("--{name}")).collect();
         args.extend(config.iter().map(|p| format!("--server-config={}", p.display())));

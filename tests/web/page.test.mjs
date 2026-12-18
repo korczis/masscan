@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { browser, closeAll, coverage, load, misfits, open, root, save, serve, shot } from './harness.mjs';
+import { browser, closeAll, coverage, load, misfits, open, root, save, serve, shot, until } from './harness.mjs';
 
 const contract = JSON.parse(readFileSync(join(root, 'docs/generated/webmcp.json'), 'utf8'));
 // Options that take a switch or a word, one given each way.
@@ -382,7 +382,7 @@ test('GraphiQL knows the schema, asks it, and follows and stops a subscription',
   await answer.getByText('"seq"').waitFor();
   await page.getByRole('button', { name: /^Stop query/ }).click();
   const newest = async () => (await (await fetch(`${server.url}/api/v1/jobs?limit=1`)).json()).jobs[0];
-  for (let i = 0; (await newest()).state !== 'cancelled'; i += 1) { assert.ok(i < 200, 'the stopped scan is still running'); await page.waitForTimeout(50); }
+  await until('the stopped scan is cancelled', async () => (await newest()).state === 'cancelled', 15);
   assert.equal((await newest()).caller, 'graphql');
   await run('{ systemStatus {');
   await answer.getByText('expected').first().waitFor();

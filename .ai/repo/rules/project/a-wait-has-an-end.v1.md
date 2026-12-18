@@ -30,4 +30,9 @@ and a benchmark that waited behind scans an earlier measurement had resumed. Eac
 # Verification
 
 `node --test tests/surfaces/waits.test.mjs`, the suite `waits` of `web/suites.json`. It reads every
-loop that pauses and every job, and its first test shows that it recognizes the defect.
+loop that pauses in a test, a benchmark, an example, a script or a workflow, and every job. Its first
+tests show the ways of writing the defect that it recognizes, and what it lets pass.
+
+It reads text, not a program, so two things are left to a reviewer: a loop that waits without a pause,
+such as one that reads a stream, and the loops of the server itself, whose ends are tested by what the
+server does (`rust/masscand/tests/service.rs`, `engine.rs`).

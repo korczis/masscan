@@ -356,7 +356,7 @@ impl Store {
     }
 
     /// The job an idempotency key already stands for.
-    fn known(
+    pub fn known(
         &self,
         caller: &str,
         op: &str,

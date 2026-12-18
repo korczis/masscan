@@ -21,8 +21,9 @@ use tokio::time::timeout;
 
 type Words = std::vec::IntoIter<String>;
 
-/// The signals that ask a program to stop. The last one says that its terminal is gone.
-struct Stop(Signal, Signal, Signal);
+/// The signals that ask a program to stop. The last one says that its terminal is gone, and it is
+/// not listened to when whoever started the program had it ignored.
+struct Stop(Signal, Signal, Option<Signal>);
 
 impl Stop {
     fn new() -> std::io::Result<Self> {
@@ -30,16 +31,39 @@ impl Stop {
         Ok(Self(
             on(SignalKind::terminate())?,
             on(SignalKind::interrupt())?,
-            on(SignalKind::hangup())?,
+            (!outlives_its_terminal()).then(|| on(SignalKind::hangup())).transpose()?,
         ))
     }
 
     async fn asked(&mut self) {
+        let hangup = async {
+            match &mut self.2 {
+                Some(signal) => signal.recv().await,
+                None => std::future::pending().await,
+            }
+        };
         tokio::select! {
             _ = self.0.recv() => {}
             _ = self.1.recv() => {}
-            _ = self.2.recv() => {}
+            _ = hangup => {}
         }
+    }
+}
+
+/// Whether hangups were to be ignored when this process began, as `nohup` arranges it.
+fn outlives_its_terminal() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
+        let ignored = status.lines().find_map(|line| line.strip_prefix("SigIgn:"));
+        let ignored = ignored.and_then(|mask| u64::from_str_radix(mask.trim(), 16).ok());
+        ignored.unwrap_or(0) & 1 == 1 // the lowest bit is signal 1, the hangup
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        // A shell inherits it, and cannot trap a signal that was ignored before it began.
+        let asks = ["-c", "trap 'exit 1' HUP; kill -HUP $$"];
+        std::process::Command::new("/bin/sh").args(asks).status().is_ok_and(|s| s.success())
     }
 }
 
@@ -172,10 +196,10 @@ async fn run(args: Vec<String>, out: &mut (dyn Write + Send)) -> Result<(), Faul
         "generate" | "closure" => maintain(&name, words, out),
         _ => {
             let op = Contract::get().operations.iter().find(|o| o.command() == name);
-            let op = op.ok_or_else(|| {
-                let name = shown(&name);
-                Fault::invalid(format!("no command {name}; see masscand help"))
-            })?;
+            // Only its first word is repeated: the next one may be the value of a wrong name.
+            let first = shown(command.first().map_or("", String::as_str));
+            let op =
+                op.ok_or_else(|| Fault::invalid(format!("no command {first}; see masscand help")))?;
             operate(op, words, settings, out).await
         }
     }
@@ -218,10 +242,17 @@ async fn start(args: Vec<String>, out: &mut (dyn Write + Send)) -> Result<(), Fa
     attended(&engine, &settings, Ok(()), talk).await
 }
 
-/// A word as it may be repeated. What follows `=` may be a secret that was given to the wrong name.
+/// A word as it may be repeated: its name alone. What follows `=`, or the letter of a short option,
+/// may be a secret that was given to the wrong name.
 fn shown(word: &str) -> &str {
-    let name = word.starts_with('-').then(|| word.split_once('=')).flatten();
-    name.map_or(word, |(name, _)| name)
+    let name = word.split_once('=').map_or(word, |(name, _)| name);
+    if !name.starts_with('-') || name.starts_with("--") {
+        return name;
+    }
+    let options = Contract::get().options.iter();
+    let known = options.flat_map(|o| &o.short).filter(|short| name.starts_with(short.as_str()));
+    let length = known.map(String::len).max();
+    name.get(..length.unwrap_or(2)).unwrap_or("-")
 }
 
 /// Why a word has no place on the command line of a service.
@@ -245,7 +276,10 @@ fn stray(word: &str) -> Fault {
     } else if c.operations.iter().any(|o| o.command().split(' ').next() == Some(name)) {
         "a command does one thing and ends, so it goes without the switches of a service".to_owned()
     } else {
-        format!("a service starts no scan; to let its callers scan this, say --allow {word}")
+        format!(
+            "a service starts no scan; to let its callers scan this, say --allow {}",
+            shown(word)
+        )
     };
     Fault::invalid(format!("{}: {why}", shown(word)))
 }
@@ -276,16 +310,12 @@ async fn serve(settings: &Settings, out: &mut (dyn Write + Send)) -> Result<(), 
     let app = router(Arc::new(site));
     let (drain, drained) = tokio::sync::oneshot::channel::<()>();
     let server = axum::serve(listener, app).with_graceful_shutdown(async { drop(drained.await) });
-    let mut server = tokio::spawn(server.into_future());
+    // It ends only when it is drained; axum retries whatever goes wrong with one connection.
+    let server = tokio::spawn(server.into_future());
     engine.store.publish(&url)?;
     announce(&engine, &url, out)?;
     tell("READY=1");
-    tokio::select! {
-        ended = &mut server => {
-            return Err(Fault::new(Code::Internal, format!("the listener ended by itself: {ended:?}")));
-        }
-        () = stop.asked() => {}
-    }
+    stop.asked().await;
     tell("STOPPING=1");
     // It answers on while the scans end, and refuses new ones.
     tokio::select! {
@@ -329,7 +359,7 @@ fn maintain(name: &str, mut words: Words, out: &mut (dyn Write + Send)) -> Resul
         match word.as_str() {
             "--check" => check = true,
             "--root" => root = words.next().unwrap_or_default().into(),
-            _ => return Err(Fault::invalid(format!("{name}: {word} is unknown"))),
+            _ => return Err(Fault::invalid(format!("{name}: {} is unknown", shown(&word)))),
         }
     }
     if name == "closure" {
@@ -447,7 +477,8 @@ fn read_input(
                 }
                 (None, None) => {
                     let o = accepted.iter().find(|o| o.name == "range" && !word.starts_with('-'));
-                    let o = o.ok_or_else(|| Fault::invalid(format!("{word}: unknown here")))?;
+                    let unknown = || Fault::invalid(format!("{}: unknown here", shown(&word)));
+                    let o = o.ok_or_else(unknown)?;
                     (*o, "range".to_owned(), Some(word.clone()))
                 }
             };

@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
+import { leaks } from '../../web/site/leaks.mjs';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 export const load = createRequire(join(root, 'web/package.json'));
@@ -46,15 +47,21 @@ export async function serve(...args) {
 export async function until(what, seen, seconds = 30) {
   const end = performance.now() + seconds * 1000;
   let cause;
-  for (;;) {
-    try {
-      const found = await seen();
+  let timer;
+  // A look can hang as well, so none is waited for longer than the whole.
+  const late = new Promise((resolve) => {
+    timer = setTimeout(resolve, seconds * 1000, { error: new Error('the last look has not come back') });
+  });
+  try {
+    while (performance.now() < end) {
+      const look = Promise.resolve().then(seen).then((found) => ({ found }), (error) => ({ error }));
+      const { found, error } = await Promise.race([look, late]);
       if (found) return found;
-      cause = undefined;
-    } catch (error) { cause = error; }
-    if (performance.now() > end) throw new Error(`not within ${seconds} seconds: ${what}`, { cause });
-    await new Promise((resolve) => { setTimeout(resolve, 20); });
-  }
+      cause = error;
+      await new Promise((resolve) => { setTimeout(resolve, 20); });
+    }
+  } finally { clearTimeout(timer); }
+  throw new Error(`not within ${seconds} seconds: ${what}`, { cause });
 }
 
 /**
@@ -186,9 +193,13 @@ export function shot(page, name) {
   return page.screenshot({ path: join(dir, `${name}.png`) });
 }
 
+/** Keeps what a suite found. It is published, so it may hold nothing private; said here, where it arises. */
 export function save(name, value) {
+  const text = `${JSON.stringify(value, null, 2)}\n`;
+  const found = leaks(name, text);
+  if (found.length) throw new Error(found.join('\n'));
   if (process.env.EVIDENCE) {
     mkdirSync(process.env.EVIDENCE, { recursive: true });
-    writeFileSync(join(process.env.EVIDENCE, name), `${JSON.stringify(value, null, 2)}\n`);
+    writeFileSync(join(process.env.EVIDENCE, name), text);
   }
 }

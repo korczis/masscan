@@ -109,7 +109,7 @@ impl Masscan {
     }
 
     /// Its file, also when only its name is known and the path leads to it.
-    fn file(&self) -> PathBuf {
+    pub fn file(&self) -> PathBuf {
         let path = std::env::var_os("PATH").unwrap_or_default();
         let found = std::env::split_paths(&path).map(|dir| dir.join(&self.path));
         // Joining an absolute path to anything gives that path itself.
@@ -247,20 +247,13 @@ fn raw_rights(path: &Path) -> (Option<bool>, &'static str) {
 }
 
 /// The worker as `system.status` shows it: whether it runs, and whether it may transmit.
-pub fn describe(worker: &Result<Masscan, Fault>, required: bool) -> Value {
+pub fn describe(worker: Result<&Masscan, Fault>, required: bool) -> Value {
     let (allowed, how, reason) = match worker {
-        // It was there at the start. A supervisor wants to know whether it still is.
-        Ok(masscan) if !masscan.file().is_file() => {
-            let gone = format!("{} is gone", masscan.path.display());
-            (Some(false), "there is no masscan to send them", Some(gone))
-        }
         Ok(masscan) => {
             let (allowed, how) = raw_rights(&masscan.file());
             (allowed, how, None)
         }
-        Err(fault) => {
-            (Some(false), "there is no masscan to send them", Some(fault.message.clone()))
-        }
+        Err(fault) => (Some(false), "there is no masscan to send them", Some(fault.message)),
     };
     json!({"available": reason.is_none(), "reason": reason, "required": required, "raw-packets": allowed, "how": how})
 }
