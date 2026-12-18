@@ -95,22 +95,22 @@ No caller can widen what the operator allowed, on any surface:
 
 ```mermaid
 sequenceDiagram
-  autonumber
-  participant C as Program, agent or browser
-  participant S as masscand, no privilege
+  participant C as Caller
+  participant S as masscand
   participant M as masscan
-  participant N as Network
-  C->>S: scan 10.20.0.0/24, ports 80 and 443
-  alt outside --allow, or over a limit
-    S-->>C: refused, with the reason
+  C->>S: scan a network
+  alt outside --allow
+    S-->>C: refused, and why
   else inside
-    S->>M: a checked plan, as arguments, never a shell line
-    M->>N: SYN
-    N-->>M: SYN-ACK
-    M-->>S: records and progress
-    S-->>C: typed events, then the result
+    S->>M: a checked plan
+    Note over M: sends packets
+    M-->>S: records
+    S-->>C: typed events
   end
 ```
+
+The caller is a program, an agent or a browser. masscand has no privilege, and it starts masscan with
+arguments, never through a shell.
 
 Scan only networks you are authorised to scan. [operate.md](docs/surfaces/operate.md) has tokens, limits
 and the rights masscan needs, and [service.md](docs/surfaces/service.md) keeps it running with systemd.
