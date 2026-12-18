@@ -1316,42 +1316,6 @@
    }
   ]
  },
- "checkout": {
-  "tests": [
-   {
-    "name": "a fresh checkout is told each step, in the order to take them",
-    "part": false,
-    "file": "tests/surfaces/checkout.test.mjs",
-    "line": 37,
-    "ms": 30,
-    "state": "passed"
-   },
-   {
-    "name": "entering puts this masscan before another one, and says all is ready",
-    "part": false,
-    "file": "tests/surfaces/checkout.test.mjs",
-    "line": 47,
-    "ms": 278,
-    "state": "passed"
-   },
-   {
-    "name": "each kind of source makes the program built from it stale, and no other",
-    "part": false,
-    "file": "tests/surfaces/checkout.test.mjs",
-    "line": 63,
-    "ms": 203,
-    "state": "passed"
-   },
-   {
-    "name": "it is silent when told to be and in CI, and takes settings of your own",
-    "part": false,
-    "file": "tests/surfaces/checkout.test.mjs",
-    "line": 74,
-    "ms": 23,
-    "state": "passed"
-   }
-  ]
- },
  "waits": {
   "tests": [
    {
@@ -1411,7 +1375,7 @@
     "part": false,
     "file": "tests/web/site.test.mjs",
     "line": 64,
-    "ms": 144172,
+    "ms": 22457,
     "state": "passed"
    },
    {
@@ -1419,7 +1383,7 @@
     "part": false,
     "file": "tests/web/site.test.mjs",
     "line": 73,
-    "ms": 147227,
+    "ms": 99421,
     "state": "passed"
    },
    {
@@ -1427,7 +1391,7 @@
     "part": false,
     "file": "tests/web/site.test.mjs",
     "line": 92,
-    "ms": 25771,
+    "ms": 17550,
     "state": "passed"
    },
    {
@@ -1435,7 +1399,7 @@
     "part": false,
     "file": "tests/web/site.test.mjs",
     "line": 112,
-    "ms": 639,
+    "ms": 321,
     "state": "passed"
    },
    {
@@ -1443,7 +1407,7 @@
     "part": false,
     "file": "tests/web/site.test.mjs",
     "line": 122,
-    "ms": 25566,
+    "ms": 25781,
     "state": "passed"
    },
    {
@@ -1451,22 +1415,30 @@
     "part": false,
     "file": "tests/web/site.test.mjs",
     "line": 146,
-    "ms": 2519,
+    "ms": 1257,
+    "state": "passed"
+   },
+   {
+    "name": "every figure of the README is a picture a browser shows",
+    "part": false,
+    "file": "tests/web/site.test.mjs",
+    "line": 168,
+    "ms": 307,
     "state": "passed"
    },
    {
     "name": "a flow chart of a document is drawn, followed, and has its text",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 168,
-    "ms": 1567,
+    "line": 186,
+    "ms": 1409,
     "state": "passed"
    },
    {
     "name": "a flow chart reads the same as its text, and one it cannot read is refused",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 197,
+    "line": 215,
     "ms": 2,
     "state": "passed"
    },
@@ -1474,175 +1446,175 @@
     "name": "the graph is laid out, filtered, followed, zoomed and moved",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 205,
-    "ms": 1562,
+    "line": 223,
+    "ms": 1280,
     "state": "passed"
    },
    {
     "name": "the graph on a phone is readable, scrolls with one finger and zooms with two",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 256,
-    "ms": 1760,
+    "line": 274,
+    "ms": 1280,
     "state": "passed"
    },
    {
     "name": "the order of probes is masscan's own, for small, odd and large ranges",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 284,
-    "ms": 439,
+    "line": 302,
+    "ms": 143,
     "state": "passed"
    },
    {
     "name": "the simulation plays, stops, steps, restarts and keeps its settings in the address",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 299,
-    "ms": 1593,
+    "line": 317,
+    "ms": 967,
     "state": "passed"
    },
    {
     "name": "the landing page: the command, the surfaces, the carousel, the menu and the search",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 328,
-    "ms": 1393,
+    "line": 346,
+    "ms": 703,
     "state": "passed"
    },
    {
     "name": "a surface that was chosen is shown on the next page, as a tab or from a list",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 357,
-    "ms": 1317,
+    "line": 375,
+    "ms": 709,
     "state": "passed"
    },
    {
     "name": "every feature has its page, and its card leads there",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 374,
-    "ms": 660,
+    "line": 392,
+    "ms": 290,
     "state": "passed"
    },
    {
     "name": "search finds what was meant and keeps it in the address",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 385,
-    "ms": 666,
+    "line": 403,
+    "ms": 277,
     "state": "passed"
    },
    {
     "name": "a table is searched, narrowed, sorted, turned, reduced to some columns and exported",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 395,
-    "ms": 2884,
+    "line": 413,
+    "ms": 2244,
     "state": "passed"
    },
    {
     "name": "the maps are drawn, say what is under the pointer and lead to its page",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 463,
-    "ms": 1689,
+    "line": 481,
+    "ms": 1559,
     "state": "passed"
    },
    {
     "name": "the tutorial keeps what is done, and the table of contents follows the reader",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 492,
-    "ms": 711,
+    "line": 510,
+    "ms": 482,
     "state": "passed"
    },
    {
     "name": "the example session plays, stops, is stepped, chosen by address, and stands as text",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 505,
-    "ms": 4769,
+    "line": 523,
+    "ms": 4011,
     "state": "passed"
    },
    {
     "name": "a configuration follows the form, and each published file is the one the page shows",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 544,
-    "ms": 1118,
+    "line": 562,
+    "ms": 508,
     "state": "passed"
    },
    {
     "name": "a call is put together, checked, told for every surface, and kept in the address",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 570,
-    "ms": 1715,
+    "line": 588,
+    "ms": 790,
     "state": "passed"
    },
    {
     "name": "the verdict of the page is the verdict of the server, and it is shown while typing",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 623,
-    "ms": 27485,
+    "line": 641,
+    "ms": 1728,
     "state": "passed"
    },
    {
     "name": "a job is followed, cut, joined again without a gap, cancelled and resumed",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 668,
-    "ms": 13175,
+    "line": 686,
+    "ms": 12534,
     "state": "passed"
    },
    {
     "name": "Swagger UI and GraphiQL show the published contract and send nothing",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 704,
-    "ms": 2560,
+    "line": 722,
+    "ms": 2085,
     "state": "passed"
    },
    {
     "name": "a gap, a failed test, old figures and a private word each stop the build",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 724,
-    "ms": 30,
+    "line": 742,
+    "ms": 18,
     "state": "passed"
    },
    {
     "name": "this fork publishes its site, and each part it would need to stop is noticed",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 759,
-    "ms": 104,
+    "line": 777,
+    "ms": 33,
     "state": "passed"
    },
    {
     "name": "a map of a script names files of web/ and no folder of the machine that built it",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 790,
-    "ms": 42,
+    "line": 813,
+    "ms": 15,
     "state": "passed"
    },
    {
     "name": "a publication is a commit on top of the last one, and only a built site is one",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 800,
-    "ms": 1233,
+    "line": 823,
+    "ms": 139,
     "state": "passed"
    },
    {
     "name": "the audit refuses a finding nobody allowed, an allowance nobody needs, and a cut report",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 830,
+    "line": 853,
     "ms": 1,
     "state": "passed"
    },
@@ -1650,7 +1622,7 @@
     "name": "a commit is published only on master, served, and tested on production",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 843,
+    "line": 866,
     "ms": 1,
     "state": "passed"
    },
@@ -1658,8 +1630,8 @@
     "name": "every line of the site’s scripts was run by a visit above",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 865,
-    "ms": 89517,
+    "line": 888,
+    "ms": 19952,
     "state": "passed"
    }
   ],

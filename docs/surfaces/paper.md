@@ -132,7 +132,7 @@ slower than the server's own, so it stands beside the other times and is not sub
 | Tools a native WebMCP browser registered | 29 of 29 | `tests/web/page.test.mjs`, Chrome 159 |
 | Lines of `rust/masscand/src` that a test ran | 3,714 of 3,714 | cargo llvm-cov, 115 tests |
 | Lines of the server's page that a test ran | 444 of 444 | `tests/web/page.test.mjs`, 21 tests |
-| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 32 tests |
+| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 33 tests |
 | Public functions of the C code that the command line reaches | 339 of 367; the others are listed with a reason | `tests/surfaces/functions.test.mjs` |
 | Examples run as written | 6 of 7 | `tests/surfaces/examples.test.mjs` |
 | Open ports that a real scan of two network namespaces of one Linux machine found | 2 of 2, with 120 probes | `tests/lan/lan.test.mjs`, against ordinary TCP connections |
@@ -147,7 +147,7 @@ Measured on 2026-12-18. Answered with a refusal, the same on every surface: `sca
 ### 4.2 Cost
 
 <!-- begin machine -->
-Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 2.46 before and 0.45 after, so read the figures as an upper bound.
+Measured on 2026-12-18: INTEL(R) XEON(R) PLATINUM 8573C, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 1.39 before and 0.32 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 <!-- begin figure latency -->
@@ -160,15 +160,15 @@ Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux 
 <!-- begin latency -->
 | Asked through | `system.status` p50 | p95 | `targets.cidr` p50 | p95 |
 |---|---|---|---|---|
-| HTTP | 0.327 | 0.485 | 2.3 | 2.39 |
-| GraphQL | 0.462 | 0.6 | 2.37 | 2.46 |
-| MCP over HTTP | 0.289 | 0.456 | 2.32 | 2.45 |
-| MCP over stdio | 0.171 | 0.196 | 2.26 | 2.43 |
-| WebMCP, in the page | 1.3 | 1.5 | 3.7 | 4.1 |
-| Command line, server | 9.87 | 10.5 | 15.8 | 16.2 |
-| Command line, alone | 83.3 | 85.1 | 89.5 | 91 |
-| an empty HTTP request | 0.18 | 0.224 |  |  |
-| `masscan --echo-cidr`, started by the benchmark |  |  | 2.91 | 3.19 |
+| HTTP | 0.482 | 0.688 | 2.05 | 2.2 |
+| GraphQL | 0.626 | 0.885 | 2.17 | 2.31 |
+| MCP over HTTP | 0.375 | 0.601 | 2.07 | 2.15 |
+| MCP over stdio | 0.189 | 0.287 | 1.89 | 1.99 |
+| WebMCP, in the page | 1.7 | 1.9 | 3.3 | 3.6 |
+| Command line, server | 9.35 | 10.1 | 14.9 | 15.7 |
+| Command line, alone | 88.9 | 91.9 | 94.6 | 97 |
+| an empty HTTP request | 0.101 | 0.143 |  |  |
+| `masscan --echo-cidr`, started by the benchmark |  |  | 2.49 | 2.65 |
 <!-- end latency -->
 
 Most of the time of an operation that asks masscan is the start of its process. The layer adds what the
@@ -176,10 +176,10 @@ figure shows beside it.
 
 <!-- begin scans -->
 - An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,870 ms as a job.
-- A stream carried 50,000 of 50,000 records at 72,674 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 2.97 ms.
-- The service answers 98.7 ms after it was started. It ends 9.81 ms after SIGTERM, and 1,260 ms when a scan has to write down its place first.
-- `--check-server-config` takes 12.8 ms and `--systemd-unit` 9.56 ms.
+- A stream carried 50,000 of 50,000 records at 83,056 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 3.21 ms.
+- The service answers 112 ms after it was started. It ends 7.4 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
+- `--check-server-config` takes 12.1 ms and `--systemd-unit` 9.38 ms.
 - The install command takes 88 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
 - masscand is 14.1 MB and held 114 MB of memory after the run; the page loads 560 KB.
 - The full tool list is 178 KB of JSON, which an agent pays for in its context.
