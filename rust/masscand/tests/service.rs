@@ -680,6 +680,23 @@ fn the_service_manager_is_told_and_masscan_cannot_tell_it_anything() {
     assert!(notify(None, "READY=1").is_ok());
 }
 
+/// Linux also has sockets that are a name and no file. systemd writes them down with an `@`.
+#[cfg(target_os = "linux")]
+#[test]
+fn the_service_manager_may_listen_under_a_name_alone() {
+    use std::os::linux::net::SocketAddrExt;
+    let name = format!("masscand-test-{}", masscand::jobs::random_hex(6));
+    let address = std::os::unix::net::SocketAddr::from_abstract_name(&name).unwrap();
+    let manager = UnixDatagram::bind_addr(&address).unwrap();
+    manager.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    notify(Some(format!("@{name}").as_ref()), "READY=1").unwrap();
+    let mut heard = [0; 16];
+    let length = manager.recv(&mut heard).unwrap();
+    assert_eq!(&heard[..length], b"READY=1");
+    drop(manager);
+    assert!(notify(Some(format!("@{name}").as_ref()), "READY=1").is_err(), "and nobody is told");
+}
+
 /// A stop keeps what was found, says why each job ended, and a later start begins none of them.
 #[test]
 fn a_stopped_service_comes_back_with_its_jobs_and_starts_none() {
