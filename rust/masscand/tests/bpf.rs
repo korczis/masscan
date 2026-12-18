@@ -460,7 +460,7 @@ fn a_capture_is_read_as_it_was_written() {
         (&seen["truncated"], &seen["packets"], &seen["matched"]),
         (&json!(true), &json!(4), &json!(2))
     );
-    let seen = over(&input(json!({"expression": "ip6"})), &file).unwrap();
+    let seen = over(&input(json!({"expression": "ip6", "limit": 4})), &file).unwrap();
     let last = seen["results"].as_array().unwrap().last().unwrap();
     assert_eq!(last["summary"], "icmp6 ::1 > ::2", "{seen}");
     file.truncate(file.len() - 1);

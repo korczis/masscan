@@ -121,8 +121,10 @@ impl Maker {
                     ] {
                         next = self.then(code, k, next);
                     }
-                } else if let Place::At(at) = base {
-                    next = self.then(0x40 | size, *at, next);
+                } else {
+                    // The length of a packet takes no index, so this is a place from its start.
+                    let at = if let Place::At(at) = *base { at } else { 0 };
+                    next = self.then(0x40 | size, at, next);
                     next = self.then(0x07, 0, next);
                 }
                 self.number(index, cell, next)
