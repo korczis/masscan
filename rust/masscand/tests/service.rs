@@ -9,6 +9,7 @@ use masscand::service::{config_schema, version};
 use masscand::systemd::{notify, word};
 use serde_json::{Value, json};
 use std::io::{BufRead, BufReader, Read, Write};
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::net::UnixDatagram;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdout, Command, Output, Stdio};
@@ -249,12 +250,17 @@ fn it_listens_where_it_is_told_and_takes_only_addresses() {
     // The documentation address range is never this machine's.
     let token = write(&dir, "token", TOKEN);
     let (code, _) = refusal(&dir, &["--api", "--listen", "192.0.2.1:0", "--token-file", &token]);
-    assert_eq!(code, 2);
+    assert_eq!(code, 1, "its network may only be late, so the unit does not give up on it");
     let mut open = Service::new(&dir, &["--api", "--listen", "0.0.0.0:0", "--token-file", &token]);
     open.url = open.url.replace("0.0.0.0", "127.0.0.1");
     let local = open;
     assert_eq!(local.get("/api/v1/system/status").status, 401);
     assert_eq!(local.get("/readyz").status, 200, "a supervisor has no token");
+    // It may ask by an address this server was never told about. Nobody else may.
+    let other = [("Host", "10.9.8.7:8080"), ("Authorization", &format!("Bearer {TOKEN}"))];
+    assert_eq!(fetch(&local.url, "GET /readyz", &other[..1], "").status, 200);
+    assert_eq!(fetch(&local.url, "GET /healthz", &other[..1], "").status, 200);
+    assert_eq!(fetch(&local.url, "GET /api/v1/system/status", &other, "").status, 403);
     let bearer = format!("Bearer {TOKEN}");
     let with = fetch(&local.url, "GET /api/v1/system/status", &[("Authorization", &bearer)], "");
     assert_eq!(with.status, 200);
@@ -279,6 +285,9 @@ fn a_service_is_not_a_scan_and_says_so() {
         (vec!["--api=maybe"], "--api takes true|false"),
         (vec!["--api", "--max-jobs", "0"], "--max-jobs takes N"),
         (vec!["--api", "--max-jobs", "many"], "--max-jobs takes N"),
+        (vec!["--api", "--shutdown-timeout", "2"], "--shutdown-timeout takes SECONDS"),
+        (vec!["--api", "--public-host", "https://scans.example"], "--public-host takes NAME"),
+        (vec!["--api", "--public-host", "scans.example:80"], "--public-host takes NAME"),
         (vec!["--api", "--systemd-unit", "global"], "user|system"),
         (vec!["--api=false"], "nothing to serve"),
         (vec!["--listen", "127.0.0.1:0"], "nothing to serve"),
@@ -289,6 +298,16 @@ fn a_service_is_not_a_scan_and_says_so() {
         let (code, said) = refusal(&dir, &args);
         assert!(code == 2 && said.contains(why), "{args:?}: {said}");
     }
+    // A secret given to a name that does not exist is not repeated, and so not logged.
+    for args in [&["--api", "--token=hunter2-hunter2"][..], &["--token=hunter2-hunter2"]] {
+        let (code, said) = refusal(&dir, args);
+        assert!(code == 2 && said.contains("--token"), "{said}");
+        assert!(!said.contains("hunter2"), "{said}");
+    }
+    let odd = std::ffi::OsStr::from_bytes(b"--listen=\xff");
+    let said = Command::new(PROGRAM).args([std::ffi::OsStr::new("--api"), odd]).output().unwrap();
+    assert_eq!(said.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&said.stderr).contains("UTF-8"), "{said:?}");
     assert!(!dir.0.join("xdg").exists(), "a refused start leaves nothing behind");
 }
 
@@ -296,6 +315,15 @@ fn a_service_is_not_a_scan_and_says_so() {
 #[test]
 fn one_shot_answers_never_open_anything() {
     let dir = Dir::new();
+    // Whoever opened this address would end with 5, because it is taken.
+    let taken = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let file = write(&dir, "s.yaml", &format!("listen: {}\n", taken.local_addr().unwrap()));
+    for one in ["--check-server-config", "--systemd-unit=user", "--systemd-unit=system"] {
+        let (code, _, err) = say(&dir, &["--api", "--server-config", &file, one]);
+        assert_eq!(code, 0, "{one}: {err}");
+    }
+    assert_eq!(refusal(&dir, &["--api", "--server-config", &file]).0, 5, "a start does open it");
+    std::fs::remove_dir_all(dir.0.join("xdg")).unwrap();
     let all = ["--api", "--check-server-config", "--systemd-unit=user", "--version", "--help"];
     let (code, text, _) = say(&dir, &all);
     assert!(code == 0 && text.starts_with("usage:"), "{text}");
@@ -357,8 +385,10 @@ fn the_command_line_counts_more_than_the_file_and_the_file_more_than_the_default
     );
     let over = check(&["--mcp", "--max-jobs=3", "--allow", "192.0.2.0/24"]);
     assert_eq!(over["surfaces"], json!(["mcp"]), "a selector replaces all those of the file");
-    assert_eq!(setting(&over, "max-jobs"), json!({"value": 3, "from": "command line"}));
-    let allow = json!({"value": ["192.0.2.0/24"], "from": "command line"});
+    let instead =
+        |value: Value| json!({"value": value, "from": "command line", "instead-of": "file"});
+    assert_eq!(setting(&over, "max-jobs"), instead(json!(3)));
+    let allow = instead(json!(["192.0.2.0/24"]));
     assert_eq!(setting(&over, "allow"), allow, "a list replaces the list");
     assert_ne!(plain["policy"], over["policy"]);
     assert!(!state.exists(), "a check creates nothing");
@@ -388,6 +418,8 @@ fn a_wrong_file_is_refused_without_repeating_it() {
         ("job-defaults: {range: [10.0.0.0/8]}\n", vec!["job-defaults: ", "range"]),
         ("job-defaults: {includefile: hunter2-hunter2}\n", vec!["job-defaults: "]),
         ("job-defaults: {rate: hunter2-hunter2}\n", vec!["job-defaults/rate: "]),
+        ("job-defaults: {rate: 1001}\n", vec!["job-defaults/rate: above --max-rate"]),
+        ("job-defaults: {http-cookie: [hunter2-hunter2]}\n", vec!["job-defaults: "]),
     ] {
         let file = write(&dir, "server.yaml", text);
         for mode in [&["--check-server-config"][..], &[], &["--systemd-unit=user"]] {
@@ -412,10 +444,13 @@ fn the_file_takes_every_setting_and_no_option_that_would_aim_a_scan() {
     }
     let options = schema["properties"]["job-defaults"]["properties"].as_object().unwrap();
     for o in &c.options {
-        let may = o.is_input() && !o.secret && o.group != "targets";
+        let may = o.is_input() && !o.secret && !o.credential && o.group != "targets";
         assert_eq!(options.contains_key(&o.name), may, "{}", o.name);
     }
-    assert!(options.contains_key("rate") && !options.contains_key("range"));
+    assert!(options.contains_key("rate"));
+    for aims_or_tells in ["range", "redis-pwd", "http-cookie", "http-header"] {
+        assert!(!options.contains_key(aims_or_tells), "{aims_or_tells}");
+    }
     // The names a scan and a service share, read as masscan reads them, are known and written down.
     let plain = |name: &str| name.replace(['-', '_', '.'], "").to_lowercase();
     let scan = c.options.iter().filter(|o| o.group != "surfaces");
@@ -433,11 +468,12 @@ fn job_defaults_reach_a_scan_and_nothing_else() {
     let dir = Dir::new();
     let file = write(&dir, "server.yaml", "job-defaults: {rate: 50, wait: 0, retries: 2}\n");
     let s = Service::new(&dir, &["--api", "--server-config", &file]);
-    let post = |path: &str, body: &str| {
+    let to = |s: &Service, path: &str, body: &str| {
         let answer = fetch(&s.url, &format!("POST /api/v1/{path}"), &[], body);
         assert!(answer.status < 300, "{answer:?}");
         answer.json()
     };
+    let post = |path: &str, body: &str| to(&s, path, body);
     let scan = r#"{"range":["10.0.0.0/30"],"ports":"80","offline":true}"#;
     assert_eq!(post("scans/plan", scan)["rate"], json!(50.0));
     let own = scan.replace("true", "true,\"rate\":80");
@@ -447,6 +483,14 @@ fn job_defaults_reach_a_scan_and_nothing_else() {
     post("targets/cidr", r#"{"range":["10.0.0.0/30"]}"#);
     let echo = post("config/echo", scan).to_string();
     assert!(!echo.contains("retries = 2"), "an answer about a configuration is about that one");
+    // A key stands for what its caller said. New defaults do not make that another request.
+    let keyed = scan.replace("true", "true,\"idempotency-key\":\"once\"");
+    let first = post("scans", &keyed)["id"].clone();
+    assert_eq!(post("scans", &keyed)["id"], first);
+    drop(s);
+    write(&dir, "server.yaml", "job-defaults: {rate: 60, wait: 0}\n");
+    let s = Service::new(&dir, &["--api", "--server-config", &file]);
+    assert_eq!(to(&s, "scans", &keyed)["id"], first, "also after a restart");
 }
 
 #[test]
@@ -516,6 +560,17 @@ fn readiness_says_what_is_missing_and_nothing_private() {
     assert!(worker["reason"].as_str().unwrap().contains("/no/such"));
     let (code, said) = refusal(&dir, &["--api", "--masscan", "/no/such", "--check-server-config"]);
     assert!(code == 6 && said.contains("/no/such"), "{code} {said}");
+    // It worked at the start and is gone now. That is not hidden behind the start's answer.
+    let dir = Dir::new();
+    let mine = dir.0.join("mine");
+    std::os::unix::fs::symlink(real(), &mine).unwrap();
+    let named = Service::new(&dir, &["--api", "--masscan", mine.to_str().unwrap()]);
+    assert_eq!(named.get("/readyz").status, 200);
+    std::fs::remove_file(&mine).unwrap();
+    let ready = named.get("/readyz");
+    assert_eq!((ready.status, &ready.json()["scans"]["masscan"]), (503, &json!(false)));
+    let worker = named.get("/api/v1/system/status").json()["worker"].clone();
+    assert!(worker["reason"].as_str().unwrap().ends_with("mine is gone"), "{worker}");
     // Not named, it is only missing: the server plans nothing, and still answers.
     let dir = Dir::new();
     let mut command = program(&dir, &["--api", "--listen", "127.0.0.1:0"]);
@@ -562,7 +617,7 @@ fn the_service_manager_is_told_and_masscan_cannot_tell_it_anything() {
 /// A stop keeps what was found, says why each job ended, and a later start begins none of them.
 #[test]
 fn a_stopped_service_comes_back_with_its_jobs_and_starts_none() {
-    for signal in ["-TERM", "-INT"] {
+    for signal in ["-TERM", "-INT", "-HUP"] {
         let dir = Dir::new();
         let mut s = Service::new(&dir, &["--api", "--max-jobs=1"]);
         let running = s.scan();
@@ -599,10 +654,10 @@ fn the_deadline_holds_and_so_does_a_second_signal() {
         command.arg(&deaf).args(["--shutdown-timeout", timeout]).stderr(Stdio::null());
         Service::start(command)
     };
-    let mut s = start("1");
+    let mut s = start("3");
     s.scan();
     let (code, took) = s.stop("-TERM");
-    assert!(code == Some(1) && took < Duration::from_secs(4), "{code:?} after {took:?}");
+    assert!(code == Some(1) && took < Duration::from_secs(6), "{code:?} after {took:?}");
     eventually("the masscan ended", || processes(&deaf) == 0);
     let mut s = start("600");
     s.scan();
@@ -667,7 +722,9 @@ fn a_unit_starts_what_it_was_printed_for() {
         ("KillMode", "mixed"),
         ("TimeoutStopSec", "35"),
         ("WantedBy", "default.target"),
-        ("StartLimitBurst", "5"),
+        ("RestartSec", "5"),
+        ("StartLimitBurst", "20"),
+        ("StartLimitIntervalSec", "180"),
     ] {
         assert_eq!(lines(&user, key), [value], "{key}");
     }
@@ -700,6 +757,33 @@ fn a_unit_starts_what_it_was_printed_for() {
     assert!(!state.exists(), "printing a unit creates nothing");
 }
 
+/// What the file decides is not written into the unit, where it would win over the file for good.
+#[test]
+fn a_unit_leaves_to_the_file_what_the_file_says() {
+    let dir = Dir::new();
+    let file = write(&dir, "server.yaml", "api: true\nwebmcp: true\nmax-jobs: 3\n");
+    let (text, _) = unit(&dir, &["--server-config", &file, "--systemd-unit=user"]);
+    let exec = lines(&text, "ExecStart").remove(0);
+    let args: Vec<&str> = exec.split(' ').skip(1).collect();
+    let state = format!("--state-dir={}", dir.0.join("xdg/masscand").display());
+    let config = format!("--server-config={file}");
+    assert_eq!(args, [&config, "--shutdown-timeout=10", &state]);
+    assert_eq!(lines(&text, "Description"), ["masscan as a service"]);
+    // So the very same arguments serve something else once the file says so.
+    let check = [&args[..], &["--check-server-config"]].concat();
+    let serves = || -> Value {
+        let (code, said, err) = say(&dir, &check);
+        assert_eq!(code, 0, "{err}");
+        serde_json::from_str::<Value>(&said).unwrap()["surfaces"].clone()
+    };
+    assert_eq!(serves(), json!(["api", "webmcp"]));
+    write(&dir, "server.yaml", "mcp: true\n");
+    assert_eq!(serves(), json!(["mcp"]));
+    let mut command = program(&dir, &args);
+    command.args(["--listen=127.0.0.1:0"]);
+    assert_eq!(Service::start(command).get("/readyz").json()["surfaces"], json!(["mcp"]));
+}
+
 /// Away from loopback, in another state directory, and with a program that lies in a home.
 #[test]
 fn a_unit_fits_what_the_service_needs() {
@@ -715,14 +799,47 @@ fn a_unit_fits_what_the_service_needs() {
             "--systemd-unit=system",
             "--state-dir=/srv/scans",
             "--masscan=/home/someone/masscan",
+            "--server-config",
+            &write(&dir, "server.yaml", "max-jobs: 1\n"),
         ],
     );
+    let (_, both) = unit(
+        &dir,
+        &["--api", "--systemd-unit=system", "--masscan=/home/a/m", "--state-dir=/home/b/s"],
+    );
+    for path in ["/home/a/m", "/home/b/s"] {
+        assert!(both.contains(&format!("{path} is in a home directory")), "each one: {both}");
+    }
     assert_eq!(lines(&text, "After"), ["network-online.target"]);
     assert_eq!(lines(&text, "Wants"), ["network-online.target"]);
     assert_eq!(lines(&text, "ReadWritePaths"), ["/srv/scans"]);
     assert_eq!(lines(&text, "StateDirectory"), Vec::<String>::new());
     assert_eq!(lines(&text, "ProtectHome"), ["read-only"]);
     assert!(notes.contains("/home/someone/masscan is in a home directory"), "{notes}");
+    assert!(notes.contains("does not create /srv/scans"), "{notes}");
+    assert_eq!(lines(&text, "AmbientCapabilities"), ["CAP_NET_BIND_SERVICE"]);
+    let bounds = lines(&text, "CapabilityBoundingSet");
+    assert_eq!(bounds, ["CAP_NET_RAW CAP_NET_ADMIN CAP_NET_BIND_SERVICE"]);
+    let (text, notes) = unit(&dir, &["--api", "--listen=127.0.0.1:80", "--systemd-unit=user"]);
+    assert!(notes.contains("below 1024"), "{notes}");
+    assert_eq!(lines(&text, "AmbientCapabilities"), Vec::<String>::new());
+    // systemd names its directory only in the way it accepts; /tmp is then not a private one.
+    for (state, named, tmp) in [
+        ("/var/lib/scans/one", true, "yes"),
+        ("/var/lib/a:b", false, "yes"),
+        ("/var/lib/a b", false, "yes"),
+        ("/var/tmp/scans", false, "no"),
+    ] {
+        let state = format!("--state-dir={state}");
+        let masscan = "--masscan=/usr/libexec/masscan/masscan";
+        let (text, _) = unit(&dir, &["--api", "--systemd-unit=system", &state, masscan]);
+        assert_eq!(lines(&text, "StateDirectory").len(), usize::from(named), "{state}");
+        assert_eq!(lines(&text, "ReadWritePaths").len(), usize::from(!named), "{state}");
+        assert!(tmp == "no" || PROGRAM.starts_with("/tmp") || lines(&text, "PrivateTmp") == [tmp]);
+        assert!(tmp == "yes" || lines(&text, "PrivateTmp") == [tmp], "{state}");
+    }
+    let (code, said) = refusal(&dir, &["--api", "--systemd-unit=system", "--state-dir=/srv/../x"]);
+    assert!(code == 2 && said.contains("step up"), "{said}");
     let (text, notes) = unit(&dir, &["--mcp", "--systemd-unit=system"]);
     assert!(notes.contains("no masscan beside"), "{notes}");
     assert_eq!(lines(&text, "ExecStart").len(), 1);
@@ -755,6 +872,13 @@ fn a_word_of_a_unit_is_quoted_for_systemd() {
     let (text, _) = unit(&dir, &["--api", "--systemd-unit=user", &state]);
     assert_eq!(lines(&text, "ExecStartPre"), Vec::<String>::new(), "{text}");
     assert!(text.contains("50%% of it\\nExecStartPre=x"), "{text}");
+    // LoadCredential= knows no quoting at all, so such a path is refused there.
+    for name in ["tok\nExecStartPre=x", "tok\\"] {
+        let token = write(&dir, name, TOKEN);
+        let (code, said) =
+            refusal(&dir, &["--api", "--token-file", &token, "--systemd-unit=system"]);
+        assert!(code == 2 && said.contains("--token-file"), "{said}");
+    }
 }
 
 /// A unit may name another program, such as the one a package installs, if it is this build.

@@ -24,7 +24,7 @@ provenance:
     - file:rust/masscand/src/service.rs
 ---
 
-# 10. masscan as a service is one foreground process that systemd keeps running
+# 11. masscan as a service is one foreground process that systemd keeps running
 
 ## Context
 
@@ -45,9 +45,10 @@ send raw packets.
   from the command line, then from the file of `--server-config`, then from the contract's default. How a
   service starts is never an operation of that service.
 - A scan's options and targets on the command line of a service are refused. A start never begins a
-  scan. `job-defaults` may hold every scan option but targets and secrets.
+  scan. `job-defaults` may hold every scan option but targets and what can be a credential.
 - The page has routes of its own, `/web/v1/`, so that `--webmcp` is complete without `--api`. They go to
-  the same engine and answer only the page.
+  the same engine. They are made for the page, not walled off: the address, the token and the policy
+  decide who may come in, on every surface alike.
 - `--systemd-unit` prints the unit of exactly this start and writes nothing. `scripts/service.sh`
   installs it, and enabling stays with the operator.
 - The unit is `Type=notify`. The server sends `READY=1` after it listens, which is what "active" means.
@@ -76,5 +77,5 @@ send raw packets.
   command line it stands on decides, and a test keeps it the only such name.
 - A browser on the same machine is a caller like any other: loopback is no permission, and the checks of
   `Host`, `Origin` and the token hold on every route but `/healthz`, `/readyz` and the page's files.
-- A change of `shutdown-timeout` in the settings file needs a new unit, because systemd's own deadline
-  follows it.
+- A change of `shutdown-timeout`, `state-dir`, `token-file` or of a port below 1024 needs a new unit,
+  because systemd acts on them too. The file's other settings need a restart only.

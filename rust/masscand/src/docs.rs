@@ -157,6 +157,8 @@ fn unit(manager: Manager) -> String {
         token: None,
         public: false,
         home: false,
+        tmp: false,
+        low_port: false,
         stop,
     };
     unit.render()

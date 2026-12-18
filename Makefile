@@ -151,7 +151,10 @@ sanitize:
 install: bin/masscan
 	install $(INSTALL_DATA) bin/masscan $(DESTDIR)$(BINDIR)/masscan
 
-install-surfaces: surfaces
+# It installs what `make surfaces` built, so root needs no cargo and leaves no
+# files of its own in the checkout.
+install-surfaces:
+	@test -x bin/masscand || { echo "run make surfaces first, not as root" >&2; exit 1; }
 	install $(INSTALL_DATA) bin/masscand $(DESTDIR)$(BINDIR)/masscand
 
 # masscan as a service under systemd, for the machine or for yourself, after

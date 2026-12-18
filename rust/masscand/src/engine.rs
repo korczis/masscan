@@ -1,9 +1,11 @@
 //! The one place an operation is carried out. HTTP, MCP, WebMCP and the command line all call
 //! `Engine::call`; it validates the input, admits it, runs it, and validates the answer.
 
-use crate::contract::{Accepts, Contract, Mode, Operation, sha256, text};
+use crate::contract::{Contract, Mode, Operation, sha256, text};
 use crate::fault::{Code, Fault};
-use crate::jobs::{FIRST_RECORDS, Job, Owned, Queue, Store, Workspace, now_ms, private_file};
+use crate::jobs::{
+    FIRST_RECORDS, Job, Owned, Queue, Store, Workspace, input_hash, now_ms, private_file,
+};
 use crate::masscan::{self, Masscan, Running, Said};
 use crate::policy::{Policy, Span};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
@@ -154,7 +156,7 @@ impl Engine {
         let checks = json!({
             "state-directory": self.store.workspace().is_ok(),
             "accepts-work": !*self.stopping(),
-            "named-masscan": !self.required || self.masscan.is_ok(),
+            "named-masscan": !self.required || worker["available"] == true,
         });
         let ready = checks.as_object().is_some_and(|c| c.values().all(|ok| *ok == true));
         let surfaces = self.serving.get().map(|s| s.surfaces.clone()).unwrap_or_default();
@@ -186,13 +188,6 @@ impl Engine {
                 input.insert(name.clone(), default.clone());
             }
         }
-        // A listing or a conversion says only what it was asked; a scan, and the plan of one, also
-        // follow the operator's habits.
-        if op.accepts == Some(Accepts::Scan) && id.starts_with("scan.") {
-            for (name, value) in &self.job_defaults {
-                input.entry(name.clone()).or_insert_with(|| value.clone());
-            }
-        }
         let answer = self.run(op, input, caller, sink).await?;
         let broken = checks.output.iter_errors(&answer).next().map(|e| complaint(&e));
         match broken {
@@ -212,17 +207,17 @@ impl Engine {
         let number = |name: &str| input.get(name).and_then(Value::as_u64).unwrap_or(0);
         match op.id.as_str() {
             "scan.run" | "scan.start" | "scan.stream" => {
-                let job = self.start(&op.id, input, caller).await?;
+                let job = self.start(&op.id, &input, self.filled(&input), caller).await?;
                 if op.mode == Mode::Job {
                     return Ok(job.view());
                 }
                 let _owned = Owned(job.clone());
                 follow(&job, 0, sink).await
             }
-            "scan.plan" => Ok(self.plan(&input, false).await?.plan),
+            "scan.plan" => Ok(self.plan(&self.filled(&input), false).await?.plan),
             "scan.resume" => {
                 let input = self.resumed(&*job()?)?;
-                Ok(self.start(&op.id, input, caller).await?.view())
+                Ok(self.start(&op.id, &input, input.clone(), caller).await?.view())
             }
             "targets.list" => self.targets(&input, number("limit") as usize).await,
             "targets.ranges" | "targets.cidr" => {
@@ -620,23 +615,38 @@ impl Engine {
         Ok(input)
     }
 
+    /// The input with the operator's habits where the caller said nothing. Only a scan and the plan
+    /// of one follow them; a listing or a conversion says what it was asked.
+    fn filled(&self, input: &Input) -> Input {
+        let mut all = self.job_defaults.clone();
+        all.extend(input.clone());
+        all
+    }
+
+    /// Plans `input` and queues it. `asked` is what the caller said of it: an idempotency key stands
+    /// for that, so it still finds its job after the operator changed the defaults.
     async fn start(
         self: &Arc<Self>,
         op: &str,
-        mut input: Input,
+        asked: &Input,
+        input: Input,
         caller: &str,
     ) -> Result<Arc<Job>, Fault> {
         let planned = self.plan(&input, true).await?;
         let secrets: Vec<&str> =
             self.contract.options.iter().filter(|o| o.secret).map(|o| o.name.as_str()).collect();
-        input.retain(|k, _| !secrets.contains(&k.as_str()));
+        let kept = |input: &Input| -> Input {
+            let open = input.iter().filter(|(k, _)| !secrets.contains(&k.as_str()));
+            open.map(|(k, v)| (k.clone(), v.clone())).collect()
+        };
+        let (asked, input) = (input_hash(&kept(asked)), kept(&input));
         let before = planned.ws.dir.to_string_lossy().into_owned();
         let (job, new) = {
             let stopping = self.stopping();
             if *stopping {
                 return Err(Fault::new(Code::PrerequisiteMissing, "the server is stopping"));
             }
-            self.store.create(planned.ws, caller, op, input, &planned.plan)?
+            self.store.create(planned.ws, caller, op, input, &asked, &planned.plan)?
         };
         if !new {
             return Ok(job);

@@ -64,6 +64,8 @@ pub struct Job {
     pub dir: PathBuf,
     /// The input without its secrets.
     pub input: Map<String, Value>,
+    /// A hash of what the caller asked for, before the operator's defaults filled in the rest.
+    asked: String,
     inner: Mutex<Inner>,
     changed: watch::Sender<u64>,
     pub cancel: Notify,
@@ -74,11 +76,12 @@ pub fn finished_state(state: &str) -> bool {
 }
 
 impl Job {
-    fn new(dir: PathBuf, input: Map<String, Value>, view: Value) -> Self {
+    fn new(dir: PathBuf, input: Map<String, Value>, asked: String, view: Value) -> Self {
         let id = view["id"].as_str().unwrap_or_default().to_owned();
         let seq = view["events"].as_u64().unwrap_or(0);
         let inner = Mutex::new(Inner { view, events: VecDeque::new(), seq });
-        Self { id, dir, input, inner, changed: watch::Sender::new(seq), cancel: Notify::new() }
+        let (changed, cancel) = (watch::Sender::new(seq), Notify::new());
+        Self { id, dir, input, asked, inner, changed, cancel }
     }
 
     /// Where masscan runs; every file in it is an artifact.
@@ -175,7 +178,10 @@ impl Job {
 
     fn save(&self, view: &Value) -> std::io::Result<()> {
         let part = self.dir.join("job.json.part");
-        private_file(&part, json!({"job": view, "input": self.input}).to_string().as_bytes())?;
+        private_file(
+            &part,
+            json!({"job": view, "input": self.input, "asked": self.asked}).to_string().as_bytes(),
+        )?;
         fs::rename(part, self.dir.join("job.json"))
     }
 
@@ -269,6 +275,14 @@ pub struct Store {
     lock: File,
 }
 
+impl Drop for Store {
+    /// Closing the file would not be enough: a masscan that is being started right now holds a copy
+    /// of it for a moment, and the next owner of the directory would be turned away.
+    fn drop(&mut self) {
+        let _ = self.lock.unlock();
+    }
+}
+
 impl Store {
     /// Opens the directory for this process alone. Another owner is a conflict that names it.
     pub fn open(root: &Path, keep: usize) -> Result<Self, Fault> {
@@ -318,9 +332,10 @@ impl Store {
             let mut view = saved["job"].take();
             view["records"] = json!(records.lines().count());
             let input = saved["input"].as_object().cloned().unwrap_or_default();
-            let job = Job::new(dir, input, view);
+            let job = Job::new(dir, input, crate::contract::text(&saved["asked"]), view);
             let reason = "the server stopped while the job was under way";
-            let end = json!({"reason": reason, "partial": true, "finished": now_ms()});
+            let resumable = job.work().join("paused.conf").exists();
+            let end = json!({"reason": reason, "partial": true, "finished": now_ms(), "resumable": resumable});
             job.change("interrupted", end)?;
             self.remember(&job);
             lock(&self.jobs).insert(job.id.clone(), Arc::new(job));
@@ -336,7 +351,7 @@ impl Store {
                 crate::contract::text(&view["operation"]),
                 key.to_owned(),
             );
-            lock(&self.keys).insert(key, (input_hash(&job.input), job.id.clone()));
+            lock(&self.keys).insert(key, (job.asked.clone(), job.id.clone()));
         }
     }
 
@@ -346,13 +361,14 @@ impl Store {
         caller: &str,
         op: &str,
         input: &Map<String, Value>,
+        asked: &str,
     ) -> Result<Option<Arc<Job>>, Fault> {
         let Some(key) = input.get("idempotency-key").and_then(Value::as_str) else {
             return Ok(None);
         };
         let keys = lock(&self.keys);
         match keys.get(&(caller.to_owned(), op.to_owned(), key.to_owned())) {
-            Some((hash, id)) if *hash == input_hash(input) => Ok(lock(&self.jobs).get(id).cloned()),
+            Some((hash, id)) if hash == asked => Ok(lock(&self.jobs).get(id).cloned()),
             Some(_) => {
                 Err(Fault::new(Code::Conflict, "this idempotency-key was used with another input"))
             }
@@ -374,10 +390,11 @@ impl Store {
         caller: &str,
         op: &str,
         input: Map<String, Value>,
+        asked: &str,
         plan: &Value,
     ) -> Result<(Arc<Job>, bool), Fault> {
         let _one_at_a_time = lock(&self.creating);
-        if let Some(job) = self.known(caller, op, &input)? {
+        if let Some(job) = self.known(caller, op, &input, asked)? {
             return Ok((job, false));
         }
         let id = format!("{}-{}", stamp(now_ms() / 1000), random_hex(6));
@@ -392,7 +409,7 @@ impl Store {
             "progress": {"percent": 0.0, "sent": 0, "total": 0, "found": 0, "pps": 0.0, "phase": "waiting"},
             "plan": plan, "artifacts": [], "events": 0, "resumable": false,
         });
-        let job = Arc::new(Job::new(dir, input, view));
+        let job = Arc::new(Job::new(dir, input, asked.to_owned(), view));
         job.change("queued", json!({}))?;
         self.remember(&job);
         lock(&self.jobs).insert(job.id.clone(), job.clone());
@@ -429,7 +446,8 @@ impl Store {
     }
 }
 
-fn input_hash(input: &Map<String, Value>) -> String {
+/// What two requests with one idempotency key have to share.
+pub fn input_hash(input: &Map<String, Value>) -> String {
     let sorted: BTreeMap<_, _> = input.iter().collect();
     sha256(json!(sorted).to_string().as_bytes())
 }

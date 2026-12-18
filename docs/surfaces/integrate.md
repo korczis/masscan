@@ -25,6 +25,9 @@ pass your options, for example
 
 ## 1. Plan a scan
 
+Start here. A plan answers at once, sends nothing and needs no rights, so it is the safe way to learn
+what a scan would do before anybody runs it. One request, one answer, nothing to clean up.
+
 <!-- begin example 01-plan.sh -->
 <!-- end example 01-plan.sh -->
 
@@ -32,6 +35,9 @@ The answer has the merged targets, the number of probes, the time they take and 
 would admit the scan.
 
 ## 2. The command line
+
+For a shell script or a cron job. No server runs: the command does the work itself, prints JSON and
+ends with a status that says what went wrong.
 
 <!-- begin example 02-command-line.sh -->
 <!-- end example 02-command-line.sh -->
@@ -41,25 +47,42 @@ Options have masscan's own names and short forms. `--server URL` asks a running 
 
 ## 3. A job
 
+For a scan that takes longer than a request should. `scan.start` answers at once with a job. The job
+goes on when the caller disconnects, and its results stay after a restart of the server. An
+`idempotency-key` makes it safe to send the request again when the answer was lost.
+
 <!-- begin example 03-job.py -->
 <!-- end example 03-job.py -->
 
 ## 4. Events with a cursor
+
+For a caller that wants news without holding a connection open for hours. Each request waits until
+there is something after `after`, and returns it with the next cursor. A caller that was away goes on
+from the last cursor it kept and misses nothing that the server still has.
 
 <!-- begin example 04-events.mjs -->
 <!-- end example 04-events.mjs -->
 
 ## 5. A stream
 
+For results as they are found. One request starts the scan and carries every record and the progress
+as server-sent events. The scan belongs to that request: closing it cancels the scan.
+
 <!-- begin example 05-stream.mjs -->
 <!-- end example 05-stream.mjs -->
 
 ## 6. An MCP client
 
+For an agent. The client lists the tools with their typed inputs and outputs, calls one, and hears the
+progress of a long one while it waits.
+
 <!-- begin example 06-mcp.mjs -->
 <!-- end example 06-mcp.mjs -->
 
 ## 7. WebMCP
+
+For the agent of a browser that has the page open. The page offers it the same tools, and a call goes
+through the page like a click of its user.
 
 <!-- begin example 07-webmcp.mjs -->
 <!-- end example 07-webmcp.mjs -->

@@ -21,18 +21,24 @@ use tokio::time::timeout;
 
 type Words = std::vec::IntoIter<String>;
 
-/// The two signals that ask a program to stop.
-struct Stop(Signal, Signal);
+/// The signals that ask a program to stop. The last one says that its terminal is gone.
+struct Stop(Signal, Signal, Signal);
 
 impl Stop {
     fn new() -> std::io::Result<Self> {
-        Ok(Self(signal(SignalKind::terminate())?, signal(SignalKind::interrupt())?))
+        let on = |kind| signal(kind);
+        Ok(Self(
+            on(SignalKind::terminate())?,
+            on(SignalKind::interrupt())?,
+            on(SignalKind::hangup())?,
+        ))
     }
 
     async fn asked(&mut self) {
         tokio::select! {
             _ = self.0.recv() => {}
             _ = self.1.recv() => {}
+            _ = self.2.recv() => {}
         }
     }
 }
@@ -166,8 +172,10 @@ async fn run(args: Vec<String>, out: &mut (dyn Write + Send)) -> Result<(), Faul
         "generate" | "closure" => maintain(&name, words, out),
         _ => {
             let op = Contract::get().operations.iter().find(|o| o.command() == name);
-            let op =
-                op.ok_or_else(|| Fault::invalid(format!("no command {name}; see masscand help")))?;
+            let op = op.ok_or_else(|| {
+                let name = shown(&name);
+                Fault::invalid(format!("no command {name}; see masscand help"))
+            })?;
             operate(op, words, settings, out).await
         }
     }
@@ -210,6 +218,12 @@ async fn start(args: Vec<String>, out: &mut (dyn Write + Send)) -> Result<(), Fa
     attended(&engine, &settings, Ok(()), talk).await
 }
 
+/// A word as it may be repeated. What follows `=` may be a secret that was given to the wrong name.
+fn shown(word: &str) -> &str {
+    let name = word.starts_with('-').then(|| word.split_once('=')).flatten();
+    name.map_or(word, |(name, _)| name)
+}
+
 /// Why a word has no place on the command line of a service.
 fn stray(word: &str) -> Fault {
     let c = Contract::get();
@@ -233,7 +247,7 @@ fn stray(word: &str) -> Fault {
     } else {
         format!("a service starts no scan; to let its callers scan this, say --allow {word}")
     };
-    Fault::invalid(format!("{word}: {why}"))
+    Fault::invalid(format!("{}: {why}", shown(word)))
 }
 
 /// Runs the service in this very process until a signal ends it.
@@ -249,8 +263,12 @@ async fn serve(settings: &Settings, out: &mut (dyn Write + Send)) -> Result<(), 
     let engine = settings.engine().await?;
     let Service { surfaces, listen, hosts, stop: limit } = service;
     let listener = tokio::net::TcpListener::bind(listen).await.map_err(|e| {
-        let taken = e.kind() == std::io::ErrorKind::AddrInUse;
-        let code = if taken { Code::Conflict } else { Code::InvalidInput };
+        let code = match e.kind() {
+            std::io::ErrorKind::AddrInUse => Code::Conflict,
+            // It may belong to a network that is not up yet, so a supervisor should try again.
+            std::io::ErrorKind::AddrNotAvailable => Code::Failed,
+            _ => Code::InvalidInput,
+        };
         Fault::new(code, format!("--listen {listen}: {e}"))
     })?;
     let url = format!("http://{}", listener.local_addr()?);
