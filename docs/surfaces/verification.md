@@ -123,12 +123,13 @@ Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux 
 <!-- end machine -->
 
 Loopback only, so there is no network latency in any figure. `masscan --echo-cidr` is the same
-question put to masscan without a server, so the difference is what a surface adds.
+question put to masscan without a server. The benchmark starts it from Node, which is slower than the
+server's own start, so the two times stand side by side and neither is subtracted from the other.
 
 <!-- begin figure latency -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../figures/latency-dark.svg">
-  <img alt="Bar chart: median time of one operation on each surface, with masscan's own share; the table has the numbers" src="../figures/latency-light.svg">
+  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="../figures/latency-light.svg">
 </picture>
 <!-- end figure latency -->
 
@@ -143,7 +144,7 @@ question put to masscan without a server, so the difference is what a surface ad
 | Command line, server | 9.17 | 9.47 | 15.2 | 16.4 |
 | Command line, alone | 83.7 | 90.3 | 89.6 | 93 |
 | an empty HTTP request | 0.134 | 0.21 |  |  |
-| `masscan --echo-cidr`, no server |  |  | 2.96 | 3.27 |
+| `masscan --echo-cidr`, started by the benchmark |  |  | 2.96 | 3.27 |
 <!-- end latency -->
 
 The command line alone is slower because each call starts its own engine. With `--server` it only

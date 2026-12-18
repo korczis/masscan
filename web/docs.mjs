@@ -68,7 +68,8 @@ if (verified.contract !== matrix.fingerprint) faults.push('docs/generated/verifi
 
 // Figures ------------------------------------------------------------------------------------------
 
-const font = 'system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
+// Single quotes inside: ECharts writes this into an attribute in double quotes, and an SVG has to be XML.
+const font = "system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
 const figures = drawn(matrix, bench);
 for (const [name, { height, head, sub, draw }] of Object.entries(figures)) {
   for (const [mode, t] of Object.entries(themes)) {
@@ -139,7 +140,7 @@ const regions = {
   latency: () => table(['Asked through', '`system.status` p50', 'p95', '`targets.cidr` p50', 'p95'], [
     ...Object.entries(ways).map(([k, name]) => [name, ...['system.status', 'targets.cidr'].flatMap((id) => [bench.surfaces[id][k].p50, bench.surfaces[id][k].p95])]),
     ['an empty HTTP request', bench.floor.p50, bench.floor.p95, '', ''],
-    ['`masscan --echo-cidr`, no server', '', '', bench.bare.p50, bench.bare.p95],
+    ['`masscan --echo-cidr`, started by the benchmark', '', '', bench.bare.p50, bench.bare.p95],
   ]),
   costs: () => table(['Operation', 'HTTP p50', 'MCP p50', 'WebMCP p50', 'GraphQL p50', 'Runs'], Object.entries(bench.operations).map(([id, v]) => [`\`${id}\`${v.refused ? `, refused: \`${v.refused}\`` : ''}`, ...['http', 'mcp', 'webmcp', 'graphql'].map((s) => v[s].p50), v.http.n])),
   scans: () => [

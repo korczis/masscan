@@ -1,6 +1,7 @@
 // What the surfaces cost. Everything is measured on one machine over loopback, so no network
-// latency is in any figure; `bare` is masscan itself, started the same way and without a server,
-// and `floor` is an HTTP request that does nothing. Nothing here transmits.
+// latency is in any figure; `bare` is masscan itself, started from here without a server, and `floor`
+// is an HTTP request that does nothing. node starts a process more slowly than masscand does, so
+// `bare` is no part of the other times and is not subtracted from them. Nothing here transmits.
 //
 //   node tests/bench/bench.mjs [--quick]      writes docs/generated/benchmarks.json
 import { execFileSync, spawn } from 'node:child_process';

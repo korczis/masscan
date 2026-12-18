@@ -165,6 +165,24 @@ test('charts are live, follow the theme and the width, fill the screen and close
   await linked.close();
 });
 
+test('every figure of the README is a picture a browser shows', async () => {
+  const { page, close } = await visit('');
+  // As an <img>, which is how GitHub shows it: the file is read as XML, and one wrong quote leaves nothing.
+  const width = (src) => page.evaluate(async (address) => {
+    const image = new Image();
+    image.src = address;
+    return image.decode().then(() => image.naturalWidth, () => 0);
+  }, src);
+  const files = readdirSync(join(root, 'docs/figures'));
+  for (const file of files) assert.equal(await width(`${base}figures/${file}`), 880, file);
+  const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.svg)/g)].map(([, file]) => file);
+  assert.ok(named.length > 0);
+  for (const file of named) assert.ok(files.includes(file), `the README shows ${file}, which does not exist`);
+  const drawn = readFileSync(join(root, 'docs/figures', files[0]), 'utf8');
+  assert.equal(await width(`data:image/svg+xml,${encodeURIComponent(drawn.replace("'Segoe UI'", '"Segoe UI"'))}`), 0);
+  await close();
+});
+
 test('a flow chart of a document is drawn, followed, and has its text', async () => {
   const { page, faults, asked, close } = await visit('docs/fork/');
   const chart = page.locator('figure').filter({ has: page.locator('script[type="application/json"]') }).last();

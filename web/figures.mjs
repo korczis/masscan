@@ -44,19 +44,14 @@ export function figures(matrix, bench) {
       }),
     },
     latency: {
-      height: 360, head: `One question, ${shown.length} ways to ask it`, sub: `targets.cidr, median of ${bench.repeats} in milliseconds, loopback; masscan itself needs ${bench.bare.p50} ms of each`,
-      alt: "Bar chart: median time of one operation on each surface, with masscan's own share; the table has the numbers",
+      height: 320, head: `One question, ${shown.length} ways to ask it`, sub: `targets.cidr, median of ${bench.repeats} in milliseconds, loopback; each answer starts a masscan process`,
+      alt: 'Bar chart: median time of one operation on each surface; the table has the numbers',
       draw: (t, narrow) => ({
-        legend: legend(t, ['masscan alone', 'everything around it']),
-        grid: { left: 0, right: 64, top: narrow ? 56 : 36, bottom: 10, ...inside },
+        grid: { left: 0, right: 64, top: narrow ? 24 : 4, bottom: 10, ...inside },
         xAxis: { type: 'value', ...axis(t) },
         yAxis: names(t, shown.map((k) => ways[k])),
-        series: [
-          { name: 'masscan alone', type: 'bar', stack: 'ms', barMaxWidth: 18, itemStyle: { color: t.rest, borderColor: t.surface, borderWidth: 1 }, data: shown.map(() => bench.bare.p50) },
-          { name: 'everything around it', type: 'bar', stack: 'ms', itemStyle: { color: t.hue[0], borderColor: t.surface, borderWidth: 1, borderRadius: [0, 4, 4, 0] },
-            label: { show: true, position: 'right', color: t.ink, formatter: ({ dataIndex }) => `${asked[shown[dataIndex]].p50} ms` },
-            data: shown.map((k) => Number(Math.max(0, asked[k].p50 - bench.bare.p50).toFixed(2))) },
-        ],
+        series: [{ name: 'median', type: 'bar', barMaxWidth: 18, itemStyle: { color: t.hue[0], borderRadius: [0, 4, 4, 0] },
+          label: { show: true, position: 'right', color: t.ink, formatter: ({ value }) => `${value} ms` }, data: shown.map((k) => asked[k].p50) }],
       }),
     },
     throughput: {

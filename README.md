@@ -273,7 +273,7 @@ for await (const { event, data } of events(AbortSignal.timeout(60_000))) {
 <!-- begin figure latency -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/latency-dark.svg">
-  <img alt="Bar chart: median time of one operation on each surface, with masscan's own share; the table has the numbers" src="docs/figures/latency-light.svg">
+  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="docs/figures/latency-light.svg">
 </picture>
 <!-- end figure latency -->
 
