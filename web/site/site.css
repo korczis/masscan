@@ -1,0 +1,50 @@
+/* The stylesheet of the site: the kit's entry, pointed at this site's sources. */
+@import "tailwindcss" source(none);
+/* Static: the canvases read these tokens from scripts, where Tailwind does not look for them. */
+@import "flowbite/src/themes/default" theme(static);
+@plugin "flowbite/plugin";
+@source "./*.mjs";
+@source "./client/*.mjs";
+@source "./kit/ui/*.html";
+@source "./kit/templates/*.html";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+:root { color-scheme: light; }
+.dark { color-scheme: dark; --color-fg-brand: var(--color-blue-400); --color-body-subtle: var(--color-gray-400); }
+
+@layer base {
+  html { font-size: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { overflow-wrap: break-word; }
+  *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-default, currentcolor); }
+  button:not(:disabled), summary { cursor: pointer; }
+}
+[x-cloak] { display: none !important; }
+
+/* highlight.js, in the colours of the theme */
+.hljs-comment, .hljs-meta { color: var(--color-body); font-style: italic; }
+.hljs-keyword, .hljs-type, .hljs-title, .hljs-section { color: var(--color-fg-brand-strong); font-weight: 600; }
+.hljs-string, .hljs-regexp { color: var(--color-fg-success-strong); }
+.hljs-number, .hljs-literal, .hljs-attr, .hljs-variable, .hljs-built_in { color: var(--color-fg-danger-strong); }
+
+/* A link alone in a cell of a table is a target for a thumb. */
+:is(td, th) > a:only-child { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; }
+
+/* Swagger UI and GraphiQL bring their own styles, loaded after these: text of a readable size and
+   contrast, and targets a thumb can hit. */
+[data-tool] .swagger-ui :is(p, a, td, th, pre, code, small, span, button, input, label, h4, h5, div) { font-size: 1rem; }
+[data-tool] .swagger-ui .info .title { font-size: 1.5rem; }
+[data-tool] .swagger-ui .info .title small { background: transparent !important; }
+[data-tool] .swagger-ui .info .title small pre { color: var(--color-heading) !important; }
+[data-tool] .swagger-ui :is(.url, .info a, .opblock-summary-description, .btn.authorize, .btn.authorize span) { color: var(--color-heading); }
+[data-tool] .swagger-ui :is(.opblock-summary-method, .json-schema-2020-12__constraint) { color: #000 !important; text-shadow: none; }
+html:not(.dark) [data-tool] .swagger-ui .json-schema-2020-12__constraint--number { color: #fff !important; }
+[data-tool] .swagger-ui .json-schema-2020-12-expand-deep-button { color: var(--color-body) !important; }
+[data-tool] .swagger-ui :is(button:not(.copy-to-clipboard > button), input, h3 > a, .opblock-summary-path a, .info__license__url a) { min-height: 2.75rem; min-width: 2.75rem; }
+[data-tool] .swagger-ui :is(h3 > a, .opblock-summary-path a, .info__license__url a) { display: inline-flex; align-items: center; }
+[data-tool] .graphiql-container :is(button, .graphiql-logo-link) { min-height: 2.75rem; min-width: 2.75rem; }
+[data-tool] .graphiql-container .graphiql-logo-link { display: inline-flex; align-items: center; color: var(--color-heading) !important; }
+[data-tool] .cm-s-graphiql .cm-property { color: var(--color-fg-brand-strong); }

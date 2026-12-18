@@ -1,6 +1,6 @@
 // The web interface. Every form, table and example is drawn from the contract the server sends;
 // no operation, option or limit is written here.
-import { Refused, call, register, request, token } from '/webmcp.js';
+import { Refused, call, examples, register, token } from '/webmcp.js';
 
 const state = { tools: [], options: [], operations: [], status: null, webmcp: null, calls: 0, leave: new AbortController() };
 const main = document.getElementById('main');
@@ -155,8 +155,8 @@ const pages = {
 
   async operations(id) {
     if (id) return operation(tool(id));
-    main.append(ui.card('Operations', ui.table('Operations', ['Operation', 'HTTP', 'MCP and WebMCP', 'Command', 'Effect'], state.operations.map((o) => [
-      h('div', {}, ui.link(`#/operations/${o.id}`, o.title), h('p', {}, o.summary)), o.http, o.mcp, o.cli, o['offline-only'] ? `${o.effect}, offline only here` : o.effect]))));
+    main.append(ui.card('Operations', ui.table('Operations', ['Operation', 'HTTP', 'MCP and WebMCP', 'GraphQL', 'Command', 'Effect'], state.operations.map((o) => [
+      h('div', {}, ui.link(`#/operations/${o.id}`, o.title), h('p', {}, o.summary)), o.http, o.mcp, o.graphql, o.cli, o['offline-only'] ? `${o.effect}, offline only here` : o.effect]))));
   },
 
   async options() {
@@ -184,24 +184,11 @@ const pages = {
   },
 };
 
-/** The same call on every surface, from the same input. */
-function examples(t, input) {
-  const { method, url, body } = request(t, input);
-  const about = state.operations.find((o) => o.id === t.route.id);
-  const quote = (s) => `'${s.replaceAll("'", "'\\''")}'`;
-  return [
-    ['curl', `curl -${t.route.mode === 'stream' ? 'N' : 's'}X ${method} ${location.origin}${url}${body ? ` -H 'content-type: application/json' -d ${quote(body)}` : ''}`],
-    ['Command line', `${about.cli} --server ${location.origin} --json ${quote(JSON.stringify(input))}`],
-    ['MCP', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: t.name, arguments: input } })],
-    ['WebMCP', `const tool = (await document.modelContext.getTools()).find((t) => t.name === '${t.name}');\nawait document.modelContext.executeTool(tool, ${JSON.stringify(input)});`],
-  ];
-}
-
 async function operation(t) {
   const { el, read } = form(t);
   const answer = h('div', { ariaLive: 'polite', id: 'answer' });
   const shown = h('div');
-  const draw = async () => shown.replaceChildren(...examples(t, await read()).flatMap(([name, text]) => [h('h3', { className: 'my-2 font-medium text-heading' }, name), ui.code(text)]));
+  const draw = async () => shown.replaceChildren(...examples(t, await read(), location.origin).flatMap(([name, , text]) => [h('h3', { className: 'my-2 font-medium text-heading' }, name), ui.code(text)]));
   const run = () => attempt(answer, async () => {
     const seen = [];
     const value = await ask(t.route.id, await read(), { onEvent: (e) => { seen.push(e); answer.replaceChildren(ui.code(seen)); } });
@@ -309,10 +296,6 @@ async function boot() {
   }
   await route();
 }
-
-document.getElementById('theme').addEventListener('click', () => {
-  localStorage.setItem('color-theme', document.documentElement.classList.toggle('dark') ? 'dark' : 'light');
-});
 
 // Flowbite's drawer hides the sidebar from assistive technology on every width; only a closed
 // drawer on a phone is really hidden, and then its links may not take the focus either.

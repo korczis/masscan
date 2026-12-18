@@ -1,0 +1,146 @@
+// Builds the public site from the generated documents: one more derived surface. It refuses to
+// build one with a gap in the matrix, old numbers, a private word or a dead link.
+//
+//   node web/site/build.mjs [--out DIR] [--commit SHA]     default: web/public, HEAD
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { build as bundle } from 'esbuild';
+import { gaps, naming, operations as existence, options as optionsExist } from '../existence.mjs';
+import { figures } from '../figures.mjs';
+import { routes } from './pages.mjs';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const root = join(here, '../..');
+const text = (path) => readFileSync(join(root, path), 'utf8');
+const json = (path) => JSON.parse(text(path));
+const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
+const plain = (markdown) => markdown.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
+
+/** The whole contract as nodes and edges: surface, engine, operation, answer. */
+export function graph(matrix, answers, surfaces) {
+  const nodes = [{ id: 'engine', kind: 'engine', label: 'One engine', about: 'One policy, one plan, one handler for each operation.', href: 'docs/' },
+    { id: 'options', kind: 'options', label: `${matrix.options.length} options`, about: 'What masscan itself understands, typed.', href: 'options/' },
+    ...Object.entries(surfaces).map(([id, label]) => ({ id, kind: 'surface', label, about: 'A way in. It carries a request and an answer and decides nothing.', href: 'docs/integrate/' })),
+    ...matrix.operations.map((o) => ({ id: o.id, kind: o.effect, label: o.id, about: o.summary, href: `operations/${o.id}/`, group: o.id.split('.')[0] })),
+    ...[...new Set(Object.values(answers))].map((name) => ({ id: `answer ${name}`, kind: 'answer', label: name, about: 'A type of the GraphQL schema.', href: 'graphiql/' }))];
+  const edges = [...Object.keys(surfaces).map((from) => ({ from, to: 'engine' })),
+    ...matrix.operations.flatMap((o) => [{ from: 'engine', to: o.id }, { from: o.id, to: `answer ${answers[o.id]}` }, ...(o.options ? [{ from: 'options', to: o.id }] : [])])];
+  return { nodes, edges };
+}
+
+/** Everything the pages show, read from the repository. */
+export function read({ commit = git('rev-parse', 'HEAD') } = {}) {
+  const generated = Object.fromEntries(['matrix', 'openapi', 'mcp-tools', 'webmcp', 'verified', 'tests', 'benchmarks'].map((name) => [name, text(`docs/generated/${name}.json`)]));
+  const [matrix, openapi, mcp, webmcp, verified, tests, bench] = Object.values(generated).map((t) => JSON.parse(t));
+  const schema = text('docs/generated/schema.graphql');
+  const answers = Object.fromEntries(matrix.operations.map((o) => [o.id, schema.match(new RegExp(`^\\t${o.graphql.split(' ')[1]}(?:\\(.*\\))?: (\\w+)!`, 'm'))[1]]));
+  const suites = Object.entries(json('web/suites.json')).map(([id, about]) => ({ id, ...about, ...tests[id] }));
+  const integrate = text('docs/surfaces/integrate.md');
+  const samples = [...text('README.md').matchAll(/^\| \d \| \[(.+?)\]\((examples\/surfaces\/(.+?)\.(\w+))\) \| (.+?) \|$/gm)].map(([, title, path, name, language, waits], i) => ({
+    title, path, name, language, waits, text: text(path).replace(/^#!.*\n/, '').trim(), about: integrate.match(new RegExp(`^## ${i + 1}\\. .*\\n([\\s\\S]*?)<!-- begin example`, 'm'))[1],
+  }));
+  const documents = readdirSync(join(root, 'docs/surfaces')).filter((f) => f !== 'README.md').map((file) => {
+    const [, title, body] = text(`docs/surfaces/${file}`).match(/^# (.+)\n([\s\S]*)$/);
+    return { path: `docs/surfaces/${file}`, name: basename(file, '.md'), title, text: body, lead: plain(body.split(/\n\n+/).find((p) => /^[A-Z\w`*]/.test(p.trim()))) };
+  });
+  const tested = ['rust/masscand/tests', 'tests/surfaces', 'tests/web'].flatMap((dir) => readdirSync(join(root, dir)).filter((f) => /\.(rs|test\.mjs)$/.test(f)).map((f) => `${dir}/${f}`));
+  const source = { table: text('src/crypto-blackrock.c').match(/sbox\[256\] = \{([\s\S]*?)\};/)[1], rounds: Number(text('src/main.c').match(/blackrock_rounds = (\d+);/)[1]) };
+  const [, overview] = text('docs/surfaces/README.md').match(/^# .+\n([\s\S]*)$/);
+  return {
+    config: json('web/site/site-kit.json'), build: { commit, date: git('show', '-s', '--format=%cs', commit) },
+    matrix, openapi, mcp, webmcp, verified, suites, bench, schema, answers, samples, documents, overview: { path: 'docs/surfaces/README.md', text: overview },
+    named: naming(Object.fromEntries(tested.map((path) => [path, text(path)])), matrix), figures: figures(matrix, bench), rounds: source.rounds, table: [...source.table.matchAll(/0x([0-9a-f]{2})/g)].map(([, byte]) => parseInt(byte, 16)),
+    data: {
+      'openapi.json': ['The HTTP API, OpenAPI 3.1', generated.openapi], 'mcp-tools.json': ['Every MCP tool with its schemas', generated['mcp-tools']], 'webmcp.json': ['Every WebMCP tool with its route', generated.webmcp],
+      'api.d.ts': ['The types of the HTTP API for TypeScript', text('docs/generated/api.d.ts')], 'schema.graphql': ['The GraphQL schema', schema], 'matrix.json': ['The contract: options, switches, operations', generated.matrix], 'verified.json': ['What the tests proved', generated.verified],
+      'tests.json': ['Every test and the coverage of every file', generated.tests], 'benchmarks.json': ['What each surface costs', generated.benchmarks],
+      'graph.json': ['The contract as nodes and edges', JSON.stringify(graph(matrix, answers, { http: 'HTTP', mcp: 'MCP', webmcp: 'WebMCP', graphql: 'GraphQL', cli: 'Command line' }))],
+    },
+  };
+}
+
+/** p5 asks two hosts for translated error messages as soon as it is loaded. This site asks nobody. */
+const offline = {
+  name: 'p5-offline',
+  setup: ({ onLoad }) => onLoad({ filter: /p5[\\/]dist[\\/]fes-[^\\/]+\.js$/ }, ({ path }) => {
+    const whole = readFileSync(path, 'utf8');
+    const contents = whole.replace(/let translationPromise = new Promise\([\s\S]*?\n\}\);/, 'let translationPromise = Promise.resolve();');
+    if (contents === whole) throw new Error('p5 loads its translations in another way now');
+    return { contents, loader: 'js' };
+  }),
+};
+
+const days = (since) => (Date.now() - new Date(since).getTime()) / 86_400_000;
+
+/** Numbers older than the policy allows. */
+export function old({ bench, verified }, policy) {
+  return [['benchmarks', bench.measured], ['tests', verified.date]].filter(([name, since]) => days(since) > policy[`${name}-older-than-days`]).map(([name, since]) => `the ${name} are from ${since}, and the policy allows ${policy[`${name}-older-than-days`]} days`);
+}
+
+/** What may not be public: addresses that are no example, hardware addresses, private hosts and paths. */
+export function leaks(name, content) {
+  const example = /^(0\.|127\.0\.0\.|255\.|10\.(0|20|77)\.|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.)/;
+  const addresses = [...content.matchAll(/(?<![\w.-])\d{1,3}(?:\.\d{1,3}){3}(?![\w.-])/g)].map(([found]) => found).filter((found) => !example.test(found) && found.split('.').every((part) => part < 256));
+  const others = content.match(/\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b|\/(?:Users|home)\/\w+|[\w-]+\.ts\.net\b|[\w-]+\.local\b(?!host)/gi) ?? [];
+  // The word itself stays out of the log, which is public too.
+  return [...new Set([...addresses, ...others])].map((found) => `${name} holds something private, ${found.length} characters long, at ${content.indexOf(found)}`);
+}
+
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+
+export async function build({ out = join(root, 'web/public'), commit, data = read({ commit }) } = {}) {
+  const policy = json('web/site/policy.json');
+  const silent = data.suites.filter((suite) => !suite.tests?.length).map((suite) => `${suite.id}: has no results`);
+  if (silent.length) throw new Error(silent.join('\n'));
+  const paths = new Set(routes({ ...data, existence: [] }).map((p) => p.route));
+  const found = { ...data, graphql: data.schema, reference: text('docs/generated/operations.md'), pages: paths };
+  const rows = existence(found);
+  const faults = [...gaps(rows), ...gaps(optionsExist(found)), ...old(data, policy)];
+  if (data.verified.contract !== data.matrix.fingerprint) faults.push('the test results belong to another contract');
+  for (const suite of data.suites) for (const t of suite.tests) if (t.state === 'failed') faults.push(`${suite.id}: ${t.name}`);
+  if (faults.length) throw new Error(faults.join('\n'));
+
+  rmSync(out, { recursive: true, force: true });
+  const put = (path, content) => { mkdirSync(dirname(join(out, path)), { recursive: true }); writeFileSync(join(out, path), content); };
+  const pages = routes({ ...data, existence: rows });
+  for (const p of pages) put(`${p.route}index.html`, p.render());
+  for (const [name, [, content]] of Object.entries(data.data)) put(`data/${name}`, content);
+  put('data/search.json', JSON.stringify(pages.filter((p) => p.route).map(({ route, title, lead }) => ({ route, title, lead }))));
+  put('revision.txt', `${data.build.commit}\n`);
+  // Pages serves the branch as it is, without Jekyll.
+  put('.nojekyll', '');
+  cpSync(join(root, 'docs/figures'), join(out, 'figures'), { recursive: true });
+
+  const modules = join(root, 'web/node_modules');
+  for (const name of ['flowbite.js', 'swagger-ui.js', 'swagger-ui.css', 'graphiql-ui.css']) cpSync(join(root, 'web/dist', name), join(out, 'assets', name));
+  cpSync(join(root, 'web/src/icon.svg'), join(out, 'assets/icon.svg'));
+  cpSync(join(modules, 'elkjs/lib/elk-worker.min.js'), join(out, 'assets/elk-worker.js'));
+  await bundle({
+    entryPoints: [join(here, 'client/app.mjs')], outdir: join(out, 'assets'), bundle: true, splitting: true, minify: true, format: 'esm', legalComments: 'linked', chunkNames: 'parts/[name]-[hash]', sourcemap: 'linked', sourcesContent: false,
+    plugins: [offline], define: { IS_MINIFIED: 'true', SBOX: JSON.stringify(data.table), ROUNDS: String(data.rounds), 'process.env.NODE_ENV': '"production"' }, nodePaths: [modules], logLevel: 'error',
+  });
+  execFileSync(join(modules, '.bin/tailwindcss'), ['-i', join(here, 'site.css'), '-o', join(out, 'assets/site.css'), '--minify'], { cwd: join(root, 'web'), stdio: 'ignore' });
+
+  const kit = (tool) => execFileSync(process.execPath, [join(here, 'kit', tool), out, '--config', join(here, 'site-kit.json'), '--commit', data.build.commit], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  kit('seo.mjs');
+  const said = kit('links.mjs').trim();
+  const first = ['index.html', 'assets/site.css', 'assets/flowbite.js', 'assets/app.js'].reduce((n, f) => n + statSync(join(out, f)).size, 0);
+  const late = [...walk(out).filter((f) => /\.(html|json|graphql|txt|xml|svg)$/.test(f)).flatMap((f) => leaks(relative(out, f), readFileSync(f, 'utf8'))),
+    ...(first / 1024 > policy['first-load-kilobytes'] ? [`the first page loads ${Math.round(first / 1024)} KB, and the policy allows ${policy['first-load-kilobytes']}`] : [])];
+  if (late.length) throw new Error(late.join('\n'));
+  return { pages: pages.length, first: Math.round(first / 1024), said };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { values } = parseArgs({ options: { out: { type: 'string' }, commit: { type: 'string' } } });
+  try {
+    const { pages, first, said } = await build(values);
+    console.log(`site: ${pages} pages, ${first} KB on the first load; ${said}`);
+  } catch (error) {
+    console.error(`site: ${error.stdout ?? ''}${error.stderr ?? error.message}`);
+    process.exit(1);
+  }
+}

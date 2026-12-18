@@ -1,7 +1,8 @@
-// Builds web/dist/: the stylesheet, ECharts cut to what the page draws, and Flowbite's script.
-// The three files are committed, so `cargo build` needs no node; --check refuses stale ones.
+// Builds web/dist/: the stylesheet, ECharts cut to what the page draws, Flowbite's script, and the
+// pages of Swagger UI and GraphiQL with the libraries they need. The files are committed, so
+// `cargo build` needs no node; --check refuses stale ones.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,8 +12,34 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = mkdtempSync(join(tmpdir(), 'masscand-web-'));
 execFileSync(join(here, 'node_modules/.bin/tailwindcss'), ['-i', 'src/app.css', '-o', join(out, 'app.css'), '--minify'], { cwd: here, stdio: 'ignore' });
 await build({ entryPoints: [join(here, 'src/echarts.mjs')], outfile: join(out, 'echarts.js'), bundle: true, minify: true, format: 'esm', legalComments: 'inline' });
-writeFileSync(join(out, 'flowbite.js'), readFileSync(join(here, 'node_modules/flowbite/dist/flowbite.min.js')));
-const stale = ['app.css', 'echarts.js', 'flowbite.js'].filter((name) => {
+const from = (path) => readFileSync(join(here, 'node_modules', path), 'utf8');
+const licensed = (library, name, licence) => `/*! ${name}; its licence:\n${from(`${library}/${licence}`).trim()}\n*/\n`;
+writeFileSync(join(out, 'flowbite.js'), from('flowbite/dist/flowbite.min.js'));
+
+const version = (library) => `${library} ${JSON.parse(from(`${library}/package.json`)).version}`;
+const unmapped = (text) => text.replace(/\n\/[/*]# sourceMappingURL=.*/g, '');
+const apache = `/*! ${version('swagger-ui-dist')}, Apache-2.0. ${from('swagger-ui-dist/NOTICE').trim().replaceAll(/\s+/g, ' ')} */\n`;
+writeFileSync(join(out, 'swagger-ui.js'), apache + unmapped(from('swagger-ui-dist/swagger-ui-bundle.js')));
+writeFileSync(join(out, 'swagger-ui.css'), apache + unmapped(from('swagger-ui-dist/swagger-ui.css')));
+
+// The page's security policy lets no library load a font from a data: address, so none is shipped.
+await build({
+  entryPoints: { 'graphiql-ui': join(here, 'src/graphiql.mjs') }, outdir: out, bundle: true, minify: true, format: 'esm', legalComments: 'inline',
+  define: { 'process.env.NODE_ENV': '"production"' },
+});
+const css = join(out, 'graphiql-ui.css');
+writeFileSync(css, licensed('graphiql', version('graphiql'), 'LICENSE') + readFileSync(css, 'utf8').replace(/@font-face\{[^}]*\}/g, ''));
+
+const pages = {
+  swagger: { name: 'Swagger UI', about: 'Every HTTP operation of masscand, documented and ready to try.' },
+  graphiql: { name: 'GraphiQL', about: 'Every operation of masscand over GraphQL, typed, with an editor that knows the schema.' },
+};
+for (const [file, facts] of Object.entries(pages)) {
+  const page = readFileSync(join(here, 'src/tool.html'), 'utf8');
+  writeFileSync(join(out, `${file}.html`), page.replace(/\{\{(\w+)\}\}/g, (_, key) => ({ file, ...facts })[key]));
+}
+
+const stale = readdirSync(out).filter((name) => {
   const fresh = readFileSync(join(out, name));
   const path = join(here, 'dist', name);
   let old = null;

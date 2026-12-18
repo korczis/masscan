@@ -30,7 +30,7 @@ export function request({ route }, input = {}) {
 }
 
 /** Server-sent events of a response, one parsed message at a time. */
-async function* messages(body) {
+export async function* messages(body) {
   const reader = body.pipeThrough(new TextDecoderStream()).getReader();
   let held = '';
   for (;;) {
@@ -40,7 +40,7 @@ async function* messages(body) {
     held = parts.pop();
     for (const part of parts.filter((p) => !p.startsWith(':'))) {
       const field = (name) => part.split('\n').find((l) => l.startsWith(`${name}: `))?.slice(name.length + 2);
-      yield { event: field('event'), data: JSON.parse(field('data')) };
+      yield { event: field('event'), data: JSON.parse(field('data') || 'null') };
     }
   }
 }
@@ -60,6 +60,37 @@ export async function call(tool, input, { signal, onEvent = () => {}, surface = 
     onEvent(data);
   }
   throw new Refused({ code: 'failed', message: 'the stream ended early', retry: true, details: [] });
+}
+
+/** An input with GraphQL's names and words, which hold no dash. The server translates them back. */
+export function graph(value, schema = {}) {
+  if (Array.isArray(value)) return value.map((v) => graph(v, schema.items));
+  if (value && typeof value === 'object') {
+    const camel = (name) => name.replace(/[-_.](\w)/g, (_, letter) => letter.toUpperCase());
+    return schema.properties ? Object.fromEntries(Object.entries(value).map(([k, v]) => [camel(k), graph(v, schema.properties[k])])) : value;
+  }
+  return schema.enum && typeof value === 'string' ? value.replace(/[-.]/g, '_') : value;
+}
+
+/** The same call as a GraphQL request. */
+export function graphql({ route, inputSchema }, input) {
+  const given = graph(input, inputSchema);
+  return { query: route.graphql.query, variables: route.graphql.wrapped ? { input: given } : given };
+}
+
+/** The same call on every surface, from the same input. */
+export function examples(tool, input, origin) {
+  const { method, url, body } = request(tool, input);
+  const { query, variables } = graphql(tool, input);
+  const quote = (s) => `'${s.replaceAll("'", "'\\''")}'`;
+  return [
+    ['HTTP', 'sh', `curl -${tool.route.mode === 'stream' ? 'N' : 's'}X ${method} ${quote(origin + url)}${body ? ` \\\n  -H 'content-type: application/json' \\\n  -d ${quote(body)}` : ''}`],
+    ['Command line', 'sh', `${tool.route.cli} \\\n  --server ${origin} \\\n  --json ${quote(JSON.stringify(input))}`],
+    ['GraphQL', 'graphql', query],
+    ['GraphQL variables', 'json', JSON.stringify(variables, null, 2)],
+    ['MCP', 'json', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool.name, arguments: input } }, null, 2)],
+    ['WebMCP', 'js', `const tools = await document.modelContext.getTools();\nconst tool = tools.find((t) => t.name === '${tool.name}');\nawait document.modelContext.executeTool(tool, ${JSON.stringify(input, null, 2)});`],
+  ];
 }
 
 /** Whether this browser has WebMCP, and which interface. Nothing is ever put in its place. */

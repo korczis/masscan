@@ -1,0 +1,5 @@
+{
+  "benchmarks-older-than-days": 60,
+  "tests-older-than-days": 30,
+  "first-load-kilobytes": 700
+}

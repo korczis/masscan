@@ -29,7 +29,21 @@ export async function serve(...args) {
   };
 }
 
-const counted = ['app.js', 'webmcp.js', 'theme.js'];
+/**
+ * Waits until the page has offered `count` tools. page.waitForFunction cannot: it takes the promise
+ * of an async predicate for a yes and returns at once.
+ */
+export const offered = (page, count) => page.evaluate(async (n) => {
+  const end = performance.now() + 20_000;
+  for (;;) {
+    const { length } = await document.modelContext.getTools();
+    if (length === n) return;
+    if (performance.now() > end) throw new Error(`${length} of ${n} tools after 20 seconds`);
+    await new Promise((resolve) => { setTimeout(resolve, 20); });
+  }
+}, count);
+
+const counted = ['app.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js'];
 const ran = new Map(counted.map((name) => [name, null]));
 
 /** Marks the bytes one load ran. Ranges nest, and an inner one overrides the outer. */
@@ -62,10 +76,11 @@ export function unrun() {
   });
 }
 
+/** How many lines of each script ran, and those that did not. */
 export function coverage() {
   const missed = unrun();
-  const lines = counted.reduce((n, name) => n + readFileSync(join(root, 'web/src', name), 'utf8').split('\n').filter((l) => l.trim() && !/^\s*(\/\/|\/?\*)/.test(l)).length, 0);
-  return { lines, covered: lines - missed.length, missed };
+  const lines = (name) => readFileSync(join(root, 'web/src', name), 'utf8').split('\n').filter((l) => l.trim() && !/^\s*(\/\/|\/?\*)/.test(l)).length;
+  return { missed, files: counted.map((name) => ({ file: `web/src/${name}`, lines: lines(name), covered: lines(name) - missed.filter((m) => m.startsWith(`${name}:`)).length })) };
 }
 
 /** A browser; `webmcp: false` is the browser most people have today. */
@@ -92,9 +107,12 @@ export async function open(chrome, url, options = {}) {
   await page.goto(url);
   const close = async () => { if (opened.delete(close)) { await stop(); await context.close(); } };
   opened.add(close);
+  // The counts of a document are gone once it is left, so each load is counted apart.
+  const leave = (how) => async (...args) => { await stop(); await start(); return how.apply(page, args); };
+  page.goto = leave(page.goto);
+  page.reload = leave(page.reload);
   return {
-    page, faults,
-    reload: async () => { await stop(); await start(); await page.reload(); },
+    page, faults, reload: () => page.reload(),
     close,
   };
 }

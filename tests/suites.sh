@@ -1,0 +1,14 @@
+#!/bin/sh
+# Runs suites of web/suites.json by name and keeps what each did in $EVIDENCE, for
+# `node web/docs.mjs --evidence`. One after another: they share a machine and a browser.
+#
+#   EVIDENCE=/tmp/evidence sh tests/suites.sh functions types examples parity page site lan
+set -eu
+cd "$(dirname "$0")/.."
+: "${EVIDENCE:?names the directory the results go to}"
+mkdir -p "$EVIDENCE"
+for suite in "$@"; do
+  file=$(ls tests/*/"$suite".test.mjs)
+  node --test --test-reporter spec --test-reporter-destination stdout \
+    --test-reporter ./web/evidence.mjs --test-reporter-destination "$EVIDENCE/suite-$suite.json" "$file"
+done

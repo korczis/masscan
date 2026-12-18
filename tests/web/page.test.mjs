@@ -66,10 +66,17 @@ test('aborting a native call cancels its scan; a server that is gone is an error
     return document.modelContext.executeTool(tool, input, { signal: stop.signal }).then(() => 'answered', () => 'aborted');
   });
   assert.equal(outcome, 'aborted');
-  await page.waitForFunction(async () => {
-    const { jobs } = await (await fetch('/api/v1/jobs')).json();
-    return jobs.find((j) => j.label === 'aborted')?.state === 'cancelled';
+  // The scan would go on for 40 seconds; the abort has to end it well before.
+  const state = await page.evaluate(async () => {
+    const end = performance.now() + 15_000;
+    for (;;) {
+      const { jobs } = await (await fetch('/api/v1/jobs')).json();
+      const { state: now } = jobs.find((j) => j.label === 'aborted');
+      if (!['queued', 'running'].includes(now) || performance.now() > end) return now;
+      await new Promise((resolve) => { setTimeout(resolve, 50); });
+    }
   });
+  assert.equal(state, 'cancelled');
   await page.route('**/api/v1/jobs*', (route) => route.abort());
   const gone = await page.evaluate(async () => {
     const tool = (await document.modelContext.getTools()).find((t) => t.name === 'masscan_jobs_list');
@@ -99,7 +106,8 @@ test('a form becomes a plan, a job, progress and events', async () => {
   await page.getByLabel('wait', { exact: true }).fill('2');
   await page.getByRole('button', { name: 'Start' }).click();
   await page.waitForURL(/#\/jobs\/\d+/);
-  await page.locator('#state', { hasText: 'running' }).waitFor();
+  // The badge shows a state only while it lasts; the event stays on the page.
+  await page.getByText('"state":"running"').first().waitFor();
   await page.getByText('"line":').first().waitFor();
   await page.locator('#state', { hasText: 'succeeded' }).waitFor();
   await page.getByText('Nothing answered.').waitFor();
@@ -141,7 +149,7 @@ test('records are tabled and charted; the chart is fetched only then', async () 
     return (await (await fetch('/api/v1/scans/run', { method: 'POST', body, headers: { 'content-type': 'application/json' } })).json()).job.id;
   });
   assert.ok(!asked.includes('/echarts.js'));
-  // Records as an earlier scan of tests/lab wrote them, put where this offline job keeps its own.
+  // Records as an earlier, real scan wrote them, put where this offline job keeps its own.
   const record = { ip: '172.30.77.10', port: 80, proto: 'tcp', time: 1797606344, kind: 'status', status: 'open', reason: 'syn-ack', ttl: 64 };
   const banner = { ip: '172.30.77.10', port: 80, proto: 'tcp', time: 1797606344, kind: 'banner', service: 'title', banner: '<img src=x onerror=alert(1)>' };
   writeFileSync(join(server.dir, 'state/jobs', id, 'records.ndjson'), `${JSON.stringify(record)}\n${JSON.stringify(banner)}\n${JSON.stringify({ ...record, port: 443 })}\n`);
@@ -284,6 +292,71 @@ test('a server with a token asks for it, uses it and forgets it', async () => {
   await guarded.stop();
 });
 
+test('Swagger UI shows every operation with its example, and sends a real request', async () => {
+  const { page, faults, close } = await open(chrome, `${server.url}/swagger`);
+  await page.locator('.opblock').first().waitFor();
+  assert.equal(await page.locator('.opblock').count(), contract.tools.length);
+  const plan = page.locator('.opblock', { hasText: '/api/v1/targets/cidr' });
+  await plan.locator('.opblock-summary-control').click();
+  await plan.getByRole('button', { name: 'Try it out' }).click();
+  await plan.getByRole('button', { name: 'Execute' }).click();
+  await plan.locator('.live-responses-table .response-col_description', { hasText: '"ranges"' }).waitFor();
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark-mode') === document.documentElement.classList.contains('dark')), true);
+  await shot(page, 'swagger');
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('GraphiQL knows the schema, asks it, and follows and stops a subscription', async () => {
+  const ask = encodeURIComponent('{ systemStatus { name } }');
+  const { page, faults, close } = await open(chrome, `${server.url}/graphiql#query=${ask}`);
+  const answer = page.locator('.result-window');
+  const run = async (query) => {
+    await page.evaluate((text) => document.querySelector('.graphiql-query-editor .CodeMirror, .graphiql-editor .CodeMirror').CodeMirror.setValue(text), query);
+    await page.getByRole('button', { name: /^Execute query/ }).click();
+  };
+  await page.getByRole('button', { name: /^Execute query/ }).click();
+  await answer.getByText('"masscand"').waitFor();
+  await page.getByRole('button', { name: 'Show Documentation Explorer' }).click();
+  for (const root of ['Query', 'Mutation', 'Subscription']) await page.getByRole('link', { name: root, exact: true }).waitFor();
+  await run('subscription { scanStream(input: {range: "10.0.0.0/30", ports: "80", offline: true, wait: 0}) { event { seq } done { job { state } } } }');
+  await answer.getByText('"succeeded"').waitFor();
+  await run('subscription { scanStream(input: {range: "10.0.0.0/30", ports: "80", offline: true, wait: 30}) { event { seq type } } }');
+  await answer.getByText('"seq"').waitFor();
+  await page.getByRole('button', { name: /^Stop query/ }).click();
+  const newest = async () => (await (await fetch(`${server.url}/api/v1/jobs?limit=1`)).json()).jobs[0];
+  for (let i = 0; (await newest()).state !== 'cancelled'; i += 1) { assert.ok(i < 200, 'the stopped scan is still running'); await page.waitForTimeout(50); }
+  assert.equal((await newest()).caller, 'graphql');
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  await shot(page, 'graphiql');
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('both tools use the token of the tab, and say so when it is missing', async () => {
+  const file = join(server.dir, 'token-of-the-tools');
+  writeFileSync(file, 'a-token-for-the-tools');
+  const guarded = await serve('--token-file', file);
+  const { page, close } = await open(chrome, `${guarded.url}/healthz`);
+  await page.goto(`${guarded.url}/graphiql`);
+  await page.getByRole('button', { name: /^Execute query/ }).click();
+  await page.locator('.result-window').getByText('unauthorized').waitFor();
+  await page.evaluate(() => sessionStorage.setItem('masscand-token', 'a-token-for-the-tools'));
+  await page.goto(`${guarded.url}/graphiql`);
+  await page.getByRole('button', { name: /^Execute query/ }).click();
+  await page.locator('.result-window').getByText('"masscand"').waitFor();
+  await page.goto(`${guarded.url}/swagger`);
+  await page.locator('.opblock').first().waitFor();
+  await page.goto(`${guarded.url}/graphiql#query=${encodeURIComponent('subscription { jobsStream(job: "20261218120000-0123456789ab") { event { seq } } }')}`);
+  await page.reload();
+  await page.evaluate(() => sessionStorage.setItem('masscand-token', 'wrong'));
+  await page.getByRole('button', { name: /^Execute query/ }).click();
+  await page.locator('.result-window').getByText('unauthorized').waitFor();
+  await close();
+  await guarded.stop();
+});
+
 test('on a phone nothing overflows, targets are large and the menu opens', async () => {
   const { page, close } = await open(chrome, server.url, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await ready(page);
@@ -318,6 +391,6 @@ test('axe finds nothing on any page, light or dark', async () => {
 
 test('every line of the page was run by a test above', () => {
   const c = coverage();
-  save('web-coverage.json', { lines: c.lines, covered: c.covered });
+  save('coverage-page.json', c.files);
   assert.deepEqual(c.missed, []);
 });

@@ -1,0 +1,15 @@
+{
+  "site": "https://korczis.github.io/masscan/",
+  "name": "masscan, derived",
+  "description": "masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.",
+  "lang": "en",
+  "locale": "en_US",
+  "types": [
+    { "match": "docs/**", "type": "TechArticle" },
+    { "match": "examples/*/**", "type": "HowTo" },
+    { "match": "operations/*/**", "type": "TechArticle" },
+    { "match": "options/*/**", "type": "TechArticle" }
+  ],
+  "og": { "format": "auto", "dir": "og", "accent": "#1d4ed8" },
+  "notFound": { "stylesheet": "assets/site.css" }
+}
