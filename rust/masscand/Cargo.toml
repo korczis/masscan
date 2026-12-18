@@ -10,18 +10,18 @@ repository.workspace = true
 [dependencies]
 async-graphql = { version = "7.2.1", default-features = false, features = ["dynamic-schema"] }
 axum = { version = "0.8", default-features = false, features = ["http1", "query", "tokio"] }
-base64 = "0.22"
+base64 = "0.23"
 futures-util = { version = "0.3", default-features = false, features = ["std"] }
-getrandom = "0.3"
-jsonschema = { version = "0.33", default-features = false }
-nix = { version = "0.30", default-features = false, features = ["signal"] }
+getrandom = "0.4"
+jsonschema = { version = "0.66", default-features = false }
+nix = { version = "0.32", default-features = false, features = ["signal"] }
 # no_module: a script imports nothing, so the language has no way to a file. no_time: nor to a clock.
 # internals and metadata: script.check walks a script's calls and knows every function there is.
 rhai = { version = "=1.27.0", default-features = false, features = ["std", "serde", "no_module", "no_time", "internals", "metadata"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 serde_yaml_ng = "0.10"
-sha2 = "0.10"
+sha2 = "0.11"
 tokio = { version = "1", features = ["fs", "io-std", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
 ureq = { version = "3", default-features = false }
 

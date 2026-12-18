@@ -849,7 +849,7 @@ async fn follow(job: &Job, mut after: u64, sink: Sink) -> Answer {
 }
 
 fn complaint(e: &jsonschema::ValidationError<'_>) -> String {
-    let at = e.instance_path.to_string();
+    let at = e.instance_path().to_string();
     format!("{}: {e}", if at.is_empty() { "input" } else { at.trim_start_matches('/') })
 }
 

@@ -1,6 +1,6 @@
 # Install
 
-masscan alone still needs only a C compiler. The surfaces need Rust 1.90 or newer as well; node is
+masscan alone still needs only a C compiler. The surfaces need Rust 1.100 or newer as well; node is
 needed only to change the web page or to run the browser tests.
 
 ```sh

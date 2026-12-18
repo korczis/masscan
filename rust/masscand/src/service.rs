@@ -156,7 +156,7 @@ impl Settings {
         let check = jsonschema::validator_for(&schema).expect("the contract's schemas compile");
         let whole = Value::Object(held.clone());
         let faults = check.iter_errors(&whole).take(20).map(|e| {
-            let at = e.instance_path.to_string();
+            let at = e.instance_path().to_string();
             format!("{}: {}", at.trim_start_matches('/'), e.masked())
         });
         let faults: Vec<String> = faults.collect();

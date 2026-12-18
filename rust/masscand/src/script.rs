@@ -236,11 +236,10 @@ pub fn check(contract: &'static Contract, source: &str) -> Value {
         }
     };
     ast.walk(&mut |path| {
-        match path.last() {
-            Some(ASTNode::Expr(Expr::FnCall(call, at)) | ASTNode::Stmt(Stmt::FnCall(call, at))) => {
-                visit(call, *at);
-            }
-            _ => {}
+        if let Some(ASTNode::Expr(Expr::FnCall(call, at)) | ASTNode::Stmt(Stmt::FnCall(call, at))) =
+            path.last()
+        {
+            visit(call, *at);
         }
         true
     });
