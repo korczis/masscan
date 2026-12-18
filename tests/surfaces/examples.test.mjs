@@ -2,10 +2,11 @@
 // what the documentation promises.
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { cpSync, mkdirSync, readdirSync, symlinkSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, readdirSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { promisify } from 'node:util';
+import { examples, request } from '../../web/src/webmcp.js';
 import { masscand, root, save, serve } from '../web/harness.mjs';
 
 const run = promisify(execFile);
@@ -51,6 +52,26 @@ test('masscand.yaml is in effect as it stands, and a word on the command line co
   assert.equal(JSON.parse((await asks('--max-rate', '2000')).stdout).settings['max-rate'].value, 2000);
   // The file's own rate would then be refused with every scan, so the service does not start with it.
   await assert.rejects(asks('--max-rate', '7'), /job-defaults\/rate: above --max-rate/);
+});
+
+// The pages put a reader's values, or those of a shared address, into a command to copy.
+test('a command copied from a page hands the shell one value, whatever the value says', async () => {
+  const { tools } = JSON.parse(readFileSync(join(root, 'docs/generated/webmcp.json'), 'utf8'));
+  const typed = 'x\'; touch ran; echo "$(touch ran)`touch ran`" \\';
+  const commands = tools.flatMap((tool) => {
+    const input = Object.fromEntries(Object.entries(tool.inputSchema.properties ?? {}).map(([name, { type }]) => [name, type === 'array' ? [typed] : typed]));
+    const { url, body } = request(tool, input);
+    const value = { HTTP: body ?? `http://127.0.0.1:1${url}`, 'Command line': JSON.stringify(input) };
+    return examples(tool, input, 'http://127.0.0.1:1').filter(([, language]) => language === 'sh').map(([name, , text]) => [text, value[name]]);
+  });
+  const empty = join(server.dir, 'shell');
+  mkdirSync(empty);
+  // In place of each program, the shell prints the last argument it would have handed over.
+  const stand = ['curl', 'masscan', 'masscand'].map((name) => `${name}() { for last; do :; done; printf '%s\\n' "$last"; }`);
+  const { stdout } = await run('sh', ['-c', [...stand, ...commands.map(([text]) => text)].join('\n')], { cwd: empty, timeout: 60_000 });
+  assert.deepEqual(stdout.trimEnd().split('\n'), commands.map(([, value]) => value));
+  assert.equal(commands.length, tools.length * 2);
+  assert.deepEqual(readdirSync(empty), [], 'a value ran as a command');
 });
 
 after(() => save('examples.json', { examples: files.length }));
