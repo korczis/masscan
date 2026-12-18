@@ -40,6 +40,10 @@ example, an MCP and a WebMCP tool, a GraphQL field, a command, a reference, test
 every surface, a benchmark on every surface and a page. The build refuses a gap, a failed test, results
 of another contract and old figures.
 
+Nothing private is published: no address but those of examples and of the networks the tests make, no
+hardware address, private host or home directory. A suite is refused the moment it saves such a thing,
+and the site is searched once more before it goes out.
+
 What must fail does fail, and tests prove it: a name added to masscan's source or missing from the
 contract, a contract that contradicts itself (`closure.rs`), and a derived document that is missing or
 altered, which is how a removed operation or a changed schema shows (`cli.rs`).

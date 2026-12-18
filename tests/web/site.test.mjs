@@ -10,7 +10,8 @@ import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { TraceMap, originalPositionFor } from '../../web/node_modules/@jridgewell/trace-mapping/dist/trace-mapping.mjs';
 import { gaps, naming, operations } from '../../web/existence.mjs';
-import { build, leaks, old, read } from '../../web/site/build.mjs';
+import { build, old, read } from '../../web/site/build.mjs';
+import { leaks } from '../../web/site/leaks.mjs';
 import { judge as audited } from '../../web/site/audit.mjs';
 import { judge, pages, wired } from '../../web/site/published.mjs';
 import { serve } from '../../web/site/serve.mjs';
@@ -312,7 +313,11 @@ test('a gap, a failed test, old figures and a private word each stop the build',
     const [said] = leaks('a.html', `see ${word} here`);
     assert.ok(said && !said.includes(word), `${word} is found and not repeated`);
   }
-  assert.deepEqual(leaks('a.html', '10.0.0.0/30 127.0.0.1 version 1.2.3 300.1.1.1'), []);
+  assert.deepEqual(leaks('a.html', '10.0.0.0/30 127.0.0.1 172.30.77.10 version 1.2.3 300.1.1.1'), []);
+  // masscan's help may be shown as it is; the same address anywhere else may be somebody's.
+  const help = '  Ex: 10.0.0.0/8, 192.168.0.1, 10.0.0.1-10.0.0.254';
+  assert.deepEqual([leaks('a.html', `<pre>${help}\n</pre>`).length, leaks('a.html', `${help} and 192.168.0.1`).length], [0, 1]);
+  assert.throws(() => save('never-kept.json', { seen: '192.168.0.1' }), /never-kept.json holds something private, 11 characters long/);
 });
 
 test('this fork publishes its site, and each part it would need to stop is noticed', async () => {
