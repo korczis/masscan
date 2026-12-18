@@ -6,3 +6,34 @@ gates:
     always: true
     runs: make test
     summary: builds bin/masscan and runs its built-in selftests; CI runs it on Linux and macOS
+  - id: derived
+    job: surfaces
+    always: true
+    runs: make surfaces && bin/masscand closure && bin/masscand generate --check
+    summary: the contract names everything masscan parses, and the derived documents are current
+  - id: docs
+    job: surfaces
+    always: true
+    runs: node web/build.mjs --check && node web/docs.mjs --check
+    summary: the page, the figures and every derived region of the Markdown are current, and links resolve
+  - id: surfaces
+    job: surfaces
+    always: true
+    runs: EVIDENCE=/tmp/evidence sh tests/suites.sh functions types examples parity page
+    summary: every operation and option gives one answer on every surface, the page and native WebMCP work in Chrome, the examples run, and every public C function is reached or listed
+  - id: site
+    job: surfaces
+    always: true
+    runs: node web/site/build.mjs && SITE=web/public node --test tests/web/site.test.mjs && node web/site/audit.mjs web/public
+    summary: the public site has no gap in its matrix, no old figure and nothing private, works in Chrome, and passes the site audit but for the findings web/site/allowed.json explains
+  - id: site-wired
+    job: surfaces
+    always: true
+    runs: node web/site/published.mjs --wired
+    summary: this fork still publishes its site on every push to master, and production is checked every day
+  - id: published
+    job: surfaces
+    at-finish: true
+    network: true
+    runs: node web/site/published.mjs
+    summary: the commit is on master, GitHub Pages serves it, and its tests passed on production; 10 is not yet, 12 is cannot tell

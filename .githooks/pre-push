@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# The gate .ai/repo/policy.yaml wires to this hook (finish-on-push), then rule
+# project.the-public-site-is-live: a push that changes the public site builds and audits it first.
+set -euo pipefail
+command -v majordomus >/dev/null 2>&1 || { echo "pre-push: majordomus is required (https://majordomus.dev)" >&2; exit 1; }
+majordomus finish --check </dev/null || exit $?
+node web/site/published.mjs --wired || exit $?
+public='^(web/|docs/|README\.md$|\.ai/repo/surface/|tests/web/)'
+none=0000000000000000000000000000000000000000
+while read -r _ new _ old; do
+  [ "$new" = "$none" ] && continue
+  [ "$old" = "$none" ] && old="$(git merge-base "$new" "${1:-origin}/master")"
+  git diff --name-only "$old" "$new" | grep -qE "$public" || continue
+  node web/site/build.mjs && node web/site/audit.mjs web/public || exit $?
+  break
+done

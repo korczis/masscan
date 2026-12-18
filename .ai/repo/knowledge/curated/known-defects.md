@@ -31,8 +31,6 @@ Read at commit `309b2a5`.
   `masscan->http.remove_count`, which nothing sets, and its body reads `http.headers[]`.
 - **`--echo` prints `nocapture = servername` twice**, because `capture` and `nocapture` share one
   setter in `config_parameters[]`. It is harmless when read back.
-- **The CI step that installs libpcap-dev never runs.** Its condition reads `vars.RUNNER_OS`, a
-  repository variable, not `runner.os`. The job passes because libpcap is loaded at run time.
 - **`vs10/masscan.vcxproj` does not list `src/util-extract.c`.**
 
 Remove an entry in the change that fixes it.

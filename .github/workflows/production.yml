@@ -1,0 +1,30 @@
+# Asks every day whether https://korczis.github.io/masscan/ still serves the trunk and still passes
+# the site audit. GitHub can turn Pages off, and a certificate or a dependency can fail, with no push.
+name: production
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: The public site is live
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: yarn --cwd web install --frozen-lockfile --ignore-scripts
+      - run: node web/site/published.mjs --wired
+      - run: node web/site/published.mjs --pages
+      - name: Production serves the trunk and passed its tests
+        run: node web/site/published.mjs origin/master
+      - run: node web/site/audit.mjs https://korczis.github.io/masscan/
