@@ -101,7 +101,7 @@ main() {
     for range in $ranges; do set -- "$@" --allow "$range"; done
     if [ -n "$rate" ]; then set -- "$@" --max-rate "$rate"; fi
     claude mcp remove --scope "$scope" masscan > /dev/null 2>&1 || true
-    claude mcp add --scope "$scope" masscan -- "$prefix/bin/masscan" "$@" > /dev/null
+    claude mcp add --scope "$scope" masscan -- "$prefix/bin/masscand" "$@" > /dev/null
     if [ -n "$ranges" ]; then
       say "Claude Code may scan:$ranges"
       if [ "$(uname -s)" = Darwin ]; then
@@ -114,7 +114,27 @@ main() {
     fi
   fi
 
-  case :$PATH: in *:"$prefix/bin":*) ;; *) say "add it to your PATH: export PATH=\"$prefix/bin:\$PATH\"" ;; esac
+  # Another masscan, such as a package's, knows none of this. It may come first on the PATH, and a
+  # shell that has started it before goes on starting it, wherever this one stands.
+  bin=$(CDPATH='' cd "$prefix/bin" && pwd -P)
+  found=
+  before=
+  behind=
+  IFS=:
+  for dir in $PATH; do
+    [ -x "$dir/masscan" ] || continue
+    if [ "$(CDPATH='' cd "$dir" && pwd -P)" = "$bin" ]; then found=1
+    elif [ -n "$found" ]; then behind=${behind:-$dir/masscan}
+    else before=${before:-$dir/masscan}
+    fi
+  done
+  unset IFS
+  if [ -n "$before" ]; then say "another masscan comes first on your PATH: $before"; fi
+  if [ -z "$found" ] || [ -n "$before" ]; then
+    say "add it to your PATH: export PATH=\"$prefix/bin:\$PATH\""
+  elif [ -n "$behind" ]; then
+    say "there is another masscan, $behind, and this shell may remember it. Make it look again: hash -r"
+  fi
   say 'next: https://korczis.github.io/masscan/tutorial/'
 }
 

@@ -1,5 +1,5 @@
 {
-  "fingerprint": "3ae5876d2771a815e279ac0cbbb215fe0c107604a9bfeb154fc67bb6d6fd56ae",
+  "fingerprint": "ad9f3f5e8400f40d62627d6ad28d2d6cc1a92efaa005efa09822e3a0bbf7a11c",
   "options": [
     {
       "name": "range",
@@ -2355,7 +2355,7 @@
         "type": "string",
         "minLength": 1
       },
-      "default": "127.0.0.1:8080",
+      "default": "127.0.0.1:8642",
       "repeat": false,
       "summary": "The one address of every surface. Anything but loopback needs --token-file."
     },

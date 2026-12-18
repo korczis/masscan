@@ -55,7 +55,8 @@ export const source = () => parse(readFileSync(join(root, 'web/site/demo.yaml'),
 export async function live() {
   const { operations } = JSON.parse(readFileSync(join(root, 'docs/generated/matrix.json'), 'utf8'));
   const state = mkdtempSync(join(tmpdir(), 'masscan-demo-'));
-  const env = { ...process.env, PATH: `${join(root, 'bin')}${delimiter}${process.env.PATH}` };
+  // A state of its own: a server of the person who records, such as the one Claude Code started, keeps theirs.
+  const env = { ...process.env, XDG_STATE_HOME: join(state, 'home'), PATH: `${join(root, 'bin')}${delimiter}${process.env.PATH}` };
   const client = new Client({ name: 'demo', version: '1' });
   try {
     await client.connect(new StdioClientTransport({ command: join(root, 'bin/masscan'), args: [...stdio(usual), '--state-dir', state], env, stderr: 'ignore' }));

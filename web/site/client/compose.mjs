@@ -7,6 +7,8 @@ import json from 'highlight.js/lib/languages/json';
 import graphql from 'highlight.js/lib/languages/graphql';
 import { calls } from '../calls.mjs';
 
+export { needs } from '../calls.mjs';
+
 for (const [name, language] of Object.entries({ sh: bash, js: javascript, json, graphql })) hljs.registerLanguage(name, language);
 
 const kinds = (schema) => (schema.anyOf ?? [schema]).flatMap((s) => s.type ?? typeof s.const);

@@ -17,7 +17,7 @@ const tools = {
       add('link', { rel: 'stylesheet', href: `${root}assets/graphiql-ui.css` })]);
     const schema = buildSchema(sdl);
     const fetcher = ({ query: source, operationName }) => (/\b__(schema|type)\b/.test(source)
-      ? graphql({ schema, source, operationName }) : { errors: [{ message: 'This page has no server. Run `bin/masscan --api` and open /graphiql there.' }] });
+      ? graphql({ schema, source, operationName }) : { errors: [{ message: 'This page has no server. Run `masscand --api` and open /graphiql there.' }] });
     const asked = new URLSearchParams(location.hash.slice(1)).get('query') ?? 'query {\n  systemStatus { name version ready }\n}\n';
     box.replaceChildren();
     const { loaded, draw } = render(box, (theme) => ({ fetcher, defaultQuery: asked, forcedTheme: theme }));

@@ -66,7 +66,7 @@ export const block = (name, inner, attributes = '') => `<div class="not-format m
 export const code = (text, language = '') => block(spoken[language] ?? 'Text', `<code x-ref="text">${hljs.highlight(text, { language: aliases[language] ?? language }).value.replaceAll(usual, `<span data-server>${usual}</span>`)}</code>`, 'x-data="copy"');
 
 /** What a call over the network needs first: a server, at an address the reader can change. `when` says in the page's script whether it is needed. */
-export const serving = (when, next = '') => `<div x-data="server" x-show="${when}" x-cloak class="my-4"><p class="font-medium text-heading">Start the server in another terminal</p>${code(starts, 'sh')}
+export const serving = (when, next = '', more = '') => `<div data-serving x-data="server" x-show="${when}" x-cloak class="my-4"><p class="font-medium text-heading">Start the server in another terminal</p>${code(more ? `${starts} ${more}` : starts, 'sh')}
 <div class="flex flex-wrap items-center gap-x-4 gap-y-2"><label class="inline-flex items-center gap-3"><span class="font-medium text-heading">Address</span><input type="text" x-model="said" spellcheck="false" autocomplete="off" :aria-invalid="String(!fits)" class="${css.field} w-48 font-mono"></label><p class="min-w-60 flex-1" role="status" x-text="fits ? 'Another program has this port? Choose a free one, and every command on this site follows.' : 'Write a host and a port, as in 127.0.0.1:8090.'"></p></div>${next && `<p class="mt-5 font-medium text-heading">${next}</p>`}</div>`;
 
 /** A schema in words: `integer, 0 to 65535`. */
@@ -164,7 +164,7 @@ const columns = {
   Start: [['tutorial/', 'Tutorial'], ['claude/', 'Use it in Claude'], ['features/', 'Features'], ['docs/fork/', 'What the fork changes'], ['examples/', 'Examples'], ['docs/', 'All documents']],
   Try: [['compose/', 'Compose a call'], ['plan/', 'Would it run?'], ['job/', 'Follow a job'], ['order/', 'The order of probes'], ['graph/', 'The contract as a graph']],
   Reference: [['operations/', 'Operations'], ['options/', 'Options'], ['switches/', 'Switches'], ['swagger/', 'Swagger UI'], ['graphiql/', 'GraphiQL'], ['data/', 'Machine-readable']],
-  Evidence: [['tests/', 'Test results'], ['coverage/', 'Coverage'], ['matrix/', 'What exists where'], ['docs/verification/', 'What it costs'], ['docs/paper/', 'The paper'], ['search/', 'Search']],
+  Evidence: [['claims/', 'Claims and their tests'], ['tests/', 'Test results'], ['coverage/', 'Coverage'], ['matrix/', 'What exists where'], ['docs/verification/', 'What it costs'], ['docs/paper/', 'The paper'], ['search/', 'Search']],
 };
 const bar = 'inline-flex min-h-11 items-center gap-2 rounded-base text-base font-medium hover:text-fg-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium';
 

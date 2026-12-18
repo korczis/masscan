@@ -17,7 +17,7 @@ import { root, save, until } from '../web/harness.mjs';
 
 const skip = process.env.SYSTEMD ? false : 'SYSTEMD is not set; this installs and removes services';
 const { LAN: range, LAN_OPEN: open } = process.env;
-const url = 'http://127.0.0.1:8080';
+const url = 'http://127.0.0.1:8642';
 const token = 'a-token-only-the-service-and-this-test-know';
 const { uid, username } = userInfo();
 const env = { ...process.env, XDG_RUNTIME_DIR: `/run/user/${uid}` };
@@ -196,7 +196,7 @@ test('a path that a shell and systemd read differently starts the same service',
   const odd = join(dir, '50% of "it" $HOME \\ \'x\'');
   mkdirSync(odd);
   const file = join(odd, 'server.yaml');
-  writeFileSync(file, 'api: true\nstate-dir: state\nlisten: 127.0.0.1:8080\n');
+  writeFileSync(file, 'api: true\nstate-dir: state\nlisten: 127.0.0.1:8642\n');
   const unit = run('masscand', '--server-config', file, '--systemd-unit=user');
   const where = join(dir, 'masscan-odd.service');
   writeFileSync(where, unit);
@@ -207,7 +207,7 @@ test('a path that a shell and systemd read differently starts the same service',
     assert.equal((await ask('/readyz', undefined, null)).status, 200);
     assert.equal((await ask('/api/v1/system/status', undefined, null)).body.service.surfaces.join(), 'api');
     // What the file says takes effect with a restart, because the unit does not repeat it.
-    writeFileSync(file, 'api: true\nmcp: true\nstate-dir: state\nlisten: 127.0.0.1:8080\n');
+    writeFileSync(file, 'api: true\nmcp: true\nstate-dir: state\nlisten: 127.0.0.1:8642\n');
     user('restart', 'masscan-odd.service');
     assert.deepEqual((await ask('/readyz', undefined, null)).body.surfaces, ['api', 'mcp']);
   } finally { user('disable', '--now', 'masscan-odd.service'); }

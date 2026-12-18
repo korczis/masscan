@@ -65,8 +65,8 @@ When masscan runs [as a service](service.md), a client needs its address and not
 go on when the client ends, and several agents share one queue, one rate and one scope:
 
 ```sh
-masscan --api --mcp --webmcp --allow 10.20.0.0/24
-claude mcp add --transport http masscan http://127.0.0.1:8080/mcp
+masscand --api --mcp --webmcp --allow 10.20.0.0/24
+claude mcp add --transport http masscan http://127.0.0.1:8642/mcp
 ```
 
 Beyond this machine the service asks for a token, which the client sends with each request:
@@ -120,7 +120,7 @@ masscan: next: https://korczis.github.io/masscan/tutorial/
 ```
 
 ```sh
-masscan --call targets list 10.20.0.0/30 -p80,443 --seed 1 --limit 2
+masscand targets list 10.20.0.0/30 -p80,443 --seed 1 --limit 2
 ```
 
 ```text

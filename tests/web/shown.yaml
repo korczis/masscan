@@ -1,0 +1,75 @@
+# Commands the site or the Markdown shows that tests/web/reader.test.mjs does not run, each with the
+# reason, and `by` when another suite runs it. An entry nobody shows any more fails that test.
+# `is` names one command exactly, `starts` every command that begins so.
+
+- starts: 'curl -fsSL https://korczis.github.io/masscan/install.sh | sh'
+  because: it builds both programs from source for minutes; it is run for real, on this commit before a publication and on production after it
+  by: tests/service/install.test.mjs
+- starts: 'masscan: '
+  because: what the install script prints, shown under the command; compared with a staged run line by line
+  by: tests/web/guide.test.mjs
+- starts: 'masscand scan stream 10.20.0.0/24 -p80,443 --rate 300 --allow 10.20.0.0/24'
+  because: it transmits to a network the reader names and allows; this test has none it may scan, CI scans two network namespaces
+  by: tests/lan/lan.test.mjs
+- starts: 'masscand --api --mcp --webmcp --masscan=/usr/libexec/masscan/masscan --systemd-unit=system'
+  because: it writes a unit into /etc with sudo; CI installs, starts and removes it under a real systemd
+  by: tests/service/systemd.test.mjs
+- starts: 'claude mcp add'
+  because: it changes the settings of whoever runs it; the install test registers the server with a stand-in and starts the very command it was given
+  by: tests/service/install.test.mjs
+- starts: 'export MASSCAND_URL='
+  because: it only sets the address for the commands after it, which the example suite runs with it
+  by: tests/surfaces/examples.test.mjs
+- starts: 'npx openapi-typescript'
+  because: it downloads a package from the registry; the types suite generates the same types from the running server and compiles a client against them
+  by: tests/surfaces/types.test.mjs
+- starts: 'sudo '
+  because: it changes the machine as root; CI does it under a real systemd, and the install script names the same rights
+  by: tests/service/systemd.test.mjs
+- starts: 'systemctl '
+  because: it starts or reads a systemd service, which this machine may not have; CI runs each of these steps under a real systemd
+  by: tests/service/systemd.test.mjs
+- starts: 'journalctl '
+  because: it follows the log of a systemd service until it is stopped; CI reads the same log when a service test fails
+  by: tests/service/systemd.test.mjs
+- starts: 'git clone https://github.com/korczis/masscan'
+  because: it fetches the whole repository; the install test fetches it the same way and builds it
+  by: tests/service/install.test.mjs
+- is: 'cd masscan'
+  because: it only enters the clone of the step before it
+- starts: 'make '
+  because: these build or install from a checkout, which is what every job of CI starts with; the install test runs make from a fresh clone
+  by: tests/service/install.test.mjs
+- starts: 'cargo '
+  because: the tests of the server, which CI runs in the job The server, every line
+  by: .github/workflows/surfaces.yml
+- starts: 'yarn --cwd web install'
+  because: it installs the packages every browser suite needs, as each job of CI does first
+  by: .github/workflows/surfaces.yml
+- starts: 'node '
+  because: a suite or a script of this repository, run by CI in its own job, and the site's tests page shows its result
+  by: .github/workflows/surfaces.yml
+- starts: 'LAN='
+  because: a real scan of the network the reader names; CI runs it between two network namespaces
+  by: tests/lan/lan.test.mjs
+- starts: 'INSTALL='
+  because: the real installation, run by its own job of CI
+  by: tests/service/install.test.mjs
+- starts: 'SYSTEMD='
+  because: it installs real services with sudo; CI runs it under a real systemd
+  by: tests/service/systemd.test.mjs
+- starts: 'sh tests/suites.sh'
+  because: every suite at once, which is what CI runs in its jobs
+  by: .github/workflows/surfaces.yml
+- starts: 'sh web/site/deploy.sh'
+  because: it publishes the site; only the workflow runs it, on master, and its own test runs it against a repository of its own
+  by: tests/web/site.test.mjs
+- starts: 'export EVIDENCE='
+  because: it only names the directory the suites write into
+  by: tests/suites.sh
+- starts: 'cargo llvm-cov'
+  because: the coverage of the server, which CI runs and refuses below 100 %
+  by: .github/workflows/surfaces.yml
+- starts: 'bin/masscand scan stream 10.20.0.0/24 -p80,443 --rate 500 --server'
+  because: it transmits to the network the server above it allows; this test has none it may scan, CI scans two network namespaces
+  by: tests/lan/lan.test.mjs

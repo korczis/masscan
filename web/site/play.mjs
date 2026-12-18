@@ -1,7 +1,6 @@
 // The interactive figures, each once, so that a page of its own and a feature page show the same.
 // Every one has a text beside it that says the same without scripts.
 import { surfaces } from '../figures.mjs';
-import { alone } from './calls.mjs';
 import { block, canvas, chosen, css, esc, figure, mono, pill, serving, zooming } from './html.mjs';
 import { icon } from './icons.mjs';
 
@@ -36,7 +35,7 @@ export const compose = ({ matrix }, first = 'scan.plan') => figure({
 <p x-show="!fields.length">Nothing to fill in.</p>
 <div x-show="more.length">${label('Add an input', `<select @change="add($el.value); $el.value = ''" class="${css.field}"><option value="">Choose one</option><template x-for="name in more" :key="name"><option :value="name" x-text="name"></option></template></select>`)}</div></form>
 <div class="min-w-0"><div role="group" aria-label="Surface" class="mb-3 flex flex-wrap gap-2"><template x-for="[name] in words" :key="name">${pill('surface === name', 'surface = name', '', ' x-text="name"')}</template></div>
-${serving(`surface !== '${alone}'`, 'Then call it')}${block('<span x-text="surface"></span>', '<code x-html="word[2]"></code>', 'role="group" aria-label="The call"')}</div></div>`,
+${serving('needs', 'Then call it')}${block('<span x-text="surface"></span>', '<code x-html="word[2]"></code>', 'role="group" aria-label="The call"')}</div></div>`,
 });
 
 const field = (name, text, kind = 'text', about = '') => label(text, `<input ${kind === 'text' ? 'type="text" spellcheck="false" autocomplete="off"' : 'type="number" min="0"'} x-model${kind === 'text' ? '' : '.number'}="${name}" class="${css.field} font-mono">`, about);

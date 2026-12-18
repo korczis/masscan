@@ -349,21 +349,24 @@ test('the landing page: the command, the surfaces, the carousel, the menu and th
   await page.getByRole('button', { name: 'Copied' }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `curl -fsSL ${data.config.site}install.sh | sh -s -- --claude --allow 10.20.0.0/24`);
   await page.getByRole('button', { name: 'Copy' }).first().waitFor();
-  assert.ok(await page.getByRole('tabpanel').textContent().then((text) => text.includes('masscan --call scan plan')), 'what needs no server comes first');
+  assert.ok(await page.getByRole('tabpanel').textContent().then((text) => text.includes('masscand scan plan')), 'what needs no server comes first');
   await page.getByRole('combobox', { name: 'Surfaces' }).selectOption('MCP');
   await page.getByRole('tabpanel', { name: 'MCP' }).filter({ hasText: 'masscan_scan_plan' }).waitFor();
   const carousel = page.getByRole('region', { name: 'The features, one by one' });
   // The controls stand together in the middle, and turning a slide moves none of them.
-  const places = async () => { const [box, ...found] = await Promise.all([carousel, carousel.getByRole('button', { name: 'Previous feature' }), carousel.getByRole('button', { name: 'Next feature' })].map((part) => part.boundingBox())); return { box, found }; };
+  const places = () => carousel.evaluate((el) => {
+    const { top, left, width } = el.getBoundingClientRect();
+    return ['prev', 'next'].map((way) => { const box = el.querySelector(`[data-carousel-${way}]`).getBoundingClientRect(); return { x: box.x + box.width / 2 - left - width / 2, y: box.y - top }; });
+  });
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    const { box, found: [left, right] } = await places();
-    assert.ok(Math.abs((left.x + right.x + right.width) / 2 - (box.x + box.width / 2)) < 2, `the controls are not in the middle at ${width}`);
+    const before = await places();
+    assert.ok(Math.abs(before[0].x + before[1].x) < 2, `the controls are not in the middle at ${width}`);
     const middle = carousel.locator('[data-carousel-slide-to]:visible');
     assert.equal(await middle.count(), width < 768 ? 1 : data.features.length);
     await carousel.getByRole('button', { name: 'Next feature' }).click();
     await carousel.getByRole('button', { name: `2 of ${data.features.length}` }).and(page.locator('[aria-current=true]')).waitFor();
-    assert.deepEqual((await places()).found, [left, right]);
+    assert.deepEqual(await places(), before);
     await carousel.getByRole('button', { name: 'Previous feature' }).click();
     await carousel.getByRole('button', { name: `1 of ${data.features.length}` }).and(page.locator('[aria-current=true]')).waitFor();
   }
@@ -390,7 +393,7 @@ test('the landing page: the command, the surfaces, the carousel, the menu and th
 test('a surface that was chosen is shown on the next page, as a tab or from a list', async () => {
   const { page, faults, go, close } = await visit('operations/scan.plan/');
   const shows = async (name, text) => { await page.getByRole('tabpanel', { name, exact: true }).filter({ hasText: text }).waitFor(); assert.equal(await page.getByRole('tabpanel').count(), 1); };
-  await shows('Command line', 'masscan --call scan plan');
+  await shows('Command line', 'masscand scan plan');
   await page.getByRole('tab', { name: 'GraphQL', exact: true }).click();
   await shows('GraphQL', 'scanPlan');
   await go('operations/targets.cidr/');
@@ -416,10 +419,10 @@ test('a call that needs a server says how to start one, and every command follow
   for (const wrong of ['127.0.0.1', '127.0.0.1:99999', "x';reboot:80"]) {
     await address.fill(wrong);
     await page.getByRole('status').filter({ hasText: 'Write a host and a port' }).waitFor();
-    assert.deepEqual(await shown(), ['127.0.0.1:8080']);
+    assert.deepEqual(await shown(), ['127.0.0.1:8642']);
   }
   await address.fill('127.0.0.1:8090');
-  await page.getByText('masscan --api --mcp --webmcp --listen 127.0.0.1:8090').waitFor();
+  await page.getByText('masscand --api --mcp --webmcp --listen 127.0.0.1:8090').waitFor();
   await page.getByRole('tabpanel', { name: 'HTTP' }).filter({ hasText: 'http://127.0.0.1:8090/api/v1/scans/plan' }).waitFor();
   await go('compose/?call=scan.plan');
   await ready(page, 'compose');
@@ -439,12 +442,23 @@ test('every request a page shows stands with the command that starts the server'
   let asking = 0;
   for (const [file, html] of pages) {
     const code = [...html.matchAll(/<pre[\s\S]*?<\/pre>/g)].map(([text]) => text).join('\n');
-    assert.equal(code.replaceAll(/<span data-server>[^<]*<\/span>/g, '').includes('127.0.0.1:8080'), false, `${file} has a command that does not follow the address`);
+    assert.equal(code.replaceAll(/<span data-server>[^<]*<\/span>/g, '').includes('127.0.0.1:8642'), false, `${file} has a command that does not follow the address`);
     if (!code.includes('data-server')) continue;
     asking += 1;
-    assert.match(code.replace(/<[^>]+>/g, ''), /masscand? (--api|serve)/, `${file} shows a request and not how to start the server`);
+    assert.match(code.replace(/<[^>]+>/g, ''), /masscand --(api|server-config)/, `${file} shows a request and not how to start the server`);
   }
   assert.ok(asking > 100, `${asking} pages with a request`);
+});
+
+test('without scripts the start command, the calls and the results are still there to read', async () => {
+  const context = await chrome.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto(`${base}operations/scan.plan/`);
+  assert.ok(await page.getByText('masscand --api --mcp --webmcp --listen 127.0.0.1:8642').isVisible());
+  assert.ok(await page.getByText('curl -sX POST').isVisible());
+  await page.goto(`${base}claims/`);
+  assert.ok(await page.getByText('Typed inputs', { exact: true }).isVisible());
+  await context.close();
 });
 
 test('every feature has its page, and its card leads there', async () => {
@@ -456,6 +470,29 @@ test('every feature has its page, and its card leads there', async () => {
     for (const part of ['without', 'with', 'how', 'try', 'proof']) assert.ok(html.includes(`id="${part}"`), `${f.id} has no ${part}`);
     for (const id of f.operations) assert.ok(html.includes(`operations/${id}/`), `${f.id} does not lead to ${id}`);
   }
+});
+
+test('every claim leads to the test that proves it, and to its result', async () => {
+  const { page, faults, close } = await visit('claims/');
+  const points = data.features.flatMap((f) => f.points.map(([name]) => [f, name]));
+  const table = page.getByRole('region', { name: 'Every claim', exact: true });
+  await table.getByRole('status').filter({ hasText: `of ${points.length}` }).waitFor();
+  // Each link of the page names a row that exists and passed; one of each suite is followed in the browser.
+  const html = readFileSync(join(dir, 'claims/index.html'), 'utf8');
+  const linked = [...html.matchAll(/href="\.\.\/(tests\/(\w+)\/\?filter=([^"]+))"/g)].map(([, to, id, name]) => ({ to, id, name: decodeURIComponent(name).replaceAll('&#39;', "'") }));
+  assert.deepEqual(linked.map(({ id, name }) => `${id}: ${name}`), points.flatMap(([f, name]) => f.proofs[name]));
+  for (const { to, name } of new Map(linked.map((one) => [one.id, one])).values()) {
+    await page.goto(base + to);
+    const row = page.getByRole('row').filter({ hasText: name });
+    await row.getByText('passed', { exact: true }).waitFor();
+    assert.equal(await page.locator('tbody[data-row]:visible').count(), 1, name);
+  }
+  await page.goto(`${base}features/${points[0][0].id}/`);
+  const [{ to }] = linked;
+  await page.locator(`main a[href$="${to}"]`).first().click();
+  await page.waitForURL(base + to);
+  assert.deepEqual(faults, []);
+  await close();
 });
 
 test('search finds what was meant and keeps it in the address', async () => {
@@ -639,7 +676,7 @@ test('a configuration follows the form, and each published file is the one the p
   await page.getByRole('group', { name: 'Client' }).getByRole('button', { name: 'Codex' }).click();
   await text.filter({ hasText: '[mcp_servers.masscan]' }).waitFor();
   await page.getByLabel('Use a server that runs already').check();
-  await text.filter({ hasText: 'url = "http://127.0.0.1:8080/mcp"' }).waitFor();
+  await text.filter({ hasText: 'url = "http://127.0.0.1:8642/mcp"' }).waitFor();
   const box = text.locator('..');
   await box.getByRole('button', { name: 'Copy' }).click();
   await box.getByRole('button', { name: 'Copied' }).waitFor();
@@ -684,8 +721,14 @@ test('a call is put together, checked, told for every surface, and kept in the a
     await page.getByRole('group', { name: 'Surface' }).getByRole('button', { name: surface, exact: true }).click();
     await says(hasText);
   }
-  await figure.getByRole('button', { name: 'Copy' }).click();
-  await figure.getByRole('button', { name: 'Copied' }).waitFor();
+  const told = page.getByRole('group', { name: 'The call' });
+  await told.getByRole('button', { name: 'Copy' }).click();
+  await told.getByRole('button', { name: 'Copied' }).waitFor();
+  const start = figure.getByText('Start the server in another terminal');
+  assert.equal(await start.isVisible(), false);
+  await page.getByRole('combobox', { name: /^Operation/ }).selectOption('jobs.get');
+  await start.waitFor();
+  await says('--server http://127.0.0.1:8642');
   await page.getByRole('combobox', { name: /^Operation/ }).selectOption('system.version');
   await page.getByText('Nothing to fill in.').waitFor();
   await page.getByRole('button', { name: 'Full screen' }).click();
@@ -825,9 +868,20 @@ test('a gap, a failed test, old figures and a private word each stop the build',
   const refuses = (change, says) => assert.rejects(build({ out: join(dir, '../never-written'), data: { ...data, ...change } }), says);
   await refuses({ bench: { ...data.bench, measured: '2020-01-01' } }, /the benchmarks are from 2020-01-01/);
   await refuses({ verified: { ...data.verified, contract: 'x' } }, /belong to another contract/);
-  await refuses({ suites: [{ id: 'rust', tests: [{ name: 'broken', state: 'failed' }] }] }, /rust: broken/);
+  const [first, ...others] = data.suites;
+  await refuses({ suites: [{ ...first, tests: [...first.tests, { name: 'broken', state: 'failed' }] }, ...others] }, new RegExp(`${first.id}: broken`));
   await refuses({ suites: [{ id: 'rust' }] }, /has no results/);
   await refuses({ features: data.features.slice(1) }, /no feature tells of/);
+  // A claim without a test, with one that does not exist, with one that did not pass, and a proof of nothing.
+  const claims = (proofs, suites = data.suites) => unknown({ ...data, suites, features: [{ ...data.features[0], id: 'bold', points: [['Fast', 'very']], proofs }, ...data.features] });
+  assert.deepEqual(claims(undefined), ['the feature bold claims "Fast" and names no test of it']);
+  assert.deepEqual(claims({ Fast: [] }), ['the feature bold claims "Fast" and names no test of it']);
+  assert.deepEqual(claims({ Fast: ['rust: it flies'] }), ['the feature bold claims "Fast", and its test does not exist: rust: it flies']);
+  assert.deepEqual(claims({ Fast: ['none: it flies'] }), ['the feature bold claims "Fast", and its test does not exist: none: it flies']);
+  const late = data.suites.map((s) => (s.id === 'rust' ? { ...s, tests: [...s.tests, { name: 'it flies', state: 'skipped' }] } : s));
+  assert.deepEqual(claims({ Fast: ['rust: it flies'] }, late), ['the feature bold claims "Fast", and its test skipped: rust: it flies']);
+  const [real] = data.features[0].proofs['Typed inputs'];
+  assert.deepEqual(claims({ Fast: [real], Slow: [real] }), ['the feature bold proves "Slow", which it does not claim']);
   const odd = { ...data.features[0], id: 'odd', operations: ['scan.walk'], figure: 'none', source: ['src/none.c'] };
   assert.deepEqual(unknown({ ...data, features: [...data.features, odd], prompts: [{ id: 'p', uses: ['scan.fly'] }], demo: { scenes: [{ steps: [{ operation: 'scan.hop' }] }] } }), [
     'the feature odd names scan.walk, which is none of the operations', 'the feature odd has no figure none', 'the feature odd names src/none.c, which does not exist',
@@ -853,6 +907,7 @@ test('this fork publishes its site, and each part it would need to stop is notic
     ['.github/workflows/surfaces.yml', 'push:\n    branches: [master]', 'push:\n    branches: [other]', /push to master/],
     ['.github/workflows/surfaces.yml', 'needs: [rust, surfaces, network, install, bench]', 'needs: [rust, surfaces, install, bench]', /waits for the real scan/],
     ['.github/workflows/surfaces.yml', 'needs: [rust, surfaces, network, install, bench]', 'needs: [rust, surfaces, network, bench]', /the real installation/],
+    ['.github/workflows/surfaces.yml', 'tests/web/reader.test.mjs', 'tests/web/page.test.mjs', /run as a reader runs it/],
     ['.github/workflows/surfaces.yml', 'sh tests/suites.sh install', 'true', /for real before it is published/],
     ['.github/workflows/surfaces.yml', 'INSTALL: 1\n', 'OTHER: 1\n', /for real before it is published/],
     ['.github/workflows/surfaces.yml', 'INSTALL="$SITE_URL" node', 'node', /verify installs/],

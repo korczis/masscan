@@ -25,7 +25,10 @@
   *, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-default, currentcolor); }
   button:not(:disabled), summary { cursor: pointer; }
 }
-[x-cloak] { display: none !important; }
+[x-cloak]:not([data-serving]) { display: none !important; }
+/* How to start the server is there to read without scripts too. */
+@media (scripting: enabled) { [data-serving][x-cloak] { display: none !important; } }
+@media (scripting: none) { [role='tabpanel'].hidden { display: block; } }
 [data-ready] > div > table [data-more]:not([data-open]) { display: none; }
 /* A table in a narrow box, whatever the screen: each row is a card, each cell under the name of its
    column. A table that can be sorted keeps its heads as a row of buttons. The markup carries the

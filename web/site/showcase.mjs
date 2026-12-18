@@ -3,7 +3,7 @@
 // features.yaml, tutorial.yaml, prompts.yaml and demo.json; their numbers, names and links from the
 // contract and the tests.
 import { surfaces } from '../figures.mjs';
-import { alone, calls } from './calls.mjs';
+import { alone, calls, needs } from './calls.mjs';
 import { clients, usual } from './clients.mjs';
 import { flow } from './flow.mjs';
 import { a, badge, block, card, code, css, diagram, esc, mono, note, pill, repository, rich, serving, summary, table } from './html.mjs';
@@ -14,6 +14,17 @@ import { accordion, band, feature, grid, headline, stepper, tabs } from './ui.mj
 export const groups = { start: ['Ways in', 'One contract, and every surface a program, an agent or a person could want.'], control: ['Control', 'Know what a scan would do, limit it, follow it, and read what it found.'], trust: ['Trust', 'Why you can leave it running, and how you can check that yourself.'] };
 export const oneliner = (site) => `curl -fsSL ${site}install.sh | sh -s -- --claude --allow ${usual.allow[0]}`;
 const plural = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
+
+/** A test by its name in `proofs`: its suite, what it did, and the row of the site that shows it. */
+export function proof(name, { suites }) {
+  const [, id, title] = name.match(/^(\w+): (.+)$/);
+  const suite = suites.find((s) => s.id === id);
+  return { suite, title, test: suite?.tests?.find((t) => t.name === title), to: `tests/${id}/?filter=${encodeURIComponent(title)}` };
+}
+
+/** The test that proves a claim, with its result, as a link to its row among the results. The name
+    of a Rust test has no apostrophe. */
+export const proved = (root, { title, test, to }) => `<a href="${root}${esc(to)}" class="group flex min-h-11 items-start gap-2 py-2 text-fg-brand">${badge(test.state, 'good')}<span class="underline-offset-4 group-hover:underline">${esc(title.charAt(0).toUpperCase() + title.slice(1).replace(/ s (?=\w)/g, '’s '))}</span></a>`;
 
 /** What a feature touches, resolved: nothing here is typed, so nothing here can be wrong. */
 export function facts(f, { matrix, named }) {
@@ -33,7 +44,7 @@ const carousel = (root, d) => `<div id="showcase" class="rounded-base border bor
     const id = f.operations[0];
     const tool = d.webmcp.tools.find((t) => t.route.id === id);
     // What fits beside the words, and needs no server to be started first.
-    const said = calls(tool, tool.inputSchema.examples[0]).filter(([name, , text]) => name !== 'HTTP' && text.split('\n').length < 10);
+    const said = calls(tool, tool.inputSchema.examples[0]).filter(([name, , text]) => name !== 'HTTP' && !(name === alone && needs(tool, tool.inputSchema.examples[0])) && text.split('\n').length < 10);
     const [surface, language, text] = said[i % said.length];
     return `<div class="${i ? 'hidden ' : ''}min-w-0 bg-neutral-primary-soft duration-500 ease-in-out motion-reduce:duration-0" data-carousel-item="${i ? '' : 'active'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${d.features.length}"><div class="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-12">
 <div><p class="mb-3 inline-flex items-center gap-2 rounded-sm bg-brand-softer px-2.5 py-1 text-sm font-medium text-fg-brand-strong">${icon(f.icon, 'size-4')}${esc(f.title)}</p><h3 class="mb-3 text-2xl font-extrabold tracking-tight text-heading lg:text-3xl">${esc(f.claim)}</h3><p class="mb-5 text-base leading-7">${esc(f.about)}</p>${a(`${root}features/${f.id}/`, `See ${esc(f.title)}`, 'button')}</div>
@@ -79,7 +90,7 @@ ${Object.entries(groups).map(([id, [title, about]]) => `<div class="mt-16">${hea
     ['You work in a browser', 'A web page that offers the same tools to the browser itself, through WebMCP.', [['features/webmcp/', 'WebMCP'], ['examples/07-webmcp/', 'An example']]],
     ['You operate the server', 'A scope, a rate and a budget that no request can change.', [['docs/service/', 'Run it as a service'], ['plan/', 'Would it run?'], ['docs/operate/', 'Operate it'], ['switches/', 'Every switch']]],
     ['You know masscan', 'It scans the way it always did. See where each option went, and why its order looks random.', [['options/', 'Every option'], ['order/', 'The order of probes']]],
-    ['You want proof', 'Each test, the lines it ran, what each surface costs, and the paper that explains the design.', [['tests/', 'Test results'], ['coverage/', 'Coverage'], ['docs/paper/', 'The paper']]],
+    ['You want proof', 'Each test, the lines it ran, what each surface costs, and the paper that explains the design.', [['claims/', 'Every claim and its test'], ['tests/', 'Test results'], ['coverage/', 'Coverage'], ['docs/paper/', 'The paper']]],
   ].map(([name, text, links]) => card(name, `<p class="mb-3">${text}</p>${list(links.map(([to, label]) => a(root + to, label, 'row')))}`)).join('\n')}</div></div>
 <div class="mt-16">${band(`<div class="mx-auto max-w-3xl text-center"><h2 class="mb-4 text-3xl font-extrabold tracking-tight text-heading md:text-4xl">Plan your first scan in five minutes</h2><p class="mb-8 text-lg leading-8">The first steps of the tutorial send nothing. You see the plan, the refusal and the rehearsal before a single packet leaves.</p><div class="flex justify-center">${cta(root, [['tutorial/', 'Start the tutorial'], [repository, 'Star it on GitHub']])}</div></div>`, 'hero')}</div>`,
   });
@@ -95,13 +106,13 @@ ${Object.entries(groups).map(([id, [title, about]]) => `<div class="mt-16">${hea
     pages.push({
       route: `features/${f.id}/`, title: f.title, heading: f.claim, lead: f.about, toc: true, trail: [['features/', 'Features']], html: (root) => `
 <div class="grid gap-4 md:grid-cols-2"><section class="rounded-base border border-default bg-neutral-secondary-soft p-6"><h2 id="without" class="mb-3 flex items-center gap-2 text-xl font-bold text-heading">Without it</h2><p class="leading-7">${rich(f.problem)}</p></section>
-<section class="rounded-base border border-success bg-neutral-primary-soft p-6"><h2 id="with" class="mb-3 flex items-center gap-2 text-xl font-bold text-heading">With it</h2><ul class="space-y-3">${f.points.map(([name, ...words]) => `<li class="flex items-start gap-3 leading-7"><span class="mt-1 text-fg-success-strong">${icon('check')}</span><span><strong class="font-semibold text-heading">${esc(name)}.</strong> ${esc(words.join(', ').replace(/^[a-z]/, (c) => c.toUpperCase()).replace(/[^.?!]$/, '$&.'))}</span></li>`).join('')}</ul></section></div>
+<section class="rounded-base border border-success bg-neutral-primary-soft p-6"><h2 id="with" class="mb-3 flex items-center gap-2 text-xl font-bold text-heading">With it</h2><ul class="space-y-3">${f.points.map(([name, ...words]) => `<li class="flex items-start gap-3 leading-7"><span class="mt-1 text-fg-success-strong">${icon('check')}</span><span><strong class="font-semibold text-heading">${esc(name)}.</strong> ${esc(words.join(', ').replace(/^[a-z]/, (c) => c.toUpperCase()).replace(/[^.?!]$/, '$&.'))}<span class="mt-1 block text-base"><span class="sr-only">Proved by </span>${f.proofs[name].map((t) => proved(root, proof(t, d))).join('')}</span></span></li>`).join('')}</ul></section></div>
 <h2 class="${css.h2}" id="how">How it works</h2>${f.answer.map((p) => `<p class="my-4 max-w-3xl leading-7">${rich(p, root, matrix)}</p>`).join('')}${f.flow ? diagram(f.flow, `${f.title}, step by step`, root, d.leads) : ''}
 <h2 class="${css.h2}" id="try">Try it</h2>${figures[f.figure](d, f)}
 ${f.operations?.length ? `<h2 class="${css.h2}" id="operations">Operations</h2>${table('Operations of this feature', ['Operation', 'What it does', 'Effect', 'HTTP'], f.operations.map((id) => { const o = matrix.operations.find((x) => x.id === id); return [a(`${root}operations/${id}/`, mono(id), 'row'), esc(o.summary), badge(o.effect, o.effect === 'network' ? 'bad' : 'none'), `<span class="tabular-nums">${d.bench.operations[id].http.p50} ms</span>`]; }))}` : ''}
 ${f.switches?.length ? `<h2 class="${css.h2}" id="switches">Switches of the operator</h2>${table('Switches of this feature', ['Switch', 'Meaning'], f.switches.map((s) => [a(`${root}switches/${s}/`, mono(`--${s}`), 'row'), esc(matrix.switches.find((x) => x.name === s).summary)]))}` : ''}
 <h2 class="${css.h2}" id="read">Read on</h2><div class="grid gap-4 md:grid-cols-2">${[['Documents', to(root, 'docs', f.documents)], ['Examples', to(root, 'examples', f.examples)], ['Options', to(root, 'options', f.options, (n) => `--${n}`)], ['Source', list(f.source.map((path) => a(`${repository}/blob/master/${path}`, mono(path), 'row')))]].filter(([, html]) => html.includes('<li>')).map(([name, html]) => card(name, html)).join('')}</div>
-<h2 class="${css.h2}" id="proof">Proof</h2><p class="max-w-3xl leading-7">${plural(tests.length, 'test')} of the fork call${tests.length === 1 ? 's' : ''} an operation of this feature.</p>${accordion([[`The ${plural(tests.length, 'test')}`, `<ul class="space-y-1">${tests.map((t) => `<li>${a(`${repository}/blob/master/${t.file}#L${t.line}`, esc(t.name), 'row')}</li>`).join('')}</ul>`]])}
+<h2 class="${css.h2}" id="proof">Proof</h2><p class="max-w-3xl leading-7">Each point above names the test that proves it. ${a(`${root}claims/`, 'Every claim of this site, with its test')}. ${plural(tests.length, 'test')} of the fork call${tests.length === 1 ? 's' : ''} an operation of this feature.</p>${accordion([[`The ${plural(tests.length, 'test')}`, `<ul class="space-y-1">${tests.map((t) => `<li>${a(`${repository}/blob/master/${t.file}#L${t.line}`, esc(t.name), 'row')}</li>`).join('')}</ul>`]])}
 <nav class="mt-12 border-t border-default pt-6" aria-label="Features"><p class="text-base">Next feature</p>${a(`${root}features/${next.id}/`, `${esc(next.title)}: ${esc(next.claim)} ${arrow}`, 'row')}</nav>`,
     });
   });
@@ -151,6 +162,9 @@ export function unknown(d) {
   const { matrix, features, prompts, documents, samples, demo } = d;
   const known = { operations: matrix.operations.map((o) => o.id), options: matrix.options.map((o) => o.name), switches: matrix.switches.map((s) => s.name), documents: documents.map((x) => x.name), examples: samples.map((s) => s.name) };
   const faults = features.flatMap((f) => [
+    ...f.points.filter(([name]) => !f.proofs?.[name]?.length).map(([name]) => `the feature ${f.id} claims "${name}" and names no test of it`),
+    ...Object.keys(f.proofs ?? {}).filter((name) => !f.points.some(([point]) => point === name)).map((name) => `the feature ${f.id} proves "${name}", which it does not claim`),
+    ...Object.entries(f.proofs ?? {}).flatMap(([name, tests]) => tests.map((t) => [name, t, proof(t, d).test?.state])).filter(([, , state]) => state !== 'passed').map(([name, t, state]) => `the feature ${f.id} claims "${name}", and its test ${state ? state : 'does not exist'}: ${t}`),
     ...Object.entries(known).flatMap(([kind, names]) => (f[kind] ?? []).filter((n) => !names.includes(n)).map((n) => `the feature ${f.id} names ${n}, which is none of the ${kind}`)),
     ...(figures[f.figure] ? [] : [`the feature ${f.id} has no figure ${f.figure}`]),
     ...f.source.filter((path) => !d.exists(path)).map((path) => `the feature ${f.id} names ${path}, which does not exist`),

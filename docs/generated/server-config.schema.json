@@ -21,7 +21,7 @@
       "type": "string",
       "minLength": 1,
       "description": "The one address of every surface. Anything but loopback needs --token-file.",
-      "default": "127.0.0.1:8080"
+      "default": "127.0.0.1:8642"
     },
     "shutdown-timeout": {
       "type": "integer",
