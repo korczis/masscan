@@ -2,7 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "One contract, five surfaces"
 description: "A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical report of the maintainers of korczis/masscan. It has not been peer reviewed. Every measured number in it is written by a script from the results of the test suites and the benchmark of this repository."
-operations: [targets.cidr, system.status]
+operations: [scan.resume, targets.cidr, system.status, system.adapter_check]
 ---
 
 # One contract, five surfaces
@@ -52,6 +52,10 @@ the C source and fails the build for a name the contract does not have.
 <!-- end summary -->
 
 <!-- begin figure options -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/options-dark.svg">
+  <img alt="Bar chart: how the 149 options of masscan are reached, by group" src="../figures/options-light.svg">
+</picture>
 <!-- end figure options -->
 
 ### 2.2 Derived surfaces
@@ -111,26 +115,71 @@ percentiles are reported, and the time masscan itself needs is measured without 
 ### 4.1 Coverage and equivalence
 
 <!-- begin coverage -->
+| What | How much | Shown by |
+|---|---|---|
+| Names masscan's parser knows that are in the contract | all; a new one fails the build | `masscand closure`, `rust/masscand/tests/closure.rs` |
+| Options a caller can set | 88 of 149 | [options.md](../generated/options.md) names the place of each |
+| Options that are an operation | 17 of 149 | the same |
+| Options the operator or the server sets | 18 of 149 | the same |
+| Options refused or without effect in masscan | 26 of 149 | the same, each with its reason |
+| Operations called through a running HTTP | 29 of 29 | `tests/surfaces/parity.test.mjs` |
+| Operations called through a running MCP | 29 of 29 | `tests/surfaces/parity.test.mjs` |
+| Operations called through a running WebMCP | 29 of 29 | `tests/surfaces/parity.test.mjs` |
+| Operations called through a running GraphQL | 29 of 29 | `tests/surfaces/parity.test.mjs` |
+| Operations called through a running Command line | 29 of 29 | `tests/surfaces/parity.test.mjs` |
+| Options sent through all 5 surfaces with one result | 88 of 88 | the same |
+| Tools a native WebMCP browser registered | 29 of 29 | `tests/web/page.test.mjs`, Chrome 159 |
+| Lines of `rust/masscand/src` that a test ran | 3,711 of 3,711 | cargo llvm-cov, 115 tests |
+| Lines of the server's page that a test ran | 444 of 444 | `tests/web/page.test.mjs`, 21 tests |
+| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 32 tests |
+| Public functions of the C code that the command line reaches | 339 of 367; the others are listed with a reason | `tests/surfaces/functions.test.mjs` |
+| Examples run as written | 6 of 7 | `tests/surfaces/examples.test.mjs` |
+| Open ports that a real scan of two network namespaces of one Linux machine found | 2 of 2, with 120 probes | `tests/lan/lan.test.mjs`, against ordinary TCP connections |
+| As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 512 ms, stopped in 1,997 ms; a real scan through it | `tests/service/systemd.test.mjs` |
 <!-- end coverage -->
 
 <!-- begin verified -->
+Measured on 2026-12-18. Answered with a refusal, the same on every surface: `scan.resume: conflict`, `system.adapter_check: scope_denied`.
 <!-- end verified -->
 
 ### 4.2 Cost
 
 <!-- begin machine -->
+Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 2.35 before and 0.3 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 <!-- begin figure latency -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../figures/latency-dark.svg">
+  <img alt="Bar chart: median time of one operation on each surface, with masscan's own share; the table has the numbers" src="../figures/latency-light.svg">
+</picture>
 <!-- end figure latency -->
 
 <!-- begin latency -->
+| Asked through | `system.status` p50 | p95 | `targets.cidr` p50 | p95 |
+|---|---|---|---|---|
+| HTTP | 0.34 | 0.543 | 2.22 | 2.29 |
+| GraphQL | 0.455 | 0.603 | 2.29 | 2.36 |
+| MCP over HTTP | 0.333 | 0.47 | 2.24 | 2.36 |
+| MCP over stdio | 0.171 | 0.218 | 2.12 | 2.19 |
+| WebMCP, in the page | 1.2 | 1.4 | 3.3 | 5.5 |
+| Command line, server | 9.17 | 9.47 | 15.2 | 16.4 |
+| Command line, alone | 83.7 | 90.3 | 89.6 | 93 |
+| an empty HTTP request | 0.134 | 0.21 |  |  |
+| `masscan --echo-cidr`, no server |  |  | 2.96 | 3.27 |
 <!-- end latency -->
 
 Most of the time of an operation that asks masscan is the start of its process. The layer adds what the
 figure shows beside it.
 
 <!-- begin scans -->
+- An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,870 ms as a job.
+- A stream carried 50,000 of 50,000 records at 71,839 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 2.84 ms.
+- The service answers 99.8 ms after it was started. It ends 9.82 ms after SIGTERM, and 1,260 ms when a scan has to write down its place first.
+- `--check-server-config` takes 12.4 ms and `--systemd-unit` 9.53 ms.
+- masscand is 14.1 MB and held 113 MB of memory after the run; the page loads 560 KB.
+- The full tool list is 178 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 
 ## 5. Limits of this work
