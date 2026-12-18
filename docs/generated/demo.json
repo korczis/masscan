@@ -1,6 +1,6 @@
 {
  "title": "Claude Code and masscan, from the installation to a refusal",
- "about": "The commands, the calls and their answers are recorded from the real programs. The sentences around them are written. Nothing was transmitted.",
+ "about": "An example. Its commands, calls and answers come from the real programs; the sentences of the person and of Claude are written. Nothing was transmitted.",
  "scenes": [
   {
    "title": "Install",
@@ -12,7 +12,7 @@
     },
     {
      "who": "output",
-     "text": "masscan: fetching https://github.com/korczis/masscan at master\nmasscan: building; this takes a few minutes\nmasscan: installed masscan and masscand into ~/.local/bin\nmasscan: Claude Code may scan: 10.20.0.0/24\nmasscan: next: https://korczis.github.io/masscan/tutorial/"
+     "text": "masscan: fetching https://github.com/korczis/masscan at <commit>\nmasscan: building; this takes a few minutes\nmasscan: installed masscan and masscand into $HOME/.local/bin\nmasscan: Claude Code may scan: 10.20.0.0/24\nmasscan: before the first real scan give masscan the right to send: sudo setcap cap_net_raw,cap_net_admin+ep \"$HOME/.local/bin/masscan\"\nmasscan: add it to your PATH: export PATH=\"$HOME/.local/bin:$PATH\"\nmasscan: next: https://korczis.github.io/masscan/tutorial/"
     },
     {
      "who": "shell",

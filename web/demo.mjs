@@ -3,18 +3,19 @@
 //
 //   node web/demo.mjs            record
 //   node web/demo.mjs --check    refuse a recording that the programs no longer give
+//   node web/demo.mjs --file F   the same for another file than docs/generated/demo.json
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { load as parse } from 'js-yaml';
 import { stdio, usual } from './site/clients.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const path = join(root, 'docs/generated/demo.json');
 
 /** The parts of an answer that `show` names, under their own names, so a reader sees what matters. */
 export const pick = (answer, show) => (show ? Object.fromEntries(show.map((name) => [name.split('.').pop(), name.split('.').reduce((part, key) => part?.[key], answer) ?? null])) : answer);
@@ -73,8 +74,9 @@ export async function live() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { check, file } = parseArgs({ options: { check: { type: 'boolean' }, file: { type: 'string', default: join(root, 'docs/generated/demo.json') } } }).values;
   const text = `${JSON.stringify(await live(), null, 1)}\n`;
-  if (!process.argv.includes('--check')) writeFileSync(path, text);
-  else if (readFileSync(path, 'utf8') !== text) { console.error('demo: docs/generated/demo.json is not what the programs say now: node web/demo.mjs'); process.exit(1); }
+  if (!check) writeFileSync(file, text);
+  else if (readFileSync(file, 'utf8') !== text) { console.error('demo: the recording is not what the programs say now: node web/demo.mjs'); process.exit(1); }
   console.log('demo: every command and call answers as recorded');
 }

@@ -95,6 +95,11 @@ test('on a phone nothing is wider than the screen and the menu opens', async () 
     const { page, close } = await visit(route, phone);
     await page.waitForLoadState('networkidle');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, route);
+    const covered = await page.evaluate(() => [...document.querySelectorAll('[x-data=copy]')].filter((box) => {
+      const [button, text] = ['button', 'code'].map((name) => box.querySelector(name).getBoundingClientRect());
+      return button.height && text.height && button.bottom > text.top;
+    }).length);
+    assert.equal(covered, 0, `${route}: buttons that lie on the code they copy`);
     if (!route) {
       await page.getByRole('button', { name: 'Open the main menu' }).click();
       await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Operations' }).waitFor();
@@ -497,7 +502,7 @@ test('the tutorial keeps what is done, and the table of contents follows the rea
   await close();
 });
 
-test('the recorded session plays, stops, is stepped, chosen by address, and stands as text', async () => {
+test('the example session plays, stops, is stepped, chosen by address, and stands as text', async () => {
   const { page, faults, close } = await visit('claude/?scene=2');
   const cinema = page.locator('#cinema');
   await cinema.scrollIntoViewIfNeeded();
@@ -511,7 +516,7 @@ test('the recorded session plays, stops, is stepped, chosen by address, and stan
   await button('Play').click();
   await button('Pause').click();
   await cinema.getByLabel('Position').fill('0');
-  await cinema.getByRole('region', { name: /recorded session/ }).focus();
+  await cinema.getByRole('region', { name: /example session/ }).focus();
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'x']) await page.keyboard.press(key);
   await cinema.getByText(`2 of ${plan.steps.length}`).waitFor();
   await page.keyboard.press(' ');

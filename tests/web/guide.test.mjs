@@ -1,9 +1,9 @@
 // What a newcomer does first: the install script against a repository of its own, every step of the
-// tutorial as it is printed, and the recorded session against the programs. Nothing transmits, and
+// tutorial as it is printed, and the example session against the programs. Nothing transmits, and
 // nothing outside a temporary directory changes.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { after, test } from 'node:test';
@@ -20,7 +20,7 @@ const write = (path, text, mode = 0o644) => { mkdirSync(dirname(path), { recursi
 const tool = (dir, name, text) => write(join(dir, name), `#!/bin/sh\n${text}\n`, 0o755);
 
 /** A repository that builds in no time, programs that say what they were asked, and an empty home. */
-function stage(name, { rust = '1.90.0', make = '', server = true } = {}) {
+function stage(name, { rust = '1.90.0', make = '', server = true, system = 'Linux' } = {}) {
   const dir = join(temporary, name);
   const [repository, bin, home] = ['repository', 'bin', 'home'].map((part) => join(dir, part));
   write(join(repository, 'Makefile'), `all:\n\tmkdir -p bin\n\techo one > bin/masscan\n${make}surfaces:\n\techo two > bin/masscand\n`);
@@ -31,10 +31,11 @@ function stage(name, { rust = '1.90.0', make = '', server = true } = {}) {
   git('commit', '--quiet', '--message', 'x');
   tool(bin, 'cargo', `echo "cargo ${rust} (x)"`);
   tool(bin, 'cc', '');
+  tool(bin, 'uname', `echo ${system}`);
   tool(bin, 'claude', `echo "$*" >> "${dir}/claude.log"; case $* in *remove*) exit 1 ;; esac`);
   mkdirSync(home);
-  const run = (args, env = {}) => spawnSync('sh', [join(root, 'scripts/install.sh'), ...args], { encoding: 'utf8', env: { HOME: home, PATH: `${bin}${delimiter}${process.env.PATH}`, MASSCAN_REPOSITORY: `file://${repository}`, TMPDIR: dir, ...env } });
-  return { dir, bin, home, run, asked: () => (existsSync(join(dir, 'claude.log')) ? readFileSync(join(dir, 'claude.log'), 'utf8').trim().split('\n') : []) };
+  const run = (args, env = {}) => spawnSync('sh', [join(root, 'scripts/install.sh'), ...args], { encoding: 'utf8', cwd: dir, env: { HOME: home, PATH: `${bin}${delimiter}${process.env.PATH}`, MASSCAN_REPOSITORY: `file://${repository}`, TMPDIR: dir, ...env } });
+  return { dir, bin, home, run, commit: git('rev-parse', 'HEAD').toString().trim(), repository, asked: () => (existsSync(join(dir, 'claude.log')) ? readFileSync(join(dir, 'claude.log'), 'utf8').trim().split('\n') : []) };
 }
 
 test('the script installs both programs into the home directory and leaves nothing behind', () => {
@@ -56,6 +57,25 @@ test('with --claude it registers the server, with the networks and the rate it w
   assert.match(stdout, /Claude Code may scan: 10\.20\.0\.0\/24 10\.20\.9\.1-10\.20\.9\.4/);
   assert.doesNotMatch(stdout, /add it to your PATH/);
   assert.ok(asked()[1].endsWith(stdio({ allow: ['10.20.0.0/24', '10.20.9.1-10.20.9.4'], rate: 500 }).join(' ')), 'the script and the page register the same');
+});
+
+test('a prefix is registered as a whole path, and what masscan needs to send is named', () => {
+  const { dir, run, asked } = stage('relative', { system: 'Darwin' });
+  const { status, stdout, stderr } = run(['--claude', '--allow', '10.20.0.0/24', '--prefix', 'somewhere']);
+  assert.equal(status, 0, stderr);
+  const program = asked()[1].split(' -- ')[1].split(' ')[0];
+  assert.equal(realpathSync(program), realpathSync(join(dir, 'somewhere/bin/masscan')));
+  assert.ok(program.startsWith('/'), program);
+  assert.match(stdout, /access to \/dev\/bpf\*/);
+  assert.doesNotMatch(stdout, /setcap/);
+});
+
+test('the example session prints what the script prints', () => {
+  const { home, run, commit, repository } = stage('session');
+  const { shell, prints } = source().scenes[0].steps[0];
+  const { status, stdout, stderr } = run(shell.split(' -s -- ')[1].split(' '), { MASSCAN_REF: commit });
+  assert.equal(status, 0, stderr);
+  assert.equal(stdout.replaceAll(`file://${repository}`, 'https://github.com/korczis/masscan').replaceAll(commit, '<commit>').replaceAll(home, '$HOME'), prints);
 });
 
 test('without a network it says that nothing can be transmitted, and it removes what it installed', () => {
@@ -111,7 +131,7 @@ test('each step of the tutorial answers what it says, as it is printed', () => {
   assert.equal(steps.find((s) => s.id === 'connect').show.trim(), text.trim(), 'the tutorial and the page connect the same way');
 });
 
-test('the recorded session is what the programs answer, and it sends nothing', async () => {
+test('the example session is what the programs answer, and it sends nothing', async () => {
   const recorded = JSON.parse(read('docs/generated/demo.json'));
   assert.deepEqual(await live(), recorded, 'record it again: node web/demo.mjs');
   const calls = source().scenes.flatMap((s) => s.steps).filter((s) => s.call);
@@ -123,18 +143,13 @@ test('the recorded session is what the programs answer, and it sends nothing', a
 });
 
 test('the recorder writes what it recorded and refuses a recording that is old', () => {
-  const path = join(root, 'docs/generated/demo.json');
-  const was = readFileSync(path, 'utf8');
-  const play = (...args) => spawnSync(process.execPath, [join(root, 'web/demo.mjs'), ...args], { encoding: 'utf8' });
-  try {
-    assert.equal(play().status, 0);
-    assert.equal(readFileSync(path, 'utf8'), was);
-    assert.equal(play('--check').status, 0);
-    writeFileSync(path, '{}\n');
-    const old = play('--check');
-    assert.equal(old.status, 1);
-    assert.match(old.stderr, /not what the programs say now/);
-  } finally {
-    writeFileSync(path, was);
-  }
+  const file = join(temporary, 'demo.json');
+  const play = (...args) => spawnSync(process.execPath, [join(root, 'web/demo.mjs'), '--file', file, ...args], { encoding: 'utf8' });
+  assert.equal(play().status, 0);
+  assert.equal(readFileSync(file, 'utf8'), read('docs/generated/demo.json'));
+  assert.equal(play('--check').status, 0);
+  writeFileSync(file, '{}\n');
+  const old = play('--check');
+  assert.equal(old.status, 1);
+  assert.match(old.stderr, /not what the programs say now/);
 });

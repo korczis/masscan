@@ -85,6 +85,8 @@ main() {
     die 'the build failed. Nothing was changed.'
   fi
   mkdir -p "$prefix/bin"
+  # Claude Code starts the program from any directory, so the path has to be a whole one.
+  prefix=$(CDPATH='' cd "$prefix" && pwd)
   # A new file each, so that a program that is running keeps its own.
   for program in masscan masscand; do
     cp "$work/bin/$program" "$prefix/bin/.$program.new"
@@ -98,8 +100,17 @@ main() {
     for range in $ranges; do set -- "$@" --allow "$range"; done
     if [ -n "$rate" ]; then set -- "$@" --max-rate "$rate"; fi
     claude mcp remove --scope "$scope" masscan > /dev/null 2>&1 || true
-    claude mcp add --scope "$scope" masscan -- "$prefix/bin/masscan" "$@"
-    if [ -n "$ranges" ]; then say "Claude Code may scan:$ranges"; else say 'Claude Code may plan and rehearse, and transmit nothing; name a network with --allow'; fi
+    claude mcp add --scope "$scope" masscan -- "$prefix/bin/masscan" "$@" > /dev/null
+    if [ -n "$ranges" ]; then
+      say "Claude Code may scan:$ranges"
+      if [ "$(uname -s)" = Darwin ]; then
+        say "before the first real scan give your user access to /dev/bpf*, for example through Wireshark's ChmodBPF"
+      else
+        say "before the first real scan give masscan the right to send: sudo setcap cap_net_raw,cap_net_admin+ep \"$prefix/bin/masscan\""
+      fi
+    else
+      say 'Claude Code may plan and rehearse, and transmit nothing; name a network with --allow'
+    fi
   fi
 
   case :$PATH: in *:"$prefix/bin":*) ;; *) say "add it to your PATH: export PATH=\"$prefix/bin:\$PATH\"" ;; esac

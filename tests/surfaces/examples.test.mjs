@@ -29,7 +29,7 @@ const says = {
   '04-events.mjs': [/^1 state \{"state":"queued"/, /"state":"succeeded"/],
   '05-stream.mjs': [/^100 %$/m, /^succeeded 0 records$/m],
   '06-mcp.mjs': [/^\d+ tools$/m, /^\d+ probes, admitted$/m, /^progress \d+ state$/m, /^succeeded$/m],
-  '07-webmcp.mjs': [/tools: \d\d, state: 'succeeded'/],
+  '07-webmcp.mjs': [/tool: 'masscan_scan_stream', state: 'succeeded'/],
 };
 
 test('every example has an expectation', () => assert.deepEqual(Object.keys(says).sort(), files));
