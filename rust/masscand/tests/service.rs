@@ -241,6 +241,24 @@ fn an_address_in_use_is_an_error_and_never_another_address() {
     assert!(code == 5 && why.contains(&first.url), "{why}");
 }
 
+/// `script` gives the program a terminal, with its other arguments in the order of each system.
+#[test]
+fn a_person_at_a_terminal_reads_a_sentence_and_a_program_reads_json() {
+    let dir = Dir::new();
+    let args = ["--api", "--listen", "nowhere"];
+    let mut command = Command::new("script");
+    if cfg!(target_os = "macos") {
+        command.args(["-q", "/dev/null", PROGRAM]).args(args);
+    } else {
+        command.args(["-qec", &format!("{PROGRAM} {}", args.join(" ")), "/dev/null"]);
+    }
+    let said = command.stdin(Stdio::null()).output().unwrap();
+    let said = String::from_utf8(said.stdout).unwrap();
+    let (code, why) = refusal(&dir, &args);
+    assert_eq!(code, 2, "{why}");
+    assert!(said.contains("masscan: ") && !said.contains('{'), "{said}");
+}
+
 #[test]
 fn it_listens_where_it_is_told_and_takes_only_addresses() {
     let dir = Dir::new();

@@ -247,6 +247,19 @@ fn a_store_has_one_owner_and_names_it() {
     store.publish("http://127.0.0.1:1").unwrap();
     let fault = Store::open(&dir.0, 10).err().unwrap();
     assert_eq!((fault.code.name(), fault.details[0].as_str()), ("conflict", "http://127.0.0.1:1"));
+    let said = fault.to_string();
+    assert!(said.contains("in use by the service at http://127.0.0.1:1; use that one"), "{said}");
+    assert_eq!(said.lines().count(), 1, "an address the sentence names is not said twice: {said}");
+    drop(store);
+    let _silent = Store::open(&dir.0, 10).unwrap();
+    let fault = Store::open(&dir.0, 10).err().unwrap();
+    assert!(fault.details.is_empty() && fault.message.ends_with("another --state-dir"), "{fault}");
+}
+
+#[test]
+fn a_person_reads_a_fault_as_a_sentence_with_what_else_is_known_below() {
+    let fault = masscand::fault::Fault::invalid("no such port").with(vec!["99999".into()]);
+    assert_eq!(fault.to_string(), "masscan: no such port\n  99999");
 }
 
 #[test]

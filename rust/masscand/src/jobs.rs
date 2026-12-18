@@ -297,8 +297,15 @@ impl Store {
             .open(&path)?;
         if lock.try_lock().is_err() {
             let owner = fs::read_to_string(&path).unwrap_or_default();
-            return Err(Fault::new(Code::Conflict, format!("{} is in use", root.display()))
-                .with(vec![owner]));
+            let root = root.display();
+            let why = match owner.as_str() {
+                "" => format!("{root} is in use; give this one another --state-dir"),
+                url => format!(
+                    "{root} is in use by the service at {url}; use that one, or give this one another --state-dir"
+                ),
+            };
+            let named = Some(owner).filter(|url| !url.is_empty());
+            return Err(Fault::new(Code::Conflict, why).with(named.into_iter().collect()));
         }
         lock.set_len(0)?;
         let _ = fs::remove_dir_all(root.join("tmp"));
