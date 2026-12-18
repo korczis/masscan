@@ -27,7 +27,7 @@ server in front of it, so that a program, an agent or a browser can use all of i
 | Rights | the caller's process sends packets | only masscan sends packets; the server has no rights |
 | Documentation | a manual page | OpenAPI with Swagger UI, GraphiQL, and a page for every operation and option |
 
-The scanning code is unchanged, and `make` without Rust builds the same masscan as before.
+How masscan scans is unchanged, and `make` without Rust builds the same masscan as before.
 
 ## Features
 
@@ -68,7 +68,7 @@ flowchart TB
 
 ```sh
 make -j4 && make surfaces
-bin/masscan --serve --allow 10.20.0.0/24 --max-rate 1000
+bin/masscan --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
 ```
 
 Then open the page, or call `scan.plan` from a program. [Install](install.md), [operate](operate.md) and

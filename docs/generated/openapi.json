@@ -10969,7 +10969,10 @@
           "missing",
           "policy",
           "jobs",
-          "source"
+          "source",
+          "service",
+          "worker",
+          "job-defaults"
         ],
         "properties": {
           "name": {
@@ -11065,6 +11068,102 @@
           "source": {
             "type": "string",
             "description": "Where the source of this server is (AGPL-3.0)."
+          },
+          "service": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "What this process serves; null when the command line carries out one operation.",
+            "additionalProperties": false,
+            "required": [
+              "surfaces",
+              "transport",
+              "address",
+              "stopping",
+              "contract"
+            ],
+            "properties": {
+              "surfaces": {
+                "type": "array",
+                "description": "The surfaces switched on.",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "api",
+                    "mcp",
+                    "webmcp"
+                  ]
+                }
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "stdio"
+                ],
+                "description": "How they are reached."
+              },
+              "address": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The one address of all of them; null on standard streams."
+              },
+              "stopping": {
+                "type": "boolean",
+                "description": "The server was told to stop and takes no new scan."
+              },
+              "contract": {
+                "type": "string",
+                "description": "SHA-256 of the contract this build carries."
+              }
+            }
+          },
+          "worker": {
+            "type": "object",
+            "description": "The masscan that does the scans, a process of its own for each.",
+            "additionalProperties": false,
+            "required": [
+              "available",
+              "reason",
+              "required",
+              "raw-packets",
+              "how"
+            ],
+            "properties": {
+              "available": {
+                "type": "boolean",
+                "description": "It answers and this server can drive it."
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why it cannot be used."
+              },
+              "required": {
+                "type": "boolean",
+                "description": "The operator named it, so the server is not ready without it."
+              },
+              "raw-packets": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Whether it may send raw packets, which every scan that transmits needs. null when this system gives no way to tell."
+              },
+              "how": {
+                "type": "string",
+                "description": "What gives it that right, or what is missing."
+              }
+            }
+          },
+          "job-defaults": {
+            "type": "object",
+            "description": "Options of a scan that apply when the caller leaves them out."
           }
         }
       },

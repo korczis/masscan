@@ -18,7 +18,7 @@ order: 100
 |---|---|---|
 | `options.yaml` | every name masscan's command line and configuration file parse, and how each is reached | `masscan-option` |
 | `operations.yaml` | every operation: route, effect, mode, input, output, example | `masscan-operation` |
-| `switches.yaml` | what the operator sets when the server starts; no caller can | `masscan-switch` |
+| `switches.yaml` | what a service serves, how it starts and what it may do; no caller can set it | `masscan-switch` |
 | `functions.yaml` | the public C functions the command line never reaches, each with the reason | - |
 
 `rust/masscand` embeds the first three. The routes, OpenAPI, MCP tools and resources, WebMCP tools,

@@ -4,3 +4,4 @@ import 'graphiql/style.css';
 export { GraphiQL } from 'graphiql';
 export { createElement } from 'react';
 export { createRoot } from 'react-dom/client';
+export { parse } from 'graphql';

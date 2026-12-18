@@ -2,7 +2,7 @@
 // no operation, option or limit is written here.
 import { Refused, call, examples, register, token } from '/webmcp.js';
 
-const state = { tools: [], options: [], operations: [], status: null, webmcp: null, calls: 0, leave: new AbortController() };
+const state = { surfaces: [], tools: [], options: [], operations: [], status: null, webmcp: null, calls: 0, leave: new AbortController() };
 const main = document.getElementById('main');
 
 /** An element: h('p', { id }, ...children). Text is always text, never markup. */
@@ -188,7 +188,7 @@ async function operation(t) {
   const { el, read } = form(t);
   const answer = h('div', { ariaLive: 'polite', id: 'answer' });
   const shown = h('div');
-  const draw = async () => shown.replaceChildren(...examples(t, await read(), location.origin).flatMap(([name, , text]) => [h('h3', { className: 'my-2 font-medium text-heading' }, name), ui.code(text)]));
+  const draw = async () => shown.replaceChildren(...examples(t, await read(), location.origin, state.surfaces).flatMap(([name, , text]) => [h('h3', { className: 'my-2 font-medium text-heading' }, name), ui.code(text)]));
   const run = () => attempt(answer, async () => {
     const seen = [];
     const value = await ask(t.route.id, await read(), { onEvent: (e) => { seen.push(e); answer.replaceChildren(ui.code(seen)); } });
@@ -283,8 +283,9 @@ async function boot() {
   const badge = document.getElementById('readiness');
   const show = (text, kind) => { badge.className = `ms-auto ${ui.badge('', kind).className}`; badge.textContent = text; };
   try {
-    const { tools } = await call({ route: { method: 'GET', path: '/webmcp.json', mode: 'sync' } }, {});
-    Object.assign(state, { tools, status: await call(tools.find((t) => t.route.id === 'system.status'), {}) });
+    const { tools, surfaces } = await call({ route: { method: 'GET', path: '/webmcp.json', mode: 'sync' } }, {});
+    for (const el of document.querySelectorAll('[data-surface]')) el.hidden = !surfaces.includes(el.dataset.surface);
+    Object.assign(state, { surfaces, tools, status: await call(tools.find((t) => t.route.id === 'system.status'), {}) });
     state.options = (await ask('contract.options', {})).options;
     state.operations = (await ask('contract.operations', {})).operations;
     state.webmcp = await register(tools, { signal: registration.signal, onCall: () => { state.calls += 1; } });

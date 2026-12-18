@@ -14,7 +14,8 @@
 #   refused    masscan itself refuses it, or it can never work; `reason` carries why
 #   inert      masscan accepts it and does nothing
 # encode: value | switch | list (a line per item) | csv | indexed (name[i] per item) | argv
-# group: targets | type | rate | output | banner | http | packet | adapter | payload | nmap | run
+# group: targets | type | rate | output | banner | http | packet | adapter | payload | nmap | run |
+#        surfaces (how the server starts, see switches.yaml)
 version: 1
 options:
   - name: range
@@ -1516,14 +1517,38 @@ options:
     group: nmap
     use: refused
     reason: nmap switches masscan refuses.
-  - name: serve
+  - name: api
     group: surfaces
     use: managed
-    reason: Starts this server; it is the first argument of masscan and takes the operator's switches.
+    reason: Starts this server with its HTTP API. How a server starts is never a tool of that server.
   - name: mcp
     group: surfaces
     use: managed
-    reason: Starts this server on standard input and output, as the first argument of masscan.
+    reason: Starts this server with MCP, over HTTP or on standard streams.
+  - name: webmcp
+    group: surfaces
+    use: managed
+    reason: Starts this server with its web page and the WebMCP tools in it.
+  - name: mcp-transport
+    group: surfaces
+    use: managed
+    reason: Says how the server it starts speaks MCP, http or stdio.
+  - name: server-config
+    group: surfaces
+    use: managed
+    reason: Names the server's own configuration file. The configuration of a scan is -c.
+  - name: check-server-config
+    group: surfaces
+    use: managed
+    reason: Checks the server's settings and ends. system.status shows those of a running one.
+  - name: systemd-unit
+    group: surfaces
+    use: managed
+    reason: Prints the systemd unit of a server for whoever installs it, and ends.
+  - name: service-executable
+    group: surfaces
+    use: managed
+    reason: Names the program that a printed systemd unit starts.
   - name: call
     group: surfaces
     use: managed

@@ -1,7 +1,7 @@
 //! The one place an operation is carried out. HTTP, MCP, WebMCP and the command line all call
 //! `Engine::call`; it validates the input, admits it, runs it, and validates the answer.
 
-use crate::contract::{Contract, Mode, Operation, sha256, text};
+use crate::contract::{Accepts, Contract, Mode, Operation, sha256, text};
 use crate::fault::{Code, Fault};
 use crate::jobs::{FIRST_RECORDS, Job, Owned, Queue, Store, Workspace, now_ms, private_file};
 use crate::masscan::{self, Masscan, Running, Said};
@@ -14,7 +14,7 @@ use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 use tokio::sync::Semaphore;
@@ -37,11 +37,35 @@ struct Checks {
     output: Validator,
 }
 
+/// What the operator's settings make of an engine.
+pub struct Setup {
+    pub masscan: PathBuf,
+    /// The operator named that masscan, so the server is not ready without it.
+    pub required: bool,
+    pub policy: Policy,
+    /// Options of a scan that apply when the caller leaves them out.
+    pub job_defaults: Input,
+}
+
+/// How an engine is reached, for those who ask about it.
+#[derive(Debug, Clone)]
+pub struct Serving {
+    pub surfaces: Vec<&'static str>,
+    /// Its address, or `None` on standard streams.
+    pub address: Option<String>,
+}
+
 pub struct Engine {
     pub contract: &'static Contract,
     pub policy: Policy,
     pub store: Store,
+    /// Set once, by whatever serves this engine.
+    pub serving: OnceLock<Serving>,
     masscan: Result<Masscan, Fault>,
+    required: bool,
+    job_defaults: Input,
+    /// No job begins once this is true. It is held while one is being made.
+    stopping: Mutex<bool>,
     checks: BTreeMap<String, Checks>,
     queue: Queue,
     turns: Semaphore,
@@ -56,7 +80,8 @@ struct Planned {
 }
 
 impl Engine {
-    pub async fn new(masscan: PathBuf, policy: Policy, store: Store) -> Arc<Self> {
+    pub async fn new(setup: Setup, store: Store) -> Arc<Self> {
+        let Setup { masscan, required, policy, job_defaults } = setup;
         let contract = Contract::get();
         let compile = |schema: &Value| {
             jsonschema::validator_for(schema).expect("the contract's schemas compile")
@@ -71,7 +96,11 @@ impl Engine {
             contract,
             policy,
             store,
+            serving: OnceLock::new(),
             masscan,
+            required,
+            job_defaults,
+            stopping: Mutex::new(false),
             checks,
             queue: Queue::default(),
             turns: Semaphore::new(ASKS),
@@ -95,12 +124,42 @@ impl Engine {
         masscan.ask(args, dir, limit, seconds).await
     }
 
-    /// Ends every job under way and waits for it, so that no masscan outlives its server.
+    /// Takes no new job, tells every job under way to end, and waits until each has written down
+    /// where it stopped, so that no masscan outlives its server.
     pub async fn close(&self) {
-        for job in self.store.list() {
-            job.cancel.notify_one();
+        *self.stopping() = true;
+        let jobs = self.store.list();
+        jobs.iter().for_each(|job| job.cancel.notify_one());
+        for job in jobs {
             job.wait(u64::MAX).await;
         }
+    }
+
+    fn stopping(&self) -> MutexGuard<'_, bool> {
+        self.stopping.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    /// Why a job ends that was told to: its caller no longer wants it, or the server stops.
+    fn told_to_end(&self) -> (&'static str, String) {
+        if *self.stopping() {
+            return ("interrupted", "the server was stopped".into());
+        }
+        ("cancelled", "cancelled".into())
+    }
+
+    /// Whether this server can do its work now, for a supervisor. What a scan needs besides is
+    /// shown apart, because a server without it still plans, converts and answers.
+    pub fn readiness(&self) -> (bool, Value) {
+        let worker = masscan::describe(&self.masscan, self.required);
+        let checks = json!({
+            "state-directory": self.store.workspace().is_ok(),
+            "accepts-work": !*self.stopping(),
+            "named-masscan": !self.required || self.masscan.is_ok(),
+        });
+        let ready = checks.as_object().is_some_and(|c| c.values().all(|ok| *ok == true));
+        let surfaces = self.serving.get().map(|s| s.surfaces.clone()).unwrap_or_default();
+        let scans = json!({"masscan": worker["available"], "raw-packets": worker["raw-packets"]});
+        (ready, json!({"ready": ready, "surfaces": surfaces, "checks": checks, "scans": scans}))
     }
 
     /// Carries out one operation for one caller. Dropping the future cancels a scan it waits for.
@@ -125,6 +184,13 @@ impl Engine {
         for (name, schema) in &op.input {
             if let (None, Some(default)) = (input.get(name), schema.get("default")) {
                 input.insert(name.clone(), default.clone());
+            }
+        }
+        // A listing or a conversion says only what it was asked; a scan, and the plan of one, also
+        // follow the operator's habits.
+        if op.accepts == Some(Accepts::Scan) && id.starts_with("scan.") {
+            for (name, value) in &self.job_defaults {
+                input.entry(name.clone()).or_insert_with(|| value.clone());
             }
         }
         let answer = self.run(op, input, caller, sink).await?;
@@ -331,7 +397,7 @@ impl Engine {
         out
     }
 
-    fn status(&self) -> Value {
+    pub fn status(&self) -> Value {
         let mut missing: Vec<String> =
             self.masscan.as_ref().err().map(|f| f.message.clone()).into_iter().collect();
         if self.policy.spans.is_empty() {
@@ -347,6 +413,13 @@ impl Engine {
             "masscan": self.masscan.as_ref().ok().map(|m| &m.version),
             "ready": missing.is_empty(), "missing": missing, "policy": self.policy.json(),
             "jobs": jobs, "source": env!("CARGO_PKG_REPOSITORY"),
+            "service": self.serving.get().map(|s| json!({
+                "surfaces": s.surfaces, "address": s.address, "stopping": *self.stopping(),
+                "transport": if s.address.is_some() { "http" } else { "stdio" },
+                "contract": self.contract.fingerprint,
+            })),
+            "worker": masscan::describe(&self.masscan, self.required),
+            "job-defaults": self.job_defaults,
         })
     }
 
@@ -558,7 +631,13 @@ impl Engine {
             self.contract.options.iter().filter(|o| o.secret).map(|o| o.name.as_str()).collect();
         input.retain(|k, _| !secrets.contains(&k.as_str()));
         let before = planned.ws.dir.to_string_lossy().into_owned();
-        let (job, new) = self.store.create(planned.ws, caller, op, input, &planned.plan)?;
+        let (job, new) = {
+            let stopping = self.stopping();
+            if *stopping {
+                return Err(Fault::new(Code::PrerequisiteMissing, "the server is stopping"));
+            }
+            self.store.create(planned.ws, caller, op, input, &planned.plan)?
+        };
         if !new {
             return Ok(job);
         }
@@ -578,10 +657,10 @@ impl Engine {
             if plan["transmits"] == true { plan["rate"].as_f64().unwrap_or(0.0) } else { 0.0 };
         let slot = tokio::select! {
             slot = self.queue.slot(&job.id, rate, self.policy.max_jobs, self.policy.max_rate) => Ok(slot),
-            () = job.cancel.notified() => Err(("cancelled", "cancelled before it started".to_owned())),
+            () = job.cancel.notified() => Err(self.told_to_end()),
         };
         let (state, reason) = match slot {
-            Err(end) => (end.0, Some(end.1)),
+            Err((state, why)) => (state, Some(format!("{why} before it started"))),
             Ok(_slot) => match self.scan(job, &args, &plan).await {
                 Ok((state, reason)) => (state, reason),
                 Err(fault) => ("failed", Some(format!("{}: {}", fault.code.name(), fault.message))),
@@ -655,7 +734,7 @@ impl Engine {
                     kept = job.size();
                     None
                 }
-                () = job.cancel.notified(), if end.is_none() => Some(("cancelled", "cancelled".to_owned())),
+                () = job.cancel.notified(), if end.is_none() => Some(self.told_to_end()),
                 () = sleep_until(deadline), if end.is_none() => Some(("interrupted", "the deadline passed".to_owned())),
                 () = sleep_until(kill_at.unwrap_or(deadline)), if kill_at.is_some() => {
                     run.signal(Signal::SIGKILL);

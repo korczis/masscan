@@ -16,10 +16,13 @@ export class Refused extends Error {
   }
 }
 
-/** The request of one operation: path, query and body, as the contract's route says. */
-export function request({ route }, input = {}) {
+/**
+ * The request of one operation: path, query and body, as the contract's route says. `at` is the
+ * route to take: `path` is the HTTP API's, `page` this page's own, there also without the API.
+ */
+export function request({ route }, input = {}, at = 'path') {
   const rest = { ...input };
-  const path = route.path.replace(/\{([^}]+)\}/g, (_, name) => {
+  const path = (route[at] ?? route.path).replace(/\{([^}]+)\}/g, (_, name) => {
     const value = encodeURIComponent(rest[name] ?? '');
     delete rest[name];
     return value;
@@ -47,7 +50,7 @@ export async function* messages(body) {
 
 /** Carries out one operation. Aborting `signal` closes the request, which cancels its own scan. */
 export async function call(tool, input, { signal, onEvent = () => {}, surface = 'web' } = {}) {
-  const { url, method, body } = request(tool, input);
+  const { url, method, body } = request(tool, input, 'page');
   const headers = { 'x-masscan-surface': surface };
   if (body) headers['content-type'] = 'application/json';
   if (token.get()) headers.authorization = `Bearer ${token.get()}`;
@@ -62,7 +65,10 @@ export async function call(tool, input, { signal, onEvent = () => {}, surface = 
   throw new Refused({ code: 'failed', message: 'the stream ended early', retry: true, details: [] });
 }
 
-/** An input with GraphQL's names and words, which hold no dash. The server translates them back. */
+/**
+ * A value with GraphQL's names and words, which hold no dash. The server translates them back. The
+ * keys of a map, an object whose schema names no properties, are data and stay as they are.
+ */
 export function graph(value, schema = {}) {
   if (Array.isArray(value)) return value.map((v) => graph(v, schema.items));
   if (value && typeof value === 'object') {
@@ -78,12 +84,12 @@ export function graphql({ route, inputSchema }, input) {
   return { query: route.graphql.query, variables: route.graphql.wrapped ? { input: given } : given };
 }
 
-/** The same call on every surface, from the same input. */
-export function examples(tool, input, origin) {
+/** The same call on every surface that is `on`, from the same input. */
+export function examples(tool, input, origin, on = ['api', 'mcp', 'webmcp']) {
   const { method, url, body } = request(tool, input);
   const { query, variables } = graphql(tool, input);
   const quote = (s) => `'${s.replaceAll("'", "'\\''")}'`;
-  return [
+  const all = [
     ['HTTP', 'sh', `curl -${tool.route.mode === 'stream' ? 'N' : 's'}X ${method} ${quote(origin + url)}${body ? ` \\\n  -H 'content-type: application/json' \\\n  -d ${quote(body)}` : ''}`],
     ['Command line', 'sh', `${tool.route.cli} \\\n  --server ${origin} \\\n  --json ${quote(JSON.stringify(input))}`],
     ['GraphQL', 'graphql', query],
@@ -91,6 +97,8 @@ export function examples(tool, input, origin) {
     ['MCP', 'json', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool.name, arguments: input } }, null, 2)],
     ['WebMCP', 'js', `const tools = await document.modelContext.getTools();\nconst tool = tools.find((t) => t.name === '${tool.name}');\nawait document.modelContext.executeTool(tool, ${JSON.stringify(input, null, 2)});`],
   ];
+  // Everything but the two that have a surface of their own goes through the HTTP API.
+  return all.filter(([name]) => on.includes({ MCP: 'mcp', WebMCP: 'webmcp' }[name] ?? 'api'));
 }
 
 /** Whether this browser has WebMCP, and which interface. Nothing is ever put in its place. */

@@ -6,7 +6,8 @@ import { number, reach, surfaces } from '../figures.mjs';
 import { examples } from '../src/webmcp.js';
 import { a, badge, card, chart, code, css, esc, figure, markdown, mono, page, properties, repository, table, type } from './html.mjs';
 
-const server = 'http://127.0.0.1:8765';
+const server = 'http://127.0.0.1:8080';
+const roles = { surface: 'on the command line, or in the settings file', setting: 'on the command line, or in the settings file', start: 'on the command line only' };
 const states = { passed: 'good', failed: 'bad', skipped: 'none' };
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const list = (items) => `<ul class="flex flex-wrap gap-x-5 gap-y-1">${items.map((i) => `<li>${i}</li>`).join('')}</ul>`;
@@ -41,13 +42,13 @@ export function routes(d) {
 <p class="mb-8 max-w-2xl text-xl text-body">This fork of masscan gives every function of the command line a typed HTTP API, MCP and WebMCP tools, GraphQL and a web page. One contract describes them; every surface is derived from it.</p>
 <div class="flex flex-col gap-3 sm:flex-row">${a(`${root}docs/install/`, 'Install it', 'primary')}${a(`${root}docs/fork/`, 'What the fork changes', 'button')}${a(`${root}examples/`, 'Seven examples', 'button')}</div></section>
 ${tiles([[matrix.operations.length, 'operations on every surface', `${root}operations/`], [`${settable.length} of ${matrix.options.length}`, 'options of masscan are typed inputs', `${root}options/`], [`${count('passed')} of ${tests.length}`, 'tests passed', `${root}tests/`], [percent(ran, lines), 'of lines run by a test', `${root}coverage/`]])}
-<h2 class="${css.h2}">Start</h2>${code('git clone https://github.com/korczis/masscan && cd masscan\nmake -j4 && make surfaces\nbin/masscan --serve          # then open http://127.0.0.1:8765', 'sh')}
+<h2 class="${css.h2}">Start</h2>${code('git clone https://github.com/korczis/masscan && cd masscan\nmake -j4 && make surfaces\nbin/masscan --api --mcp --webmcp   # then open http://127.0.0.1:8080', 'sh')}
 <p class="max-w-3xl text-base leading-7">Nothing is transmitted until the operator names a network with ${mono('--allow')}. Scan only networks you are authorised to scan.</p>
 <h2 class="${css.h2}">Where to go</h2><div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${[
     ['You write a program', 'HTTP with OpenAPI, or GraphQL. Plan a scan, start it, follow its events.', [['swagger/', 'Swagger UI'], ['graphiql/', 'GraphiQL'], ['examples/05-stream/', 'A streamed scan']]],
     ['You run an agent', 'An MCP server over HTTP or standard streams, with typed tools and live progress.', [['examples/06-mcp/', 'An MCP client'], ['docs/integrate/', 'Set it up']]],
     ['You work in a browser', 'A web page that offers the same tools to the browser itself, through WebMCP.', [['examples/07-webmcp/', 'WebMCP'], ['docs/integrate/', 'Set it up']]],
-    ['You operate the server', 'A scope, a rate and a budget that no request can change.', [['docs/operate/', 'Operate it'], ['switches/', 'Every switch']]],
+    ['You operate the server', 'A scope, a rate and a budget that no request can change.', [['docs/service/', 'Run it as a service'], ['docs/operate/', 'Operate it'], ['switches/', 'Every switch']]],
     ['You know masscan', 'The scanner is unchanged. See where each option went, and why its order looks random.', [['options/', 'Every option'], ['order/', 'The order of probes']]],
     ['You want proof', 'Each test, the lines it ran, and what each surface costs.', [['tests/', 'Test results'], ['matrix/', 'What exists where'], ['docs/verification/', 'What it costs']]],
   ].map(([name, text, links]) => card(name, `<p class="mb-3">${text}</p>${list(links.map(([to, label]) => a(root + to, label, 'row')))}`)).join('\n')}</div>
@@ -99,11 +100,12 @@ ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOpe
 
   add({
     route: 'switches/', title: 'Switches of the server', lead: 'What only the operator sets when the server starts. A caller can be refused by a switch and can never change one.',
-    html: (root) => table('Switches', ['Switch', 'Meaning', 'Default', 'Repeatable'], matrix.switches.map((s) => [a(`${root}switches/${s.name}/`, mono(`--${s.name}`), 'row'), esc(s.summary), s.default ? mono(s.default) : '', s.repeat ? 'yes' : 'no'])),
+    html: (root) => table('Switches', ['Switch', 'Meaning', 'Default', 'Said'], matrix.switches.map((s) => [a(`${root}switches/${s.name}/`, mono(`--${s.name}`), 'row'), esc(s.summary), s.default ? mono(s.default) : '', roles[s.role]])),
   });
   for (const s of matrix.switches) {
-    const shown = `bin/masscan --serve --${s.name}${s.value ? ` ${s.default ?? s.value}` : ''}`;
-    add({ route: `switches/${s.name}/`, title: `Switch --${s.name}`, lead: s.summary, trail: [['switches/', 'Switches']], html: (root) => `${code(shown, 'sh')}${table('Facts', ['Fact', 'Value'], [['Takes', s.value ? mono(s.value) : 'nothing'], ['Default', s.default ? mono(s.default) : 'none'], ['More than once', s.repeat ? 'yes' : 'no'], ['Works with', `${mono('masscan --serve')} ${mono('masscan --mcp')} ${mono('masscand')}`]])}<p class="mt-6">${a(`${root}docs/operate/`, 'Operate the server', 'row')}</p>` });
+    const given = `--${s.name}${s.value ? `=${s.default ?? s.value}` : ''}`;
+    const shown = s.name === 'mcp-transport' ? 'bin/masscan --mcp --mcp-transport=stdio' : s.role === 'surface' ? `bin/masscan ${given}` : `bin/masscan --api --mcp --webmcp ${given}`;
+    add({ route: `switches/${s.name}/`, title: `Switch --${s.name}`, lead: s.summary, trail: [['switches/', 'Switches']], html: (root) => `${code(shown, 'sh')}${table('Facts', ['Fact', 'Value'], [['Takes', s.value ? mono(s.value) : 'nothing'], ['Default', s.default ? mono(s.default) : 'none'], ['More than once', s.repeat ? 'yes' : 'no'], ['Said', roles[s.role]]])}<p class="mt-6">${a(`${root}docs/${s.role === 'setting' ? 'operate' : 'service'}/`, s.role === 'setting' ? 'Operate the server' : 'Run it as a service', 'row')}</p>` });
   }
 
   add({

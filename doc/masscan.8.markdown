@@ -473,17 +473,28 @@ Despite the Internet being a public, end-to-end network, you are still
 ## SERVER
 
 These belong to the fork at https://github.com/korczis/masscan. They start `masscand`, which has to be
-installed beside `masscan`, and must be the first argument.
+installed beside `masscan`, and which runs in the foreground in its place. A scan's targets and
+options cannot stand beside the first three.
 
-  * `--serve`: serves an HTTP API, MCP, GraphQL and a web page on 127.0.0.1:8765. Nothing is
-    transmitted unless `--allow <RANGE>` names a network.
+  * `--api`: serves an HTTP API with OpenAPI, GraphQL and their editors.
 
-  * `--mcp`: the same operations as an MCP server on standard input and output.
+  * `--mcp`: serves MCP over HTTP at `/mcp`; with `--mcp-transport=stdio`, on standard input and
+    output for the one client that starts it.
 
-  * `--call <OPERATION>`: one operation from the command line, for example `--call scan plan
+  * `--webmcp`: serves a web page that offers the same operations to the browser through WebMCP.
+
+    These three go together in any combination and answer on one address, `--listen <ADDRESS>`,
+    by default 127.0.0.1:8080. Nothing is transmitted unless `--allow <RANGE>` names a network.
+
+  * `--server-config <PATH>`: reads their settings from a YAML file; this is not `-c`.
+    `--check-server-config` says what would be in effect, and ends.
+
+  * `--systemd-unit <user|system>`: prints a systemd unit for the service, and ends.
+
+  * `--call <OPERATION>`: must be the first argument;: one operation from the command line, for example `--call scan plan
     10.0.0.0/30 -p80`.
 
-Each takes its own switches; add `--help` to see them.
+Add `--help` to see every switch.
 
 
 ## COMPATIBILITY

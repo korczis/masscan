@@ -14,18 +14,28 @@ const { chromium } = load('playwright-core');
 
 export const masscand = process.env.MASSCAND ?? join(root, 'bin/masscand');
 
-/** Starts `masscand serve`; resolves with its address and a way to stop it. */
+/** Starts the service, with every surface unless `args` choose; resolves with its address and a way to stop it. */
 export async function serve(...args) {
+  const surfaces = args.some((a) => /^--(api|mcp|webmcp)$/.test(a)) ? [] : ['--api', '--mcp', '--webmcp'];
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'masscand-web-')));
-  const child = spawn(masscand, ['serve', '--listen', '127.0.0.1:0', '--masscan', join(root, 'bin/masscan'), '--state-dir', join(dir, 'state'), ...args], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const child = spawn(masscand, [...surfaces, '--listen', '127.0.0.1:0', '--masscan', join(root, 'bin/masscan'), '--state-dir', join(dir, 'state'), ...args], { stdio: ['ignore', 'pipe', 'inherit'] });
+  // A test that fails before its `stop` must not keep this program, and so the whole suite, waiting.
+  const left = () => { child.kill('SIGKILL'); rmSync(dir, { recursive: true, force: true }); };
+  process.once('exit', left);
+  child.unref();
   const lines = createInterface({ input: child.stdout });
   const url = await new Promise((resolve, reject) => {
     lines.once('line', (line) => resolve(line.match(/http:\/\/\S+/)[0]));
     child.once('exit', (code) => reject(new Error(`masscand ended with ${code}`)));
   });
+  child.stdout.unref();
   return {
     url, dir,
-    stop: () => new Promise((resolve) => { child.once('exit', () => { rmSync(dir, { recursive: true, force: true }); resolve(); }); child.kill(); }),
+    stop: () => new Promise((resolve) => {
+      child.ref();
+      child.once('exit', () => { process.off('exit', left); rmSync(dir, { recursive: true, force: true }); resolve(); });
+      child.kill();
+    }),
   };
 }
 
@@ -60,7 +70,7 @@ function merge(entries) {
   }
 }
 
-/** Lines holding code no load ran, as `file:line: text`. */
+/** Lines holding code no load ran, as `file:line: from the first character that did not run`. */
 export function unrun() {
   return counted.flatMap((name) => {
     const bytes = ran.get(name);
@@ -69,9 +79,9 @@ export function unrun() {
     return source.split('\n').flatMap((line, i) => {
       const start = at;
       at += line.length + 1;
-      const code = [...line].some((c, k) => /[\w$]/.test(c) && !bytes?.[start + k]);
+      const from = [...line].findIndex((c, k) => /[\w$]/.test(c) && !bytes?.[start + k]);
       const comment = /^\s*(\/\/|\/?\*)/.test(line);
-      return code && !comment ? [`${name}:${i + 1}: ${line.trim()}`] : [];
+      return from >= 0 && !comment ? [`${name}:${i + 1}: ${line.slice(from)}`] : [];
     });
   });
 }

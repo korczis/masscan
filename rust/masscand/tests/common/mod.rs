@@ -3,11 +3,13 @@
 #![allow(dead_code)]
 
 use masscand::contract::{Contract, sha256};
-use masscand::engine::Engine;
+use masscand::engine::{Engine, Setup};
 use masscand::http::{Site, router};
 use masscand::jobs::{Job, Store, random_hex};
 use masscand::policy::{Policy, Span};
+use masscand::service::Surfaces;
 use serde_json::{Value, json};
+use std::io::{Read, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -87,7 +89,8 @@ pub fn policy(allow: &[&str]) -> Policy {
 
 pub async fn engine(dir: &Dir, masscan: PathBuf, policy: Policy) -> Arc<Engine> {
     let store = Store::open(&dir.0.join("state"), policy.keep_jobs).unwrap();
-    Engine::new(masscan, policy, store).await
+    let setup = Setup { masscan, required: true, policy, job_defaults: Default::default() };
+    Engine::new(setup, store).await
 }
 
 pub struct Server {
@@ -105,8 +108,12 @@ impl Server {
         let engine = engine(&dir, masscan, policy).await;
         let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let address = listener.local_addr().unwrap().to_string();
-        let app =
-            router(Arc::new(Site { engine: engine.clone(), hosts: vec!["127.0.0.1".into()] }));
+        let app = router(Arc::new(Site {
+            engine: engine.clone(),
+            hosts: vec!["127.0.0.1".into()],
+            surfaces: Surfaces::ALL,
+            address: format!("http://{address}"),
+        }));
         tokio::spawn(async move { axum::serve(listener, app).await });
         Self { address, engine, dir }
     }
@@ -213,6 +220,21 @@ impl Server {
         }
         panic!("{job} is not {state}: {}", self.engine.store.get(job).unwrap().view());
     }
+}
+
+/// One request to a server that runs as a process of its own, at `url`.
+pub fn fetch(url: &str, request: &str, headers: &[(&str, &str)], body: &str) -> Response {
+    let address = url.strip_prefix("http://").unwrap();
+    let mut stream = std::net::TcpStream::connect(address).unwrap();
+    stream.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
+    let length = body.len();
+    let mut text = format!("{request} HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n");
+    text.push_str(&format!("Content-Type: application/json\r\nContent-Length: {length}\r\n"));
+    headers.iter().for_each(|(k, v)| text.push_str(&format!("{k}: {v}\r\n")));
+    stream.write_all(format!("{text}\r\n{body}").as_bytes()).unwrap();
+    let mut bytes = Vec::new();
+    stream.read_to_end(&mut bytes).unwrap();
+    Response::read(&bytes)
 }
 
 #[derive(Debug)]

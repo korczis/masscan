@@ -24,9 +24,12 @@ node --test tests/web/page.test.mjs                     # the page and native We
 node --test tests/surfaces/*.test.mjs                   # one answer everywhere, examples, types, C functions
 node web/site/build.mjs && node --test tests/web/site.test.mjs   # the public site
 LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs     # a real scan of the network you name
+SYSTEMD=1 node --test tests/service/systemd.test.mjs    # installs, runs and removes real services
 ```
 
-Only the last one transmits, and only when you name a network you are authorised to scan. It asks every
+The last one needs sudo and a machine made for it, so CI runs it and nobody's own machine should.
+
+The one before it transmits, and only when you name a network you are authorised to scan. It asks every
 address and port with an ordinary TCP connection before and after, and expects the scan to agree. CI
 runs it between two network namespaces of one machine. What it saves has counts and no addresses.
 

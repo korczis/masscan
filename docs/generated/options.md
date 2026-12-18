@@ -122,7 +122,7 @@ Every name masscan's command line and configuration file know.
 | `nmap` | - | system.help |
 | `test` | `--notest` | targets.list |
 
-## Set by the server (12)
+## Set by the server (18)
 
 | Name | Also | Why |
 |---|---|---|
@@ -135,8 +135,14 @@ Every name masscan's command line and configuration file know.
 | `nostatus` | - | Progress is read from the status lines; ignore the progress events instead. |
 | `interactive` | - | It prints for a terminal; use jobs.stream. |
 | `nointeractive` | - | Always the case. |
-| `serve` | - | Starts this server; it is the first argument of masscan and takes the operator's switches. |
-| `mcp` | - | Starts this server on standard input and output, as the first argument of masscan. |
+| `api` | - | Starts this server with its HTTP API. How a server starts is never a tool of that server. |
+| `mcp` | - | Starts this server with MCP, over HTTP or on standard streams. |
+| `webmcp` | - | Starts this server with its web page and the WebMCP tools in it. |
+| `mcp-transport` | - | Says how the server it starts speaks MCP, http or stdio. |
+| `server-config` | - | Names the server's own configuration file. The configuration of a scan is -c. |
+| `check-server-config` | - | Checks the server's settings and ends. system.status shows those of a running one. |
+| `systemd-unit` | - | Prints the systemd unit of a server for whoever installs it, and ends. |
+| `service-executable` | - | Names the program that a printed systemd unit starts. |
 | `call` | - | Carries out one operation from the command line, as the first argument of masscan. |
 
 ## Accepted by masscan without effect (7)

@@ -12,3 +12,5 @@ pub mod jobs;
 pub mod masscan;
 pub mod mcp;
 pub mod policy;
+pub mod service;
+pub mod systemd;

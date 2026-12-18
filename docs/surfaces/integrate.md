@@ -4,8 +4,8 @@ Start a server to try the examples. It transmits nothing without `--allow`, and 
 offline unless you set `SCAN`:
 
 ```sh
-bin/masscan --serve
-export MASSCAND_URL=http://127.0.0.1:8765      # MASSCAND_TOKEN too, if the server has one
+bin/masscan --api --mcp --webmcp
+export MASSCAND_URL=http://127.0.0.1:8080      # MASSCAND_TOKEN too, if the server has one
 ```
 
 The files are in [`examples/surfaces/`](../../examples/surfaces/README.md). The text below is those
@@ -76,15 +76,24 @@ Two transports, the same tools:
 
 | Transport | Address |
 |---|---|
-| Streamable HTTP | `http://127.0.0.1:8765/mcp` |
-| Standard input and output | the command `masscan --mcp` |
+| Streamable HTTP | `http://127.0.0.1:8080/mcp` |
+| Standard input and output | the command `masscan --mcp --mcp-transport=stdio` |
 
-For a client that reads a JSON configuration:
+For a client that reads a JSON configuration, to use a running service:
+
+```json
+{"mcpServers": {"masscan": {"type": "http", "url": "http://127.0.0.1:8080/mcp"}}}
+```
+
+or to start masscan for itself:
 
 ```json
 {
   "mcpServers": {
-    "masscan": {"command": "/usr/bin/masscan", "args": ["--mcp", "--allow", "10.20.0.0/24"]}
+    "masscan": {
+      "command": "/usr/bin/masscan",
+      "args": ["--mcp", "--mcp-transport=stdio", "--allow", "10.20.0.0/24"]
+    }
   }
 }
 ```
@@ -92,8 +101,8 @@ For a client that reads a JSON configuration:
 Claude Code:
 
 ```sh
-claude mcp add masscan -- /usr/bin/masscan --mcp --allow 10.20.0.0/24
-claude mcp add --transport http masscan http://127.0.0.1:8765/mcp
+claude mcp add masscan -- /usr/bin/masscan --mcp --mcp-transport=stdio --allow 10.20.0.0/24
+claude mcp add --transport http masscan http://127.0.0.1:8080/mcp
 ```
 
 - Revision 2026-07-28, stateless, and the older revisions 2025-11-25, 2025-06-18 and 2025-03-26, which
@@ -112,7 +121,8 @@ their own agents. Today that is Google Chrome with `--enable-features=WebMCP`; t
 Chrome 159. The page says whether it found the interface. It never puts an imitation in its place, and
 it works the same without it.
 
-A tool called this way goes through the same HTTP API, token and policy as the page's own buttons.
+A tool called this way goes through the same routes, token and policy as the page's own buttons. The
+page has routes of its own under `/web/v1/`, so it needs no `--api`.
 
 ## GraphQL
 
@@ -146,8 +156,8 @@ A refusal is an entry under `errors` with the same `code`, `retry` and `details`
 Everything is typed at the source, so a client can be generated and need not be written:
 
 ```sh
-npx openapi-typescript http://127.0.0.1:8765/openapi.json -o masscan.d.ts
-curl -s http://127.0.0.1:8765/schema.graphql > masscan.graphql
+npx openapi-typescript http://127.0.0.1:8080/openapi.json -o masscan.d.ts
+curl -s http://127.0.0.1:8080/schema.graphql > masscan.graphql
 ```
 
 The server shows its own OpenAPI document in Swagger UI at `/swagger`, where *Try it out* sends real

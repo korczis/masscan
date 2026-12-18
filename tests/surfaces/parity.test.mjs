@@ -92,7 +92,8 @@ const masks = new Set(['id', 'caller', 'created', 'started', 'finished', 'time',
 const plain = (value, key) => {
   if (masks.has(key)) return typeof value;
   if (Array.isArray(value)) return value.map((v) => plain(v));
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, plain(v, k)]));
+  // Sorted, because the order of keys says nothing and not every surface keeps the same one.
+  if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map((k) => [k, plain(value[k], k)]));
   return typeof value === 'string' ? value.replace(/(adapter-port|seed|adapter-ip) = .*/g, '$1 = x') : value;
 };
 
@@ -180,7 +181,7 @@ test('every option of a scan arrives the same from every surface', async () => {
 
 test('the official client works over standard streams too', async () => {
   const child = new Client({ name: 'parity', version: '1' });
-  await child.connect(new StdioClientTransport({ command: masscand, args: ['mcp', '--masscan', join(root, 'bin/masscan'), '--state-dir', join(server.dir, 'stdio')] }));
+  await child.connect(new StdioClientTransport({ command: masscand, args: ['--mcp', '--mcp-transport=stdio', '--masscan', join(root, 'bin/masscan'), '--state-dir', join(server.dir, 'stdio')] }));
   const listed = await child.listTools();
   assert.deepEqual(listed.tools.map((t) => t.name), tools.map((t) => t.name));
   const steps = [];

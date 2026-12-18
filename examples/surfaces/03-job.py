@@ -6,7 +6,7 @@ import os
 import time
 import urllib.request
 
-URL = os.environ.get("MASSCAND_URL", "http://127.0.0.1:8765")
+URL = os.environ.get("MASSCAND_URL", "http://127.0.0.1:8080")
 SCAN = {"range": ["10.0.0.0/30"], "ports": "80,443", "offline": True, "wait": 1}
 SCAN.update(json.loads(os.environ.get("SCAN", "{}")))
 

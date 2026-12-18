@@ -1,7 +1,9 @@
 //! The generated documents under docs/generated/: the contract, for readers and for tools.
 
-use crate::contract::{Contract, Use};
+use crate::contract::{Contract, Role, Use};
 use crate::engine::describe_operations;
+use crate::service::{Surfaces, config_schema};
+use crate::systemd::{ACCOUNT, Manager, STATE, Unit};
 use crate::{graphql, http, mcp};
 use serde_json::{Value, json};
 use std::path::Path;
@@ -113,23 +115,51 @@ fn options(c: &Contract) -> String {
 }
 
 fn switches(c: &Contract) -> String {
-    let rows = c.switches.iter().map(|s| {
-        let name = format!(
-            "`--{}{}`",
-            s.name,
-            s.value.as_ref().map_or(String::new(), |v| format!(" {v}"))
-        );
-        vec![
-            name,
-            s.summary.clone(),
-            s.default.as_ref().map_or("-".into(), |d| format!("`{d}`")),
-            if s.repeat { "yes" } else { "no" }.into(),
-        ]
-    });
-    format!(
-        "{NOTE}# Operator switches\n\n{}",
-        table(&["Switch", "Meaning", "Default", "Repeatable"], rows)
-    )
+    let mut out = format!(
+        "{NOTE}# Operator switches\n\nThe command line counts more than the file of `--server-config`, and the file more than the default.\nThe file's own schema is [server-config.schema.json](server-config.schema.json).\n"
+    );
+    for (role, title) in [
+        (Role::Surface, "What is served"),
+        (Role::Start, "What one start does, on the command line only"),
+        (Role::Setting, "Settings, on the command line or in the file"),
+    ] {
+        let of = c.switches.iter().filter(|s| s.role == role);
+        let rows = of.map(|s| {
+            let value = s.value.as_ref().map_or(String::new(), |v| format!(" {}", cell(&json!(v))));
+            vec![
+                format!("`--{}{value}`", s.name),
+                s.summary.clone(),
+                s.default.as_ref().map_or("-".into(), |d| format!("`{d}`")),
+                if s.repeat { "yes" } else { "no" }.into(),
+            ]
+        });
+        out.push_str(&format!("\n## {title}\n\n"));
+        out.push_str(&table(&["Switch", "Meaning", "Default", "Repeatable"], rows));
+    }
+    out
+}
+
+/// A unit as `--systemd-unit` prints it for a server installed under /usr, for readers.
+fn unit(manager: Manager) -> String {
+    let system = manager == Manager::System;
+    let surfaces = Surfaces::ALL.names();
+    let stop = 10;
+    let mut args: Vec<String> = surfaces.iter().map(|name| format!("--{name}")).collect();
+    args.push(format!("--shutdown-timeout={stop}"));
+    let state =
+        if system { format!("{STATE}{ACCOUNT}") } else { "/home/you/.local/state/masscand".into() };
+    let unit = Unit {
+        manager,
+        surfaces: surfaces.join(", "),
+        executable: "/usr/bin/masscand".into(),
+        args,
+        state,
+        token: None,
+        public: false,
+        home: false,
+        stop,
+    };
+    unit.render()
 }
 
 /// The whole contract, for the figures and the site: every option, switch and operation.
@@ -150,6 +180,9 @@ pub fn write(root: &Path, check: bool) -> std::io::Result<Vec<String>> {
         ("webmcp.json", pretty(&http::webmcp(c))),
         ("schema.graphql", graphql::schema(c).sdl()),
         ("matrix.json", pretty(&matrix(c))),
+        ("server-config.schema.json", pretty(&config_schema(c))),
+        ("masscan-user.service", unit(Manager::User)),
+        ("masscan-system.service", unit(Manager::System)),
     ];
     let (dir, mut stale) = (root.join("docs/generated"), Vec::new());
     std::fs::create_dir_all(&dir)?;
