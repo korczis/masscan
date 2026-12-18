@@ -47,6 +47,12 @@ tcpcon_set_http_header(struct TCP_ConnectionTable *tcpcon,
                         const void *value,
                         enum http_field_t what);
 
+/**
+ * What this table says first to a port, or NULL when it waits for the server.
+ */
+const struct ProtocolParserStream *
+tcpcon_get_hello(const struct TCP_ConnectionTable *tcpcon, unsigned port);
+
 void scripting_init_tcp(struct TCP_ConnectionTable *tcpcon, struct lua_State *L);
 
 /**

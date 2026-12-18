@@ -40,6 +40,24 @@ export async function serve(...args) {
 }
 
 /**
+ * What `seen` finds, as soon as it finds something. When time is up it says what did not come, and
+ * why the last look failed: a test that hangs names nothing.
+ */
+export async function until(what, seen, seconds = 30) {
+  const end = performance.now() + seconds * 1000;
+  let cause;
+  for (;;) {
+    try {
+      const found = await seen();
+      if (found) return found;
+      cause = undefined;
+    } catch (error) { cause = error; }
+    if (performance.now() > end) throw new Error(`not within ${seconds} seconds: ${what}`, { cause });
+    await new Promise((resolve) => { setTimeout(resolve, 20); });
+  }
+}
+
+/**
  * Waits until the page has offered `count` tools. page.waitForFunction cannot: it takes the promise
  * of an async predicate for a yes and returns at once.
  */

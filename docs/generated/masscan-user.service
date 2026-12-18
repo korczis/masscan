@@ -2,8 +2,9 @@
 [Unit]
 Description=masscan as a service: api, mcp, webmcp
 Documentation=https://korczis.github.io/masscan/docs/service/
-StartLimitIntervalSec=60
-StartLimitBurst=5
+# An address or another program may come a little later than this: try for 100 seconds.
+StartLimitIntervalSec=180
+StartLimitBurst=20
 
 [Service]
 # Ready means that it answers on its address, not only that the program began.
@@ -11,7 +12,7 @@ Type=notify
 NotifyAccess=main
 ExecStart=:/usr/bin/masscand --api --mcp --webmcp --shutdown-timeout=10 --state-dir=/home/you/.local/state/masscand
 Restart=on-failure
-RestartSec=2
+RestartSec=5
 # 2 and 3 are refused settings. They stay refused, so it is not tried again.
 RestartPreventExitStatus=2 3
 # masscand stops its scans itself and lets each write down where it was. Whatever is

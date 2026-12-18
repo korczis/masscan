@@ -3,8 +3,9 @@
 Description=masscan as a service: api, mcp, webmcp
 Documentation=https://korczis.github.io/masscan/docs/service/
 After=network.target
-StartLimitIntervalSec=60
-StartLimitBurst=5
+# An address or another program may come a little later than this: try for 100 seconds.
+StartLimitIntervalSec=180
+StartLimitBurst=20
 
 [Service]
 # Ready means that it answers on its address, not only that the program began.
@@ -12,7 +13,7 @@ Type=notify
 NotifyAccess=main
 ExecStart=:/usr/bin/masscand --api --mcp --webmcp --shutdown-timeout=10 --state-dir=/var/lib/masscand
 Restart=on-failure
-RestartSec=2
+RestartSec=5
 # 2 and 3 are refused settings. They stay refused, so it is not tried again.
 RestartPreventExitStatus=2 3
 # masscand stops its scans itself and lets each write down where it was. Whatever is
@@ -29,10 +30,10 @@ User=masscand
 Group=masscand
 StateDirectory=masscand
 StateDirectoryMode=0700
-# The server holds no capability. masscan, which it starts, takes the right to send raw
-# packets from its own file, and that is why new privileges stay possible. Settings that
-# would forbid them without saying so (a system call filter, PrivateDevices, DynamicUser)
-# are left out on purpose: with them every scan that transmits would fail.
+# The server holds no capability. masscan, which it starts, takes the right to send
+# raw packets from its own file, and that is why new privileges stay possible. Settings
+# that would forbid them without saying so (a system call filter, PrivateDevices,
+# DynamicUser) are left out on purpose: with them every scan that transmits would fail.
 NoNewPrivileges=no
 CapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN
 ProtectSystem=strict

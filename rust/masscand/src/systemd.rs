@@ -3,6 +3,7 @@
 
 use std::ffi::OsStr;
 use std::os::unix::net::UnixDatagram;
+use std::path::{Component, Path};
 
 /// Seconds systemd waits beyond the service's own deadline before it ends what is left.
 const MARGIN: u64 = 10;
@@ -19,6 +20,7 @@ pub enum Manager {
 /// What a unit is made of. The arguments are as a program gets them; `unit` writes them down.
 pub struct Unit {
     pub manager: Manager,
+    /// Empty when the settings file says what is served, because that may change with a restart.
     pub surfaces: String,
     pub executable: String,
     pub args: Vec<String>,
@@ -29,6 +31,10 @@ pub struct Unit {
     pub public: bool,
     /// Something it needs is in a home directory.
     pub home: bool,
+    /// Something it needs is in a directory for temporary files.
+    pub tmp: bool,
+    /// It listens below port 1024, which only a right of its own allows.
+    pub low_port: bool,
     /// The service's own deadline for its scans, in seconds.
     pub stop: u64,
 }
@@ -62,8 +68,9 @@ impl Unit {
         }
         let mut out = format!(
             "# Printed by masscand --systemd-unit; change the settings and print it again.\n\
-             [Unit]\nDescription=masscan as a service: {}\n\
+             [Unit]\nDescription=masscan as a service{}{}\n\
              Documentation=https://korczis.github.io/masscan/docs/service/\n",
+            if self.surfaces.is_empty() { "" } else { ": " },
             self.surfaces
         );
         if system {
@@ -74,12 +81,13 @@ impl Unit {
             out.push_str(&format!("After={network}\n"));
         }
         out.push_str(&format!(
-            "StartLimitIntervalSec=60\nStartLimitBurst=5\n\n\
+            "# An address or another program may come a little later than this: try for 100 seconds.\n\
+             StartLimitIntervalSec=180\nStartLimitBurst=20\n\n\
              [Service]\n\
              # Ready means that it answers on its address, not only that the program began.\n\
              Type=notify\nNotifyAccess=main\n\
              ExecStart=:{} {}\n\
-             Restart=on-failure\nRestartSec=2\n\
+             Restart=on-failure\nRestartSec=5\n\
              # 2 and 3 are refused settings. They stay refused, so it is not tried again.\n\
              RestartPreventExitStatus=2 3\n\
              # masscand stops its scans itself and lets each write down where it was. Whatever is\n\
@@ -103,7 +111,7 @@ impl Unit {
     fn account(&self) -> String {
         let mut out = format!("\nUser={ACCOUNT}\nGroup={ACCOUNT}\n");
         match self.state.strip_prefix(STATE) {
-            Some(name) if !name.is_empty() && word(name) == *name => {
+            Some(name) if is_state_name(name) => {
                 out.push_str(&format!("StateDirectory={name}\nStateDirectoryMode=0700\n"));
             }
             _ => out.push_str(&format!("ReadWritePaths={}\n", word(&self.state))),
@@ -111,17 +119,31 @@ impl Unit {
         if let Some(token) = &self.token {
             out.push_str(&format!("LoadCredential=token:{}\n", token.replace('%', "%%")));
         }
+        if self.low_port {
+            out.push_str("AmbientCapabilities=CAP_NET_BIND_SERVICE\n");
+        }
         out.push_str(&format!(
-            "# The server holds no capability. masscan, which it starts, takes the right to send raw\n\
-             # packets from its own file, and that is why new privileges stay possible. Settings that\n\
-             # would forbid them without saying so (a system call filter, PrivateDevices, DynamicUser)\n\
-             # are left out on purpose: with them every scan that transmits would fail.\n\
-             NoNewPrivileges=no\nCapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN\n\
-             ProtectSystem=strict\nProtectHome={}\nPrivateTmp=yes\nProtectControlGroups=yes\n",
-            if self.home { "read-only" } else { "yes" }
+            "# The server holds no capability{}. masscan, which it starts, takes the right to send\n\
+             # raw packets from its own file, and that is why new privileges stay possible. Settings\n\
+             # that would forbid them without saying so (a system call filter, PrivateDevices,\n\
+             # DynamicUser) are left out on purpose: with them every scan that transmits would fail.\n\
+             NoNewPrivileges=no\nCapabilityBoundingSet=CAP_NET_RAW CAP_NET_ADMIN{}\n\
+             ProtectSystem=strict\nProtectHome={}\nPrivateTmp={}\nProtectControlGroups=yes\n",
+            if self.low_port { " but the one to use a port below 1024" } else { "" },
+            if self.low_port { " CAP_NET_BIND_SERVICE" } else { "" },
+            if self.home { "read-only" } else { "yes" },
+            if self.tmp { "no" } else { "yes" }
         ));
         out
     }
+}
+
+/// Whether systemd takes this below /var/lib as the name of a state directory. There a colon would
+/// name a link, and a step up is refused.
+fn is_state_name(name: &str) -> bool {
+    let mut steps = Path::new(name).components();
+    let plain = !name.is_empty() && steps.all(|step| matches!(step, Component::Normal(_)));
+    plain && !name.contains(':') && word(name) == name
 }
 
 /// Tells the service manager, if one asked to be told. Anywhere else it does nothing.

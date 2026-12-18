@@ -208,6 +208,11 @@ fn fault(f: &Fault) -> Response {
 
 /// Why a request may not come in: who is addressed, from which page, and with which token.
 fn turned_away(site: &Site, request: &Request) -> Option<Fault> {
+    let path = request.uri().path();
+    // A supervisor asks by whatever address it has, and these two say nothing about the machine.
+    if OPEN.contains(&path) {
+        return None;
+    }
     let text = |name: header::HeaderName| request.headers().get(name).and_then(|v| v.to_str().ok());
     let host = text(header::HOST).unwrap_or_default();
     let name = host
@@ -223,9 +228,8 @@ fn turned_away(site: &Site, request: &Request) -> Option<Fault> {
     if text(header::ORIGIN).is_some_and(|o| o.split_once("://").is_none_or(|(_, h)| h != host)) {
         return Some(Fault::new(Code::ScopeDenied, "requests from another origin are refused"));
     }
-    let path = request.uri().path();
     let files = API_FILES.iter().chain(&PAGE_FILES).chain(&SHARED_FILES);
-    let open = OPEN.contains(&path) || files.into_iter().any(|(p, ..)| *p == path);
+    let open = files.into_iter().any(|(p, ..)| *p == path);
     let token = text(header::AUTHORIZATION).and_then(|v| v.strip_prefix("Bearer "));
     let refused = !open && !site.engine.policy.token_matches(token);
     refused.then(|| {
@@ -288,12 +292,13 @@ async fn operate(
     request: Request,
 ) -> Result<Response, Fault> {
     let caller = caller(request.headers());
-    // The page's own way in is the page's: a browser lets only a page of this origin set that
-    // header, and everybody else has the API, when the operator serves it.
+    // This way in is made for the page: another site's page cannot set that header. It is not a
+    // wall against a program, which can say what it likes; whoever may come in at all was decided
+    // by the address, the token and the policy, and they are the same here.
     if prefix == PAGE && !["web", "webmcp"].contains(&caller) {
         return Err(Fault::new(
             Code::ScopeDenied,
-            "this way in is for the web page alone; --api serves programs",
+            "this way in is made for the web page; --api serves programs",
         ));
     }
     let mut input = match op.method.as_str() {

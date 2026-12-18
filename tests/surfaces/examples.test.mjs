@@ -48,7 +48,9 @@ test('masscand.yaml is in effect as it stands, and a word on the command line co
   const said = JSON.parse((await asks()).stdout);
   assert.deepEqual([said.valid, said.surfaces, said['job-defaults']], [true, ['api', 'mcp', 'webmcp'], { rate: 1000, retries: 1 }]);
   assert.deepEqual(said.settings['max-rate'], { value: 5000, from: 'file' });
-  assert.equal(JSON.parse((await asks('--max-rate', '7')).stdout).settings['max-rate'].value, 7);
+  assert.equal(JSON.parse((await asks('--max-rate', '2000')).stdout).settings['max-rate'].value, 2000);
+  // The file's own rate would then be refused with every scan, so the service does not start with it.
+  await assert.rejects(asks('--max-rate', '7'), /job-defaults\/rate: above --max-rate/);
 });
 
 after(() => save('examples.json', { examples: files.length }));

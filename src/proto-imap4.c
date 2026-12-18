@@ -167,7 +167,25 @@ imap4_parse(  const struct Banner1 *banner1,
                 break;
                 
             case 305:
-                if (px[i] == '\n') {
+            case 306:
+                /* the server agrees only with "OK", not with "NO" or "BAD" */
+                if (px[i] != '\n' && toupper(px[i]) == "OK"[state-305])
+                    state++;
+                else
+                    state = 308;
+                if (px[i] != '\n') {
+                    banout_append_char(banout, PROTO_IMAP4, px[i]);
+                    break;
+                }
+                /* fall through */
+            case 307:
+            case 308:
+                if (px[i] != '\n')
+                    banout_append_char(banout, PROTO_IMAP4, px[i]);
+                else if (state == 308) {
+                    state = 0xffffffff;
+                    tcpapi_close(socket);
+                } else {
                     /* change the state here to SSL */
                     unsigned port = pstate->port;
                     memset(pstate, 0, sizeof(*pstate));
@@ -177,7 +195,6 @@ imap4_parse(  const struct Banner1 *banner1,
                     state = 0;
                     
                     tcpapi_send(socket, banner_ssl.hello, banner_ssl.hello_length, 0);
-                    break;
                 }
                 break;
                 
@@ -210,15 +227,43 @@ imap4_selftest(void)
         "* CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED\r\n"
         "a001 OK Capability completed.\r\n"
         "a002 OK Begin TLS negotiation now.\r\n";
+    static const char refused[] =
+        "* OK IMAP4rev1 ready\r\n"
+        "* CAPABILITY IMAP4rev1\r\n"
+        "a001 OK Capability completed.\r\n"
+        "a002 NO STARTTLS is not available\r\n"
+        "* BYE Autologout\r\n";
+    static const char empty[] =
+        "* OK IMAP4rev1 ready\r\n"
+        "a001 OK Capability completed.\r\n"
+        "a002 O\r\n"
+        "* BYE Autologout\r\n";
+    int x = 0;
 
-    /* The last line isn't recorded, except for its tag */
-    return banner1_selftest_stream(143, starttls, sizeof(starttls)-1,
+    x += banner1_selftest_stream(143, starttls, sizeof(starttls)-1,
         PROTO_IMAP4,
         "* OK [CAPABILITY IMAP4rev1 STARTTLS] Dovecot ready.\n"
         "* CAPABILITY IMAP4rev1 STARTTLS LOGINDISABLED\n"
         "a001 OK Capability completed.\n"
-        "a002 ",
+        "a002 OK Begin TLS negotiation now.",
         PROTO_SSL3);
+
+    /* We are done after the refusal, so the last line is ignored */
+    x += banner1_selftest_stream(143, refused, sizeof(refused)-1,
+        PROTO_IMAP4,
+        "* OK IMAP4rev1 ready\n"
+        "* CAPABILITY IMAP4rev1\n"
+        "a001 OK Capability completed.\n"
+        "a002 NO STARTTLS is not available",
+        PROTO_IMAP4);
+    x += banner1_selftest_stream(143, empty, sizeof(empty)-1,
+        PROTO_IMAP4,
+        "* OK IMAP4rev1 ready\n"
+        "a001 OK Capability completed.\n"
+        "a002 O",
+        PROTO_IMAP4);
+
+    return x;
 }
 
 /***************************************************************************

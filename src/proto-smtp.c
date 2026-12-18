@@ -184,7 +184,8 @@ static int
 smtp_selftest(void)
 {
     static const char starttls[] =
-        "220 mail.example.com ESMTP Postfix\r\n"
+        "220-mail.example.com ESMTP Postfix\r\n"
+        "220 No unsolicited mail\r\n"
         "250-mail.example.com\r\n"
         "250-PIPELINING\r\n"
         "250 STARTTLS\r\n"
@@ -198,7 +199,8 @@ smtp_selftest(void)
 
     x += banner1_selftest_stream(25, starttls, sizeof(starttls)-1,
         PROTO_SMTP,
-        "220 mail.example.com ESMTP Postfix\n"
+        "220-mail.example.com ESMTP Postfix\n"
+        "220 No unsolicited mail\n"
         "250-mail.example.com\n"
         "250-PIPELINING\n"
         "250 STARTTLS\n"

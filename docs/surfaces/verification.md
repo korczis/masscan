@@ -29,7 +29,7 @@ make surfaces
 cargo test --manifest-path rust/Cargo.toml              # contract, engine, HTTP, MCP, GraphQL, command line
 yarn --cwd web install --frozen-lockfile
 node --test tests/web/page.test.mjs                     # the page and native WebMCP, in Chrome
-node --test tests/surfaces/*.test.mjs                   # one answer everywhere, examples, types, C functions
+node --test tests/surfaces/*.test.mjs                   # one answer everywhere, examples, types, C functions, waits
 node web/site/build.mjs && node --test tests/web/site.test.mjs   # the public site
 LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs     # a real scan of the network you name
 SYSTEMD=1 node --test tests/service/systemd.test.mjs    # installs, runs and removes real services

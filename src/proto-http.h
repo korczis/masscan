@@ -3,7 +3,7 @@
 #include "proto-banner1.h"
 #include "util-bool.h"
 
-extern struct ProtocolParserStream banner_http;
+extern const struct ProtocolParserStream banner_http;
 
 
 /**

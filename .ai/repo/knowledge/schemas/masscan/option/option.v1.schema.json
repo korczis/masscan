@@ -92,6 +92,9 @@
     "secret": {
       "type": "boolean"
     },
+    "credential": {
+      "type": "boolean"
+    },
     "content": {
       "const": "base64"
     },

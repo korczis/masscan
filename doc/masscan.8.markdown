@@ -491,8 +491,8 @@ options cannot stand beside the first three.
 
   * `--systemd-unit <user|system>`: prints a systemd unit for the service, and ends.
 
-  * `--call <OPERATION>`: must be the first argument;: one operation from the command line, for example `--call scan plan
-    10.0.0.0/30 -p80`.
+  * `--call <OPERATION>`: one operation from the command line, for example
+    `--call scan plan 10.0.0.0/30 -p80`. It must be the first argument.
 
 Add `--help` to see every switch.
 

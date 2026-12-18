@@ -259,7 +259,8 @@ fn jobs_survive_their_server_and_one_under_way_is_interrupted() {
                 store.workspace().unwrap(),
                 "http",
                 "scan.start",
-                object(json!({"idempotency-key": key})),
+                object(json!({"idempotency-key": key, "rate": 5})),
+                key,
                 &plan(),
             )
             .unwrap()
@@ -272,6 +273,9 @@ fn jobs_survive_their_server_and_one_under_way_is_interrupted() {
     running.change("running", json!({})).unwrap();
     let (done, running) = (done.id.clone(), running.id.clone());
     std::fs::create_dir_all(dir.0.join("jobs/torn")).unwrap();
+    // masscan wrote down where it was, and the server was killed before it could say so.
+    std::fs::write(dir.0.join("jobs").join(&running).join("work/paused.conf"), "seed = 1\n")
+        .unwrap();
     drop(store);
 
     let store = Store::open(&dir.0, 10).unwrap();
@@ -284,25 +288,28 @@ fn jobs_survive_their_server_and_one_under_way_is_interrupted() {
     );
     let view = store.get(&running).unwrap().view();
     assert_eq!((&view["state"], &view["partial"]), (&json!("interrupted"), &json!(true)));
+    assert_eq!(view["resumable"], true);
     let again = store
         .create(
             store.workspace().unwrap(),
             "http",
             "scan.start",
-            object(json!({"idempotency-key": "a"})),
+            object(json!({"idempotency-key": "a", "rate": 9})),
+            "a",
             &plan(),
         )
         .unwrap();
     assert_eq!(
         (again.0.id.as_str(), again.1),
         (done.as_str(), false),
-        "the key outlives the server"
+        "the key outlives the server, and other defaults since then"
     );
     let other = store.create(
         store.workspace().unwrap(),
         "http",
         "scan.start",
-        object(json!({"idempotency-key": "a", "wait": 1})),
+        object(json!({"idempotency-key": "a"})),
+        "another input",
         &plan(),
     );
     assert_eq!(other.err().unwrap().code.name(), "conflict");
@@ -312,6 +319,7 @@ fn jobs_survive_their_server_and_one_under_way_is_interrupted() {
             "mcp",
             "scan.start",
             object(json!({"idempotency-key": "a"})),
+            "a",
             &plan(),
         )
         .unwrap();
@@ -324,11 +332,13 @@ fn only_so_many_finished_jobs_are_kept() {
     let store = Store::open(&dir.0, 2).unwrap();
     for _ in 0..4 {
         let (job, _) = store
-            .create(store.workspace().unwrap(), "http", "scan.start", Map::new(), &plan())
+            .create(store.workspace().unwrap(), "http", "scan.start", Map::new(), "", &plan())
             .unwrap();
         job.change("succeeded", json!({})).unwrap();
     }
-    store.create(store.workspace().unwrap(), "http", "scan.start", Map::new(), &plan()).unwrap();
+    store
+        .create(store.workspace().unwrap(), "http", "scan.start", Map::new(), "", &plan())
+        .unwrap();
     assert_eq!(store.list().len(), 3, "two finished and the new one");
     assert_eq!(std::fs::read_dir(dir.0.join("tmp")).unwrap().count(), 0);
 }
@@ -338,7 +348,7 @@ fn a_reader_that_fell_behind_is_told_how_much_it_missed() {
     let dir = Dir::new();
     let store = Store::open(&dir.0, 2).unwrap();
     let (job, _) = store
-        .create(store.workspace().unwrap(), "http", "scan.start", Map::new(), &plan())
+        .create(store.workspace().unwrap(), "http", "scan.start", Map::new(), "", &plan())
         .unwrap();
     (0..masscand::jobs::KEPT_EVENTS + 4).for_each(|i| job.log(&i.to_string()));
     let (events, cursor, missed, done) = job.events(0, 2);

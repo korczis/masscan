@@ -16,7 +16,7 @@ is written by a script from the results of the test suites and the benchmark of 
 Network scanners were written for a person at a terminal. Programs, and now language model agents, use
 them by composing command lines and reading text, which loses types, hides errors and gives the caller
 all the authority of the process. We describe a layer around masscan that removes these three problems
-without changing the scanner. A single contract names every option its parser knows. HTTP, MCP, WebMCP,
+without changing how the scanner works. A single contract names every option its parser knows. HTTP, MCP, WebMCP,
 GraphQL and a command line are derived from it when the server starts. A policy that only the operator
 sets judges what the scanner says it understood, not what the caller wrote. We check the closure of the
 contract against the C source, compare the answers of all surfaces to the same input, and measure what
@@ -157,7 +157,8 @@ the description is complete.
 
 Deriving the surfaces made their agreement a property that a test can check. Judging what the program
 understood made the limit independent of how a request was written. Both are small, and neither needed a
-change of the scanner.
+change of the scanner. The tests did find defects in its C code, which are repaired in the fork and listed
+in [fork.md](fork.md).
 
 ## Reproduce it
 
@@ -165,7 +166,7 @@ change of the scanner.
 git clone https://github.com/korczis/masscan && cd masscan
 make -j4 && make surfaces && yarn --cwd web install --frozen-lockfile
 export EVIDENCE="$(mktemp -d)"
-sh tests/suites.sh functions types examples parity page
+sh tests/suites.sh functions types waits examples parity guide page
 node tests/bench/bench.mjs
 ```
 

@@ -228,9 +228,11 @@ pub fn fetch(url: &str, request: &str, headers: &[(&str, &str)], body: &str) -> 
     let mut stream = std::net::TcpStream::connect(address).unwrap();
     stream.set_read_timeout(Some(Duration::from_secs(30))).unwrap();
     let length = body.len();
-    let mut text = format!("{request} HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n");
+    let host = headers.iter().find(|(name, _)| *name == "Host").map_or(address, |(_, v)| *v);
+    let mut text = format!("{request} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n");
     text.push_str(&format!("Content-Type: application/json\r\nContent-Length: {length}\r\n"));
-    headers.iter().for_each(|(k, v)| text.push_str(&format!("{k}: {v}\r\n")));
+    let others = headers.iter().filter(|(name, _)| *name != "Host");
+    others.for_each(|(k, v)| text.push_str(&format!("{k}: {v}\r\n")));
     stream.write_all(format!("{text}\r\n{body}").as_bytes()).unwrap();
     let mut bytes = Vec::new();
     stream.read_to_end(&mut bytes).unwrap();

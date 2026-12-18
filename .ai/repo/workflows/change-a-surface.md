@@ -12,7 +12,7 @@ each file holds.
 
    ```sh
    cargo llvm-cov --manifest-path rust/Cargo.toml --fail-uncovered-lines 0
-   EVIDENCE=/tmp/evidence sh tests/suites.sh functions types examples parity page
+   EVIDENCE=/tmp/evidence sh tests/suites.sh functions types waits examples parity page
    ```
 
 4. If the page changed: `yarn --cwd web build`, then `make surfaces` again, because the binary

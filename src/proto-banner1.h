@@ -28,6 +28,10 @@ struct Banner1
     struct SMACK *memcached_responses;
     struct SMACK *memcached_stats;
 
+    /** The HTTP request that the options change. Every receive thread has
+     * its own 'Banner1', so none changes the request of another one. */
+    struct ProtocolParserStream *http;
+
     unsigned is_capture_html:1;
     unsigned is_capture_cert:1;
     unsigned is_capture_servername:1;

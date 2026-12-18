@@ -9,11 +9,11 @@
 // as ADDRESS:PORT; LAN_OPTIONS are further options of that scan.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { root, save } from '../web/harness.mjs';
+import { root, save, until } from '../web/harness.mjs';
 
 const skip = process.env.SYSTEMD ? false : 'SYSTEMD is not set; this installs and removes services';
 const { LAN: range, LAN_OPEN: open } = process.env;
@@ -32,23 +32,15 @@ const says = (...words) => spawnSync(words[0], words.slice(1), { env, encoding: 
 const system = (...words) => run('sudo', 'systemctl', ...words);
 const user = (...words) => run('systemctl', '--user', ...words);
 const property = (ctl, name) => ctl('show', 'masscan.service', '--value', '--property', name).trim();
-// The programs are already built; -o keeps make from building them a second time.
-const make = (...words) => run('make', '-o', 'bin/masscan', '-o', 'surfaces', ...words);
+// masscan is already built; -o keeps make from building it a second time. The server needs no such
+// word: installing it never builds it.
+const make = (...words) => run('make', '-o', 'bin/masscan', ...words);
 
 const ask = async (path, body, auth = token) => {
   const headers = { ...(body && { 'content-type': 'application/json' }), ...(auth && { authorization: `Bearer ${auth}` }) };
   const response = await fetch(url + path, { method: body ? 'POST' : 'GET', headers, body: body && JSON.stringify(body) });
   return { status: response.status, body: await response.json() };
 };
-async function until(what, check) {
-  const end = performance.now() + 30_000;
-  for (;;) {
-    const found = await Promise.resolve().then(check).catch(() => false);
-    if (found) return found;
-    assert.ok(performance.now() < end, `still not after 30 seconds: ${what}`);
-    await new Promise((resolve) => { setTimeout(resolve, 50); });
-  }
-}
 /** The processes of the account, masscan among them. */
 const processes = () => says('ps', '-o', 'comm=', '-u', 'masscand').split('\n').filter(Boolean);
 const timed = (work) => { const start = performance.now(); work(); return Math.round(performance.now() - start); };
@@ -58,7 +50,7 @@ const facts = {};
 after(() => {
   if (skip) return;
   // Whatever failed above, the machine is left without the services.
-  for (const words of [['sudo', 'systemctl', 'disable', '--now', 'masscan.service'], ['systemctl', '--user', 'disable', '--now', 'masscan.service']]) spawnSync(words[0], words.slice(1), { env });
+  for (const words of [['sudo', 'systemctl', 'disable', '--now', 'masscan.service'], ['systemctl', '--user', 'disable', '--now', 'masscan.service'], ['systemctl', '--user', 'disable', '--now', 'masscan-odd.service']]) spawnSync(words[0], words.slice(1), { env });
 });
 
 test('installing for the machine checks everything and starts nothing', { skip }, () => {
@@ -70,8 +62,10 @@ test('installing for the machine checks everything and starts nothing', { skip }
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /max-jobs/);
   assert.equal(says('systemctl', 'show', 'masscan.service', '--value', '--property', 'LoadState'), 'not-found', 'refused settings install no unit');
+  assert.equal(says('getent', 'passwd', 'masscand'), '', 'and no account');
+  assert.notEqual(spawnSync('sudo', ['test', '-e', '/usr/libexec/masscan']).status, 0, 'and no masscan that may send');
 
-  const said = run('sudo', 'make', '-o', 'bin/masscan', '-o', 'surfaces', 'install', 'install-surfaces', 'install-service', `SERVICE=${service}`);
+  const said = run('sudo', 'make', '-o', 'bin/masscan', 'install', 'install-surfaces', 'install-service', `SERVICE=${service}`);
   assert.match(said, /installed \/etc\/systemd\/system\/masscan\.service/);
   assert.match(said, /start it: {2}systemctl enable --now masscan\.service/);
   assert.equal(says('systemctl', 'is-active', 'masscan.service'), 'inactive');
@@ -149,6 +143,24 @@ test('settings that are refused are not tried again and again', { skip }, async 
   system('daemon-reload');
 });
 
+test('a state directory elsewhere is made for the account, and nobody else\'s is taken', { skip }, async () => {
+  const install = (state) => spawnSync('sudo', ['env', 'BINDIR=/usr/bin', 'LIBEXECDIR=/usr/libexec', 'sh', 'scripts/service.sh', 'install', 'system', '--api', '--state-dir', state], { cwd: root, encoding: 'utf8' });
+  const before = readFileSync('/etc/systemd/system/masscan.service', 'utf8');
+  run('sudo', 'mkdir', '-p', '/srv/somebody');
+  const refused = install('/srv/somebody');
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /\/srv\/somebody does not belong to the account masscand/);
+  assert.equal(says('stat', '-c', '%U', '/srv/somebody'), 'root');
+  assert.equal(readFileSync('/etc/systemd/system/masscan.service', 'utf8'), before, 'the unit in place is still the one that works');
+  const { status, stderr } = install('/srv/masscand');
+  assert.equal(status, 0, stderr);
+  assert.equal(says('stat', '-c', '%U %a', '/srv/masscand'), 'masscand 700');
+  system('restart', 'masscan.service');
+  assert.equal((await ask('/readyz', undefined, null)).body.checks['state-directory'], true);
+  system('stop', 'masscan.service');
+  run('sudo', 'rm', '-r', '/srv/somebody', '/srv/masscand');
+});
+
 test('removing it leaves the jobs', { skip }, () => {
   const jobs = () => run('sudo', 'ls', '/var/lib/masscand/jobs').trim().split('\n').length;
   const before = jobs();
@@ -159,9 +171,33 @@ test('removing it leaves the jobs', { skip }, () => {
   run('sudo', 'make', 'uninstall-service');
 });
 
-test('a user runs the same without any privilege, and is told what that means', { skip }, async () => {
+test('a user has a systemd of their own', { skip }, async () => {
   run('sudo', 'loginctl', 'enable-linger', username);
   await until('the user has a systemd', () => ['running', 'degraded'].includes(says('systemctl', '--user', 'is-system-running')));
+});
+
+test('a path that a shell and systemd read differently starts the same service', { skip }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'masscan-odd-'));
+  const odd = join(dir, '50% of "it" $HOME \\ \'x\'');
+  mkdirSync(odd);
+  const file = join(odd, 'server.yaml');
+  writeFileSync(file, 'api: true\nstate-dir: state\nlisten: 127.0.0.1:8080\n');
+  const unit = run('masscand', '--server-config', file, '--systemd-unit=user');
+  const where = join(dir, 'masscan-odd.service');
+  writeFileSync(where, unit);
+  run('systemd-analyze', '--user', 'verify', ...(facts.systemd >= 250 ? ['--recursive-errors=no'] : []), where);
+  user('link', where);
+  user('start', 'masscan-odd.service');
+  assert.equal((await ask('/readyz', undefined, null)).status, 200);
+  assert.equal((await ask('/api/v1/system/status', undefined, null)).body.service.surfaces.join(), 'api');
+  // What the file says takes effect with a restart, because the unit does not repeat it.
+  writeFileSync(file, 'api: true\nmcp: true\nstate-dir: state\nlisten: 127.0.0.1:8080\n');
+  user('restart', 'masscan-odd.service');
+  assert.deepEqual((await ask('/readyz', undefined, null)).body.surfaces, ['api', 'mcp']);
+  user('disable', '--now', 'masscan-odd.service');
+});
+
+test('a user runs the same without any privilege, and is told what that means', { skip }, async () => {
   const said = make('install-service-user', 'SERVICE=--webmcp --api');
   assert.match(said, /start it: {2}systemctl --user enable --now masscan\.service/);
   user('enable', '--now', 'masscan.service');
