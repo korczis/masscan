@@ -120,6 +120,13 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
     entryPoints: [join(here, 'client/app.mjs')], outdir: join(out, 'assets'), bundle: true, splitting: true, minify: true, format: 'esm', legalComments: 'linked', chunkNames: 'parts/[name]-[hash]', sourcemap: 'linked', sourcesContent: false,
     plugins: [offline], define: { IS_MINIFIED: 'true', SBOX: JSON.stringify(data.table), ROUNDS: String(data.rounds), 'process.env.NODE_ENV': '"production"' }, nodePaths: [modules], logLevel: 'error',
   });
+  // A map names its sources as seen from web/, so a site is the same wherever it was built and tells
+  // nobody the folders of that machine. What is no file, an address or <define:NAME>, stays.
+  for (const file of walk(join(out, 'assets')).filter((f) => f.endsWith('.map'))) {
+    const map = JSON.parse(readFileSync(file, 'utf8'));
+    const sources = map.sources.map((source) => (/^(<|\w+:)/.test(source) ? source : relative(join(root, 'web'), resolve(dirname(file), source))));
+    writeFileSync(file, JSON.stringify({ ...map, sources }));
+  }
   execFileSync(join(modules, '.bin/tailwindcss'), ['-i', join(here, 'site.css'), '-o', join(out, 'assets/site.css'), '--minify'], { cwd: join(root, 'web'), stdio: 'ignore' });
 
   const kit = (tool) => execFileSync(process.execPath, [join(here, 'kit', tool), out, '--config', join(here, 'site-kit.json'), '--commit', data.build.commit], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });

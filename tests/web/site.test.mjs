@@ -355,6 +355,16 @@ test('this fork publishes its site, and each part it would need to stop is notic
   for (const [change, code] of [[{}, 0], [{ on: false }, 10], [{ location: '' }, 10], [{ branch: 'b' }, 10], [{ ok: false }, 12], [{ fails: true }, 12]]) assert.equal((await play(change))[0], code);
 });
 
+test('a map of a script names files of web/ and no folder of the machine that built it', () => {
+  const maps = readdirSync(join(dir, 'assets'), { recursive: true }).filter((f) => f.endsWith('.map'));
+  assert.ok(maps.length > 1);
+  for (const file of maps) {
+    const { sources } = JSON.parse(readFileSync(join(dir, 'assets', file), 'utf8'));
+    assert.deepEqual(sources.filter((s) => /^(\.\.|\/)/.test(s)), [], file);
+    for (const source of sources.filter((s) => s.startsWith('site/'))) assert.ok(existsSync(join(root, 'web', source)), `${file}: ${source}`);
+  }
+});
+
 test('a publication is a commit on top of the last one, and only a built site is one', () => {
   const temporary = mkdtempSync(join(tmpdir(), 'masscan-deploy-'));
   const git = (where, ...args) => execFileSync('git', ['-C', where, '-c', 'user.name=x', '-c', 'user.email=x@example.com', '-c', 'init.defaultBranch=gh-pages', ...args], { encoding: 'utf8' }).trim();
