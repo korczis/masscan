@@ -70,6 +70,11 @@ one port.
 	NOTE: The size of the range must be an even power of 2, such as 1, 2, 4,
 	8, 16, 1024 etc. addresses.
 
+  * `--bpf EXPRESSION`: receive only packets that match this filter, written as
+    for `tcpdump`. libpcap compiles it and the kernel applies it, which saves
+    most of the receive work on a busy link. It must let through ARP and the
+    answers to the scan, or nothing will be found. Not applied with PF_RING.
+
   * `--adapter-port PORT`: send packets using this port number as the
     source. If not specified, a random port will be chosen in the range 40000
 	through 60000. This port should be filtered by the host firewall (like

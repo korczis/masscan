@@ -588,6 +588,31 @@ is_pfring_dna(const char *name)
 
 
 /***************************************************************************
+ * Applies the filter given with "--bpf", so that the kernel hands over only
+ * the packets it matches. On a busy link that is most of the receive work.
+ * @return
+ *  0 on success, -1 if libpcap refused the expression or the program
+ ***************************************************************************/
+static int
+rawsock_set_filter(struct Adapter *adapter, const char *adapter_name, const char *bpf_filter)
+{
+    struct pcap_filter_program program = {0, 0};
+    int err;
+
+    err = PCAP.compile(adapter->pcap, &program, bpf_filter, 1, PCAP_FILTER_NETMASK_UNKNOWN);
+    if (err == 0) {
+        err = PCAP.setfilter(adapter->pcap, &program);
+        PCAP.freecode(&program);
+    }
+    if (err) {
+        LOG(0, "[-] FAIL: if(%s): --bpf: %s\n", adapter_name, PCAP.geterr(adapter->pcap));
+        return -1;
+    }
+    LOG(1, "[+] if(%s): filter: %s\n", adapter_name, bpf_filter);
+    return 0;
+}
+
+/***************************************************************************
  ***************************************************************************/
 struct Adapter *
 rawsock_init_adapter(const char *adapter_name,
@@ -601,10 +626,6 @@ rawsock_init_adapter(const char *adapter_name,
 {
     struct Adapter *adapter;
     char errbuf[PCAP_ERRBUF_SIZE] = "pcap";
-
-    /* BPF filter not supported on some platforms, so ignore this compiler
-     * warning when unused */
-    UNUSEDPARM(bpf_filter);
 
     adapter = CALLOC(1, sizeof(*adapter));
     adapter->is_packet_trace = is_packet_trace;
@@ -686,6 +707,10 @@ rawsock_init_adapter(const char *adapter_name,
                     adapter_name, err);
         } else
             LOG(2, "pfring:'%s': direction success\n", adapter_name);
+
+        /* A filter that is not applied must not look as if it were */
+        if (bpf_filter && bpf_filter[0])
+            LOG(0, "[-] pfring:'%s': --bpf is not applied, it needs libpcap\n", adapter_name);
 
         /*
          * Activate
@@ -811,6 +836,10 @@ rawsock_init_adapter(const char *adapter_name,
                 break;
         }
 
+        if (bpf_filter && bpf_filter[0]) {
+            if (rawsock_set_filter(adapter, adapter_name, bpf_filter) != 0)
+                goto pcap_error;
+        }
     }
 
     /*----------------------------------------------------------------
