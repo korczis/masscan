@@ -267,7 +267,9 @@ fn a_service_starts_beside_a_masscan_that_an_mcp_client_started() {
     assert!(code == 0 && note.contains("masscand-2"), "{code}: {note}");
     // It plans, and it transmits nothing: one --max-rate counts for both. No adapter has this name,
     // so nothing would leave this machine if it tried.
-    let scope = ["--adapter", "nosuch0", "--allow", "10.20.0.0/24"];
+    let masscan = real();
+    let masscan = ["--masscan", masscan.to_str().unwrap()];
+    let scope = [&masscan[..], &["--adapter", "nosuch0", "--allow", "10.20.0.0/24"]].concat();
     let asked = |words: &[&str]| say(&dir, &[words, &scope].concat());
     let (code, plan, _) = asked(&["scan", "plan", "10.20.0.0/30", "-p80"]);
     let plan: Value = serde_json::from_str(&plan).unwrap();
