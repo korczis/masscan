@@ -46,7 +46,9 @@ if (at > 0) {
   const read = (name) => JSON.parse(readFileSync(join(from, name), 'utf8'));
   const [operations, options] = [read('parity-operations.json'), read('parity-options.json')];
   const ready = (id) => id !== 'site' || existsSync(join(from, 'suite-site.json'));
-  const suites = Object.fromEntries(Object.keys(json('web/suites.json')).map((id) => [id, ready(id) ? read(`suite-${id}.json`) : json('docs/generated/tests.json')[id]]));
+  // The site is tested after it was built from these results. The very first time there are none of it.
+  const before = existsSync(join(root, 'docs/generated/tests.json')) ? json('docs/generated/tests.json') : { site: { tests: [], coverage: [] } };
+  const suites = Object.fromEntries(Object.keys(json('web/suites.json')).map((id) => [id, ready(id) ? read(`suite-${id}.json`) : before[id]]));
   for (const id of ['page', 'ide', 'site'].filter(ready)) suites[id].coverage = read(`coverage-${id}.json`);
   for (const name of pictures) put(`docs/figures/${name}`, readFileSync(join(from, 'shots', name)));
   const ran = (id) => suites[id].tests.filter((t) => t.state === 'passed').length;
