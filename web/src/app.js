@@ -107,8 +107,10 @@ function control(name, schema, required, asFile) {
 }
 
 /** A whole form; options beyond the operation's own are folded by group. */
-function form(t) {
-  const { properties, required = [], examples: [start] = [{}] } = t.inputSchema;
+function form(t, query = new URLSearchParams()) {
+  const { properties, required = [], examples: [example] = [{}] } = t.inputSchema;
+  // What an address brings is typed in, never sent by itself.
+  const start = { ...example, ...Object.fromEntries([...query].filter(([name]) => name in properties)) };
   // What the example sets comes first, then the options by group, then what is about the request.
   const groups = new Map([['', []]]);
   const option = (name) => state.options.find((o) => o.name === name && o.use !== 'operation');
@@ -133,8 +135,8 @@ function form(t) {
 }
 
 const pages = {
-  async scan() {
-    const { el, read } = form(tool('scan.start'));
+  async scan(_, query) {
+    const { el, read } = form(tool('scan.start'), query);
     const notice = h('div', { ariaLive: 'polite' });
     const shown = h('div', { ariaLive: 'polite' });
     const plan = () => attempt(notice, async () => {
@@ -151,6 +153,13 @@ const pages = {
     main.append(ui.card('Jobs', jobs.length ? ui.table('Jobs', ['Job', 'State', 'Records', 'Asked by', 'Created'], jobs.map((j) => [
       ui.link(`#/jobs/${j.id}`, j.label || j.id), ui.badge(j.state, kinds[j.state]), String(j.records), j.caller, time(j.created)]))
       : h('p', {}, 'No job yet. ', ui.link('#/scan', 'Start a scan'), '.')));
+  },
+
+  /** Scripts and filters; the page is fetched when it is opened. */
+  async ide(view = 'script', query) {
+    const { ide } = await import('/ide.js');
+    if (!Object.hasOwn(ide, view)) throw new Refused({ code: 'not_found', message: `no editor ${view}`, details: [] });
+    await ide[view]({ h, ui, ask, attempt, control, tool, main, field, fileText, state }, query);
   },
 
   async operations(id) {
@@ -258,12 +267,13 @@ async function job(id) {
   await draw();
 }
 
-const menu = { scan: 'New scan', jobs: 'Jobs', operations: 'Operations', options: 'Options', status: 'Status' };
+const menu = { scan: 'New scan', jobs: 'Jobs', ide: 'Editor', operations: 'Operations', options: 'Options', status: 'Status' };
 
 async function route() {
   state.leave.abort();
   state.leave = new AbortController();
-  const [, page = 'scan', id] = (location.hash || '#/scan').split('/');
+  const [path, query] = (location.hash || '#/scan').split(/\?(.*)/s);
+  const [, page = 'scan', id] = path.split('/');
   main.replaceChildren();
   document.title = `${menu[page] ?? 'Not found'} - masscand`;
   document.getElementById('menu').replaceChildren(...Object.entries(menu).map(([key, label]) => h('li', {}, h('a', {
@@ -271,7 +281,7 @@ async function route() {
   }, label))));
   const box = h('div');
   main.append(box);
-  await attempt(box, () => (pages[page] ?? (() => { throw new Refused({ code: 'not_found', message: `no page ${page}`, details: [] }); }))(id));
+  await attempt(box, () => (pages[page] ?? (() => { throw new Refused({ code: 'not_found', message: `no page ${page}`, details: [] }); }))(id, new URLSearchParams(query)));
 }
 
 let registration = new AbortController();

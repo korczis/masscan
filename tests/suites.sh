@@ -3,7 +3,7 @@
 # `node web/docs.mjs --evidence`. One after another: they share a machine and a browser. A suite
 # that fails does not keep the next ones from telling what they know.
 #
-#   EVIDENCE=/tmp/evidence sh tests/suites.sh functions types examples parity page site lan
+#   EVIDENCE=/tmp/evidence sh tests/suites.sh functions types examples parity page ide site lan
 set -eu
 cd "$(dirname "$0")/.."
 : "${EVIDENCE:?names the directory the results go to}"

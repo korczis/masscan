@@ -1,4 +1,5 @@
-// Builds web/dist/: the stylesheet, ECharts cut to what the page draws, Flowbite's script, and the
+// Builds web/dist/: the stylesheet, ECharts cut to what the page draws, the editor and the graph
+// of the editor page, Flowbite's script, and the
 // pages of Swagger UI and GraphiQL with the libraries they need. The files are committed, so
 // `cargo build` needs no node; --check refuses stale ones.
 import { execFileSync } from 'node:child_process';
@@ -11,10 +12,15 @@ import { build } from 'esbuild';
 const here = dirname(fileURLToPath(import.meta.url));
 const out = mkdtempSync(join(tmpdir(), 'masscand-web-'));
 execFileSync(join(here, 'node_modules/.bin/tailwindcss'), ['-i', 'src/app.css', '-o', join(out, 'app.css'), '--minify'], { cwd: here, stdio: 'ignore' });
-await build({ entryPoints: [join(here, 'src/echarts.mjs')], outfile: join(out, 'echarts.js'), bundle: true, minify: true, format: 'esm', legalComments: 'inline' });
+for (const name of ['echarts', 'editor', 'flow']) await build({ entryPoints: [join(here, `src/${name}.mjs`)], outfile: join(out, `${name}.js`), bundle: true, minify: true, format: 'esm', legalComments: 'inline' });
 const from = (path) => readFileSync(join(here, 'node_modules', path), 'utf8');
 const licensed = (library, name, licence) => `/*! ${name}; its licence:\n${from(`${library}/${licence}`).trim()}\n*/\n`;
 writeFileSync(join(out, 'flowbite.js'), from('flowbite/dist/flowbite.min.js'));
+writeFileSync(join(out, 'elk-worker.js'), from('elkjs/lib/elk-worker.min.js'));
+const editor = join(out, 'editor.js');
+writeFileSync(editor, licensed('@codemirror/view', 'CodeMirror', 'LICENSE') + readFileSync(editor, 'utf8'));
+const flow = join(out, 'flow.js');
+writeFileSync(flow, licensed('cytoscape', 'Cytoscape.js', 'LICENSE') + licensed('elkjs', 'elkjs', 'LICENSE.md') + readFileSync(flow, 'utf8'));
 
 const version = (library) => `${library} ${JSON.parse(from(`${library}/package.json`)).version}`;
 const unmapped = (text) => text.replace(/\n\/[/*]# sourceMappingURL=.*/g, '');

@@ -22,6 +22,8 @@ function style() {
     { selector: 'edge', style: { width: 1.5, 'line-color': edge, 'target-arrow-color': edge, 'target-arrow-shape': 'triangle', 'arrow-scale': 0.8, 'curve-style': 'straight', 'source-endpoint': 'data(start)', 'target-endpoint': 'data(end)' } },
     { selector: 'edge.bent', style: { 'curve-style': 'segments', 'edge-distances': 'endpoints', 'segment-weights': 'data(weights)', 'segment-distances': 'data(distances)' } },
     { selector: 'edge.options', style: { 'line-style': 'dashed', 'line-color': color('fg-purple'), 'target-arrow-color': color('fg-purple') } },
+    { selector: 'edge.no', style: { 'line-style': 'dashed' } },
+    { selector: 'edge[label]', style: { label: 'data(label)', color: color('heading'), 'font-family': font, 'font-size': 11, 'text-background-color': color('neutral-primary-soft'), 'text-background-opacity': 1, 'text-background-padding': 2 } },
     { selector: '.dim', style: { opacity: 0.25 } },
     { selector: 'node.on', style: { 'border-width': 3 } },
     { selector: 'edge.on', style: { width: 3, 'line-color': brand, 'target-arrow-color': brand } },
@@ -49,7 +51,7 @@ export function open(box, contract, workerUrl, choose) {
 
   const place = (nodes, edges, narrow) => elk.layout({
     id: 'all',
-    layoutOptions: { 'elk.algorithm': 'layered', 'elk.direction': 'RIGHT', 'elk.edgeRouting': 'ORTHOGONAL', 'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES', 'elk.spacing.nodeNode': '16', 'elk.layered.spacing.nodeNodeBetweenLayers': narrow ? '30' : '56', 'elk.padding': '[top=12,left=12,bottom=12,right=12]' },
+    layoutOptions: { 'elk.algorithm': 'layered', 'elk.direction': contract.direction ?? 'RIGHT', 'elk.edgeRouting': 'ORTHOGONAL', 'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES', 'elk.spacing.nodeNode': '16', 'elk.layered.spacing.nodeNodeBetweenLayers': narrow ? '30' : '56', 'elk.padding': '[top=12,left=12,bottom=12,right=12]' },
     children: nodes.map((n) => ({ id: n.id, width: width(n.label), height: 40 })),
     edges: edges.map((e, i) => ({ id: String(i), sources: [e.from], targets: [e.to] })),
   });
@@ -81,10 +83,10 @@ export function open(box, contract, workerUrl, choose) {
       cy.elements().remove();
       cy.add([...nodes.map((n) => ({ data: { id: n.id, label: n.label, w: at.get(n.id).w }, position: at.get(n.id), classes: n.kind })),
         ...laid.edges.map((e) => {
-          const { from: source, to: target } = edges[e.id];
+          const { from: source, to: target, label, kind = '' } = edges[e.id];
           const [line] = e.sections;
           const [a, b] = [at.get(source), at.get(target)];
-          return { data: { id: `edge ${e.id}`, source, target, ...bends(line), start: `${line.startPoint.x - a.x}px ${line.startPoint.y - a.y}px`, end: `${line.endPoint.x - b.x}px ${line.endPoint.y - b.y}px` }, classes: `${line.bendPoints ? 'bent' : ''} ${source}` };
+          return { data: { id: `edge ${e.id}`, source, target, ...(label ? { label } : {}), ...bends(line), start: `${line.startPoint.x - a.x}px ${line.startPoint.y - a.y}px`, end: `${line.endPoint.x - b.x}px ${line.endPoint.y - b.y}px` }, classes: `${line.bendPoints ? 'bent' : ''} ${source} ${kind}` };
         })]);
       cy.resize();
       self.fit();

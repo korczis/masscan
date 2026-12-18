@@ -1,5 +1,5 @@
 @import "tailwindcss" source(none);
-@import "flowbite/src/themes/default";
+@import "flowbite/src/themes/default" theme(static);
 @plugin "flowbite/plugin";
 @source "./*.{html,js}";
 @custom-variant dark (&:where(.dark, .dark *));
@@ -7,4 +7,11 @@
   :root { color-scheme: light; }
   .dark { color-scheme: dark; }
   [hidden] { display: none !important; }
+}
+@layer components {
+  .ide-editor { @apply h-96 resize-y overflow-hidden rounded-base border border-default-medium; }
+  .ide-graph { @apply w-full cursor-grab touch-pan-y overflow-hidden rounded-base border border-default bg-neutral-primary-soft focus:outline-none focus:ring-4 focus:ring-brand-medium; }
+  .ide-full { @apply fixed inset-0 z-50 mb-0 flex flex-col overflow-auto rounded-none; }
+  .ide-full .ide-editor { @apply h-[65vh]; }
+  .ide-full .ide-graph { @apply min-h-0 flex-1 touch-none; }
 }

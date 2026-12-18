@@ -390,7 +390,7 @@ test('axe finds nothing on any page, light or dark', async () => {
 });
 
 test('every line of the page was run by a test above', () => {
-  const c = coverage();
+  const c = coverage(['app.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js']);
   save('coverage-page.json', c.files);
   assert.deepEqual(c.missed, []);
 });

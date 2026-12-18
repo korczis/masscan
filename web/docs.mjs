@@ -41,7 +41,7 @@ if (at > 0) {
   const [operations, options] = [read('parity-operations.json'), read('parity-options.json')];
   const ready = (id) => id !== 'site' || existsSync(join(from, 'suite-site.json'));
   const suites = Object.fromEntries(Object.keys(json('web/suites.json')).map((id) => [id, ready(id) ? read(`suite-${id}.json`) : json('docs/generated/tests.json')[id]]));
-  for (const id of ['page', 'site'].filter(ready)) suites[id].coverage = read(`coverage-${id}.json`);
+  for (const id of ['page', 'ide', 'site'].filter(ready)) suites[id].coverage = read(`coverage-${id}.json`);
   const ran = (id) => suites[id].tests.filter((t) => t.state === 'passed').length;
   put('docs/generated/tests.json', `${JSON.stringify(suites, null, 1)}\n`);
   put('docs/generated/verified.json', `${JSON.stringify({
@@ -92,9 +92,14 @@ const figure = (name) => (from) => {
   const path = (mode) => relative(dirname(from), `docs/figures/${name}-${mode}.svg`);
   return `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="${path('dark')}">\n  <img alt="${alt}" src="${path('light')}">\n</picture>`;
 };
-const kinds = { sh: 'sh', py: 'python', mjs: 'js' };
+const kinds = { sh: 'sh', py: 'python', mjs: 'js', rhai: 'rhai' };
 const examples = readdirSync(join(root, 'examples/surfaces')).filter((f) => /^\d/.test(f)).sort();
+const scripts = readdirSync(join(root, 'examples/scripts')).filter((f) => f.endsWith('.rhai')).sort().map((file) => {
+  const [title, ...about] = text(`examples/scripts/${file}`).split('\n\n')[0].split('\n').map((l) => l.replace(/^\/\/ ?/, '')).filter((l) => !l.startsWith('params: '));
+  return { file, title, about: about.join(' ') };
+});
 const regions = {
+  scripts: (file) => table(['Script', 'What it does'], scripts.map((s) => [`[${s.title}](${relative(dirname(file), `examples/scripts/${s.file}`)})`, s.about])),
   ...Object.fromEntries(Object.keys(figures).map((name) => [`figure ${name}`, figure(name)])),
   coverage: () => table(['What', 'How much', 'Shown by'], [
     ['Names masscan\'s parser knows that are in the contract', 'all; a new one fails the build', '`masscand closure`, `rust/masscand/tests/closure.rs`'],
@@ -105,7 +110,7 @@ const regions = {
     ...Object.entries(surfaces).map(([s, name]) => [`Operations called through a running ${name}`, `${verified.operations[s]} of ${total}`, '`tests/surfaces/parity.test.mjs`']),
     [`Options sent through all ${Object.keys(surfaces).length} surfaces with one result`, `${verified.options.understood} of ${verified.options.sent}`, `the same${verified.options.blocked.length ? `; not possible on that machine: ${verified.options.blocked.join(', ')}; CI has it` : ''}`],
     ['Tools a native WebMCP browser registered', `${verified.webmcp.registered} of ${verified.webmcp.contract}`, `\`tests/web/page.test.mjs\`, Chrome ${verified.webmcp.browser.split('.')[0]}`],
-    ...[['rust', '`rust/masscand/src`', 'cargo llvm-cov'], ['page', 'the server\'s page', '`tests/web/page.test.mjs`'], ['site', 'the public site', '`tests/web/site.test.mjs`']].map(([id, what, by]) => {
+    ...[['rust', '`rust/masscand/src`', 'cargo llvm-cov'], ['page', 'the server\'s page', '`tests/web/page.test.mjs`'], ['ide', 'its editor', '`tests/web/ide.test.mjs`'], ['site', 'the public site', '`tests/web/site.test.mjs`']].map(([id, what, by]) => {
       const sum = (key) => tests[id].coverage.reduce((n, f) => n + f[key], 0);
       return [`Lines of ${what} that a test ran`, `${number(sum('covered'))} of ${number(sum('lines'))}`, `${by}, ${tests[id].tests.length} tests`];
     }),
@@ -130,12 +135,12 @@ const regions = {
     `- masscand is ${(bench.size['masscand-bytes'] / 1e6).toFixed(1)} MB and held ${Math.round(bench.size['resident-bytes'] / 1e6)} MB of memory after the run; the page loads ${Math.round(bench.size['first-load-bytes'] / 1000)} KB.`,
     `- The full tool list is ${Math.round(bench.size['tools-list-bytes'] / 1000)} KB of JSON, which an agent pays for in its context.`,
   ].join('\n'),
-  ...Object.fromEntries(examples.map((f) => [`example ${f}`, () => {
+  ...Object.fromEntries([...examples, 'two-steps.rhai'].map((f) => [`example ${f}`, () => {
     const kind = kinds[f.split('.').pop()];
-    return `\`\`\`${kind}\n${text(`examples/surfaces/${f}`).replace(/^#!.*\n/, '').trim()}\n\`\`\``;
+    return `\`\`\`${kind}\n${text(`examples/${kind === 'rhai' ? 'scripts' : 'surfaces'}/${f}`).replace(/^#!.*\n/, '').trim()}\n\`\`\``;
   }])),
 };
-const documents = ['README.md', ...readdirSync(join(root, 'docs/surfaces')).map((f) => `docs/surfaces/${f}`), 'examples/surfaces/README.md'];
+const documents = ['README.md', ...readdirSync(join(root, 'docs/surfaces')).map((f) => `docs/surfaces/${f}`), 'examples/surfaces/README.md', 'examples/scripts/README.md'];
 const used = new Set();
 for (const path of documents) {
   const now = text(path);

@@ -43,7 +43,7 @@ export const offered = (page, count) => page.evaluate(async (n) => {
   }
 }, count);
 
-const counted = ['app.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js'];
+const counted = ['app.js', 'ide.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js'];
 const ran = new Map(counted.map((name) => [name, null]));
 
 /** Marks the bytes one load ran. Ranges nest, and an inner one overrides the outer. */
@@ -61,8 +61,8 @@ function merge(entries) {
 }
 
 /** Lines holding code no load ran, as `file:line: text`. */
-export function unrun() {
-  return counted.flatMap((name) => {
+export function unrun(files) {
+  return files.flatMap((name) => {
     const bytes = ran.get(name);
     const source = readFileSync(join(root, 'web/src', name), 'utf8');
     let at = 0;
@@ -76,11 +76,11 @@ export function unrun() {
   });
 }
 
-/** How many lines of each script ran, and those that did not. */
-export function coverage() {
-  const missed = unrun();
+/** How many lines of each script ran, and those that did not. Each suite answers for its own. */
+export function coverage(files) {
+  const missed = unrun(files);
   const lines = (name) => readFileSync(join(root, 'web/src', name), 'utf8').split('\n').filter((l) => l.trim() && !/^\s*(\/\/|\/?\*)/.test(l)).length;
-  return { missed, files: counted.map((name) => ({ file: `web/src/${name}`, lines: lines(name), covered: lines(name) - missed.filter((m) => m.startsWith(`${name}:`)).length })) };
+  return { missed, files: files.map((name) => ({ file: `web/src/${name}`, lines: lines(name), covered: lines(name) - missed.filter((m) => m.startsWith(`${name}:`)).length })) };
 }
 
 /** A browser; `webmcp: false` is the browser most people have today. */
