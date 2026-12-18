@@ -1,0 +1,46 @@
+# masscan over HTTP, MCP, WebMCP, GraphQL and one command line
+
+`masscand` is the server this fork adds. It runs the unchanged masscan as a separate process and
+gives every function of its command line five more doors. One contract describes the functions; the
+doors are derived from it.
+
+| Read | To |
+|---|---|
+| [fork.md](fork.md) | learn what this fork changes, and why |
+| [install.md](install.md) | build and install it |
+| [operate.md](operate.md) | allow a scope, set limits, give masscan its rights, find out what is wrong |
+| [jobs.md](jobs.md) | follow a scan: states, events, cursors, cancelling, resuming, errors |
+| [integrate.md](integrate.md) | connect a program, an agent or a browser; seven tested examples |
+| [verification.md](verification.md) | see what is tested, what is not, and what it costs |
+| [operations](../generated/operations.md), [options](../generated/options.md), [switches](../generated/switches.md) | look one up |
+
+Machine-readable: [openapi.json](../generated/openapi.json), [mcp-tools.json](../generated/mcp-tools.json),
+[webmcp.json](../generated/webmcp.json), [schema.graphql](../generated/schema.graphql),
+[matrix.json](../generated/matrix.json).
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  C["contract<br>.ai/repo/surface/"] --> D["masscand<br>derives every surface"]
+  D --> H["HTTP API<br>+ Swagger UI"]
+  D --> M["MCP<br>/mcp and stdio"]
+  D --> G["GraphQL<br>+ GraphiQL"]
+  D --> P["web page"]
+  D --> L["command line"]
+  P --> W["WebMCP<br>the browser's agent"]
+  H & M & G & P & L --> E["one engine<br>policy, plan, jobs"]
+  W --> H
+  E -->|"-c plan.conf"| X["masscan<br>separate process"]
+  X -->|"ndjson, status"| E
+```
+
+- **One contract.** `options.yaml` holds every name masscan parses, `operations.yaml` every
+  operation, `switches.yaml` what only the operator sets. A test reads masscan's C source again and
+  fails when a name is missing from the contract.
+- **One engine.** Each operation has one handler behind one policy. A surface only carries a request
+  in and an answer out, so none of them can allow what another refuses.
+- **masscan decides what it understood.** A plan is written as a configuration file, masscan prints
+  it back with `--echo`, and the policy judges that, not the caller's words.
+- **Two processes.** The server that listens on the network needs no privilege. Only masscan sends
+  raw packets.

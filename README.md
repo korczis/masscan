@@ -1,6 +1,15 @@
-[![unittests](https://github.com/robertdavidgraham/masscan/actions/workflows/unittests.yml/badge.svg?branch=master)](https://github.com/robertdavidgraham/masscan/actions/workflows/unittests.yml/?branch=master)
+[![unittests](https://github.com/korczis/masscan/actions/workflows/unittests.yml/badge.svg?branch=master)](https://github.com/korczis/masscan/actions/workflows/unittests.yml/?branch=master)
+[![surfaces](https://github.com/korczis/masscan/actions/workflows/surfaces.yml/badge.svg?branch=master)](https://github.com/korczis/masscan/actions/workflows/surfaces.yml/?branch=master)
+[![production](https://github.com/korczis/masscan/actions/workflows/production.yml/badge.svg)](https://github.com/korczis/masscan/actions/workflows/production.yml)
+[![site](https://img.shields.io/website?url=https%3A%2F%2Fkorczis.github.io%2Fmasscan%2F&label=site)](https://korczis.github.io/masscan/)
 
 # MASSCAN: Mass IP port scanner
+
+> **This is a fork** of [robertdavidgraham/masscan](https://github.com/robertdavidgraham/masscan). The
+> scanner is the original. The fork adds a server that gives every function of the command line an
+> HTTP API, MCP tools for agents, WebMCP tools for the browser's agent, and a web page, all derived
+> from one contract. Start with [This fork](#this-fork-http-mcp-webmcp-graphql-and-a-web-page); the original
+> documentation follows it unchanged.
 
 This is an Internet-scale port scanner. It can scan the entire Internet
 in under 5 minutes, transmitting 10 million packets per second,
@@ -24,6 +33,143 @@ from the rest of the operating system.
 
 This tool is free, but consider contributing money to its development:
 Bitcoin wallet address: 1MASSCANaHUiyTtR3bJ2sLGuMw5kDBaj4T
+
+
+# This fork: HTTP, MCP, WebMCP, GraphQL and a web page
+
+```sh
+make -j4 && make surfaces      # the second needs Rust; masscan alone still needs only a C compiler
+bin/masscan --serve            # then open http://127.0.0.1:8765
+```
+
+Nothing is transmitted until the operator names a network with `--allow`.
+
+**[korczis.github.io/masscan](https://korczis.github.io/masscan/)** has a page for every operation and
+option, Swagger UI, GraphiQL, the results of every test and the coverage of every file.
+
+<!-- begin summary -->
+<!-- end summary -->
+
+<!-- begin figure options -->
+<!-- end figure options -->
+
+## Why it exists, and what is different
+
+masscan does what its command line says, for whoever may start it. A program or an agent has to build
+that line from text, guess what went wrong from text, and hold the right to send raw packets. This fork
+puts a typed server in front: requests are checked before anything starts, the operator decides which
+network may be scanned and how fast, and only masscan itself sends packets.
+[The fork](docs/surfaces/fork.md) has the reasons, the features and the comparison with masscan.
+
+| | masscan | This fork |
+|---|---|---|
+| Ways in | command line, configuration file | the same, and HTTP, MCP, WebMCP, GraphQL and a web page |
+| Options | text | typed, with ranges and examples, refused before anything starts |
+| Who may scan what | whoever can start it | a network, a rate and a budget set by the operator |
+| A long scan | a process in a terminal | a job with events, cancelling and resuming |
+
+## What the fork adds
+
+| Added | Where |
+|---|---|
+| `masscan --serve`, `--mcp` and `--call`, which hand over to the server program | `src/main-surfaces.c` |
+| The server `masscand`, in Rust: HTTP API, MCP, GraphQL, command line, jobs, policy | `rust/masscand/` |
+| The web page, on Flowbite, which is also the WebMCP provider, with Swagger UI at `/swagger` and GraphiQL at `/graphiql` | `web/src/` |
+| The public site, built from the same generated documents | `web/site/` |
+| The contract everything above is derived from | `.ai/repo/surface/` |
+| Documents, figures, schemas and benchmarks derived from it | `docs/` |
+| Examples, parity tests, browser tests and a test that scans a network you name | `examples/surfaces/`, `tests/` |
+
+The scanning code is untouched, and `make` without Rust builds masscan as before.
+
+```mermaid
+flowchart LR
+  U["program"] -->|HTTP| S
+  A["agent"] -->|MCP| S
+  B["browser and its agent"] -->|"page, WebMCP"| S
+  T["terminal"] -->|"masscan --call"| S
+  S["masscand<br>one contract, one policy<br>no privilege"] -->|"checked plan"| M["masscan<br>sends the packets"]
+  M -->|"records, progress"| S
+```
+
+## Use it
+
+Ask what a scan would do, then run it. Any of the surfaces can do both:
+
+```sh
+bin/masscan --serve --allow 10.20.0.0/24 --max-rate 1000
+
+curl -sS http://127.0.0.1:8765/api/v1/scans/plan -H 'content-type: application/json' \
+  -d '{"range": ["10.20.0.0/24"], "ports": "80,443", "rate": 500}'
+
+bin/masscan --call scan stream 10.20.0.0/24 -p80,443 --rate 500 --server http://127.0.0.1:8765
+
+curl -sS http://127.0.0.1:8765/graphql -H 'content-type: application/json' \
+  -d '{"query": "{ scanPlan(input: {range: \"10.20.0.0/24\", ports: \"80\"}) { probes admitted } }"}'
+
+claude mcp add masscan -- $PWD/bin/masscan --mcp --allow 10.20.0.0/24
+```
+
+Scan only networks you are authorised to scan. An address outside `--allow` is refused on every
+surface, the rate limit is shared by all jobs, and no request can change either.
+[operate.md](docs/surfaces/operate.md) has tokens, limits and the rights masscan needs.
+
+## Integrate it
+
+Seven examples, from one request to a streamed scan. Each is a file in
+[`examples/surfaces/`](examples/surfaces/README.md), and a test runs it as it stands.
+
+| | Example | How it waits |
+|---|---|---|
+| 1 | [Plan a scan with curl](examples/surfaces/01-plan.sh) | one synchronous request |
+| 2 | [The command line](examples/surfaces/02-command-line.sh) | one synchronous command, no server |
+| 3 | [A job in Python](examples/surfaces/03-job.py) | asynchronous, asks now and then |
+| 4 | [Events with a cursor](examples/surfaces/04-events.mjs) | asynchronous, long polling |
+| 5 | [A stream](examples/surfaces/05-stream.mjs) | streamed and asynchronous, can be cancelled |
+| 6 | [An MCP client](examples/surfaces/06-mcp.mjs) | a tool call with live progress |
+| 7 | [WebMCP](examples/surfaces/07-webmcp.mjs) | the browser's agent calls the open page |
+
+The simplest:
+
+<!-- begin example 01-plan.sh -->
+<!-- end example 01-plan.sh -->
+
+And the streamed one, where leaving the loop cancels the scan:
+
+<!-- begin example 05-stream.mjs -->
+<!-- end example 05-stream.mjs -->
+
+[integrate.md](docs/surfaces/integrate.md) explains all seven and the MCP and WebMCP setup.
+
+## Every operation
+
+<!-- begin operations -->
+<!-- end operations -->
+
+[Options](docs/generated/options.md), [switches](docs/generated/switches.md),
+[OpenAPI](docs/generated/openapi.json), [jobs, events and errors](docs/surfaces/jobs.md).
+
+## What it costs
+
+<!-- begin figure latency -->
+<!-- end figure latency -->
+
+<!-- begin scans -->
+<!-- end scans -->
+
+<!-- begin machine -->
+<!-- end machine -->
+
+[verification.md](docs/surfaces/verification.md) has the other figures, what is tested with which
+denominator, and what is not tested.
+
+## Limits
+
+- The tool list is large for an agent's context; let the client load tools on demand if it can.
+- One token, no user accounts, no TLS of its own.
+- WebMCP works today in Chrome with a feature flag. Elsewhere the page says so and works without it.
+- masscand drives masscan as a process. It is not a library binding.
+- masscand does not run on Windows.
 
 
 # Building
@@ -618,4 +764,6 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
 ## AI agents
 
-This repository is supervised by Majordomus. An agent starts at [AGENTS.md](AGENTS.md).
+This repository is supervised by Majordomus. An agent starts at [AGENTS.md](AGENTS.md). `make hooks` turns
+on the checks of every commit and push, and [What is
+tested](docs/surfaces/verification.md#the-public-site-is-enforced) lists what enforces the public site.

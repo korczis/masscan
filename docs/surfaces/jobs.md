@@ -1,0 +1,74 @@
+# Jobs, events and errors
+
+A scan is a job, whichever way it was asked for. What differs is who waits.
+
+| Ask with | The answer comes | Closing the request |
+|---|---|---|
+| `scan.run` | when the scan is over, with the records | cancels the scan |
+| `scan.stream` | while it runs, event by event, then the result | cancels the scan |
+| `scan.start` | at once, with the job | changes nothing; the job goes on |
+
+```mermaid
+stateDiagram-v2
+  [*] --> queued
+  queued --> running
+  queued --> cancelled: cancel
+  running --> succeeded
+  running --> failed: masscan reported an error
+  running --> cancelled: cancel
+  running --> interrupted: deadline, output limit or crash
+  cancelled --> [*]: resume starts a new job
+  interrupted --> [*]: resume starts a new job
+```
+
+masscan ends with status 0 after some errors, so a job is `succeeded` only when masscan also reported
+none. Every other end has a `reason` and `partial: true`; the records found until then stay.
+
+## Events
+
+Each event has a sequence number. Pass the last one you saw as `after` and you get the rest, also
+after a lost connection.
+
+| Type | Carries |
+|---|---|
+| `state` | the new state, its reason |
+| `progress` | percent, probes sent and planned, rate, phase |
+| `record` | one finding: an open port, or a banner |
+| `log` | a line masscan printed |
+| `missed` | how many events retention had already dropped |
+
+- `jobs.events` answers a page. With `wait-ms` it waits until there is news.
+- `jobs.stream` sends them as server-sent events until the job ends. Closing it leaves the job alone.
+
+A job keeps its last 10 000 events in memory. Its records are complete on disk: read them with
+`jobs.results` page by page (`offset`, `limit`, `next`), or take the file with `jobs.artifact`.
+
+## Retrying
+
+Send an `idempotency-key` with a scan. The same key and input answer the same job and scan nothing
+twice; the same key with another input is a `conflict`.
+
+## Cancelling and resuming
+
+`jobs.cancel` interrupts masscan so that it writes down where it was, and kills its whole process
+group if it does not end. A job with `resumable: true` continues with `scan.resume` as a new job, from
+the next probe. The scope is judged again.
+
+## Errors
+
+Every surface gives the same error: `code`, `message`, `retry` (whether the same request can work
+later) and `details`.
+
+| Code | HTTP | Command's exit status | Retry |
+|---|---|---|---|
+| `invalid_input` | 400 | 2 | no |
+| `unauthorized` | 401 | 3 | no |
+| `scope_denied` | 403 | 3 | no |
+| `not_found` | 404 | 4 | no |
+| `conflict` | 409 | 5 | no |
+| `failed` | 502 | 1 | yes |
+| `prerequisite_missing` | 503 | 6 | yes |
+| `internal` | 500 | 1 | yes |
+
+Over MCP and WebMCP a refusal is a tool result the agent can read (`isError` in MCP), not a protocol
+error. Secrets in options are never shown back.

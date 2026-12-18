@@ -470,6 +470,22 @@ Despite the Internet being a public, end-to-end network, you are still
 "guilty until proven innocent" when you do a scan.
 
 
+## SERVER
+
+These belong to the fork at https://github.com/korczis/masscan. They start `masscand`, which has to be
+installed beside `masscan`, and must be the first argument.
+
+  * `--serve`: serves an HTTP API, MCP, GraphQL and a web page on 127.0.0.1:8765. Nothing is
+    transmitted unless `--allow <RANGE>` names a network.
+
+  * `--mcp`: the same operations as an MCP server on standard input and output.
+
+  * `--call <OPERATION>`: one operation from the command line, for example `--call scan plan
+    10.0.0.0/30 -p80`.
+
+Each takes its own switches; add `--help` to see them.
+
+
 ## COMPATIBILITY
 
 While not listed in this document, a lot of parameters compatible with
