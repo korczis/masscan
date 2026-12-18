@@ -62,6 +62,13 @@ altered, which is how a removed operation or a changed schema shows (`cli.rs`).
 
 `pfring` and `sendq` choose drivers the test machine does not have, so for them only the request is tested.
 
+### Every window
+
+`misfits()` in `tests/web/harness.mjs` looks at every page of the server, and at the editor with its answers on
+it, at seven widths from 360 to 1920 px. It refuses a page wider than the window, a box that scrolls sideways,
+a scroll bar for a pixel or two, and a button that lies over text. One test puts each of these faults on a page
+to show that the check finds it. `axe` checks the same pages for accessibility, light and dark.
+
 ### Packet filters
 
 Packet filters are compared with libpcap: `node tests/fixtures/filters.mjs` writes what `tcpdump -ddd` makes of
