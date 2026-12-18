@@ -1,0 +1,97 @@
+# Scripts and the editor
+
+Some questions take more than one call: look for open ports, then ask only those hosts for banners;
+compare three rates; go through a network block by block and note what was refused. A script does that
+next to the server, in one request.
+
+Scripts are written in [Rhai](https://rhai.rs/book/), a small language that looks like JavaScript and
+Rust. Every operation of the server is a function. `scan.plan` is `scan_plan`, and it takes the same
+input as everywhere else:
+
+```rhai
+let plan = scan_plan(#{ range: params.range, ports: "80,443", max_rate: 500 });
+print(`${plan.probes} probes, ${plan.seconds} s`);
+plan.admitted
+```
+
+The value of the last expression is the answer. `params` holds what the caller sent along.
+
+```sh
+masscan --call script run --server http://127.0.0.1:8765 \
+  --json '{"source": "scan_plan(#{ range: params.range, ports: \"80\" }).probes", "params": {"range": ["10.0.0.0/30"]}}'
+```
+
+## Operations
+
+| Operation | Answers |
+|---|---|
+| `script.run` | the value, the printed lines and every call with its time, when the script is over |
+| `script.stream` | the same, with each line and call as an event while it runs |
+| `script.check` | what is wrong, with line and column, and which operations the script names; runs nothing |
+| `script.functions` | every function, what it takes and what it may do |
+| `script.library` | the scripts that come with the server |
+
+An agent has them as MCP tools, so it can do in one call what would take it many, and read only the
+result.
+
+## What a script may do
+
+Exactly what its caller may do. Each function goes through the same checks, scope, rate and budget as a
+request of its own, so there is nothing to allow first:
+
+- an address outside `--allow` is refused inside a script as outside it;
+- the language reaches no file, process, network or clock, has no `import` and no `eval`, and a script
+  cannot start another script;
+- a script ends at its deadline (`deadline-seconds`, at most `--max-duration`), after 1 000 calls, or at
+  the limits of the language for steps, memory and depth;
+- closing the request ends the script and cancels the scan it is waiting for. A job started with
+  `scan_start` goes on, as it does for every caller.
+
+This is not the option `script`, which hands Lua to masscan itself and needs the operator's
+`--allow-scripts`.
+
+## Refusals
+
+A refusal can be caught. It has the same `code`, `message` and `details` as on every surface:
+
+```rhai
+try {
+    scan_run(#{ range: [block], ports: "80" })
+} catch (error) {
+    if error.code != "scope_denied" { throw error; }
+    print(`${block} is outside the scope`);
+}
+```
+
+A script that fails answers with `state: "failed"` and the line and column. One that does not parse is an
+`invalid_input` and never starts.
+
+Inputs may be written with an underscore instead of a dash: `max_rate` is `max-rate`.
+
+## The library
+
+<!-- begin scripts -->
+<!-- end scripts -->
+
+Each is a file in [`examples/scripts/`](../../examples/scripts/README.md), and a test runs it as it stands.
+
+## The editor
+
+The page of the server has an editor at `#/ide`.
+
+- **Script** completes functions and their inputs from the contract, marks mistakes while you type, names
+  the operations the script uses and what each may do, and shows lines and calls while it runs.
+- **Filter** compiles a [packet filter](bpf.md) as you type, draws it as a graph, lists its instructions
+  with the words they came from, tries it on a capture and follows one packet step by step.
+
+The work is kept in the address, so a link opens it again. Opening a link runs nothing.
+
+| Keys | Do |
+|---|---|
+| Ctrl or Cmd with Enter | run the script, or try the filter |
+| Ctrl with Space | complete |
+| Tab | take a completion; otherwise leave the editor |
+| Escape | close a list, leave full screen |
+
+For an editor of your own, [`masscan.d.rhai`](../generated/masscan.d.rhai) describes the functions to the
+Rhai language server.

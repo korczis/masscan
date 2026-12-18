@@ -37,6 +37,9 @@ after a lost connection.
 | `log` | a line masscan printed |
 | `missed` | how many events retention had already dropped |
 
+A script's stream (`script.stream`) has two types of its own: `print`, a line the script printed, and
+`call`, an operation it carried out with its time. [scripting.md](scripting.md) has the rest.
+
 - `jobs.events` answers a page. With `wait-ms` it waits until there is news.
 - `jobs.stream` sends them as server-sent events until the job ends. Closing it leaves the job alone.
 

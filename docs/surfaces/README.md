@@ -10,13 +10,15 @@ doors are derived from it.
 | [install.md](install.md) | build and install it |
 | [operate.md](operate.md) | allow a scope, set limits, give masscan its rights, find out what is wrong |
 | [jobs.md](jobs.md) | follow a scan: states, events, cursors, cancelling, resuming, errors |
+| [scripting.md](scripting.md) | do several steps in one request, and use the editor |
+| [bpf.md](bpf.md) | keep packets that are no answer out of a scan |
 | [integrate.md](integrate.md) | connect a program, an agent or a browser; seven tested examples |
 | [verification.md](verification.md) | see what is tested, what is not, and what it costs |
 | [operations](../generated/operations.md), [options](../generated/options.md), [switches](../generated/switches.md) | look one up |
 
 Machine-readable: [openapi.json](../generated/openapi.json), [mcp-tools.json](../generated/mcp-tools.json),
 [webmcp.json](../generated/webmcp.json), [schema.graphql](../generated/schema.graphql),
-[matrix.json](../generated/matrix.json).
+[matrix.json](../generated/matrix.json), [masscan.d.rhai](../generated/masscan.d.rhai).
 
 ## How it fits together
 
@@ -31,6 +33,8 @@ flowchart LR
   P --> W["WebMCP<br>the browser's agent"]
   H & M & G & P & L --> E["one engine<br>policy, plan, jobs"]
   W --> H
+  R["script<br>Rhai"] -->|"every operation"| E
+  E -->|"script.run"| R
   E -->|"-c plan.conf"| X["masscan<br>separate process"]
   X -->|"ndjson, status"| E
 ```
@@ -40,6 +44,7 @@ flowchart LR
   fails when a name is missing from the contract.
 - **One engine.** Each operation has one handler behind one policy. A surface only carries a request
   in and an answer out, so none of them can allow what another refuses.
+- **A script is one more caller.** Its functions are the operations, so it passes the same policy.
 - **masscan decides what it understood.** A plan is written as a configuration file, masscan prints
   it back with `--echo`, and the policy judges that, not the caller's words.
 - **Two processes.** The server that listens on the network needs no privilege. Only masscan sends

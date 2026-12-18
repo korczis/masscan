@@ -21,6 +21,7 @@ make surfaces
 cargo test --manifest-path rust/Cargo.toml              # contract, engine, HTTP, MCP, GraphQL, command line
 yarn --cwd web install --frozen-lockfile
 node --test tests/web/page.test.mjs                     # the page and native WebMCP, in Chrome
+node --test tests/web/ide.test.mjs                      # the editor: scripts, filters, the graph
 node --test tests/surfaces/*.test.mjs                   # one answer everywhere, examples, types, C functions
 node web/site/build.mjs && node --test tests/web/site.test.mjs   # the public site
 LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs     # a real scan of the network you name
@@ -40,6 +41,10 @@ of another contract and old figures.
 What must fail does fail, and tests prove it: a name added to masscan's source or missing from the
 contract, a contract that contradicts itself (`closure.rs`), and a derived document that is missing or
 altered, which is how a removed operation or a changed schema shows (`cli.rs`).
+
+Packet filters are compared with libpcap: `node tests/fixtures/filters.mjs` writes what `tcpdump -ddd` makes of
+each expression, and `rust/masscand/tests/bpf.rs` runs both programs over the same packets. CI applies a
+derived filter to the real scan between two namespaces, and then one that fits nothing.
 
 ## The public site is enforced
 

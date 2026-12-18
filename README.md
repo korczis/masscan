@@ -8,7 +8,7 @@
 > **This is a fork** of [robertdavidgraham/masscan](https://github.com/robertdavidgraham/masscan). The
 > scanner is the original. The fork adds a server that gives every function of the command line an
 > HTTP API, MCP tools for agents, WebMCP tools for the browser's agent, and a web page, all derived
-> from one contract. Start with [This fork](#this-fork-http-mcp-webmcp-graphql-and-a-web-page); the original
+> from one contract, with scripts over all of it and packet filters that fit a scan. Start with [This fork](#this-fork-http-mcp-webmcp-graphql-and-a-web-page); the original
 > documentation follows it unchanged.
 
 This is an Internet-scale port scanner. It can scan the entire Internet
@@ -67,6 +67,8 @@ network may be scanned and how fast, and only masscan itself sends packets.
 | Options | text | typed, with ranges and examples, refused before anything starts |
 | Who may scan what | whoever can start it | a network, a rate and a budget set by the operator |
 | A long scan | a process in a terminal | a job with events, cancelling and resuming |
+| Work of several steps | a shell script around it | a [script](docs/surfaces/scripting.md) in one request, with its caller's rights |
+| `--bpf` | ignored without PF_RING | applied with libpcap, and the server [writes the filter](docs/surfaces/bpf.md) |
 
 ## What the fork adds
 
@@ -75,12 +77,16 @@ network may be scanned and how fast, and only masscan itself sends packets.
 | `masscan --serve`, `--mcp` and `--call`, which hand over to the server program | `src/main-surfaces.c` |
 | The server `masscand`, in Rust: HTTP API, MCP, GraphQL, command line, jobs, policy | `rust/masscand/` |
 | The web page, on Flowbite, which is also the WebMCP provider, with Swagger UI at `/swagger` and GraphiQL at `/graphiql` | `web/src/` |
+| Scripts in Rhai whose functions are the operations | `rust/masscand/src/script.rs`, `examples/scripts/` |
+| A compiler and a machine for packet filters, and filters derived from a scan | `rust/masscand/src/bpf/` |
+| An editor for both, at `#/ide` of the page | `web/src/ide.js`, `web/src/editor.mjs` |
 | The public site, built from the same generated documents | `web/site/` |
 | The contract everything above is derived from | `.ai/repo/surface/` |
 | Documents, figures, schemas and benchmarks derived from it | `docs/` |
 | Examples, parity tests, browser tests and a test that scans a network you name | `examples/surfaces/`, `tests/` |
 
-The scanning code is untouched, and `make` without Rust builds masscan as before.
+The way masscan scans is untouched, and `make` without Rust builds it as before. Its C code changed where
+it had defects, and where `--bpf` is now applied.
 
 ```mermaid
 flowchart LR
@@ -113,6 +119,19 @@ claude mcp add masscan -- $PWD/bin/masscan --mcp --allow 10.20.0.0/24
 Scan only networks you are authorised to scan. An address outside `--allow` is refused on every
 surface, the rate limit is shared by all jobs, and no request can change either.
 [operate.md](docs/surfaces/operate.md) has tokens, limits and the rights masscan needs.
+
+## Script it
+
+Several steps in one request, with every operation as a function and no right the caller has not:
+
+<!-- begin example two-steps.rhai -->
+<!-- end example two-steps.rhai -->
+
+The server's page has an editor that completes, checks and runs scripts and draws packet filters.
+[scripting.md](docs/surfaces/scripting.md) and [bpf.md](docs/surfaces/bpf.md) explain both.
+
+<!-- begin scripts -->
+<!-- end scripts -->
 
 ## Integrate it
 
@@ -170,6 +189,7 @@ denominator, and what is not tested.
 - WebMCP works today in Chrome with a feature flag. Elsewhere the page says so and works without it.
 - masscand drives masscan as a process. It is not a library binding.
 - masscand does not run on Windows.
+- Packet filters know a [stated part](docs/surfaces/bpf.md#the-language) of tcpdump's language.
 
 
 # Building

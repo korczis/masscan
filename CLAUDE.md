@@ -67,8 +67,11 @@ operator switch. `contract.rs` reads it and derives the HTTP routes and OpenAPI 
 (`mcp.rs`), the GraphQL schema (`graphql.rs`), command line (`cli.rs`) and reference documents (`docs.rs`); the page in `web/src` builds its
 forms and WebMCP tools from `/webmcp.json`. All of them call `engine.rs`, the one place with handlers,
 which plans a scan, lets masscan `--echo` it, asks `policy.rs`, and runs masscan as a process (`masscan.rs`)
-under a job (`jobs.rs`). `src/main-surfaces.c` only execs masscand. The binary embeds `web/src` and
-`web/dist`, so rebuild it after changing the page. `web/docs.mjs` writes the figures and the derived regions of
+under a job (`jobs.rs`). `script.rs` runs Rhai scripts whose functions are the
+operations, through the same `Engine::call`; `bpf/` compiles packet filters (`lang.rs` to conditions, `gen.rs` to a
+program, `machine.rs` runs it). `src/main-surfaces.c` only execs masscand. The binary embeds `web/src` and
+`web/dist`, so rebuild it after changing the page. `web/src/ide.js` is the editor page; CodeMirror, Cytoscape and
+ECharts are bundled by `web/build.mjs` and fetched on use. `web/docs.mjs` writes the figures and the derived regions of
 the Markdown, and `web/site/` builds the GitHub Pages site from the same files and the test results.
 
 ## Where the rest is

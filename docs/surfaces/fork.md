@@ -24,10 +24,13 @@ server in front of it, so that a program, an agent or a browser can use all of i
 | A long scan | a process in a terminal | a job with states, events, a cursor, cancelling and resuming |
 | Results | files and text in seven formats | typed records, page by page or as a stream, and the same seven formats |
 | Errors | a line of text, sometimes with exit code 0 | a code, the words, whether to try again, and the details |
+| Work of several steps | a shell script that reads text | a script in one request, with every operation as a typed function |
+| Packet filter | `--bpf`, ignored without PF_RING | applied with libpcap; written, checked and explained by the server |
 | Rights | the caller's process sends packets | only masscan sends packets; the server has no rights |
 | Documentation | a manual page | OpenAPI with Swagger UI, GraphiQL, and a page for every operation and option |
 
-The scanning code is unchanged, and `make` without Rust builds the same masscan as before.
+The way masscan scans is unchanged, and `make` without Rust builds it as before. The C code changed where
+it had defects, and where `--bpf` is now applied.
 
 ## Features
 
@@ -39,6 +42,11 @@ The scanning code is unchanged, and `make` without Rust builds the same masscan 
   its events. See [jobs](jobs.md).
 - **Plans.** `scan.plan` says how many probes a scan would send, how long it takes and whether it is
   allowed, and sends nothing.
+- **Scripts.** Work of several steps runs in one request, in a small language whose functions are the
+  operations. A script may do what its caller may, no more. See [scripts](scripting.md).
+- **Packet filters that fit.** The server writes the filter that lets only a scan's answers through, shows
+  what it does to a packet, and masscan applies it. See [packet filters](bpf.md).
+- **An editor.** The page completes, checks and runs scripts, and draws a filter as a graph.
 - **Proof.** Every operation has tests, an example, a benchmark and a page, and the build fails when one
   is missing. [What is tested](verification.md).
 - **A public site that cannot go stale.** Every push to `master` publishes it from that run's own test

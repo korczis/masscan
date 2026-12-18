@@ -12,9 +12,11 @@ each file holds.
 
    ```sh
    cargo llvm-cov --manifest-path rust/Cargo.toml --fail-uncovered-lines 0
-   EVIDENCE=/tmp/evidence sh tests/suites.sh functions types examples parity page
+   EVIDENCE=/tmp/evidence sh tests/suites.sh functions types examples parity page ide
    ```
 
+   A new operation is a script's function at once. A new word of the filter language also goes into
+   `tests/fixtures/filters.mjs`, which asks the real libpcap.
 4. If the page changed: `yarn --cwd web build`, then `make surfaces` again, because the binary
    contains the page.
 5. Measure it: `node tests/bench/bench.mjs`, alone on the machine. It benchmarks every operation on every
