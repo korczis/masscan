@@ -966,7 +966,7 @@ template_set_target_ipv4(
         px[26] = (unsigned char)((ip_them >>  8) & 0xFF);
         px[27] = (unsigned char)((ip_them >>  0) & 0xFF);
         return;
-    } else if (port_them == Templ_VulnCheck) {
+    } else if (Templ_VulnCheck <= port_them && port_them < Templ_VulnCheck + 65536) {
         tmpl = &tmplset->pkts[Proto_VulnCheck];
         port_them &= 0xFFFF;
     } else if (Templ_Oproto_first <= port_them && port_them <= Templ_Oproto_last) {
@@ -1645,6 +1645,32 @@ template_selftest(void)
         failures += px[4 + 6] != 47;
         template_set_target_ipv4(tmplset, 1, Templ_Oproto_last + 1, 2, 3, 4, px, sizeof(px), &length);
         failures += length != 0;
+    }
+
+    /* A vulnerability check sends its own packet to the port it looks at */
+    {
+        unsigned char px[2048];
+        size_t length;
+
+        memset(tmplset, 0, sizeof(tmplset[0]));
+        tmplset->vulncheck = vulncheck_lookup("ntp-monlist");
+        template_packet_init(
+                tmplset,
+                macaddress_from_bytes("\x00\x11\x22\x33\x44\x55"),
+                macaddress_from_bytes("\x66\x55\x44\x33\x22\x11"),
+                macaddress_from_bytes("\x66\x55\x44\x33\x22\x11"),
+                0, 0,
+                PCAP_DLT_NULL,
+                0,
+                &templ_opts
+                );
+        template_set_target_ipv4(tmplset, 1, Templ_VulnCheck + 123, 2, 3, 4, px, sizeof(px), &length);
+        if (length != 4 + 20 + 8 + 48)
+            failures++;
+        else {
+            failures += px[4 + 20 + 2] != 0 || px[4 + 20 + 3] != 123;
+            failures += px[4 + 20 + 8 + 3] != 0x2a; /* the request for the list */
+        }
     }
 
     /* A wrong checksum differs from the right one, and in nothing else */
