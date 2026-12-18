@@ -9,7 +9,18 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// What libpcap refuses, and a compiler that reads word by word may take.
+const refused = [
+  'TCP', 'arp 10.0.0.1', 'dst proto 80', 'dst proto tcp', 'ether proto ip', 'ip 10.0.0.1', 'ip dst proto 80',
+  'ip dst proto tcp', 'ip proto tcp', 'ip src and dst proto 80', 'ip src and dst proto tcp',
+  'ip src or dst proto 80', 'ip src or dst proto tcp', 'ip src proto 80', 'ip src proto tcp', 'ip6 ::1',
+  'ip6 dst proto 80', 'ip6 dst proto tcp', 'ip6 proto tcp', 'ip6 src and dst proto 80', 'ip6 src and dst proto tcp',
+  'ip6 src or dst proto 80', 'ip6 src or dst proto tcp', 'ip6 src proto 80', 'ip6 src proto tcp', 'port (80 or udp)',
+  'port 080', 'proto tcp', 'src and dst proto 80', 'src and dst proto tcp', 'src or dst proto 80',
+  'src or dst proto tcp', 'src proto 80', 'src proto tcp',
+];
 const both = [
+  ...refused, 'src port 0120',
   'ip', 'ip6', 'tcp', 'udp', 'icmp', 'icmp6', 'sctp', 'igmp', 'esp', 'ah', 'pim',
   'not ip', 'not (tcp or udp)', 'ip and not tcp', '! icmp && ! icmp6', 'tcp || udp && ip',
   'host 10.0.0.1', 'src host 10.0.0.1', 'dst host 10.0.0.1', 'src or dst host 10.0.0.1', 'src and dst host 10.0.0.1', '10.0.0.1', 'ip host 10.0.0.1', 'ip src 10.0.0.1',
