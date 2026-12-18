@@ -136,7 +136,8 @@ slower than the server's own, so it stands beside the other times and is not sub
 | Public functions of the C code that the command line reaches | 339 of 367; the others are listed with a reason | `tests/surfaces/functions.test.mjs` |
 | Examples run as written | 6 of 7 | `tests/surfaces/examples.test.mjs` |
 | Open ports that a real scan of two network namespaces of one Linux machine found | 2 of 2, with 120 probes | `tests/lan/lan.test.mjs`, against ordinary TCP connections |
-| As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 512 ms, stopped in 1,997 ms; a real scan through it | `tests/service/systemd.test.mjs` |
+| As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 278 ms, stopped in 1,987 ms; a real scan through it | `tests/service/systemd.test.mjs` |
+| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 111 s on 4 cores | `tests/service/install.test.mjs` |
 <!-- end coverage -->
 
 <!-- begin verified -->
@@ -146,7 +147,7 @@ Measured on 2026-12-18. Answered with a refusal, the same on every surface: `sca
 ### 4.2 Cost
 
 <!-- begin machine -->
-Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 2.35 before and 0.3 after, so read the figures as an upper bound.
+Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 2.46 before and 0.45 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 <!-- begin figure latency -->
@@ -159,15 +160,15 @@ Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux 
 <!-- begin latency -->
 | Asked through | `system.status` p50 | p95 | `targets.cidr` p50 | p95 |
 |---|---|---|---|---|
-| HTTP | 0.34 | 0.543 | 2.22 | 2.29 |
-| GraphQL | 0.455 | 0.603 | 2.29 | 2.36 |
-| MCP over HTTP | 0.333 | 0.47 | 2.24 | 2.36 |
-| MCP over stdio | 0.171 | 0.218 | 2.12 | 2.19 |
-| WebMCP, in the page | 1.2 | 1.4 | 3.3 | 5.5 |
-| Command line, server | 9.17 | 9.47 | 15.2 | 16.4 |
-| Command line, alone | 83.7 | 90.3 | 89.6 | 93 |
-| an empty HTTP request | 0.134 | 0.21 |  |  |
-| `masscan --echo-cidr`, started by the benchmark |  |  | 2.96 | 3.27 |
+| HTTP | 0.327 | 0.485 | 2.3 | 2.39 |
+| GraphQL | 0.462 | 0.6 | 2.37 | 2.46 |
+| MCP over HTTP | 0.289 | 0.456 | 2.32 | 2.45 |
+| MCP over stdio | 0.171 | 0.196 | 2.26 | 2.43 |
+| WebMCP, in the page | 1.3 | 1.5 | 3.7 | 4.1 |
+| Command line, server | 9.87 | 10.5 | 15.8 | 16.2 |
+| Command line, alone | 83.3 | 85.1 | 89.5 | 91 |
+| an empty HTTP request | 0.18 | 0.224 |  |  |
+| `masscan --echo-cidr`, started by the benchmark |  |  | 2.91 | 3.19 |
 <!-- end latency -->
 
 Most of the time of an operation that asks masscan is the start of its process. The layer adds what the
@@ -175,11 +176,12 @@ figure shows beside it.
 
 <!-- begin scans -->
 - An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,870 ms as a job.
-- A stream carried 50,000 of 50,000 records at 71,839 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 2.84 ms.
-- The service answers 99.8 ms after it was started. It ends 9.82 ms after SIGTERM, and 1,260 ms when a scan has to write down its place first.
-- `--check-server-config` takes 12.4 ms and `--systemd-unit` 9.53 ms.
-- masscand is 14.1 MB and held 113 MB of memory after the run; the page loads 560 KB.
+- A stream carried 50,000 of 50,000 records at 72,674 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 2.97 ms.
+- The service answers 98.7 ms after it was started. It ends 9.81 ms after SIGTERM, and 1,260 ms when a scan has to write down its place first.
+- `--check-server-config` takes 12.8 ms and `--systemd-unit` 9.56 ms.
+- The install command takes 111 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- masscand is 14.1 MB and held 114 MB of memory after the run; the page loads 560 KB.
 - The full tool list is 178 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 

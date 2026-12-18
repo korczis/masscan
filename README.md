@@ -279,16 +279,17 @@ for await (const { event, data } of events(AbortSignal.timeout(60_000))) {
 
 <!-- begin scans -->
 - An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,870 ms as a job.
-- A stream carried 50,000 of 50,000 records at 71,839 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 2.84 ms.
-- The service answers 99.8 ms after it was started. It ends 9.82 ms after SIGTERM, and 1,260 ms when a scan has to write down its place first.
-- `--check-server-config` takes 12.4 ms and `--systemd-unit` 9.53 ms.
-- masscand is 14.1 MB and held 113 MB of memory after the run; the page loads 560 KB.
+- A stream carried 50,000 of 50,000 records at 72,674 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 2.97 ms.
+- The service answers 98.7 ms after it was started. It ends 9.81 ms after SIGTERM, and 1,260 ms when a scan has to write down its place first.
+- `--check-server-config` takes 12.8 ms and `--systemd-unit` 9.56 ms.
+- The install command takes 111 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- masscand is 14.1 MB and held 114 MB of memory after the run; the page loads 560 KB.
 - The full tool list is 178 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 
 <!-- begin machine -->
-Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 2.35 before and 0.3 after, so read the figures as an upper bound.
+Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 2.46 before and 0.45 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 [verification.md](docs/surfaces/verification.md) has the other figures, what is tested with which
@@ -315,6 +316,11 @@ or `clang`).
 	make
 
 This puts the program in the `masscan/bin` subdirectory. 
+`make doctor` says what is built, what is older than its source, and what to run next. With
+[direnv](https://direnv.net), run `direnv allow` once: inside the checkout `masscan` is then the one
+built here, whatever else is installed, and entering says the same as `make doctor`. Your own settings
+go into `.envrc.local`, which git ignores.
+
 To install it (on Linux) run:
 
     make install
