@@ -32,7 +32,6 @@ infinite:
     end = range;
     if (masscan->resume.count && end > start + masscan->resume.count)
         end = start + masscan->resume.count;
-    end += (uint64_t)(masscan->retries * masscan->max_rate);
 
     for (i=start; i<end; ) {
         uint64_t xXx;
