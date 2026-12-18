@@ -12,8 +12,14 @@ import { TraceMap, originalPositionFor } from '../../web/node_modules/@jridgewel
 import { gaps, naming, operations } from '../../web/existence.mjs';
 import { build, leaks, old, read } from '../../web/site/build.mjs';
 import { judge as audited } from '../../web/site/audit.mjs';
+import { model } from '../../web/site/client/job.mjs';
+import { address, judge as planned, span, time } from '../../web/site/client/judge.mjs';
+import { clients, usual } from '../../web/site/clients.mjs';
+import { flow } from '../../web/site/flow.mjs';
+import { document as described } from '../../web/site/parts.mjs';
 import { judge, pages, wired } from '../../web/site/published.mjs';
 import { serve } from '../../web/site/serve.mjs';
+import { unknown } from '../../web/site/showcase.mjs';
 import { browser, load, root, save, shot } from './harness.mjs';
 
 const own = !process.env.SITE;
@@ -48,14 +54,16 @@ async function visit(route, options = {}) {
   page.on('request', (r) => asked.push(r.url()));
   await page.coverage.startJSCoverage({ resetOnNavigation: false });
   await page.goto(base + route);
-  return { page, faults, asked, close: async () => { loads.push(await page.coverage.stopJSCoverage()); await context.close(); } };
+  // The browser forgets what a page ran when the page is left, so it is asked before.
+  const keep = async () => { loads.push(await page.coverage.stopJSCoverage()); await page.coverage.startJSCoverage({ resetOnNavigation: false }); };
+  return { page, faults, asked, keep, go: async (to) => { await keep(); await page.goto(base + to); }, close: async () => { loads.push(await page.coverage.stopJSCoverage()); await context.close(); } };
 }
 const ready = (page, id) => page.locator(`#${id}[data-ready]`).waitFor();
 
 test('every entity of the contract has its page, and every page its entity', () => {
   const routes = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => f.slice(0, -10));
   const { matrix } = data;
-  for (const [kind, all] of [['operations', matrix.operations.map((o) => o.id)], ['options', matrix.options.map((o) => o.name)], ['switches', matrix.switches.map((s) => s.name)], ['examples', data.samples.map((s) => s.name)], ['docs', data.documents.map((d) => d.name)], ['tests', data.suites.map((s) => s.id)]]) {
+  for (const [kind, all] of [['operations', matrix.operations.map((o) => o.id)], ['options', matrix.options.map((o) => o.name)], ['switches', matrix.switches.map((s) => s.name)], ['examples', data.samples.map((s) => s.name)], ['docs', data.documents.map((d) => d.name)], ['tests', data.suites.map((s) => s.id)], ['features', data.features.map((f) => f.id)]]) {
     assert.deepEqual(routes.filter((r) => r.startsWith(`${kind}/`) && r !== `${kind}/`).sort(), all.map((id) => `${kind}/${id}/`).sort(), kind);
   }
   assert.equal(data.samples.length, 7);
@@ -63,7 +71,7 @@ test('every entity of the contract has its page, and every page its entity', () 
 
 test('a page of each kind is drawn without an error, in light and dark, and axe finds nothing', async () => {
   const axe = readFileSync(load.resolve('axe-core/axe.min.js'), 'utf8');
-  const kinds = ['', 'operations/', 'operations/scan.run/', 'operations/system.adapter_check/', 'options/', 'options/rate/', 'options/regress/', 'switches/', 'switches/allow/', 'examples/', 'examples/05-stream/', 'docs/', 'docs/fork/', 'docs/verification/', 'graph/', 'order/', 'tests/', 'tests/rust/', 'coverage/', 'matrix/', 'data/', 'search/'].filter((r) => existsSync(join(dir, r, 'index.html')));
+  const kinds = ['', 'features/', ...data.features.map((f) => `features/${f.id}/`), 'tutorial/', 'claude/', 'compose/', 'plan/', 'job/', 'operations/', 'operations/scan.run/', 'operations/system.adapter_check/', 'options/', 'options/rate/', 'options/regress/', 'switches/', 'switches/allow/', 'examples/', 'examples/05-stream/', 'docs/', 'docs/fork/', 'docs/verification/', 'docs/paper/', 'graph/', 'order/', 'tests/', 'tests/rust/', 'coverage/', 'matrix/', 'data/', 'search/'].filter((r) => existsSync(join(dir, r, 'index.html')));
   const found = [];
   for (const colorScheme of ['light', 'dark']) {
     for (const route of kinds) {
@@ -82,7 +90,7 @@ test('a page of each kind is drawn without an error, in light and dark, and axe 
 
 test('on a phone nothing is wider than the screen and the menu opens', async () => {
   const phone = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
-  for (const route of ['', 'operations/', 'operations/scan.run/', 'options/rate/', 'docs/fork/', 'docs/verification/', 'graph/', 'order/', 'tests/', 'coverage/', 'matrix/', 'swagger/']) {
+  for (const route of ['', 'features/', 'features/scope/', 'features/jobs/', 'tutorial/', 'claude/', 'compose/', 'plan/', 'job/', 'options/', 'operations/', 'operations/scan.run/', 'options/rate/', 'docs/fork/', 'docs/paper/', 'docs/verification/', 'graph/', 'order/', 'tests/', 'coverage/', 'matrix/', 'swagger/']) {
     const { page, close } = await visit(route, phone);
     await page.waitForLoadState('networkidle');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, route);
@@ -117,16 +125,36 @@ test('charts are live, follow the theme and the width, fill the screen and close
   await linked.close();
 });
 
-test('a diagram of the documents is drawn, and its text stays', async () => {
-  const { page, asked, close } = await visit('docs/fork/');
-  const diagram = page.locator('figure[id^=diagram]');
-  await diagram.scrollIntoViewIfNeeded();
-  await diagram.locator('svg').waitFor();
-  await diagram.getByText('Text version').click();
-  await diagram.getByText('flowchart TB').waitFor();
+test('a flow chart of a document is drawn, followed, and has its text', async () => {
+  const { page, faults, asked, close } = await visit('docs/fork/');
+  const chart = page.locator('figure').filter({ has: page.locator('script[type="application/json"]') }).last();
+  await chart.scrollIntoViewIfNeeded();
+  await ready(page, await chart.getAttribute('id'));
+  const box = chart.locator('[role=application]');
+  const shown = JSON.parse(await chart.locator('script[type="application/json"]').textContent());
+  assert.deepEqual((await box.getAttribute('data-shown')).split(' ').sort(), shown.nodes.map((n) => n.id).sort(), 'every card is drawn');
+  await box.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const now = await box.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const [card] = el.graph.nodes().toArray().map((n) => ({ id: n.id(), x: r.x + n.renderedPosition().x, y: r.y + n.renderedPosition().y })).filter((c) => c.y > 80 && c.y < innerHeight - 10);
+    return card;
+  });
+  await page.mouse.click(now.x, now.y);
+  assert.equal(await box.getAttribute('data-chosen'), now.id);
+  await chart.getByText('Text version').click();
+  await chart.getByRole('cell', { name: 'does not fit' }).waitFor();
   assert.deepEqual(asked.filter((url) => !url.startsWith(base) && !url.startsWith('data:')), [], 'nothing comes from another host');
-  await shot(page, 'site-diagram');
+  assert.deepEqual(faults, []);
+  await shot(page, 'site-flow');
   await close();
+});
+
+test('a flow chart reads the same as its text, and one it cannot read is refused', () => {
+  const read = flow('flowchart LR\n  a["scan.plan<br>counts"] & b -->|"if so"| c{"inside?"}\n  c -.->|no| x["refused"]', (word) => (word === 'scan.plan' ? 'operations/scan.plan/' : undefined));
+  assert.deepEqual(read.nodes.map((n) => [n.id, n.label, n.kind, n.href]), [['a', 'scan.plan\ncounts', 'engine', 'operations/scan.plan/'], ['c', 'inside?', 'engine', undefined], ['b', 'b', 'engine', undefined], ['x', 'refused', 'refused', undefined]]);
+  assert.deepEqual(read.edges, [{ from: 'a', to: 'c', label: 'if so' }, { from: 'b', to: 'c', label: 'if so' }, { from: 'c', to: 'x', label: 'no', kind: 'no' }]);
+  assert.deepEqual(flow('stateDiagram-v2\n[*] --> queued\nqueued --> [*]: ends').nodes.map((n) => n.label), ['new', 'queued', 'another job']);
+  for (const [text, says] of [['pie', /no flow chart/], ['flowchart TB\na ==> b', /cannot read a ==> b/], ['flowchart TB\na(round) --> b', /cannot read a\(round\)/]]) assert.throws(() => flow(text), says);
 });
 
 test('the graph is laid out, filtered, followed, zoomed and moved', async () => {
@@ -165,7 +193,7 @@ test('the graph is laid out, filtered, followed, zoomed and moved', async () => 
   await box.focus();
   for (const key of ['+', '-', '0', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'x']) await page.keyboard.press(key);
   await page.mouse.click(r.x + 4, r.y + 4);
-  await page.getByLabel('Operations').selectOption('jobs');
+  await page.getByRole('combobox', { name: /^Operations/ }).selectOption('jobs');
   await page.waitForFunction(() => document.querySelector('#contract [role=application]').dataset.group === 'jobs');
   assert.match(page.url(), /group=jobs/);
   // Two layouts at once: the later choice stays.
@@ -252,22 +280,358 @@ test('the simulation plays, stops, steps, restarts and keeps its settings in the
   await close();
 });
 
-test('search finds what was meant, tables are filtered, code is copied', async () => {
-  const { page, close } = await visit('search/');
-  await page.getByText('pages to search').waitFor();
-  await page.getByRole('searchbox').fill('cancel job');
-  await page.getByRole('link', { name: 'Cancel', exact: false }).first().waitFor();
-  assert.match(page.url(), /q=cancel/);
-  await page.goto(`${base}options/?filter=`);
-  const rows = page.locator('tbody tr:visible');
-  await page.getByRole('searchbox').fill('banner');
-  await page.waitForFunction(() => [...document.querySelectorAll('tbody tr')].filter((r) => r.offsetParent).length < 60);
-  assert.ok(await rows.count() > 3);
-  await page.goto(base);
+test('the landing page: the command, the surfaces, the carousel, the menu and the search', async () => {
+  const { page, faults, close } = await visit('');
   await page.getByRole('button', { name: 'Copy' }).first().click();
   await page.getByRole('button', { name: 'Copied' }).waitFor();
-  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^git clone/);
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `curl -fsSL ${data.config.site}install.sh | sh -s -- --claude --allow 10.20.0.0/24`);
   await page.getByRole('button', { name: 'Copy' }).first().waitFor();
+  await page.getByRole('tab', { name: 'MCP', exact: true }).click();
+  await page.getByRole('tabpanel').filter({ hasText: 'masscan_scan_plan' }).first().waitFor();
+  const carousel = page.getByRole('region', { name: 'The features, one by one' });
+  await carousel.getByRole('button', { name: 'Next feature' }).click();
+  await carousel.getByRole('link', { name: `See ${data.features[1].title}` }).waitFor();
+  await carousel.getByRole('button', { name: 'Previous feature' }).click();
+  await carousel.getByRole('button', { name: data.features[3].title }).click();
+  await carousel.getByRole('link', { name: `See ${data.features[3].title}` }).waitFor();
+  await shot(page, 'site-landing');
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('searchbox').fill('cancel job');
+  await dialog.getByRole('link', { name: /Cancel/ }).first().waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  await page.keyboard.press('k');
+  await page.getByRole('button', { name: 'Features', exact: true }).click();
+  await page.getByRole('banner').getByRole('link', { name: data.features[0].title }).first().click();
+  await page.waitForURL(/features\/one-contract\//);
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('every feature has its page, and its card leads there', async () => {
+  const { page, close } = await visit('features/');
+  for (const f of data.features) await page.locator(`main a[href$="features/${f.id}/"]`).first().waitFor();
+  await close();
+  for (const f of data.features) {
+    const html = readFileSync(join(dir, `features/${f.id}/index.html`), 'utf8');
+    for (const part of ['without', 'with', 'how', 'try', 'proof']) assert.ok(html.includes(`id="${part}"`), `${f.id} has no ${part}`);
+    for (const id of f.operations) assert.ok(html.includes(`operations/${id}/`), `${f.id} does not lead to ${id}`);
+  }
+});
+
+test('search finds what was meant and keeps it in the address', async () => {
+  const { page, close } = await visit('search/');
+  const main = page.locator('main');
+  await main.getByText('pages to search').waitFor();
+  await main.getByRole('searchbox').fill('cancel job');
+  await main.getByRole('link', { name: 'Cancel', exact: false }).first().waitFor();
+  assert.match(page.url(), /q=cancel/);
+  await close();
+});
+
+test('a table is searched, narrowed, sorted, turned, reduced to some columns and exported', async () => {
+  const { page, faults, go, close } = await visit('options/?filter=port&sort=-1&f2=targets%7Crate');
+  const all = data.matrix.options.length;
+  const table = page.getByRole('region', { name: 'Options', exact: true });
+  const says = (text) => table.getByRole('status').filter({ hasText: text }).waitFor();
+  const button = (name) => table.getByRole('button', { name, exact: true });
+  await says(`from ${all} in all`);
+  const down = await table.locator('[data-row]:visible th').evaluateAll((cells) => cells.map((c) => c.dataset.value));
+  assert.deepEqual(down, [...down].sort().reverse());
+  await table.getByRole('searchbox').fill('no such word');
+  await says(`None of ${all} rows fits`);
+  await table.getByRole('searchbox').fill('');
+  await says('from');
+  assert.ok(!page.url().includes('filter='));
+  const menu = async (name, use) => {
+    const opener = table.locator('[data-dropdown-toggle]', { hasText: name });
+    await opener.click();
+    await use(page.locator(`#${await opener.getAttribute('data-dropdown-toggle')}`));
+    await opener.click();
+  };
+  await menu('Group', async (group) => {
+    await group.getByRole('checkbox', { name: /^targets/ }).uncheck();
+    await group.getByRole('checkbox', { name: /^rate/ }).uncheck();
+    await group.getByRole('checkbox', { name: /^http/ }).check();
+  });
+  assert.match(page.url(), /f2=http/);
+  const http = data.matrix.options.filter((o) => o.group === 'http').map((o) => o.name);
+  await says(`1 to ${http.length} of ${http.length}, from ${all} in all`);
+  const save = async (kind) => {
+    let file;
+    await menu('Export', async (list) => {
+      const waits = page.waitForEvent('download');
+      await list.getByRole('button', { name: `These rows as ${kind}` }).click();
+      file = await waits;
+    });
+    return [file.suggestedFilename(), readFileSync(await file.path(), 'utf8')];
+  };
+  await menu('Columns', (list) => list.getByLabel('Also').uncheck());
+  const [name, csv] = await save('CSV');
+  assert.equal(name, 'masscan-options.csv');
+  assert.equal(csv.split('\n')[0], 'Option,Group,Reached as,Meaning');
+  assert.equal(csv.trim().split('\n').length, http.length + 1);
+  await menu('Columns', (list) => list.getByLabel('Also').check());
+  const [, json] = await save('JSON');
+  assert.deepEqual(JSON.parse(json).map((o) => o.Option).sort(), [...http].sort());
+  await go('options/');
+  await says(`1 to 25 of ${all}`);
+  await button('Next').click();
+  await says('26 to 50');
+  await button('Previous').click();
+  const head = table.getByRole('columnheader', { name: 'Option', exact: true });
+  await head.getByRole('button').click();
+  await head.getByRole('button').click();
+  assert.equal(await head.getAttribute('aria-sort'), 'descending');
+  await table.getByRole('combobox', { name: /^Rows/ }).selectOption('All');
+  await says(`1 to ${all} of ${all}`);
+  await shot(page, 'site-table');
+  await go('operations/');
+  await page.getByRole('button', { name: /^Details of scan\.run/ }).click();
+  await page.locator('[data-more][data-open]').waitFor();
+  const costs = page.getByRole('columnheader').nth(5);
+  await costs.getByRole('button').click();
+  const cells = await page.locator('[data-row]').evaluateAll((rows) => rows.map((row) => Number(row.querySelectorAll('[data-value]')[5].dataset.value)));
+  assert.deepEqual(cells, [...cells].sort((a, b) => a - b), 'numbers sort as numbers');
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('the maps are drawn, say what is under the pointer and lead to its page', async () => {
+  const { page, faults, keep, go, close } = await visit('options/');
+  const map = page.locator('#map-options');
+  await page.locator('#map-flow').scrollIntoViewIfNeeded();
+  await ready(page, 'map-flow');
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await map.scrollIntoViewIfNeeded();
+  await ready(page, 'map-options');
+  const word = map.locator('svg text').filter({ hasText: /^help$/ }).first();
+  await word.scrollIntoViewIfNeeded();
+  const at = await word.boundingBox();
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await map.locator('strong', { hasText: 'help' }).waitFor();
+  await keep();
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  await page.waitForURL(/options\/help\//);
+  await go('operations/');
+  const heat = page.locator('#map-costs');
+  await heat.scrollIntoViewIfNeeded();
+  await ready(page, 'map-costs');
+  const cell = heat.locator('svg text').filter({ hasText: /^[\d.]+$/ }).first();
+  await cell.scrollIntoViewIfNeeded();
+  const there = await cell.boundingBox();
+  await page.mouse.move(there.x + there.width / 2, there.y + there.height / 2);
+  await heat.getByText(/: [\d.]+ ms/).waitFor();
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('the tutorial keeps what is done, and the table of contents follows the reader', async () => {
+  const { page, close } = await visit('tutorial/');
+  const done = page.getByRole('checkbox').first();
+  await done.check();
+  await page.reload();
+  assert.ok(await done.isChecked(), 'a step that was done is still done');
+  await done.uncheck();
+  assert.ok(!(await done.isChecked()));
+  await page.locator(`#${data.tutorial.at(-2).id}`).evaluate((el) => el.scrollIntoView());
+  await page.waitForFunction(() => document.querySelectorAll('[data-toc] a[data-here]').length === 1);
+  await close();
+});
+
+test('the recorded session plays, stops, is stepped, chosen by address, and stands as text', async () => {
+  const { page, faults, close } = await visit('claude/?scene=2');
+  const cinema = page.locator('#cinema');
+  await cinema.scrollIntoViewIfNeeded();
+  await ready(page, 'cinema');
+  const [, plan] = data.demo.scenes;
+  const button = (name) => cinema.getByRole('button', { name, exact: true });
+  await cinema.getByLabel('Speed').selectOption('4');
+  await cinema.getByText(plan.steps[0].text).waitFor();
+  await button('Play').waitFor({ timeout: 60_000 });
+  await cinema.getByText(`${plan.steps.length} of ${plan.steps.length}`).waitFor();
+  await button('Play').click();
+  await button('Pause').click();
+  await cinema.getByLabel('Position').fill('0');
+  await cinema.getByRole('region', { name: /recorded session/ }).focus();
+  for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'x']) await page.keyboard.press(key);
+  await cinema.getByText(`2 of ${plan.steps.length}`).waitFor();
+  await page.keyboard.press(' ');
+  await button('Pause').waitFor();
+  await button('4. Refuse').click();
+  assert.match(page.url(), /scene=4/);
+  await button('Full screen').click();
+  await shot(page, 'site-cinema');
+  await page.keyboard.press('Escape');
+  await page.getByText('The whole session as text').click();
+  await page.locator('details[open] pre', { hasText: 'scope_denied' }).first().waitFor();
+  assert.deepEqual(faults, []);
+  await close();
+  const calm = await visit('claude/', { reducedMotion: 'reduce' });
+  const quiet = calm.page.locator('#cinema');
+  await quiet.scrollIntoViewIfNeeded();
+  await ready(calm.page, 'cinema');
+  const [install] = data.demo.scenes;
+  await quiet.getByText(`${install.steps.length} of ${install.steps.length}`).waitFor();
+  await quiet.getByRole('button', { name: '3. Rehearse' }).click();
+  await quiet.getByText('"succeeded"').waitFor();
+  await calm.close();
+});
+
+test('a configuration follows the form, and each published file is the one the page shows', async () => {
+  const { page, faults, close } = await visit('claude/');
+  await page.getByLabel('Networks you are authorised to scan').fill('10.20.0.0/24, 10.20.9.1');
+  await page.getByLabel('Most packets a second').fill('50');
+  const text = page.getByLabel('The configuration');
+  await text.filter({ hasText: '--allow 10.20.0.0/24 --allow 10.20.9.1 --max-rate 50' }).waitFor();
+  await page.getByRole('group', { name: 'Client' }).getByRole('button', { name: 'Codex' }).click();
+  await text.filter({ hasText: '[mcp_servers.masscan]' }).waitFor();
+  await page.getByLabel('Use a server that runs already').check();
+  await text.filter({ hasText: 'url = "http://127.0.0.1:8080/mcp"' }).waitFor();
+  const box = text.locator('..');
+  await box.getByRole('button', { name: 'Copy' }).click();
+  await box.getByRole('button', { name: 'Copied' }).waitFor();
+  assert.match(await page.evaluate(() => navigator.clipboard.readText()), /^\[mcp_servers\.masscan\]/);
+  await page.getByLabel('Networks you are authorised to scan').fill('$(reboot)');
+  await page.getByRole('alert').filter({ hasText: 'Write addresses' }).waitFor();
+  assert.deepEqual(faults, []);
+  await close();
+  const operationsOf = data.matrix.operations;
+  for (const http of [false, true]) for (const c of clients({ ...usual, http }, operationsOf)) if (c.language === 'json') JSON.parse(c.text);
+  for (const c of clients(usual, operationsOf)) assert.equal(readFileSync(join(dir, 'configs', c.name), 'utf8'), c.text);
+  assert.match(clients({ ...usual, command: "/opt/it's here/masscan" }, [])[0].text, /'\/opt\/it'\\''s here\/masscan'/);
+  const { permissions } = JSON.parse(clients(usual, operationsOf).find((c) => c.id === 'permissions').text);
+  for (const { mcp, effect } of operationsOf) assert.ok(permissions[['network', 'state'].includes(effect) ? 'ask' : 'allow'].includes(`mcp__masscan__${mcp}`), mcp);
+});
+
+test('a call is put together, checked, told for every surface, and kept in the address', async () => {
+  const { page, faults, close } = await visit(`compose/?call=scan.plan&input=${encodeURIComponent('{"ports":"80","nonsense":1}')}`);
+  await ready(page, 'compose');
+  const figure = page.locator('#compose');
+  const form = page.getByRole('form', { name: 'The input' });
+  const call = page.getByLabel('The call');
+  const says = (hasText) => call.filter({ hasText }).waitFor();
+  await says('"ports":"80"');
+  assert.ok(!(await call.textContent()).includes('nonsense'));
+  const write = async (name, value) => { await form.getByLabel(name, { exact: true }).fill(value); await form.getByLabel(name, { exact: true }).blur(); };
+  const add = (name) => form.getByLabel('Add an input').selectOption(name);
+  await add('range');
+  await write('range', '10.20.0.0/24, 10.20.1.0/24');
+  await says('"range":["10.20.0.0/24","10.20.1.0/24"]');
+  await add('rate');
+  await write('rate', 'fast');
+  await form.getByRole('alert').filter({ hasText: 'The server would refuse it' }).waitFor();
+  await write('rate', '500');
+  await says('"rate":500');
+  await add('offline');
+  await form.getByLabel('offline', { exact: true }).selectOption('true');
+  await says('"offline":true');
+  await form.getByRole('button', { name: 'Remove rate' }).click();
+  assert.match(decodeURIComponent(page.url()), /"offline":true/);
+  for (const [surface, hasText] of [['MCP', 'masscan_scan_plan'], ['WebMCP', 'modelContext'], ['GraphQL', 'scanPlan'], ['Command line', 'scan plan']]) {
+    await page.getByRole('group', { name: 'Surface' }).getByRole('button', { name: surface, exact: true }).click();
+    await says(hasText);
+  }
+  await figure.getByRole('button', { name: 'Copy' }).click();
+  await figure.getByRole('button', { name: 'Copied' }).waitFor();
+  await page.getByRole('combobox', { name: /^Operation/ }).selectOption('system.version');
+  await page.getByText('Nothing to fill in.').waitFor();
+  await page.getByRole('button', { name: 'Full screen' }).click();
+  await page.keyboard.press('Escape');
+  await shot(page, 'site-compose');
+  assert.deepEqual(faults, []);
+  // Each kind of rule, asked of the form the page loaded.
+  const found = await figure.evaluate((el) => {
+    const { wrong, meant, shown, given } = globalThis.Alpine.$data(el).parts;
+    const list = { type: 'array', minItems: 1, items: { type: 'string', pattern: '^[a-z]+$' } };
+    const either = { anyOf: [{ type: 'integer' }, { const: 'forever' }] };
+    return [
+      wrong({ const: 'x' }, 'x'), wrong({ const: 'x' }, 'y'), wrong({ enum: ['a', 'b'] }, 'c'), wrong({ enum: ['a'] }, 'a'), wrong({ type: 'string' }, 1), wrong(list, 'a'), wrong(list, []), wrong(list, ['a', 'B']), wrong(list, ['a']),
+      wrong({ type: 'integer' }, 1.5), wrong({ type: 'number', exclusiveMinimum: 0 }, 0), wrong({ type: 'integer', minimum: 1 }, 0), wrong({ type: 'integer', maximum: 9 }, 10), wrong({ type: 'integer', maximum: 9 }, 9),
+      wrong(either, 'forever'), wrong(either, 'x'),
+      meant({ type: 'boolean' }, 'true'), meant({ type: 'array', items: { type: 'integer' } }, '1, 2'), shown({ a: 1 }), shown([1, 2]), given({ inputSchema: {} }, '{"a":1}'), given({ inputSchema: {} }, 'x'),
+    ];
+  });
+  assert.deepEqual(found, ['', 'must be x', 'must be one of a, b', '', 'must be text', 'must be a list', 'needs at least one', 'has a character it may not have', '',
+    'must be a whole number', 'must be above 0', 'must be 1 or more', 'must be 9 or less', '', '', 'must be a number, or must be forever', true, [1, 2], '{"a":1}', '1, 2', {}, null]);
+  await close();
+});
+
+test('the verdict of the page is the verdict of the server, and it is shown while typing', async () => {
+  const operator = { allow: '10.20.0.0/24', maxRate: 1000, maxPackets: 1_000_000 };
+  const ask = { targets: '10.20.0.0/24', ports: '80,443', rate: 500, retries: 0, offline: false };
+  const state = mkdtempSync(join(tmpdir(), 'masscan-plan-'));
+  for (const change of [{}, { targets: '10.20.0.7-10.20.0.9 10.20.0.8/31' }, { targets: '10.20.0.0/23' }, { targets: '10.20.0.200-10.20.1.4' }, { rate: 5000 }, { rate: 5000, offline: true }, { ports: '1-65535,U:53' }, { ports: 'U:53,S:80,80-90,85-95', retries: 2 }, { ports: 'u:53,54,T:80,80-90' }, { targets: '10.77.0.1', offline: true }]) {
+    const said = { ...ask, ...change };
+    const server = JSON.parse(execFileSync(join(root, 'bin/masscand'), ['--allow', operator.allow, '--max-rate', '1000', '--max-packets', '1000000', '--state-dir', state, 'scan', 'plan', ...said.targets.split(' '), `-p${said.ports}`, '--rate', String(said.rate), '--retries', String(said.retries), ...(said.offline ? ['--offline'] : [])], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
+    const here = planned(said, operator);
+    assert.deepEqual([String(here.addresses), String(here.probes), here.admitted, here.refusal], [server.addresses, server.probes, server.admitted, server.refusal ?? null], JSON.stringify(change));
+    assert.ok(Math.abs(here.seconds - server.seconds) <= server.seconds / 1000, `${JSON.stringify(change)}: ${here.seconds} and ${server.seconds}`);
+  }
+  rmSync(state, { recursive: true, force: true });
+  for (const [text, says] of [['10.20.0', /not an IPv4/], ['10.20.0.256', /not an IPv4/], ['10.0.0.2-10.0.0.1', /ends before/], ['10.0.0.0/33', /prefix/]]) assert.throws(() => span(text), says);
+  assert.throws(() => planned({ ...ask, ports: '80-70' }, operator), /not a port/);
+  assert.match(planned({ ...ask, ports: '' }, operator).refusal, /nothing to scan/);
+  assert.deepEqual([address(169_090_600), time(0.0005), time(1), time(90), time(1e12)], ['10.20.30.40', '0.5 milliseconds', '1 second', '1.5 minutes', '31,688 years']);
+
+  const { page, faults, close } = await visit('plan/?targets=10.20.0.0%2F23');
+  await ready(page, 'plan');
+  const figure = page.locator('#plan');
+  await figure.getByText('Refused', { exact: true }).waitFor();
+  await figure.getByText('10.20.0.0 to 10.20.1.255').waitFor();
+  await figure.getByLabel('--allow').fill('10.20.0.0/23');
+  await figure.getByText('Admitted').waitFor();
+  assert.match(page.url(), /allow=/);
+  await figure.getByLabel('Offline, send nothing').check();
+  await figure.getByText('rehearsed').waitFor();
+  await figure.getByLabel('Packets a second').fill('0');
+  await figure.getByText('the rate must be above 0').waitFor();
+  await figure.getByLabel('Packets a second').fill('200');
+  const chart = figure.getByRole('img', { name: /Line chart/ });
+  await chart.scrollIntoViewIfNeeded();
+  const box = await chart.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await chart.getByText(/ a second/).last().waitFor();
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await shot(page, 'site-plan');
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('a job is followed, cut, joined again without a gap, cancelled and resumed', async () => {
+  const job = model(8);
+  job.step();
+  job.link();
+  for (let i = 0; i < 8; i += 1) job.step();
+  assert.equal(job.state, 'succeeded');
+  assert.ok(job.seen.length < job.kept.length);
+  job.link();
+  assert.deepEqual(job.seen, job.kept, 'nothing was lost');
+  assert.deepEqual(job.kept.map((e) => e.seq), job.kept.map((_, i) => i + 1));
+  const { sent } = job;
+  job.step();
+  assert.equal(job.sent, sent, 'a job that ended sends nothing');
+
+  const { page, faults, close } = await visit('job/');
+  await ready(page, 'job');
+  const figure = page.locator('#job');
+  const button = (name) => figure.getByRole('button', { name, exact: true });
+  await figure.locator('strong', { hasText: 'running' }).waitFor();
+  await button('Pause').click();
+  await button('Cut the connection').click();
+  await figure.getByText('connection lost').waitFor();
+  for (let i = 0; i < 9; i += 1) await button('One step').click();
+  await button('Connect again').click();
+  const [kept, seen] = await figure.locator('section ol').evaluateAll((lists) => lists.map((l) => l.querySelectorAll('li').length));
+  assert.equal(kept, seen);
+  await button('Cancel the scan').click();
+  await button('Resume it').click();
+  await figure.getByText(/queued, from probe/).first().waitFor();
+  await figure.locator('strong', { hasText: 'succeeded' }).waitFor({ timeout: 60_000 });
+  await button('Start again').click();
+  await shot(page, 'site-job');
+  assert.deepEqual(faults, []);
   await close();
 });
 
@@ -307,6 +671,13 @@ test('a gap, a failed test, old figures and a private word each stop the build',
   await refuses({ verified: { ...data.verified, contract: 'x' } }, /belong to another contract/);
   await refuses({ suites: [{ id: 'rust', tests: [{ name: 'broken', state: 'failed' }] }] }, /rust: broken/);
   await refuses({ suites: [{ id: 'rust' }] }, /has no results/);
+  await refuses({ features: data.features.slice(1) }, /no feature tells of/);
+  const odd = { ...data.features[0], id: 'odd', operations: ['scan.walk'], figure: 'none', source: ['src/none.c'] };
+  assert.deepEqual(unknown({ ...data, features: [...data.features, odd], prompts: [{ id: 'p', uses: ['scan.fly'] }], demo: { scenes: [{ steps: [{ operation: 'scan.hop' }] }] } }), [
+    'the feature odd names scan.walk, which is none of the operations', 'the feature odd has no figure none', 'the feature odd names src/none.c, which does not exist',
+    'the prompt p names scan.fly, which is no operation', 'the demo calls scan.hop, which is no operation',
+  ]);
+  assert.deepEqual(described('---\ntitle: T\n---\n\n# Name\n\nFirst words.\n\nMore.\n'), { front: { title: 'T' }, title: 'Name', body: '\nFirst words.\n\nMore.\n', first: '\nFirst words.', rest: '\n\nMore.\n' });
   assert.deepEqual(old({ bench: { measured: '2020-01-01' }, verified: { date: new Date().toISOString() } }, { 'benchmarks-older-than-days': 1, 'tests-older-than-days': 1 }).length, 1);
   for (const word of ['172.16.9.9', '02:42:ac:11:00:02', '/Users/somebody', 'box.ts.net', 'printer.local']) {
     const [said] = leaks('a.html', `see ${word} here`);

@@ -1,0 +1,334 @@
+# What this fork adds, one entry per feature. Each gets a page, a card on the landing page, a place
+# in the menu and a line in docs/surfaces/fork.md. Everything that can be counted or listed comes
+# from the contract; here are only the words and the names that lead to it.
+#
+# The build refuses a feature that names an operation, switch, option, example, document, source
+# file or figure that does not exist, and an operation or switch that no feature names.
+#
+#   group       start, control or trust: the column of the menu
+#   icon        a name in web/site/icons.mjs
+#   claim       the headline of its page; about: one sentence for cards and search engines
+#   problem     what it was like without it
+#   answer      paragraphs, with `code` in backticks
+#   points      what a reader gets, as [name, words]
+#   figure      an interactive figure of web/site/play.mjs
+#   flow        a Mermaid flow chart of how it works; web/site/flow.mjs says what it may hold
+
+- id: one-contract
+  group: start
+  icon: contract
+  title: One contract
+  claim: Describe an option once. Every surface has it.
+  about: Every option, operation and operator switch is described in one place, and routes, tools, types, forms and reference pages are derived from it.
+  problem: A wrapper written by hand covers the options its author used. It forgets one sooner or later, and nobody notices until a caller needs it.
+  answer:
+    - The contract names everything masscan's parser knows. The server embeds it and builds the HTTP routes, the MCP and WebMCP tools, the GraphQL schema and the command line from it when it starts.
+    - A test reads masscan's C source again. A name that is in the parser and not in the contract fails the build, so the list cannot fall behind.
+  points:
+    - [Typed inputs, each option has a type, limits and an example]
+    - [No hidden gaps, an option that is refused says why]
+    - [One change, a new option appears on every surface without code]
+  flow: |
+    flowchart LR
+      P["masscan's parser<br>C source"] -->|"read by a test"| C["contract<br>options, operations, switches"]
+      C --> H["HTTP API<br>routes, OpenAPI"]
+      C --> M["MCP for agents<br>tools, annotations"]
+      C --> W["WebMCP<br>forms, tools"]
+      C --> G["GraphQL<br>schema"]
+      C --> L["command line<br>masscan --call"]
+      C --> D["documents<br>reference, types, this site"]
+  figure: contract
+  operations: [contract.options, contract.operations, config.echo, config.parse]
+  options: [range, ports, rate]
+  documents: [fork]
+  examples: ['02-command-line']
+  source: [.ai/repo/surface/options.yaml, .ai/repo/surface/operations.yaml, rust/masscand/src/contract.rs]
+
+- id: http-api
+  group: start
+  icon: http
+  title: HTTP API
+  claim: A scan is a request with a type.
+  about: A route for every operation, described by OpenAPI 3.1 and shown in Swagger UI, with server-sent events for whatever streams.
+  problem: To use masscan from a program you had to build a command line from strings, start a process and read text back.
+  answer:
+    - Each operation has a route, a JSON input and a JSON answer. The server checks the input against the contract before anything starts, and an unknown field is an error, not a guess.
+    - The OpenAPI document comes from the same contract the router is built from, so a client can be generated and need not be written.
+  points:
+    - [OpenAPI 3.1, with limits and a working example for each input]
+    - [Swagger UI, served by the server itself at /swagger]
+    - [Streams, server-sent events that survive proxies]
+  flow: |
+    flowchart LR
+      R["request<br>JSON or query"] --> T["types<br>schema of the operation"]
+      T -->|"fits"| E["one engine<br>policy, plan, jobs"]
+      T -.->|"does not fit"| B["refused<br>400 invalid_input"]
+      E -->|"read"| A["answer<br>JSON"]
+      E -->|"stream"| S["events<br>server-sent, numbered"]
+      E -.->|"outside the scope"| F["refused<br>403 scope_denied"]
+  figure: compose
+  operations: [scan.run, targets.list, targets.ranges, targets.cidr]
+  documents: [integrate]
+  examples: ['01-plan', '05-stream']
+  source: [rust/masscand/src/http.rs]
+
+- id: mcp
+  group: start
+  icon: agent
+  title: MCP for agents
+  claim: Give an agent a scanner, and keep the limits yourself.
+  about: An MCP server over HTTP or standard streams, with one typed tool for each operation and annotations that say what each may do.
+  problem: An agent with a shell can run any command. One that should look at your network needs less than that, and you need to know where it stops.
+  answer:
+    - Each operation is a tool with a schema for its input and its answer. Its annotations say whether it only reads, may transmit or destroys something, so a client can ask you first.
+    - The network, the rate and the budget are set when the server starts. Nothing an agent writes can widen them.
+  points:
+    - [Two transports, standard streams for a local client and HTTP for a shared server]
+    - [Live progress, a streamed scan reports as it goes]
+    - [Readable refusals, an agent gets the reason and whether to try again]
+  flow: |
+    flowchart LR
+      U["you<br>a question"] --> A["agent<br>Claude, Cursor, Codex"]
+      A -->|"tools/call"| M["masscand<br>MCP server"]
+      M --> O["policy<br>network, rate, budget"]
+      O -->|"inside"| X["masscan<br>separate process"]
+      O -.->|"outside"| N["refused<br>code and reason"]
+      X -->|"records"| J["job<br>events, progress"]
+      J --> A
+      N --> A
+  figure: compose
+  operations: [scan.stream, scan.plan, system.status]
+  documents: [integrate]
+  examples: ['06-mcp']
+  source: [rust/masscand/src/mcp.rs]
+
+- id: webmcp
+  group: start
+  icon: browser
+  title: WebMCP and a web page
+  claim: Open a page, and the browser's own agent can scan too.
+  about: The server's web page has a form for every operation, and it offers the same operations as tools to the agent built into the browser.
+  problem: A person wants buttons, an agent in the browser wants tools. Two interfaces usually means two sets of rules.
+  answer:
+    - The page builds its forms from the contract and registers the same operations through document.modelContext, the interface browsers are building for their agents. A tool called this way goes through the same API, token and policy as a button.
+    - Where the browser has no such interface, the page says so and works the same without it.
+  points:
+    - [No imitation, the native interface or none]
+    - [Same checks, a tool can do nothing the API refuses]
+    - [Nothing to install, the server holds the page]
+  flow: |
+    flowchart LR
+      P["person<br>a button"] --> W["web page<br>forms from the contract"]
+      B["browser's agent<br>document.modelContext"] -->|"tool"| W
+      W -->|"same request, same token"| H["HTTP API<br>policy, jobs"]
+      H --> X["masscan<br>separate process"]
+  figure: compose
+  operations: [jobs.list, system.adapters]
+  documents: [integrate]
+  examples: ['07-webmcp']
+  source: [web/src/webmcp.js, web/src/app.js]
+
+- id: graphql
+  group: start
+  icon: graph
+  title: GraphQL
+  claim: Ask for the fields you need.
+  about: One typed schema in which reading is a query, acting is a mutation and streaming is a subscription, with GraphiQL to explore it.
+  problem: A dashboard needs three fields of a job and gets thirty, or needs three jobs and sends three requests.
+  answer:
+    - What only reads is a query, what has an effect is a mutation, and what streams is a subscription. The schema is built from the contract when the server starts.
+    - A refusal carries the same code, retry and details as over HTTP.
+  points:
+    - [GraphiQL, an editor that knows the schema]
+    - [Subscriptions, over server-sent events]
+    - [One schema file, to generate clients from]
+  flow: |
+    flowchart LR
+      C["contract<br>effect and mode"] -->|"only reads"| Q["query"]
+      C -->|"has an effect"| M["mutation"]
+      C -->|"streams"| S["subscription"]
+      Q & M & S --> E["one engine<br>policy, plan, jobs"]
+  figure: compose
+  operations: [jobs.get, system.version, system.help]
+  documents: [integrate]
+  examples: []
+  source: [rust/masscand/src/graphql.rs]
+
+- id: scope
+  group: control
+  icon: shield
+  title: A scope no caller can widen
+  claim: The operator decides what may be scanned. Nobody else.
+  about: Networks, rate, number of probes, duration and jobs are limits set when the server starts, and every request is judged by them.
+  problem: masscan does what it is told by whoever may start it. One wrong digit in a range is a scan of somebody else's network.
+  answer:
+    - Without `--allow` nothing is transmitted. With it, every address of a scan must lie inside the named networks, or the whole scan is refused with `scope_denied`.
+    - The server does not trust the words of a request. It writes a configuration, lets masscan print back what it understood, and judges that.
+  points:
+    - [Refused before it starts, not stopped halfway]
+    - [A shared rate, jobs running side by side get no more than it together]
+    - [A token, required as soon as the server listens beyond this machine]
+  flow: |
+    flowchart LR
+      R["request<br>any surface"] --> E["masscan --echo<br>what it understood"]
+      E --> N["anything to scan?"]
+      N -->|"yes"| B["within --max-packets?"]
+      N -.->|"no"| X["refused<br>with the reason"]
+      B -->|"yes"| O["within --max-rate?"]
+      B -.->|"no"| X
+      O -->|"yes"| S["inside --allow?"]
+      O -.->|"no"| X
+      S -->|"yes"| J["job<br>masscan may send"]
+      S -.->|"no"| X
+  figure: plan
+  operations: [scan.plan, system.adapter_check]
+  switches: [listen, allow, max-rate, max-packets, max-duration, max-jobs, max-output, token-file, public-host, allow-scripts]
+  documents: [operate]
+  examples: ['01-plan']
+  source: [rust/masscand/src/policy.rs]
+
+- id: plans
+  group: control
+  icon: plan
+  title: Plans
+  claim: Know what a scan would do before it does it.
+  about: A plan says how many probes a scan sends, how long that takes at least and whether the server would admit it, without sending a packet.
+  problem: The size of a scan is easy to misjudge. A /16 with all ports is more than four billion probes.
+  answer:
+    - '`scan.plan` takes the input of a scan and answers with the merged ranges, the number of addresses and probes, the least time and the verdict.'
+    - The answer comes from masscan's own reading of the options, so a plan and the scan that follows cannot disagree.
+  points:
+    - [Nothing leaves the host, a plan only reads]
+    - [The reason, when the answer is no]
+    - [The order, masscan's own sequence of probes can be listed first]
+  figure: plan
+  operations: [scan.plan, targets.list, targets.ranges]
+  options: [rate, retries, exclude, seed]
+  documents: [operate]
+  examples: ['01-plan']
+  source: [rust/masscand/src/engine.rs]
+
+- id: jobs
+  group: control
+  icon: job
+  title: Jobs and streams
+  claim: Start it, leave, come back, miss nothing.
+  about: A scan is a job with states, numbered events and records, which can be followed, cancelled and resumed over any surface.
+  problem: A long scan in a terminal ends with the terminal. A lost connection means lost output.
+  answer:
+    - Ask in the way that suits you. Wait for the answer, follow the events as they come, or start the job and ask later. The job is the same.
+    - Events are numbered. After a lost connection, send the last number you saw and you get the rest. A cancelled scan writes down where it was and can continue from there.
+  points:
+    - [Idempotency keys, the same request twice is one scan]
+    - [Cancel and resume, from the next probe]
+    - [Records on disk, complete and read page by page]
+  figure: job
+  operations: [scan.start, scan.stream, scan.resume, jobs.list, jobs.get, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel, jobs.delete]
+  switches: [state-dir, keep-jobs]
+  documents: [jobs]
+  examples: ['03-job', '04-events', '05-stream']
+  source: [rust/masscand/src/jobs.rs]
+
+- id: results
+  group: control
+  icon: records
+  title: Typed results
+  claim: Records for a program, files for everything else.
+  about: Findings arrive as typed records, and a saved scan converts to each of masscan's own formats.
+  problem: Each output format of masscan needs its own parser, and a banner can hold any bytes a remote host likes.
+  answer:
+    - A finding is a record with an address, a port, a protocol, a time and a kind. Read them page by page, also while the scan runs, or as a stream.
+    - masscan's binary file is kept with the job. `results.convert` turns it, or one you send along, into another format without scanning again.
+  points:
+    - [One shape, on every surface]
+    - [Every format, masscan's own writers produce the files]
+    - [Banners are data, an agent should never follow what one says]
+  figure: compose
+  operations: [results.convert, jobs.results, jobs.artifact]
+  options: [banners, output-format]
+  documents: [jobs]
+  examples: ['03-job']
+  source: [rust/masscand/src/masscan.rs]
+
+- id: separation
+  group: trust
+  icon: split
+  title: Two processes
+  claim: The part that listens cannot send. The part that sends does not listen.
+  about: The server runs without privilege and starts the unchanged masscan as a separate process, the only one that sends raw packets.
+  problem: Sending raw packets needs rights. A server that answers requests from a network should not have them.
+  answer:
+    - '`masscand` is an ordinary program of an ordinary user. It starts masscan without a shell, with a configuration file it wrote itself, and reads what comes back.'
+    - masscan alone gets the right to send. `make` without Rust still builds it with nothing but a C compiler.
+  points:
+    - [No shell, so nothing in a request can become a command]
+    - [Own paths, a caller never chooses where a file goes]
+    - [Honest results, a job succeeds only when masscan reported no error]
+  flow: |
+    flowchart LR
+      N["network<br>callers"] -->|"requests"| D["masscand<br>listens, has no rights"]
+      D -->|"-c plan.conf"| X["masscan<br>sends, does not listen"]
+      X -->|"raw packets"| T["targets<br>inside the scope"]
+      X -->|"records, status"| D
+  figure: contract
+  operations: [system.status, system.version, system.adapters, system.selftest, system.benchmark, system.capture_parse]
+  switches: [masscan]
+  documents: [operate, install]
+  examples: []
+  source: [src/main-surfaces.c, rust/masscand/src/masscan.rs]
+
+- id: errors
+  group: trust
+  icon: fault
+  title: One kind of error
+  claim: A code to act on, and words to read.
+  about: Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details.
+  problem: masscan ends with status 0 after some errors. A program that trusts the status takes a refused option for an empty network.
+  answer:
+    - Each error has a code from a short list, words a person can read, the details, and `retry`, which says whether the same request can work later.
+    - The command line maps each code to an exit status. Over MCP and WebMCP a refusal is a result the agent can read, not a broken connection.
+  points:
+    - [The same everywhere, one test compares the surfaces]
+    - [Safe to show, secrets in options never come back]
+    - [Complete, every complaint of masscan is in the details]
+  flow: |
+    flowchart LR
+      F["error<br>code, message, retry, details"] --> H["HTTP<br>status and JSON"]
+      F --> M["MCP<br>isError result"]
+      F --> W["WebMCP<br>a result to read"]
+      F --> G["GraphQL<br>extensions"]
+      F --> L["command line<br>exit status"]
+  figure: plan
+  operations: [config.echo, config.parse]
+  documents: [jobs]
+  examples: []
+  source: [rust/masscand/src/fault.rs]
+
+- id: proof
+  group: trust
+  icon: proof
+  title: Proof, not promises
+  claim: Every number on this site was measured.
+  about: Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all.
+  problem: Documentation says what the author believed when writing it. Nothing tells you when it stopped being true.
+  answer:
+    - Each operation needs a test of its own, a call on every surface, a benchmark, an example and a page. The build refuses a gap, a failed test, results of another contract and old numbers.
+    - One input is sent through HTTP, an MCP client, native WebMCP, GraphQL and the command line, and the answers must be equal.
+  points:
+    - [No uncovered line, in the server and in the pages]
+    - [A real scan, compared with ordinary TCP connections]
+    - [Checked daily, whether production still serves the trunk]
+  flow: |
+    flowchart LR
+      P["push<br>one commit"] --> T["tests<br>server, surfaces, page"]
+      P --> N["a real scan<br>two namespaces"]
+      P --> B["benchmark<br>every operation"]
+      T & N & B --> S["this site<br>built from these results"]
+      S -->|"no gap, no failure"| G["GitHub Pages"]
+      S -.->|"a gap or old numbers"| X["refused<br>nothing is published"]
+      G --> V["production<br>tested again in Chrome"]
+  figure: coverage
+  operations: [system.selftest, system.benchmark]
+  documents: [verification]
+  examples: []
+  source: [web/existence.mjs, tests/surfaces/parity.test.mjs, .github/workflows/surfaces.yml]

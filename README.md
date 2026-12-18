@@ -44,10 +44,25 @@ bin/masscan --serve            # then open http://127.0.0.1:8765
 
 Nothing is transmitted until the operator names a network with `--allow`.
 
-**[korczis.github.io/masscan](https://korczis.github.io/masscan/)** has a page for every operation and
-option, Swagger UI, GraphiQL, the results of every test and the coverage of every file.
+Or let the script build both programs into your home directory and connect Claude Code to them, allowed
+to scan the one network you name:
+
+```sh
+curl -fsSL https://korczis.github.io/masscan/install.sh | sh -s -- --claude --allow 10.20.0.0/24
+```
+
+[Read it first](scripts/install.sh). Other clients have their configuration in
+[`examples/clients/`](examples/clients/README.md).
+
+**[korczis.github.io/masscan](https://korczis.github.io/masscan/)** shows it working: a
+[tutorial](https://korczis.github.io/masscan/tutorial/), a
+[recorded session of Claude Code](https://korczis.github.io/masscan/claude/), a
+[planner](https://korczis.github.io/masscan/plan/) that gives the server's own verdict, a page for every
+feature, operation and option, Swagger UI, GraphiQL, the results of every test and the coverage of
+every file.
 
 <!-- begin summary -->
+**29 operations**, each on **5 surfaces**; **88** of masscan's **143 options** are typed inputs, 17 became operations, 12 belong to the operator, and 26 are refused or have no effect in masscan itself, each with its reason.
 <!-- end summary -->
 
 <!-- begin figure options -->
@@ -67,6 +82,25 @@ network may be scanned and how fast, and only masscan itself sends packets.
 | Options | text | typed, with ranges and examples, refused before anything starts |
 | Who may scan what | whoever can start it | a network, a rate and a budget set by the operator |
 | A long scan | a process in a terminal | a job with events, cancelling and resuming |
+
+### Features
+
+<!-- begin features -->
+| Feature | What it gives you |
+|---|---|
+| [One contract](https://korczis.github.io/masscan/features/one-contract/) | Every option, operation and operator switch is described in one place, and routes, tools, types, forms and reference pages are derived from it. |
+| [HTTP API](https://korczis.github.io/masscan/features/http-api/) | A route for every operation, described by OpenAPI 3.1 and shown in Swagger UI, with server-sent events for whatever streams. |
+| [MCP for agents](https://korczis.github.io/masscan/features/mcp/) | An MCP server over HTTP or standard streams, with one typed tool for each operation and annotations that say what each may do. |
+| [WebMCP and a web page](https://korczis.github.io/masscan/features/webmcp/) | The server's web page has a form for every operation, and it offers the same operations as tools to the agent built into the browser. |
+| [GraphQL](https://korczis.github.io/masscan/features/graphql/) | One typed schema in which reading is a query, acting is a mutation and streaming is a subscription, with GraphiQL to explore it. |
+| [A scope no caller can widen](https://korczis.github.io/masscan/features/scope/) | Networks, rate, number of probes, duration and jobs are limits set when the server starts, and every request is judged by them. |
+| [Plans](https://korczis.github.io/masscan/features/plans/) | A plan says how many probes a scan sends, how long that takes at least and whether the server would admit it, without sending a packet. |
+| [Jobs and streams](https://korczis.github.io/masscan/features/jobs/) | A scan is a job with states, numbered events and records, which can be followed, cancelled and resumed over any surface. |
+| [Typed results](https://korczis.github.io/masscan/features/results/) | Findings arrive as typed records, and a saved scan converts to each of masscan's own formats. |
+| [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts the unchanged masscan as a separate process, the only one that sends raw packets. |
+| [One kind of error](https://korczis.github.io/masscan/features/errors/) | Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details. |
+| [Proof, not promises](https://korczis.github.io/masscan/features/proof/) | Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all. |
+<!-- end features -->
 
 ## What the fork adds
 
@@ -116,6 +150,9 @@ surface, the rate limit is shared by all jobs, and no request can change either.
 
 ## Integrate it
 
+[Use it from an agent](docs/surfaces/agents.md) is for MCP and WebMCP: the configuration of each client,
+what an agent may do without asking, prompts, a recorded session and what goes over the wire.
+
 Seven examples, from one request to a streamed scan. Each is a file in
 [`examples/surfaces/`](examples/surfaces/README.md), and a test runs it as it stands.
 
@@ -132,11 +169,53 @@ Seven examples, from one request to a streamed scan. Each is a file in
 The simplest:
 
 <!-- begin example 01-plan.sh -->
+```sh
+# 1. Synchronous HTTP: what would this scan do? Sends nothing.
+set -eu
+url=${MASSCAND_URL:-http://127.0.0.1:8765}
+
+curl -sS --fail-with-body "$url/api/v1/scans/plan" \
+  -H "authorization: Bearer ${MASSCAND_TOKEN:-}" \
+  -H 'content-type: application/json' \
+  -d '{"range": ["10.0.0.0/24"], "exclude": ["10.0.0.1"], "ports": "80,443", "rate": 500}'
+```
 <!-- end example 01-plan.sh -->
 
 And the streamed one, where leaving the loop cancels the scan:
 
 <!-- begin example 05-stream.mjs -->
+```js
+// 5. Streaming: one request, server-sent events as they happen, then the result. Leaving the loop
+// or aborting closes the request, and that cancels the scan.
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8765';
+const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
+
+async function* events(signal) {
+  const response = await fetch(`${url}/api/v1/scans/stream`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.MASSCAND_TOKEN ?? ''}` },
+    body: JSON.stringify(scan),
+    signal,
+  });
+  if (!response.ok) throw new Error(await response.text());
+  let held = '';
+  for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+    const frames = (held + chunk).split('\n\n');
+    held = frames.pop();
+    for (const frame of frames) {
+      const [, event, data] = frame.match(/^event: (.*)\ndata: (.*)$/m) ?? [];
+      if (event) yield { event, data: JSON.parse(data) };
+    }
+  }
+}
+
+for await (const { event, data } of events(AbortSignal.timeout(60_000))) {
+  if (event === 'progress') console.log(`${data.data.percent} %`);
+  if (event === 'record') console.log(data.data.ip, data.data.port, data.data.kind);
+  if (event === 'error') throw new Error(data.error.message);
+  if (event === 'done') console.log(data.job.state, data.records.length, 'records');
+}
+```
 <!-- end example 05-stream.mjs -->
 
 [integrate.md](docs/surfaces/integrate.md) explains all seven and the MCP and WebMCP setup.
@@ -144,6 +223,37 @@ And the streamed one, where leaving the loop cancels the scan:
 ## Every operation
 
 <!-- begin operations -->
+| Operation | HTTP | MCP and WebMCP tool | GraphQL | Command |
+|---|---|---|---|---|
+| [`scan.run`](https://korczis.github.io/masscan/operations/scan.run/) | `POST /api/v1/scans/run` | `masscan_scan_run` | `mutation scanRun` | `masscand scan run` |
+| [`scan.start`](https://korczis.github.io/masscan/operations/scan.start/) | `POST /api/v1/scans` | `masscan_scan_start` | `mutation scanStart` | `masscand scan start` |
+| [`scan.stream`](https://korczis.github.io/masscan/operations/scan.stream/) | `POST /api/v1/scans/stream` | `masscan_scan_stream` | `subscription scanStream` | `masscand scan stream` |
+| [`scan.plan`](https://korczis.github.io/masscan/operations/scan.plan/) | `POST /api/v1/scans/plan` | `masscan_scan_plan` | `query scanPlan` | `masscand scan plan` |
+| [`scan.resume`](https://korczis.github.io/masscan/operations/scan.resume/) | `POST /api/v1/jobs/{job}/resume` | `masscan_scan_resume` | `mutation scanResume` | `masscand scan resume` |
+| [`targets.list`](https://korczis.github.io/masscan/operations/targets.list/) | `POST /api/v1/targets/list` | `masscan_targets_list` | `query targetsList` | `masscand targets list` |
+| [`targets.ranges`](https://korczis.github.io/masscan/operations/targets.ranges/) | `POST /api/v1/targets/ranges` | `masscan_targets_ranges` | `query targetsRanges` | `masscand targets ranges` |
+| [`targets.cidr`](https://korczis.github.io/masscan/operations/targets.cidr/) | `POST /api/v1/targets/cidr` | `masscan_targets_cidr` | `query targetsCidr` | `masscand targets cidr` |
+| [`config.echo`](https://korczis.github.io/masscan/operations/config.echo/) | `POST /api/v1/config/echo` | `masscan_config_echo` | `query configEcho` | `masscand config echo` |
+| [`config.parse`](https://korczis.github.io/masscan/operations/config.parse/) | `POST /api/v1/config/parse` | `masscan_config_parse` | `query configParse` | `masscand config parse` |
+| [`results.convert`](https://korczis.github.io/masscan/operations/results.convert/) | `POST /api/v1/results/convert` | `masscan_results_convert` | `query resultsConvert` | `masscand results convert` |
+| [`jobs.list`](https://korczis.github.io/masscan/operations/jobs.list/) | `GET /api/v1/jobs` | `masscan_jobs_list` | `query jobsList` | `masscand jobs list` |
+| [`jobs.get`](https://korczis.github.io/masscan/operations/jobs.get/) | `GET /api/v1/jobs/{job}` | `masscan_jobs_get` | `query jobsGet` | `masscand jobs get` |
+| [`jobs.results`](https://korczis.github.io/masscan/operations/jobs.results/) | `GET /api/v1/jobs/{job}/results` | `masscan_jobs_results` | `query jobsResults` | `masscand jobs results` |
+| [`jobs.events`](https://korczis.github.io/masscan/operations/jobs.events/) | `GET /api/v1/jobs/{job}/events` | `masscan_jobs_events` | `query jobsEvents` | `masscand jobs events` |
+| [`jobs.stream`](https://korczis.github.io/masscan/operations/jobs.stream/) | `GET /api/v1/jobs/{job}/stream` | `masscan_jobs_stream` | `subscription jobsStream` | `masscand jobs stream` |
+| [`jobs.artifact`](https://korczis.github.io/masscan/operations/jobs.artifact/) | `GET /api/v1/jobs/{job}/artifacts/{name}` | `masscan_jobs_artifact` | `query jobsArtifact` | `masscand jobs artifact` |
+| [`jobs.cancel`](https://korczis.github.io/masscan/operations/jobs.cancel/) | `POST /api/v1/jobs/{job}/cancel` | `masscan_jobs_cancel` | `mutation jobsCancel` | `masscand jobs cancel` |
+| [`jobs.delete`](https://korczis.github.io/masscan/operations/jobs.delete/) | `DELETE /api/v1/jobs/{job}` | `masscan_jobs_delete` | `mutation jobsDelete` | `masscand jobs delete` |
+| [`system.status`](https://korczis.github.io/masscan/operations/system.status/) | `GET /api/v1/system/status` | `masscan_system_status` | `query systemStatus` | `masscand system status` |
+| [`system.adapters`](https://korczis.github.io/masscan/operations/system.adapters/) | `GET /api/v1/system/adapters` | `masscan_system_adapters` | `query systemAdapters` | `masscand system adapters` |
+| [`system.adapter_check`](https://korczis.github.io/masscan/operations/system.adapter_check/) | `POST /api/v1/system/adapter-check` | `masscan_system_adapter_check` | `mutation systemAdapterCheck` | `masscand system adapter-check` |
+| [`system.version`](https://korczis.github.io/masscan/operations/system.version/) | `GET /api/v1/system/version` | `masscan_system_version` | `query systemVersion` | `masscand system version` |
+| [`system.selftest`](https://korczis.github.io/masscan/operations/system.selftest/) | `POST /api/v1/system/selftest` | `masscan_system_selftest` | `query systemSelftest` | `masscand system selftest` |
+| [`system.benchmark`](https://korczis.github.io/masscan/operations/system.benchmark/) | `POST /api/v1/system/benchmark` | `masscan_system_benchmark` | `query systemBenchmark` | `masscand system benchmark` |
+| [`system.help`](https://korczis.github.io/masscan/operations/system.help/) | `GET /api/v1/system/help` | `masscan_system_help` | `query systemHelp` | `masscand system help` |
+| [`system.capture_parse`](https://korczis.github.io/masscan/operations/system.capture_parse/) | `POST /api/v1/system/capture-parse` | `masscan_system_capture_parse` | `query systemCaptureParse` | `masscand system capture-parse` |
+| [`contract.options`](https://korczis.github.io/masscan/operations/contract.options/) | `GET /api/v1/contract/options` | `masscan_contract_options` | `query contractOptions` | `masscand contract options` |
+| [`contract.operations`](https://korczis.github.io/masscan/operations/contract.operations/) | `GET /api/v1/contract/operations` | `masscan_contract_operations` | `query contractOperations` | `masscand contract operations` |
 <!-- end operations -->
 
 [Options](docs/generated/options.md), [switches](docs/generated/switches.md),

@@ -9,19 +9,22 @@ import { color } from './theme-color.mjs';
 
 const font = 'ui-sans-serif, system-ui, sans-serif';
 const pen = document.createElement('canvas').getContext('2d');
-const width = (label) => { pen.font = `600 13px ${font}`; return Math.ceil(pen.measureText(label).width) + 32; };
-const accents = { surface: 'fg-brand', engine: 'heading', options: 'fg-purple', read: 'fg-success', process: 'fg-success', state: 'fg-warning', network: 'fg-danger', answer: 'body' };
+const width = (label, size = 13) => { pen.font = `600 ${size}px ${font}`; return Math.ceil(Math.max(...label.split('\n').map((line) => pen.measureText(line).width))) + 32; };
+const height = (label) => 24 + 16 * label.split('\n').length;
+const accents = { surface: 'fg-brand', engine: 'heading', options: 'fg-purple', read: 'fg-success', process: 'fg-success', state: 'fg-warning', network: 'fg-danger', answer: 'body', start: 'body', refused: 'fg-danger' };
 
 function style() {
   const line = color('default-medium');
   const edge = color('body-subtle');
   const brand = color('fg-brand');
   return [
-    { selector: 'node', style: { shape: 'round-rectangle', width: 'data(w)', height: 40, label: 'data(label)', color: color('heading'), 'background-color': color('neutral-primary'), 'border-width': 1.5, 'border-color': line, 'font-family': font, 'font-size': 13, 'font-weight': 600, 'text-valign': 'center' } },
+    { selector: 'node', style: { shape: 'round-rectangle', width: 'data(w)', height: 'data(h)', label: 'data(label)', 'text-wrap': 'wrap', 'line-height': 1.2, color: color('heading'), 'background-color': color('neutral-primary'), 'border-width': 1.5, 'border-color': line, 'font-family': font, 'font-size': 13, 'font-weight': 600, 'text-valign': 'center' } },
     ...Object.entries(accents).map(([kind, name]) => ({ selector: `node.${kind}`, style: { 'border-color': color(name) } })),
     { selector: 'edge', style: { width: 1.5, 'line-color': edge, 'target-arrow-color': edge, 'target-arrow-shape': 'triangle', 'arrow-scale': 0.8, 'curve-style': 'straight', 'source-endpoint': 'data(start)', 'target-endpoint': 'data(end)' } },
     { selector: 'edge.bent', style: { 'curve-style': 'segments', 'edge-distances': 'endpoints', 'segment-weights': 'data(weights)', 'segment-distances': 'data(distances)' } },
     { selector: 'edge.options', style: { 'line-style': 'dashed', 'line-color': color('fg-purple'), 'target-arrow-color': color('fg-purple') } },
+    { selector: 'edge.no', style: { 'line-style': 'dashed' } },
+    { selector: 'edge[label]', style: { label: 'data(label)', color: color('heading'), 'font-family': font, 'font-size': 11, 'text-background-color': color('neutral-primary-soft'), 'text-background-opacity': 1, 'text-background-padding': 2 } },
     { selector: '.dim', style: { opacity: 0.25 } },
     { selector: 'node.on', style: { 'border-width': 3 } },
     { selector: 'edge.on', style: { width: 3, 'line-color': brand, 'target-arrow-color': brand } },
@@ -47,11 +50,11 @@ export function open(box, contract, workerUrl, choose) {
   let swiped = false;
   let turn = 0;
 
-  const place = (nodes, edges, narrow) => elk.layout({
+  const place = (nodes, edges, narrow, direction, told) => elk.layout({
     id: 'all',
-    layoutOptions: { 'elk.algorithm': 'layered', 'elk.direction': 'RIGHT', 'elk.edgeRouting': 'ORTHOGONAL', 'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES', 'elk.spacing.nodeNode': '16', 'elk.layered.spacing.nodeNodeBetweenLayers': narrow ? '30' : '56', 'elk.padding': '[top=12,left=12,bottom=12,right=12]' },
-    children: nodes.map((n) => ({ id: n.id, width: width(n.label), height: 40 })),
-    edges: edges.map((e, i) => ({ id: String(i), sources: [e.from], targets: [e.to] })),
+    layoutOptions: { 'elk.algorithm': 'layered', 'elk.direction': direction, 'elk.edgeRouting': 'ORTHOGONAL', 'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES', 'elk.layered.cycleBreaking.strategy': told ? 'MODEL_ORDER' : 'GREEDY', 'elk.spacing.nodeNode': '16', 'elk.layered.spacing.nodeNodeBetweenLayers': narrow ? '30' : '56', 'elk.padding': '[top=12,left=12,bottom=12,right=12]' },
+    children: nodes.map((n) => ({ id: n.id, width: width(n.label), height: height(n.label) })),
+    edges: edges.map((e, i) => ({ id: String(i), sources: [e.from], targets: [e.to], labels: e.label ? [{ text: e.label, width: width(e.label, 11) - 20, height: 18 }] : [] })),
   });
 
   const light = (node) => {
@@ -74,22 +77,25 @@ export function open(box, contract, workerUrl, choose) {
       const narrow = box.clientWidth < 600;
       if (narrow) edges = edges.filter((e) => !e.to.startsWith('answer '));
       const nodes = contract.nodes.filter((n) => edges.some((e) => e.from === n.id || e.to === n.id));
-      const laid = await place(nodes, edges, narrow);
+      // FLOW runs as the width allows: to the right where that stays readable, else downwards.
+      const flow = contract.direction === 'FLOW';
+      let laid = await place(nodes, edges, narrow, flow ? 'RIGHT' : contract.direction ?? 'RIGHT', flow);
+      if (flow && laid.width * 0.85 > box.clientWidth) laid = await place(nodes, edges, narrow, 'DOWN', flow);
       if (mine !== turn) return;
-      const at = new Map(laid.children.map((n) => [n.id, { x: n.x + n.width / 2, y: n.y + n.height / 2, w: n.width }]));
+      const at = new Map(laid.children.map((n) => [n.id, { x: n.x + n.width / 2, y: n.y + n.height / 2, w: n.width, h: n.height }]));
       box.style.height = box.parentElement.classList.contains('fixed') ? '' : `${Math.max(240, Math.ceil(laid.height * Math.min(1, box.clientWidth / laid.width)) + 8)}px`;
       cy.elements().remove();
-      cy.add([...nodes.map((n) => ({ data: { id: n.id, label: n.label, w: at.get(n.id).w }, position: at.get(n.id), classes: n.kind })),
+      cy.add([...nodes.map((n) => ({ data: { id: n.id, label: n.label, w: at.get(n.id).w, h: at.get(n.id).h }, position: at.get(n.id), classes: n.kind })),
         ...laid.edges.map((e) => {
-          const { from: source, to: target } = edges[e.id];
+          const { from: source, to: target, label, kind = '' } = edges[e.id];
           const [line] = e.sections;
           const [a, b] = [at.get(source), at.get(target)];
-          return { data: { id: `edge ${e.id}`, source, target, ...bends(line), start: `${line.startPoint.x - a.x}px ${line.startPoint.y - a.y}px`, end: `${line.endPoint.x - b.x}px ${line.endPoint.y - b.y}px` }, classes: `${line.bendPoints ? 'bent' : ''} ${source}` };
+          return { data: { id: `edge ${e.id}`, source, target, ...(label ? { label } : {}), ...bends(line), start: `${line.startPoint.x - a.x}px ${line.startPoint.y - a.y}px`, end: `${line.endPoint.x - b.x}px ${line.endPoint.y - b.y}px` }, classes: `${line.bendPoints ? 'bent' : ''} ${source} ${kind}` };
         })]);
       cy.resize();
       self.fit();
       light(null);
-      Object.assign(box.dataset, { group, nodes: String(nodes.length) });
+      Object.assign(box.dataset, { group, nodes: String(nodes.length), shown: nodes.map((n) => n.id).join(' ') });
     },
     key(event) {
       const act = { '+': () => self.zoom(1.25), '-': () => self.zoom(0.8), 0: self.fit, ArrowLeft: () => cy.panBy({ x: 60, y: 0 }), ArrowRight: () => cy.panBy({ x: -60, y: 0 }), ArrowUp: () => cy.panBy({ x: 0, y: 60 }), ArrowDown: () => cy.panBy({ x: 0, y: -60 }) }[event.key];

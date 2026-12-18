@@ -3,22 +3,26 @@
 //
 //   node web/site/build.mjs [--out DIR] [--commit SHA]     default: web/public, HEAD
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { basename, dirname, join, relative } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { build as bundle } from 'esbuild';
 import { buildSchema, getNamedType } from 'graphql';
 import { gaps, naming, operations as existence, options as optionsExist } from '../existence.mjs';
+import { load as parse } from 'js-yaml';
+import { document, plain } from './parts.mjs';
 import { figures } from '../figures.mjs';
+import { clients, usual } from './clients.mjs';
+import { background, maps } from './maps.mjs';
 import { routes } from './pages.mjs';
+import { unknown } from './showcase.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '../..');
-const text = (path) => readFileSync(join(root, path), 'utf8');
+const text = (path) => readFileSync(resolve(root, path), 'utf8');
 const json = (path) => JSON.parse(text(path));
 const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8' }).trim();
-const plain = (markdown) => markdown.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').replace(/\s+/g, ' ').trim();
 
 /** The whole contract as nodes and edges: surface, engine, operation, answer. */
 export function graph(matrix, answers, surfaces) {
@@ -32,9 +36,9 @@ export function graph(matrix, answers, surfaces) {
   return { nodes, edges };
 }
 
-/** Everything the pages show, read from the repository. */
-export function read({ commit = git('rev-parse', 'HEAD') } = {}) {
-  const generated = Object.fromEntries(['matrix', 'openapi', 'mcp-tools', 'webmcp', 'verified', 'tests', 'benchmarks'].map((name) => [name, text(`docs/generated/${name}.json`)]));
+/** Everything the pages show, read from the repository; `evidence` holds the results to show. */
+export function read({ commit = git('rev-parse', 'HEAD'), evidence = 'docs/generated' } = {}) {
+  const generated = Object.fromEntries(['matrix', 'openapi', 'mcp-tools', 'webmcp', 'verified', 'tests', 'benchmarks'].map((name, i) => [name, text(`${i < 4 ? 'docs/generated' : evidence}/${name}.json`)]));
   const [matrix, openapi, mcp, webmcp, verified, tests, bench] = Object.values(generated).map((t) => JSON.parse(t));
   const schema = text('docs/generated/schema.graphql');
   const typed = buildSchema(schema);
@@ -49,13 +53,20 @@ export function read({ commit = git('rev-parse', 'HEAD') } = {}) {
     title, path, name, language, waits, text: text(path).replace(/^#!.*\n/, '').trim(), about: integrate.match(new RegExp(`^## ${i + 1}\\. .*\\n([\\s\\S]*?)<!-- begin example`, 'm'))[1],
   }));
   const documents = readdirSync(join(root, 'docs/surfaces')).filter((f) => f !== 'README.md').map((file) => {
-    const [, title, body] = text(`docs/surfaces/${file}`).match(/^# (.+)\n([\s\S]*)$/);
-    return { path: `docs/surfaces/${file}`, name: basename(file, '.md'), title, text: body, lead: plain(body.split(/\n\n+/).find((p) => /^[A-Z\w`*]/.test(p.trim()))) };
+    const { title, body, first, rest } = document(text(`docs/surfaces/${file}`));
+    return { path: `docs/surfaces/${file}`, name: basename(file, '.md'), title, text: body, rest, lead: plain(first) };
   });
+  const yaml = (name) => parse(text(`web/site/${name}.yaml`));
+  const features = yaml('features').map((f) => ({ ...f, points: f.points.map((p) => p.map(String)) }));
+  const demo = json('docs/generated/demo.json');
+  // A card of a flow chart leads to the page of what it names.
+  const pagesOf = new Map([...features.map((f) => [f.title.toLowerCase(), `features/${f.id}/`]), ...documents.map((x) => [x.title.toLowerCase(), `docs/${x.name}/`]), ...matrix.operations.map((o) => [o.id, `operations/${o.id}/`]),
+    ...Object.entries({ contract: 'features/one-contract/', surfaces: 'docs/integrate/', http: 'features/http-api/', 'web page': 'features/webmcp/', 'command line': 'options/', masscan: 'features/separation/', masscand: 'features/separation/', policy: 'features/scope/', plan: 'features/plans/', job: 'features/jobs/', documents: 'data/', 'one engine': 'graph/', records: 'features/results/', error: 'features/errors/' })]);
   const tested = ['rust/masscand/tests', 'tests/surfaces', 'tests/web'].flatMap((dir) => readdirSync(join(root, dir)).filter((f) => /\.(rs|test\.mjs)$/.test(f)).map((f) => `${dir}/${f}`));
   const source = { table: text('src/crypto-blackrock.c').match(/sbox\[256\] = \{([\s\S]*?)\};/)[1], rounds: Number(text('src/main.c').match(/blackrock_rounds = (\d+);/)[1]) };
-  const [, overview] = text('docs/surfaces/README.md').match(/^# .+\n([\s\S]*)$/);
+  const { body: overview } = document(text('docs/surfaces/README.md'));
   return {
+    features, prompts: yaml('prompts'), tutorial: yaml('tutorial'), demo, leads: (label) => pagesOf.get(label.toLowerCase()), exists: (path) => existsSync(join(root, path)),
     config: json('web/site/site-kit.json'), build: { commit, date: git('show', '-s', '--format=%cs', commit) },
     matrix, openapi, mcp, webmcp, verified, suites, bench, schema, answers, samples, documents, overview: { path: 'docs/surfaces/README.md', text: overview },
     named: naming(Object.fromEntries(tested.map((path) => [path, text(path)])), matrix), figures: figures(matrix, bench), rounds: source.rounds, table: [...source.table.matchAll(/0x([0-9a-f]{2})/g)].map(([, byte]) => parseInt(byte, 16)),
@@ -63,6 +74,7 @@ export function read({ commit = git('rev-parse', 'HEAD') } = {}) {
       'openapi.json': ['The HTTP API, OpenAPI 3.1', generated.openapi], 'mcp-tools.json': ['Every MCP tool with its schemas', generated['mcp-tools']], 'webmcp.json': ['Every WebMCP tool with its route', generated.webmcp],
       'api.d.ts': ['The types of the HTTP API for TypeScript', text('docs/generated/api.d.ts')], 'schema.graphql': ['The GraphQL schema', schema], 'matrix.json': ['The contract: options, switches, operations', generated.matrix], 'verified.json': ['What the tests proved', generated.verified],
       'tests.json': ['Every test and the coverage of every file', generated.tests], 'benchmarks.json': ['What each surface costs', generated.benchmarks],
+      'features.json': ['The features of the fork, with what each touches', JSON.stringify(features, null, 1)], 'demo.json': ['The recorded session of Claude Code', JSON.stringify(demo)], 'maps.json': ['The rows of the maps on this site', JSON.stringify(maps({ matrix, suites, bench }))],
       'graph.json': ['The contract as nodes and edges', JSON.stringify(graph(matrix, answers, { http: 'HTTP', mcp: 'MCP', webmcp: 'WebMCP', graphql: 'GraphQL', cli: 'Command line' }))],
     },
   };
@@ -88,7 +100,8 @@ export function old({ bench, verified }, policy) {
 
 /** What may not be public: addresses that are no example, hardware addresses, private hosts and paths. */
 export function leaks(name, content) {
-  const example = /^(0\.|127\.0\.0\.|255\.|10\.(0|20|77)\.|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.)/;
+  // 172.30.77 is the made-up network of the tests, 192.168.0.1 stands in masscan's own help.
+  const example = /^(0\.|127\.0\.0\.|255\.|10\.(0|20|77)\.|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|172\.30\.77\.|192\.168\.0\.1$)/;
   const addresses = [...content.matchAll(/(?<![\w.-])\d{1,3}(?:\.\d{1,3}){3}(?![\w.-])/g)].map(([found]) => found).filter((found) => !example.test(found) && found.split('.').every((part) => part < 256));
   const others = content.match(/\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b|\/(?:Users|home)\/\w+|[\w-]+\.ts\.net\b|[\w-]+\.local\b(?!host)/gi) ?? [];
   // The word itself stays out of the log, which is public too.
@@ -99,7 +112,7 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (
 
 export async function build({ out = join(root, 'web/public'), commit, data = read({ commit }) } = {}) {
   const policy = json('web/site/policy.json');
-  const silent = data.suites.filter((suite) => !suite.tests?.length).map((suite) => `${suite.id}: has no results`);
+  const silent = [...data.suites.filter((suite) => !suite.tests?.length).map((suite) => `${suite.id}: has no results`), ...unknown(data)];
   if (silent.length) throw new Error(silent.join('\n'));
   const paths = new Set(routes({ ...data, existence: [] }).map((p) => p.route));
   const found = { ...data, graphql: data.schema, reference: text('docs/generated/operations.md'), pages: paths };
@@ -115,6 +128,12 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   for (const p of pages) put(`${p.route}index.html`, p.render());
   for (const [name, [, content]] of Object.entries(data.data)) put(`data/${name}`, content);
   put('data/search.json', JSON.stringify(pages.filter((p) => p.route).map(({ route, title, lead }) => ({ route, title, lead }))));
+  // The installer builds the commit this site was built from, and the configurations are files too.
+  put('install.sh', text('scripts/install.sh').replace('${MASSCAN_REF:-master}', `\${MASSCAN_REF:-${data.build.commit}}`));
+  for (const { name, text: content } of clients(usual, data.matrix.operations)) put(`configs/${name}`, content);
+  Object.assign(globalThis, { SBOX: data.table, ROUNDS: data.rounds });
+  const { shuffle } = await import('./client/order.mjs');
+  put('assets/background.svg', background(shuffle(64 * 28, 1)));
   put('revision.txt', `${data.build.commit}\n`);
   // Pages serves the branch as it is, without Jekyll.
   put('.nojekyll', '');

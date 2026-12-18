@@ -1,3 +1,11 @@
+---
+# Derived by web/docs.mjs from this text and web/site/features.yaml.
+title: "Integrate"
+description: "Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:"
+features: [http-api, mcp, webmcp, graphql]
+operations: [scan.plan, jobs.list, system.status]
+---
+
 # Integrate
 
 Start a server to try the examples. It transmits nothing without `--allow`, and every example scans
@@ -26,6 +34,16 @@ pass your options, for example
 ## 1. Plan a scan
 
 <!-- begin example 01-plan.sh -->
+```sh
+# 1. Synchronous HTTP: what would this scan do? Sends nothing.
+set -eu
+url=${MASSCAND_URL:-http://127.0.0.1:8765}
+
+curl -sS --fail-with-body "$url/api/v1/scans/plan" \
+  -H "authorization: Bearer ${MASSCAND_TOKEN:-}" \
+  -H 'content-type: application/json' \
+  -d '{"range": ["10.0.0.0/24"], "exclude": ["10.0.0.1"], "ports": "80,443", "rate": 500}'
+```
 <!-- end example 01-plan.sh -->
 
 The answer has the merged targets, the number of probes, the time they take and whether the server
@@ -34,6 +52,14 @@ would admit the scan.
 ## 2. The command line
 
 <!-- begin example 02-command-line.sh -->
+```sh
+# 2. The command line, with masscan's own option names. No server needed; --offline sends nothing.
+set -eu
+masscand=${MASSCAND:-masscand}
+
+"$masscand" targets list 10.0.0.0/30 -p80,U:53 --seed 7 --limit 3
+"$masscand" scan run 10.0.0.0/30 -p80,443 --offline --wait 0 --rate 1000
+```
 <!-- end example 02-command-line.sh -->
 
 Options have masscan's own names and short forms. `--server URL` asks a running server instead;
@@ -42,26 +68,173 @@ Options have masscan's own names and short forms. `--server URL` asks a running 
 ## 3. A job
 
 <!-- begin example 03-job.py -->
+```python
+"""3. Asynchronous: start a job, look at it until it is finished, page through its records."""
+
+import json
+import os
+import time
+import urllib.request
+
+URL = os.environ.get("MASSCAND_URL", "http://127.0.0.1:8765")
+SCAN = {"range": ["10.0.0.0/30"], "ports": "80,443", "offline": True, "wait": 1}
+SCAN.update(json.loads(os.environ.get("SCAN", "{}")))
+
+
+def ask(method, path, body=None):
+    request = urllib.request.Request(URL + path, method=method)
+    request.add_header("authorization", "Bearer " + os.environ.get("MASSCAND_TOKEN", ""))
+    data = None
+    if body is not None:
+        request.add_header("content-type", "application/json")
+        data = json.dumps(body).encode()
+    with urllib.request.urlopen(request, data) as response:
+        return json.load(response)
+
+
+# The key makes a retry safe: the same request answers the same job and never scans twice.
+job = ask("POST", "/api/v1/scans", {**SCAN, "idempotency-key": f"example-{os.getpid()}"})
+while job["finished"] is None:
+    time.sleep(0.5)
+    job = ask("GET", f"/api/v1/jobs/{job['id']}")
+print(job["state"], job["progress"]["sent"], "probes")
+
+offset = 0
+while offset is not None:
+    page = ask("GET", f"/api/v1/jobs/{job['id']}/results?offset={offset}&limit=1000")
+    for record in page["records"]:
+        print(record["ip"], f"{record['proto']}/{record['port']}", record["kind"])
+    offset = page["next"]
+```
 <!-- end example 03-job.py -->
 
 ## 4. Events with a cursor
 
 <!-- begin example 04-events.mjs -->
+```js
+// 4. Long polling with a cursor: no busy waiting, and a client that reconnects loses nothing.
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8765';
+const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
+const headers = { 'content-type': 'application/json', authorization: `Bearer ${process.env.MASSCAND_TOKEN ?? ''}` };
+
+const started = await fetch(`${url}/api/v1/scans`, { method: 'POST', headers, body: JSON.stringify(scan) });
+if (!started.ok) throw new Error(await started.text());
+const { id } = await started.json();
+
+let cursor = 0;
+let finished = false;
+while (!finished) {
+  // Answers as soon as there is news, or after ten seconds with an empty page.
+  const response = await fetch(`${url}/api/v1/jobs/${id}/events?after=${cursor}&wait-ms=10000`, { headers });
+  const page = await response.json();
+  for (const { seq, type, data } of page.events) console.log(seq, type, JSON.stringify(data));
+  ({ cursor, finished } = page);
+}
+```
 <!-- end example 04-events.mjs -->
 
 ## 5. A stream
 
 <!-- begin example 05-stream.mjs -->
+```js
+// 5. Streaming: one request, server-sent events as they happen, then the result. Leaving the loop
+// or aborting closes the request, and that cancels the scan.
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8765';
+const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
+
+async function* events(signal) {
+  const response = await fetch(`${url}/api/v1/scans/stream`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.MASSCAND_TOKEN ?? ''}` },
+    body: JSON.stringify(scan),
+    signal,
+  });
+  if (!response.ok) throw new Error(await response.text());
+  let held = '';
+  for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
+    const frames = (held + chunk).split('\n\n');
+    held = frames.pop();
+    for (const frame of frames) {
+      const [, event, data] = frame.match(/^event: (.*)\ndata: (.*)$/m) ?? [];
+      if (event) yield { event, data: JSON.parse(data) };
+    }
+  }
+}
+
+for await (const { event, data } of events(AbortSignal.timeout(60_000))) {
+  if (event === 'progress') console.log(`${data.data.percent} %`);
+  if (event === 'record') console.log(data.data.ip, data.data.port, data.data.kind);
+  if (event === 'error') throw new Error(data.error.message);
+  if (event === 'done') console.log(data.job.state, data.records.length, 'records');
+}
+```
 <!-- end example 05-stream.mjs -->
 
 ## 6. An MCP client
 
 <!-- begin example 06-mcp.mjs -->
+```js
+// 6. MCP with the official TypeScript SDK: list the tools, plan, then scan with live progress.
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8765';
+const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
+const headers = { authorization: `Bearer ${process.env.MASSCAND_TOKEN ?? ''}` };
+
+const client = new Client({ name: 'masscand-example', version: '1.0.0' });
+await client.connect(new StreamableHTTPClientTransport(new URL('/mcp', url), { requestInit: { headers } }));
+
+const { tools } = await client.listTools();
+console.log(tools.length, 'tools');
+
+const { structuredContent: plan } = await client.callTool({ name: 'masscan_scan_plan', arguments: scan });
+console.log(plan.probes, 'probes,', plan.admitted ? 'admitted' : plan.refusal);
+
+const result = await client.callTool({ name: 'masscan_scan_stream', arguments: scan }, undefined, {
+  onprogress: ({ progress, message }) => console.log('progress', progress, JSON.parse(message).type),
+  resetTimeoutOnProgress: true,
+});
+if (result.isError) throw new Error(result.content[0].text);
+console.log(result.structuredContent.job.state);
+await client.close();
+```
 <!-- end example 06-mcp.mjs -->
 
 ## 7. WebMCP
 
 <!-- begin example 07-webmcp.mjs -->
+```js
+// 7. WebMCP: the open masscand page offers its tools to the browser's own agent. This plays the
+// agent, in a Chrome that has WebMCP; `agent` is what runs inside the page.
+import { chromium } from 'playwright-core';
+
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8765';
+const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
+
+async function agent(input) {
+  let tools = [];
+  let tool;
+  while (!tool) { // the page offers its tools a moment after it has loaded
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
+    tools = await document.modelContext.getTools();
+    tool = tools.find(({ name }) => name === 'masscan_scan_stream');
+  }
+  const answer = await document.modelContext.executeTool(tool, input, { signal: AbortSignal.timeout(60_000) });
+  const { job, error } = JSON.parse(answer);
+  return { tools: tools.length, state: job?.state ?? error.code };
+}
+
+const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-features=WebMCP'] });
+const page = await browser.newPage();
+await page.goto(url);
+if (process.env.MASSCAND_TOKEN) {
+  await page.getByLabel("The operator's token").fill(process.env.MASSCAND_TOKEN);
+  await page.getByRole('button', { name: 'Use' }).click();
+}
+console.log(await page.evaluate(agent, scan));
+await browser.close();
+```
 <!-- end example 07-webmcp.mjs -->
 
 ## HTTP
