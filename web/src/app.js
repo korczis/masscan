@@ -337,7 +337,7 @@ async function boot() {
   registration.abort();
   registration = new AbortController();
   const badge = document.getElementById('readiness');
-  const show = (text, kind) => { badge.className = `ms-auto ${ui.badge('', kind).className}`; badge.textContent = text; };
+  const show = (text, kind) => { badge.className = `ms-auto shrink-0 whitespace-nowrap ${ui.badge('', kind).className}`; badge.textContent = text; };
   try {
     const { tools, surfaces } = await call({ route: { method: 'GET', path: '/webmcp.json', mode: 'sync' } }, {});
     for (const el of document.querySelectorAll('[data-surface]')) el.hidden = !surfaces.includes(el.dataset.surface);

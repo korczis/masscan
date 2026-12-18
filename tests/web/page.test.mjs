@@ -436,6 +436,9 @@ test('on a phone nothing overflows, targets are large and the menu opens', async
   await page.getByRole('link', { name: 'Jobs', exact: true }).waitFor();
   const small = await page.evaluate(() => [...document.querySelectorAll('nav button, #menu a, main button')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim()));
   assert.deepEqual(small, []);
+  // Wider letters than any system font has: the state of the server still stays on one line.
+  const badge = await page.locator('#readiness').evaluate((el) => { el.style.letterSpacing = '0.3em'; const { height } = el.getBoundingClientRect(); el.style.letterSpacing = ''; return height; });
+  assert.ok(badge < 32, `the badge is ${badge} px high`);
   await shot(page, 'phone');
   await close();
 });
