@@ -1,0 +1,83 @@
+<svg width="880" height="400" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 880 400">
+<rect width="880" height="400" x="0" y="0" fill="#ffffff"></rect>
+<path d="M64 370.5L420.8 370.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<path d="M64 306.5L420.8 306.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<path d="M64 242.5L420.8 242.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<path d="M64 178.5L420.8 178.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<path d="M64 114.5L420.8 114.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<path d="M498.8 370.5L862.4 370.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<path d="M498.8 319.5L862.4 319.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<path d="M498.8 267.5L862.4 267.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<path d="M498.8 216.5L862.4 216.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<path d="M498.8 165.5L862.4 165.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<path d="M498.8 114.5L862.4 114.5" fill="none" pointer-events="visible" stroke="#e2e2e2" class="c-cls-20"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(55.96 370)" fill="#666666">0</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(55.96 306)" fill="#666666">5,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(55.96 242)" fill="#666666">10,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(55.96 178)" fill="#666666">15,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(55.96 114)" fill="#666666">20,000</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(490.84 370)" fill="#666666">0</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(490.84 318.8)" fill="#666666">300</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(490.84 267.6)" fill="#666666">600</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(490.84 216.4)" fill="#666666">900</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(490.84 165.2)" fill="#666666">1,200</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" transform="translate(490.84 114)" fill="#666666">1,500</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" y="6" transform="translate(108.565 378)" fill="#666666">1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" y="6" transform="translate(197.775 378)" fill="#666666">4</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" y="6" transform="translate(286.985 378)" fill="#666666">16</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" y="6" transform="translate(376.195 378)" fill="#666666">64</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" y="6" transform="translate(544.285 378)" fill="#666666">1</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" y="6" transform="translate(635.175 378)" fill="#666666">4</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" y="6" transform="translate(726.065 378)" fill="#666666">16</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" y="6" transform="translate(816.955 378)" fill="#666666">64</text>
+<g clip-path="url(#c-c0)">
+<path d="M108.6 299.1L197.8 191.6L287 161L376.2 163.9" fill="none" pointer-events="visible" stroke="#257de0" stroke-width="2" stroke-linejoin="bevel" class="c-cls-22"></path>
+</g>
+<g clip-path="url(#c-c1)">
+<path d="M544.3 291.5L635.2 145.2L726.1 142L817 138.7" fill="none" pointer-events="visible" stroke="#257de0" stroke-width="2" stroke-linejoin="bevel" class="c-cls-22"></path>
+</g>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4.5,0,0,4.5,108.565,299.1392)" fill="#257de0" stroke="#ffffff" stroke-width="0.4444444444444444" ecmeta_series_index="0" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="c-cls-23"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4.5,0,0,4.5,197.775,191.5808)" fill="#257de0" stroke="#ffffff" stroke-width="0.4444444444444444" ecmeta_series_index="0" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="c-cls-23"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4.5,0,0,4.5,286.985,160.9632)" fill="#257de0" stroke="#ffffff" stroke-width="0.4444444444444444" ecmeta_series_index="0" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="c-cls-23"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4.5,0,0,4.5,376.195,163.9456)" fill="#257de0" stroke="#ffffff" stroke-width="0.4444444444444444" ecmeta_series_index="0" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="c-cls-23"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4.5,0,0,4.5,544.285,291.4933)" fill="#257de0" stroke="#ffffff" stroke-width="0.4444444444444444" ecmeta_series_index="1" ecmeta_data_index="0" ecmeta_ssr_type="chart" class="c-cls-23"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4.5,0,0,4.5,635.175,145.232)" fill="#257de0" stroke="#ffffff" stroke-width="0.4444444444444444" ecmeta_series_index="1" ecmeta_data_index="1" ecmeta_ssr_type="chart" class="c-cls-23"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4.5,0,0,4.5,726.065,141.9893)" fill="#257de0" stroke="#ffffff" stroke-width="0.4444444444444444" ecmeta_series_index="1" ecmeta_data_index="2" ecmeta_ssr_type="chart" class="c-cls-23"></path>
+<path d="M1 0A1 1 0 1 1 1 -0.1A1 1 0 0 1 1 0" transform="matrix(4.5,0,0,4.5,816.955,138.7467)" fill="#257de0" stroke="#ffffff" stroke-width="0.4444444444444444" ecmeta_series_index="1" ecmeta_data_index="3" ecmeta_ssr_type="chart" class="c-cls-23"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" y="-6" transform="translate(376.195 153.4456)" fill="#191919">16,098</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" y="-6" transform="translate(816.955 128.2467)" fill="#191919">1,355</text>
+<path d="M-5 -5l415.3 0l0 49.5l-415.2 0Z" transform="translate(21 17)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="c-cls-20"></path>
+<path d="M-5 -5l232.6 0l0 23l-232.6 0Z" transform="translate(21 73)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="c-cls-20"></path>
+<path d="M-5 -5l271.7 0l0 23l-271.7 0Z" transform="translate(462.6 73)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="c-cls-20"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;font-weight:600;" xml:space="preserve" y="8.5" transform="translate(21 17)" fill="#191919">Requests per second, by clients at once</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12.5px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;" xml:space="preserve" y="33.25" transform="translate(21 17)" fill="#666666">HTTP over loopback with kept connections; each panel has its own scale</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:13px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;font-weight:500;" xml:space="preserve" y="6.5" transform="translate(21 73)" fill="#191919">system.status, answered by the server</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:13px;font-family:system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;font-weight:500;" xml:space="preserve" y="6.5" transform="translate(462.6 73)" fill="#191919">targets.cidr, answered by a masscan process</text>
+<defs >
+<clipPath id="c-c0">
+<path d="M62 113l360 0l0 258l-360 0Z" fill="#000" class="c-cls-21"></path>
+</clipPath>
+<clipPath id="c-c1">
+<path d="M497 113l367 0l0 258l-367 0Z" fill="#000" class="c-cls-21"></path>
+</clipPath>
+</defs>
+<style ><![CDATA[
+.c-cls-20:hover {
+pointer-events:none;
+}
+.c-cls-21:hover {
+cursor:pointer;
+fill:rgba(0,0,0,1);
+}
+.c-cls-22:hover {
+cursor:pointer;
+}
+.c-cls-23:hover {
+cursor:pointer;
+fill:rgba(40,137,246,1);
+}
+
+]]>
+
+</style>
+</svg>

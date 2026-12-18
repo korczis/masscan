@@ -1,0 +1,1106 @@
+{
+  "contract": "3ae5876d2771a815e279ac0cbbb215fe0c107604a9bfeb154fc67bb6d6fd56ae",
+  "date": "2026-12-18",
+  "operations": {
+    "http": 29,
+    "mcp": 29,
+    "webmcp": 29,
+    "graphql": 29,
+    "cli": 29
+  },
+  "refused": [
+    "scan.resume: conflict",
+    "system.adapter_check: scope_denied"
+  ],
+  "options": {
+    "sent": 88,
+    "understood": 88,
+    "blocked": []
+  },
+  "webmcp": {
+    "browser": "159.0.8154.58",
+    "registered": 29,
+    "contract": 29
+  },
+  "functions": {
+    "public": 367,
+    "reached": 339,
+    "listed": 29
+  },
+  "examples": 6,
+  "lan": {
+    "network": "two network namespaces of one Linux machine",
+    "probes": 120,
+    "found": 2,
+    "expected": 2,
+    "date": "2026-12-18"
+  },
+  "systemd": {
+    "systemd": 259,
+    "start-ms": 512,
+    "scanned-for-real": true,
+    "stop-ms": 1997,
+    "user": true,
+    "date": "2026-12-18"
+  },
+  "by-operation": {
+    "scan.run": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "job": {
+          "id": "20261218213957-a62b4e6f6886",
+          "operation": "scan.run",
+          "state": "succeeded",
+          "partial": false,
+          "reason": null,
+          "label": null,
+          "caller": "http",
+          "created": 1797629997986,
+          "started": 1797629997989,
+          "finished": 1797630000861,
+          "records": 0,
+          "progress": {
+            "percent": 100,
+            "sent": 8,
+            "total": 8,
+            "found": 0,
+            "pps": 0,
+            "phase": "listening"
+          },
+          "plan": {
+            "ranges": [
+              "10.0.0.0/30"
+            ],
+            "ports": "80,443",
+            "addresses": "4",
+            "probes": "8",
+            "rate": 100,
+            "seconds": 0.08,
+            "transmits": false,
+            "admitted": true,
+            "refusal": null,
+            "fingerprint": "172afaab847a05dbf1f6c933f88b5ce22401c05d674e913cb9420d566e203ca2",
+            "policy": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+          },
+          "artifacts": [],
+          "events": 8,
+          "resumable": false
+        },
+        "records": [],
+        "truncated": false
+      },
+      "cut": false
+    },
+    "scan.start": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "id": "20261218214012-7b0f83ad33f8",
+        "operation": "scan.start",
+        "state": "queued",
+        "partial": false,
+        "reason": null,
+        "label": null,
+        "caller": "http",
+        "created": 1797630012407,
+        "started": null,
+        "finished": null,
+        "records": 0,
+        "progress": {
+          "percent": 0,
+          "sent": 0,
+          "total": 0,
+          "found": 0,
+          "pps": 0,
+          "phase": "waiting"
+        },
+        "plan": {
+          "ranges": [
+            "10.0.0.0/30"
+          ],
+          "ports": "80",
+          "addresses": "4",
+          "probes": "4",
+          "rate": 100,
+          "seconds": 0.04,
+          "transmits": false,
+          "admitted": true,
+          "refusal": null,
+          "fingerprint": "6841651afbefcf0c55669b34ea8ec4d3f80cd0ea07182cccc18355dada8ac215",
+          "policy": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+        },
+        "artifacts": [],
+        "events": 1,
+        "resumable": false
+      },
+      "cut": false
+    },
+    "scan.stream": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "job": {
+          "id": "20261218214012-f6cf23df7739",
+          "operation": "scan.stream",
+          "state": "succeeded",
+          "partial": false,
+          "reason": null,
+          "label": null,
+          "caller": "http",
+          "created": 1797630012448,
+          "started": 1797630018197,
+          "finished": 1797630021066,
+          "records": 0,
+          "progress": {
+            "percent": 100,
+            "sent": 4,
+            "total": 4,
+            "found": 0,
+            "pps": 0,
+            "phase": "listening"
+          },
+          "plan": {
+            "ranges": [
+              "10.0.0.0/30"
+            ],
+            "ports": "80",
+            "addresses": "4",
+            "probes": "4",
+            "rate": 100,
+            "seconds": 0.04,
+            "transmits": false,
+            "admitted": true,
+            "refusal": null,
+            "fingerprint": "6841651afbefcf0c55669b34ea8ec4d3f80cd0ea07182cccc18355dada8ac215",
+            "policy": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+          },
+          "artifacts": [],
+          "events": 8,
+          "resumable": false
+        },
+        "records": [],
+        "truncated": false
+      },
+      "cut": false
+    },
+    "scan.plan": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "ranges": [
+          "10.0.0.0",
+          "10.0.0.2-10.0.0.255"
+        ],
+        "ports": "1-1024",
+        "addresses": "255",
+        "probes": "261120",
+        "rate": 100,
+        "seconds": 2611.2,
+        "transmits": true,
+        "admitted": false,
+        "refusal": "outside the scope the operator allows with --allow",
+        "fingerprint": "39cc4a54d1f98b51400847a9170de57fed624890e42d372b7f7fb80975defaf3",
+        "policy": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+      },
+      "cut": false
+    },
+    "scan.resume": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": "conflict",
+      "answer": {
+        "error": {
+          "code": "conflict",
+          "message": "the job left no place to resume from",
+          "retry": false,
+          "details": []
+        }
+      },
+      "cut": false
+    },
+    "targets.list": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "targets": [
+          {
+            "ip": "10.0.0.3",
+            "port": 53,
+            "proto": "udp"
+          },
+          {
+            "ip": "10.0.0.0",
+            "port": 53,
+            "proto": "udp"
+          },
+          {
+            "ip": "10.0.0.2",
+            "port": 53,
+            "proto": "udp"
+          }
+        ],
+        "truncated": false
+      },
+      "cut": true
+    },
+    "targets.ranges": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "ranges": [
+          "10.0.0.0/24"
+        ]
+      },
+      "cut": false
+    },
+    "targets.cidr": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "ranges": [
+          "10.0.0.1/32",
+          "10.0.0.2/31",
+          "10.0.0.4/30"
+        ]
+      },
+      "cut": true
+    },
+    "config.echo": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "text": "seed = 7011859574644669845\nrate = 100       \nshard = 1/1\nnocapture = servername\n\n\n# TARGET SELECTION (IP, PORTS, EXCLUDES)\nports = 80\nrange = 10.0.0.0/30\n"
+      },
+      "cut": false
+    },
+    "config.parse": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "options": {
+          "range": [
+            "10.0.0.0/30"
+          ],
+          "ports": "80",
+          "rate": 100
+        },
+        "skipped": []
+      },
+      "cut": false
+    },
+    "results.convert": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "name": "converted.list",
+        "size": 745,
+        "encoding": "utf-8",
+        "content": "#masscan\nopen tcp 8080 172.30.77.10 1797606343\nopen tcp 80 172.30.77.10 1797606344\nopen tcp 80 172.30.77.11 1797606344\nbanner tcp 8080 172.30.77.10 1797606344 http HTTP/1.0 200 OK\\x0d\\x0aServer: lab-b\\x0d\\x0a\\x0d\nbanner tcp 8080 172.30.77.10 1797606344 title second door\nbanner tcp 8080 172.30.77.10 1797606344 http.server lab-b\nbanner tcp 80 172.30.77.10 1797606344 http.server lab-a\nbanner tcp 80 172.30.77.10 1797606344 title lab target a\nbanner tcp 80 172.30.77.10 1797606344 http HTTP/1.0 200 OK\\x0d\\x0aServer: lab-a\\x0d\\x0a\\x0d\nbanner tcp 80 172.30.77.11 1797606344 http.server lab-c\nbanner tcp ...",
+        "next": null
+      },
+      "cut": true
+    },
+    "jobs.list": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "jobs": [
+          {
+            "id": "20261218214044-3bad7b807d96",
+            "operation": "scan.run",
+            "state": "succeeded",
+            "partial": false,
+            "reason": null,
+            "label": null,
+            "caller": "http",
+            "created": 1797630044126,
+            "started": 1797630044127,
+            "finished": 1797630046995,
+            "records": 0,
+            "progress": {
+              "percent": 100,
+              "sent": 4,
+              "total": 4,
+              "found": 0,
+              "pps": 0,
+              "phase": "listening"
+            },
+            "plan": {
+              "ranges": [
+                "10.0.0.0/30"
+              ],
+              "ports": "80",
+              "addresses": "4",
+              "probes": "4",
+              "rate": 100,
+              "seconds": 0.04,
+              "transmits": false,
+              "admitted": true,
+              "refusal": null,
+              "fingerprint": "add3daa4cd33981fdaabd25f30fd740416d27bc84767c57c24a564a02115cbfc",
+              "policy": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+            },
+            "artifacts": [
+              "scan.binary"
+            ],
+            "events": 8,
+            "resumable": false
+          },
+          {
+            "id": "20261218214041-13a1f7f219a9",
+            "operation": "scan.run",
+            "state": "succeeded",
+            "partial": false,
+            "reason": null,
+            "label": null,
+            "caller": "http",
+            "created": 1797630041250,
+            "started": 1797630041252,
+            "finished": 1797630044120,
+            "records": 0,
+            "progress": {
+              "percent": 100,
+              "sent": 4,
+              "total": 4,
+              "found": 0,
+              "pps": 0,
+              "phase": "listening"
+            },
+            "plan": {
+              "ranges": [
+                "10.0.0.0/30"
+              ],
+              "ports": "80",
+              "addresses": "4",
+              "probes": "4",
+              "rate": 100,
+              "seconds": 0.04,
+              "transmits": false,
+              "admitted": true,
+              "refusal": null,
+              "fingerprint": "add3daa4cd33981fdaabd25f30fd740416d27bc84767c57c24a564a02115cbfc",
+              "policy": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+            },
+            "artifacts": [
+              "scan.binary"
+            ],
+            "events": 8,
+            "resumable": false
+          },
+          {
+            "id": "20261218214038-1bcd7299b04e",
+            "operation": "scan.run",
+            "state": "succeeded",
+            "partial": false,
+            "reason": null,
+            "label": null,
+            "caller": "http",
+            "created": 1797630038370,
+            "started": 1797630038372,
+            "finished": 1797630041241,
+            "records": 0,
+            "progress": {
+              "percent": 100,
+              "sent": 4,
+              "total": 4,
+              "found": 0,
+              "pps": 0,
+              "phase": "listening"
+            },
+            "plan": {
+              "ranges": [
+                "10.0.0.0/30"
+              ],
+              "ports": "80",
+              "addresses": "4",
+              "probes": "4",
+              "rate": 100,
+              "seconds": 0.04,
+              "transmits": false,
+              "admitted": true,
+              "refusal": null,
+              "fingerprint": "add3daa4cd33981fdaabd25f30fd740416d27bc84767c57c24a564a02115cbfc",
+              "policy": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+            },
+            "artifacts": [
+              "scan.binary"
+            ],
+            "events": 8,
+            "resumable": false
+          }
+        ],
+        "next": null
+      },
+      "cut": true
+    },
+    "jobs.get": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "id": "20261218214047-73d81577fba2",
+        "operation": "scan.run",
+        "state": "succeeded",
+        "partial": false,
+        "reason": null,
+        "label": null,
+        "caller": "http",
+        "created": 1797630047223,
+        "started": 1797630047226,
+        "finished": 1797630050093,
+        "records": 0,
+        "progress": {
+          "percent": 100,
+          "sent": 4,
+          "total": 4,
+          "found": 0,
+          "pps": 0,
+          "phase": "listening"
+        },
+        "plan": {
+          "ranges": [
+            "10.0.0.0/30"
+          ],
+          "ports": "80",
+          "addresses": "4",
+          "probes": "4",
+          "rate": 100,
+          "seconds": 0.04,
+          "transmits": false,
+          "admitted": true,
+          "refusal": null,
+          "fingerprint": "add3daa4cd33981fdaabd25f30fd740416d27bc84767c57c24a564a02115cbfc",
+          "policy": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+        },
+        "artifacts": [
+          "scan.binary"
+        ],
+        "events": 8,
+        "resumable": false
+      },
+      "cut": false
+    },
+    "jobs.results": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "records": [],
+        "total": 0,
+        "next": null
+      },
+      "cut": false
+    },
+    "jobs.events": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "events": [
+          {
+            "seq": 1,
+            "time": 1797630076001,
+            "type": "state",
+            "data": {
+              "state": "queued",
+              "reason": null,
+              "partial": false
+            }
+          },
+          {
+            "seq": 2,
+            "time": 1797630076003,
+            "type": "state",
+            "data": {
+              "state": "running",
+              "reason": null,
+              "partial": false
+            }
+          },
+          {
+            "seq": 3,
+            "time": 1797630076017,
+            "type": "log",
+            "data": {
+              "line": "Starting masscan 1.3.9-integration (http://bit.ly/14GZzcT) at 2026-12-18 21:41:16 GMT"
+            }
+          }
+        ],
+        "cursor": 8,
+        "missed": 0,
+        "finished": true
+      },
+      "cut": true
+    },
+    "jobs.stream": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "job": {
+          "id": "20261218214130-ce31c19c2261",
+          "operation": "scan.run",
+          "state": "succeeded",
+          "partial": false,
+          "reason": null,
+          "label": null,
+          "caller": "http",
+          "created": 1797630090392,
+          "started": 1797630090394,
+          "finished": 1797630093266,
+          "records": 0,
+          "progress": {
+            "percent": 100,
+            "sent": 4,
+            "total": 4,
+            "found": 0,
+            "pps": 0,
+            "phase": "listening"
+          },
+          "plan": {
+            "ranges": [
+              "10.0.0.0/30"
+            ],
+            "ports": "80",
+            "addresses": "4",
+            "probes": "4",
+            "rate": 100,
+            "seconds": 0.04,
+            "transmits": false,
+            "admitted": true,
+            "refusal": null,
+            "fingerprint": "add3daa4cd33981fdaabd25f30fd740416d27bc84767c57c24a564a02115cbfc",
+            "policy": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+          },
+          "artifacts": [
+            "scan.binary"
+          ],
+          "events": 8,
+          "resumable": false
+        },
+        "records": [],
+        "truncated": false
+      },
+      "cut": false
+    },
+    "jobs.artifact": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "name": "scan.binary",
+        "size": 0,
+        "encoding": "utf-8",
+        "content": "",
+        "next": null
+      },
+      "cut": false
+    },
+    "jobs.cancel": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "id": "20261218214159-327908607ef0",
+        "operation": "scan.run",
+        "state": "succeeded",
+        "partial": false,
+        "reason": null,
+        "label": null,
+        "caller": "http",
+        "created": 1797630119186,
+        "started": 1797630119188,
+        "finished": 1797630122056,
+        "records": 0,
+        "progress": {
+          "percent": 100,
+          "sent": 4,
+          "total": 4,
+          "found": 0,
+          "pps": 0,
+          "phase": "listening"
+        },
+        "plan": {
+          "ranges": [
+            "10.0.0.0/30"
+          ],
+          "ports": "80",
+          "addresses": "4",
+          "probes": "4",
+          "rate": 100,
+          "seconds": 0.04,
+          "transmits": false,
+          "admitted": true,
+          "refusal": null,
+          "fingerprint": "add3daa4cd33981fdaabd25f30fd740416d27bc84767c57c24a564a02115cbfc",
+          "policy": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+        },
+        "artifacts": [
+          "scan.binary"
+        ],
+        "events": 8,
+        "resumable": false
+      },
+      "cut": false
+    },
+    "jobs.delete": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "deleted": "20261218214213-e1abf6c5ece3"
+      },
+      "cut": false
+    },
+    "system.status": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "name": "masscand",
+        "version": "0.1.0",
+        "masscan": "1.3.9-integration",
+        "ready": false,
+        "missing": [
+          "no scope: start the server with --allow RANGE to let scans transmit"
+        ],
+        "policy": {
+          "allow": [],
+          "max-rate": 1000,
+          "max-packets": 10000000,
+          "max-duration": 3600,
+          "max-jobs": 2,
+          "max-output": 268435456,
+          "allow-scripts": true,
+          "token": false,
+          "fingerprint": "942ad91511d6e074d64251e27e400f9938c2a66f486947863b13a4ca23a54f29"
+        },
+        "jobs": {
+          "succeeded": 50
+        },
+        "source": "https://github.com/korczis/masscan",
+        "service": {
+          "surfaces": [
+            "api",
+            "mcp",
+            "webmcp"
+          ],
+          "address": "http://127.0.0.1:44335",
+          "stopping": false,
+          "transport": "http",
+          "contract": "3ae5876d2771a815e279ac0cbbb215fe0c107604a9bfeb154fc67bb6d6fd56ae"
+        },
+        "worker": {
+          "available": true,
+          "reason": null,
+          "required": true,
+          "raw-packets": false,
+          "how": "masscan's file has no CAP_NET_RAW (setcap cap_net_raw,cap_net_admin+ep)"
+        },
+        "job-defaults": {}
+      },
+      "cut": false
+    },
+    "system.adapters": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null
+    },
+    "system.adapter_check": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": "scope_denied"
+    },
+    "system.version": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "version": "1.3.9-integration",
+        "details": {
+          "Compiled on": "Dec 18 2026 21:36:23",
+          "Compiler": "gcc 15.2.0",
+          "OS": "Linux",
+          "CPU": "x86 (64 bits)",
+          "GIT version": "unknown"
+        }
+      },
+      "cut": false
+    },
+    "system.selftest": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "passed": true,
+        "text": "regression test: success!\n"
+      },
+      "cut": false
+    },
+    "system.benchmark": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "text": "=== benchmarking (64-bits) ===\n\n-- blackrock-1 -- \nrounds = 14\niterations/second = 8.276-million\n\n-- blackrock-2 -- \nrounds = 14\niterations/second = 9.251-million\n\n-- smack-1 -- \nbits/second = 4173.851-million\nclocks/byte = 0.000\nclockrate = 0.000-GHz\n"
+      },
+      "cut": false
+    },
+    "system.help": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "text": "Masscan (https://github.com/robertdavidgraham/masscan)\nUsage: masscan [Options] -p{Target-Ports} {Target-IP-Ranges}\nTARGET SPECIFICATION:\n  Can pass only IPv4/IPv6 address, CIDR networks, or ranges (non-nmap style)\n  Ex: 10.0.0.0/8, 192.168.0.1, 10.0.0.1-10.0.0.254\n  -iL <inputfilename>: Input from list of hosts/networks\n  --exclude <host1[,host2][,host3],...>: Exclude hosts/networks\n  --excludefile <exclude_file>: Exclude list from file\n  --randomize-hosts: Randomize order of hosts (default)\nHOST DISCOVERY:\n  -Pn: Treat all hosts as online (default)\n  -n: Never do DNS resolution (default)\nSCA ..."
+      },
+      "cut": true
+    },
+    "system.capture_parse": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "parsed": false,
+        "text": "capture.pcap: No such file or directory\ncapture.pcap: can't open capture file\n"
+      },
+      "cut": false
+    },
+    "contract.options": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "total": 1,
+        "options": [
+          {
+            "name": "rate",
+            "aliases": [
+              "max-rate"
+            ],
+            "group": "rate",
+            "use": "input",
+            "encode": "value",
+            "summary": "Packets per second; the server's budget is the upper bound.",
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100000000
+            },
+            "example": 100,
+            "credential": false
+          }
+        ]
+      },
+      "cut": false
+    },
+    "contract.operations": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "operations": [
+          {
+            "id": "scan.run",
+            "title": "Scan and wait",
+            "summary": "Runs one scan and answers with its records. Closing the request cancels the scan.",
+            "effect": "network",
+            "mode": "sync",
+            "http": "POST /api/v1/scans/run",
+            "mcp": "masscan_scan_run",
+            "webmcp": "masscan_scan_run",
+            "graphql": "mutation scanRun",
+            "cli": "masscand scan run",
+            "resource": null,
+            "options": 88,
+            "available": true,
+            "blocked": null,
+            "offline-only": true
+          },
+          {
+            "id": "scan.start",
+            "title": "Start a scan",
+            "summary": "Queues a scan and answers at once with its job. The job outlives the request.",
+            "effect": "network",
+            "mode": "job",
+            "http": "POST /api/v1/scans",
+            "mcp": "masscan_scan_start",
+            "webmcp": "masscan_scan_start",
+            "graphql": "mutation scanStart",
+            "cli": "masscand scan start",
+            "resource": null,
+            "options": 88,
+            "available": true,
+            "blocked": null,
+            "offline-only": true
+          },
+          {
+            "id": "scan.stream",
+            "title": "Scan and stream",
+            "summary": "Runs one scan and streams its events while it runs. Closing the stream cancels the scan.",
+            "effect": "network",
+            "mode": "stream",
+            "http": "POST /api/v1/scans/stream",
+            "mcp": "masscan_scan_stream",
+            "webmcp": "masscan_scan_stream",
+            "graphql": "subscription scanStream",
+            "cli": "masscand scan stream",
+            "resource": null,
+            "options": 88,
+            "available": true,
+            "blocked": null,
+            "offline-only": true
+          }
+        ],
+        "fingerprint": "3ae5876d2771a815e279ac0cbbb215fe0c107604a9bfeb154fc67bb6d6fd56ae"
+      },
+      "cut": true
+    }
+  },
+  "by-option": {
+    "range": 5,
+    "ports": 5,
+    "tcp-ports": 5,
+    "udp-ports": 5,
+    "oprotos": 5,
+    "top-ports": 5,
+    "exclude": 5,
+    "exclude-ports": 5,
+    "includefile": 5,
+    "excludefile": 5,
+    "scan-types": 5,
+    "ping": 5,
+    "arpscan": 5,
+    "vuln": 5,
+    "heartbleed": 5,
+    "ticketbleed": 5,
+    "rate": 5,
+    "wait": 5,
+    "retries": 5,
+    "seed": 5,
+    "shard": 5,
+    "resume-index": 5,
+    "resume-count": 5,
+    "infinite": 5,
+    "blackrock-rounds": 5,
+    "offline": 5,
+    "output-format": 5,
+    "output-show": 5,
+    "output-noshow": 5,
+    "output-show-open": 5,
+    "reason": 5,
+    "stylesheet": 5,
+    "no-stylesheet": 5,
+    "webxml": 5,
+    "rotate": 5,
+    "rotate-offset": 5,
+    "rotate-size": 5,
+    "redis": 5,
+    "redis-pwd": 5,
+    "banners": 5,
+    "nobanners": 5,
+    "rawudp": 5,
+    "banner-types": 5,
+    "capture": 5,
+    "nocapture": 5,
+    "connection-timeout": 5,
+    "hello": 5,
+    "hello-string": 5,
+    "hello-file": 5,
+    "hello-timeout": 5,
+    "http-method": 5,
+    "http-url": 5,
+    "http-version": 5,
+    "http-host": 5,
+    "http-user-agent": 5,
+    "http-header": 5,
+    "http-field-remove": 5,
+    "http-cookie": 5,
+    "http-payload": 5,
+    "ttl": 5,
+    "badsum": 5,
+    "data-length": 5,
+    "min-packet": 5,
+    "tcp-mss": 5,
+    "tcp-wscale": 5,
+    "tcp-tsecho": 5,
+    "tcp-sackok": 5,
+    "noreset": 5,
+    "bpf": 5,
+    "adapter": 5,
+    "adapter-ip": 5,
+    "adapter-port": 5,
+    "adapter-mac": 5,
+    "vlan": 5,
+    "router-mac": 5,
+    "router-mac-ipv4": 5,
+    "router-mac-ipv6": 5,
+    "router-ip": 5,
+    "pfring": 5,
+    "sendq": 5,
+    "nmap-payloads": 5,
+    "nmap-service-probes": 5,
+    "pcap-payloads": 5,
+    "pcap-filename": 5,
+    "script": 5,
+    "verbosity": 5,
+    "packet-trace": 5,
+    "debug-tcp": 5
+  }
+}
