@@ -36,6 +36,9 @@ const figures = { contract: play.contract, compose: (d, f) => play.compose(d, f.
 const arrow = `${icon('right', 'size-4')}`;
 const cta = (root, links) => `<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">${links.map(([to, text], i) => a(/^https/.test(to) ? to : root + to, `${text}${i ? '' : arrow}`, i ? 'button' : 'primary')).join('')}</div>`;
 
+/** How many rows a sample takes beside the words of a slide. */
+const rows = (text) => text.split('\n').reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 60)), 0);
+
 /** Flowbite's carousel, moved by the reader and never by itself. Its slides are text, so the controls
     stand together under them, as in Flowbite Pro; a narrow screen has a count where the dots would not fit. */
 const way = (kind, label, turn) => `<button type="button" class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-default-medium bg-neutral-primary-medium text-heading shadow-xs hover:bg-neutral-tertiary focus:outline-none focus:ring-4 focus:ring-brand-medium" data-carousel-${kind}><span class="${turn}">${icon('right')}</span><span class="sr-only">${label}</span></button>`;
@@ -44,9 +47,9 @@ const carousel = (root, d) => `<div id="showcase" class="rounded-base border bor
     const id = f.operations[0];
     const tool = d.webmcp.tools.find((t) => t.route.id === id);
     // What fits beside the words, and needs no server to be started first.
-    const said = calls(tool, tool.inputSchema.examples[0]).filter(([name, , text]) => name !== 'HTTP' && !(name === alone && needs(tool, tool.inputSchema.examples[0])) && text.split('\n').length < 10);
+    const said = calls(tool, tool.inputSchema.examples[0]).filter(([name, , text]) => !['HTTP', 'GraphQL variables'].includes(name) && !(name === alone && needs(tool, tool.inputSchema.examples[0])) && rows(text) < 8);
     const [surface, language, text] = said[i % said.length];
-    return `<div class="${i ? 'hidden ' : ''}min-w-0 bg-neutral-primary-soft duration-500 ease-in-out motion-reduce:duration-0" data-carousel-item="${i ? '' : 'active'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${d.features.length}"><div class="grid items-center gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-12">
+    return `<div class="${i ? 'hidden ' : ''}min-w-0 bg-neutral-primary-soft duration-500 ease-in-out motion-reduce:duration-0" data-carousel-item="${i ? '' : 'active'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${d.features.length}"><div class="grid h-full items-center gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-12">
 <div><p class="mb-3 inline-flex items-center gap-2 rounded-sm bg-brand-softer px-2.5 py-1 text-sm font-medium text-fg-brand-strong">${icon(f.icon, 'size-4')}${esc(f.title)}</p><h3 class="mb-3 text-2xl font-extrabold tracking-tight text-heading lg:text-3xl">${esc(f.claim)}</h3><p class="mb-5 text-base leading-7">${esc(f.about)}</p>${a(`${root}features/${f.id}/`, `See ${esc(f.title)}`, 'button')}</div>
 <div class="min-w-0 max-sm:hidden"><p class="text-sm font-medium text-heading">${esc(id)}, ${esc(surface)}</p>${code(text, language)}</div></div></div>`;
   }).join('\n')}</div>

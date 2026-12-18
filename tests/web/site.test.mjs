@@ -360,6 +360,9 @@ test('the landing page: the command, the surfaces, the carousel, the menu and th
   });
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
+    // The tallest slide gives all of them their height, so none may leave the others half empty.
+    const tall = await carousel.locator('[data-carousel-item]').evaluateAll((all) => all.map((slide) => Math.max(...[...slide.firstElementChild.children].map((part) => part.scrollHeight))));
+    assert.ok(Math.max(...tall) < 1.6 * Math.min(...tall), `a slide is much taller than another at ${width}: ${tall}`);
     const before = await places();
     assert.ok(Math.abs(before[0].x + before[1].x) < 2, `the controls are not in the middle at ${width}`);
     const middle = carousel.locator('[data-carousel-slide-to]:visible');
