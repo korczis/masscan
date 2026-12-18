@@ -418,7 +418,7 @@
   group: trust
   icon: proof
   title: Proof, not promises
-  claim: Every number on this site was measured.
+  claim: Every result on this site was measured.
   about: Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all.
   problem: Documentation says what the author believed when writing it. Nothing tells you when it stopped being true.
   answer:

@@ -49,6 +49,7 @@ export function open(box, contract, workerUrl, choose) {
   let pinch = null;
   let swiped = false;
   let turn = 0;
+  let wide = 0;
 
   const place = (nodes, edges, narrow, direction, told) => elk.layout({
     id: 'all',
@@ -72,6 +73,7 @@ export function open(box, contract, workerUrl, choose) {
     async draw(group) {
       turn += 1;
       const mine = turn;
+      wide = box.clientWidth;
       let edges = contract.edges.filter((e) => [e.from, e.to].every((id) => { const { group: g } = contract.nodes.find((n) => n.id === id); return !g || g === group; }))
         .filter((e, _, all) => e.from !== 'engine' || all.some((x) => x.from === e.to));
       const narrow = box.clientWidth < 600;
@@ -94,7 +96,9 @@ export function open(box, contract, workerUrl, choose) {
         })]);
       cy.resize();
       self.fit();
-      light(null);
+      // Another width draws it again and keeps what was chosen; another group starts anew.
+      const chosen = cy.getElementById(box.dataset.group === group ? box.dataset.chosen : '');
+      light(chosen.nonempty() ? chosen : null);
       Object.assign(box.dataset, { group, nodes: String(nodes.length), shown: nodes.map((n) => n.id).join(' ') });
     },
     key(event) {
@@ -132,5 +136,7 @@ export function open(box, contract, workerUrl, choose) {
     },
   };
   box.graph = cy;
+  // The direction and the size of the drawing follow the width, so another width draws it again.
+  new ResizeObserver(() => { if (wide && wide !== box.clientWidth) self.draw(box.dataset.group); }).observe(box);
   return self;
 }

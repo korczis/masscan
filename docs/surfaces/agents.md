@@ -97,8 +97,8 @@ outside `--allow`, whatever the client lets through.
 
 ## What a session looks like
 
-This is a recording, [made](../../web/demo.mjs) by running the programs. The sentences of the two
-speakers are written; the calls and answers are not.
+This is an example. Its commands, calls and answers [come from the programs](../../web/demo.mjs), and a
+test compares them again. The sentences of the person and of Claude are written.
 
 <!-- begin session -->
 ### Install
@@ -110,10 +110,12 @@ curl -fsSL https://korczis.github.io/masscan/install.sh | sh -s -- --claude --al
 ```
 
 ```text
-masscan: fetching https://github.com/korczis/masscan at master
+masscan: fetching https://github.com/korczis/masscan at <commit>
 masscan: building; this takes a few minutes
-masscan: installed masscan and masscand into ~/.local/bin
+masscan: installed masscan and masscand into $HOME/.local/bin
 masscan: Claude Code may scan: 10.20.0.0/24
+masscan: before the first real scan give masscan the right to send: sudo setcap cap_net_raw,cap_net_admin+ep "$HOME/.local/bin/masscan"
+masscan: add it to your PATH: export PATH="$HOME/.local/bin:$PATH"
 masscan: next: https://korczis.github.io/masscan/tutorial/
 ```
 

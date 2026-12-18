@@ -57,7 +57,7 @@ curl -fsSL https://korczis.github.io/masscan/install.sh | sh -s -- --claude --al
 
 **[korczis.github.io/masscan](https://korczis.github.io/masscan/)** shows it working: a
 [tutorial](https://korczis.github.io/masscan/tutorial/), a
-[recorded session of Claude Code](https://korczis.github.io/masscan/claude/), a
+[example session in Claude Code](https://korczis.github.io/masscan/claude/), a
 [planner](https://korczis.github.io/masscan/plan/) that gives the server's own verdict, a page for every
 feature, operation and option, Swagger UI, GraphiQL, the results of every test and the coverage of
 every file.
@@ -189,7 +189,7 @@ step by step. The server can also write the filter that fits a scan.
 ## Integrate it
 
 [Use it from an agent](docs/surfaces/agents.md) is for MCP and WebMCP: the configuration of each client,
-what an agent may do without asking, prompts, a recorded session and what goes over the wire.
+what an agent may do without asking, prompts, an example session and what goes over the wire.
 
 Seven examples, from one request to a streamed scan. Each is a file in
 [`examples/surfaces/`](examples/surfaces/README.md), and a test runs it as it stands.

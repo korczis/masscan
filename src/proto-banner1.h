@@ -40,6 +40,7 @@ struct Banner1
     unsigned is_heartbleed:1;
     unsigned is_ticketbleed:1;
     unsigned is_poodle_sslv3:1;
+    unsigned is_smbv1:1;
 
     struct {
         const struct ProtocolParserStream *tcp[65536];

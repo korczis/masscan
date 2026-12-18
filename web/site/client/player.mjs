@@ -1,4 +1,4 @@
-// The cinema: a recorded session, played back line by line. The recording is docs/generated/demo.json,
+// The cinema: an example session, played back line by line. What it plays is docs/generated/demo.json,
 // and its text version stands under the player.
 import { data, frame, query, still } from './address.mjs';
 

@@ -51,6 +51,7 @@ Calling every parameter on a real network, and counting the probes that were sen
 | `--resume-index` with a shard | a paused shard went on from the wrong place | it goes on where it stopped |
 | `--pcap-payloads` | aborted | reads the file |
 | `--vuln ntp-monlist` | refused without `--ports`, and with them nothing was sent | knows its own port and sends its packet |
+| `--hello smbv1` | changed nothing, the hello was the default one | asks for SMBv1 alone |
 | `--hello-timeout` | ignored, always 2 seconds | the time you give |
 | `--banners` on Linux | on a quiet network the timers of a connection waited for the next packet | they run ten times a second |
 | the status line | counted places in the range | counts probes |

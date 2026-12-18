@@ -95,6 +95,11 @@ test('on a phone nothing is wider than the screen and the menu opens', async () 
     const { page, close } = await visit(route, phone);
     await page.waitForLoadState('networkidle');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, route);
+    const covered = await page.evaluate(() => [...document.querySelectorAll('[x-data=copy]')].filter((box) => {
+      const [button, text] = ['button', 'code'].map((name) => box.querySelector(name).getBoundingClientRect());
+      return button.height && text.height && button.bottom > text.top;
+    }).length);
+    assert.equal(covered, 0, `${route}: buttons that lie on the code they copy`);
     if (!route) {
       await page.getByRole('button', { name: 'Open the main menu' }).click();
       await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Operations' }).waitFor();
@@ -168,7 +173,8 @@ test('a flow chart of a document is drawn, followed, and has its text', async ()
   const box = chart.locator('[role=application]');
   const shown = JSON.parse(await chart.locator('script[type="application/json"]').textContent());
   assert.deepEqual((await box.getAttribute('data-shown')).split(' ').sort(), shown.nodes.map((n) => n.id).sort(), 'every card is drawn');
-  await box.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  // Cytoscape learns where it is from the scroll event, which comes with the next frame.
+  await box.evaluate((el) => new Promise((done) => { el.scrollIntoView({ block: 'center' }); requestAnimationFrame(() => requestAnimationFrame(done)); }));
   const now = await box.evaluate((el) => {
     const r = el.getBoundingClientRect();
     const [card] = el.graph.nodes().toArray().map((n) => ({ id: n.id(), x: r.x + n.renderedPosition().x, y: r.y + n.renderedPosition().y })).filter((c) => c.y > 80 && c.y < innerHeight - 10);
@@ -176,6 +182,10 @@ test('a flow chart of a document is drawn, followed, and has its text', async ()
   });
   await page.mouse.click(now.x, now.y);
   assert.equal(await box.getAttribute('data-chosen'), now.id);
+  await box.evaluate((el) => delete el.dataset.shown);
+  await page.setViewportSize({ width: 820, height: 900 });
+  await chart.locator('[data-shown]').waitFor();
+  assert.equal(await box.getAttribute('data-chosen'), now.id, 'another width draws it again and keeps the choice');
   await chart.getByText('Text version').click();
   await chart.getByRole('cell', { name: 'does not fit' }).waitFor();
   assert.deepEqual(asked.filter((url) => !url.startsWith(base) && !url.startsWith('data:')), [], 'nothing comes from another host');
@@ -492,7 +502,7 @@ test('the tutorial keeps what is done, and the table of contents follows the rea
   await close();
 });
 
-test('the recorded session plays, stops, is stepped, chosen by address, and stands as text', async () => {
+test('the example session plays, stops, is stepped, chosen by address, and stands as text', async () => {
   const { page, faults, close } = await visit('claude/?scene=2');
   const cinema = page.locator('#cinema');
   await cinema.scrollIntoViewIfNeeded();
@@ -506,7 +516,7 @@ test('the recorded session plays, stops, is stepped, chosen by address, and stan
   await button('Play').click();
   await button('Pause').click();
   await cinema.getByLabel('Position').fill('0');
-  await cinema.getByRole('region', { name: /recorded session/ }).focus();
+  await cinema.getByRole('region', { name: /example session/ }).focus();
   for (const key of ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'x']) await page.keyboard.press(key);
   await cinema.getByText(`2 of ${plan.steps.length}`).waitFor();
   await page.keyboard.press(' ');

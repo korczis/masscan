@@ -239,18 +239,16 @@ const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8080';
 const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
 
 async function agent(input) {
-  let tools = [];
   let tool;
   const end = performance.now() + 20_000;
-  while (!tool) { // the page offers its tools a moment after it has loaded
-    if (performance.now() > end) throw new Error('the page offers no tools');
+  while (!tool) { // the page offers its tools one by one, a moment after it has loaded
+    if (performance.now() > end) throw new Error('the page does not offer the tool');
     await new Promise((resolve) => { setTimeout(resolve, 50); });
-    tools = await document.modelContext.getTools();
-    tool = tools.find(({ name }) => name === 'masscan_scan_stream');
+    tool = (await document.modelContext.getTools()).find(({ name }) => name === 'masscan_scan_stream');
   }
   const answer = await document.modelContext.executeTool(tool, input, { signal: AbortSignal.timeout(60_000) });
   const { job, error } = JSON.parse(answer);
-  return { tools: tools.length, state: job?.state ?? error.code };
+  return { tool: tool.name, state: job?.state ?? error.code };
 }
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-features=WebMCP'] });
