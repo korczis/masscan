@@ -27,7 +27,8 @@ server in front of it, so that a program, an agent or a browser can use all of i
 | Rights | the caller's process sends packets | only masscan sends packets; the server has no rights |
 | Documentation | a manual page | OpenAPI with Swagger UI, GraphiQL, and a page for every operation and option |
 
-How masscan scans is unchanged, and `make` without Rust builds the same masscan as before.
+How masscan scans is unchanged, and `make` without Rust builds it as before. Defects the tests found in
+its C code are repaired.
 
 ## Features
 

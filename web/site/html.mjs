@@ -42,7 +42,7 @@ const aliases = { mjs: 'js', sh: 'bash', py: 'python', text: 'plaintext', '': 'p
 /** Code, highlighted when the site is built, with a button that copies it. */
 export function code(text, language = '') {
   const shown = hljs.highlight(text, { language: aliases[language] ?? language }).value;
-  return `<div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text">${shown}</code></pre></div>`;
+  return `<div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 max-sm:pt-12 sm:pe-20 text-sm leading-6 text-heading"><code x-ref="text">${shown}</code></pre></div>`;
 }
 
 /** A schema in words: `integer, 0 to 65535`. */

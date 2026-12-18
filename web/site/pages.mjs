@@ -49,7 +49,7 @@ ${tiles([[matrix.operations.length, 'operations on every surface', `${root}opera
     ['You run an agent', 'An MCP server over HTTP or standard streams, with typed tools and live progress.', [['examples/06-mcp/', 'An MCP client'], ['docs/integrate/', 'Set it up']]],
     ['You work in a browser', 'A web page that offers the same tools to the browser itself, through WebMCP.', [['examples/07-webmcp/', 'WebMCP'], ['docs/integrate/', 'Set it up']]],
     ['You operate the server', 'A scope, a rate and a budget that no request can change.', [['docs/service/', 'Run it as a service'], ['docs/operate/', 'Operate it'], ['switches/', 'Every switch']]],
-    ['You know masscan', 'The scanner is unchanged. See where each option went, and why its order looks random.', [['options/', 'Every option'], ['order/', 'The order of probes']]],
+    ['You know masscan', 'It scans as it did, with old defects repaired. See where each option went, and why its order looks random.', [['options/', 'Every option'], ['order/', 'The order of probes']]],
     ['You want proof', 'Each test, the lines it ran, and what each surface costs.', [['tests/', 'Test results'], ['matrix/', 'What exists where'], ['docs/verification/', 'What it costs']]],
   ].map(([name, text, links]) => card(name, `<p class="mb-3">${text}</p>${list(links.map(([to, label]) => a(root + to, label, 'row')))}`)).join('\n')}</div>
 ${chart('options', figures.options, root)}`,

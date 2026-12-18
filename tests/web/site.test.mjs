@@ -87,6 +87,11 @@ test('on a phone nothing is wider than the screen and the menu opens', async () 
     const { page, close } = await visit(route, phone);
     await page.waitForLoadState('networkidle');
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, route);
+    const covered = await page.evaluate(() => [...document.querySelectorAll('[x-data=copy]')].filter((box) => {
+      const [button, text] = ['button', 'code'].map((name) => box.querySelector(name).getBoundingClientRect());
+      return button.height && text.height && button.bottom > text.top;
+    }).length);
+    assert.equal(covered, 0, `${route}: buttons that lie on the code they copy`);
     if (!route) {
       await page.getByRole('button', { name: 'Open the main menu' }).click();
       await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Operations' }).waitFor();
