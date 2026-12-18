@@ -168,6 +168,28 @@ async fn a_paused_scan_is_resumed_where_it_stopped() {
     );
 }
 
+/// The plan is judged against the operator's budget, so it has to be what masscan sends.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_plan_counts_the_probes_masscan_sends() {
+    let s = Server::offline().await;
+    for (change, probes) in [
+        (json!({}), 20),
+        (json!({"retries": 2}), 60),
+        (json!({"resume-count": 6, "retries": 1}), 12),
+        (json!({"resume-index": 5}), 15),
+        (json!({"shard": "2/3", "seed": 7}), 7),
+    ] {
+        let mut input = json!({"range": ["10.0.0.0/30"], "ports": "1-5", "offline": true, "rate": 1000, "wait": 0});
+        input.as_object_mut().unwrap().extend(change.as_object().unwrap().clone());
+        let job = s.call("scan.run", input).await.json()["job"].clone();
+        assert_eq!(job["plan"]["probes"], probes.to_string(), "{change}: {job}");
+        assert_eq!(job["progress"]["sent"], probes, "{change}: {job}");
+    }
+    let none = json!({"range": ["10.0.0.0/30"], "ports": "80", "offline": true, "shard": "9/9", "seed": 7});
+    let plan = s.call("scan.plan", none).await.json();
+    assert_eq!((&plan["probes"], &plan["admitted"]), (&json!("0"), &json!(false)), "{plan}");
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn files_and_rotation_go_where_the_server_says() {
     let s = Server::offline().await;

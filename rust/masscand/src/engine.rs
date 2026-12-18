@@ -523,8 +523,13 @@ impl Engine {
         let spans = ranges.iter().map(|r| Span::parse(r));
         let addresses = spans.filter_map(Result::ok).fold(0u128, |n, s| n.saturating_add(s.size()));
         let (count, first) = masscan::count_ports(&ports);
-        let tries = one("retries").parse::<u128>().unwrap_or(0) + 1;
-        let probes = addresses.saturating_mul(count).saturating_mul(tries);
+        let number = |key: &str| one(key).parse::<u128>().unwrap_or(0);
+        let keys = echo.lines().filter_map(|l| l.split_once('=')).map(|(k, _)| k.trim());
+        let adapters = keys.filter(|k| k.starts_with("adapter[")).count().max(1) as u128;
+        let whole = addresses.saturating_mul(count);
+        let (index, most) = (number("resume-index"), number("resume-count"));
+        let places = masscan::part(whole, index, most, &one("shard"), adapters);
+        let probes = places.saturating_mul(number("retries") + 1);
         let rate: f64 = one("rate").parse().unwrap_or(0.0);
         let transmits = one("offline") != "true";
         let refusal = self.refuses(input, &ranges, probes, rate, transmits);
