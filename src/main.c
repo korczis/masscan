@@ -1377,6 +1377,7 @@ main_scan(struct Masscan *masscan)
          */
         if (masscan->nmap.ttl)
             template_set_ttl(parms->tmplset, masscan->nmap.ttl);
+        parms->tmplset->is_badsum = masscan->nmap.badsum != 0;
 
         if (masscan->nic[0].is_vlan)
             template_set_vlan(parms->tmplset, masscan->nic[0].vlan_id);
