@@ -147,7 +147,7 @@ test('every wait in a test, a benchmark, an example, a script or a workflow ends
       found.push(...endless(text, ['sh', 'yml'].includes(kind)).map((line) => `${dir}/${file}:${line}`));
     }
   }
-  assert.deepEqual([...paused].sort(), ['mjs', 'py', 'rs', 'yml'], 'it looks where the pauses are');
+  assert.deepEqual([...paused].sort(), ['js', 'mjs', 'py', 'rs', 'sh', 'yml'], 'it looks where the pauses are');
   assert.deepEqual(found, []);
 });
 

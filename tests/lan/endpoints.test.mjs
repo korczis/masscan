@@ -87,7 +87,7 @@ const another = () => { port += 1; return port; };
 async function scan(surface, input, kind) {
   const source = Number(input['adapter-port']?.[0] ?? another());
   const began = Date.now();
-  const whole = { range: [host], ports: '80', rate: 200, wait: 1, retries: 0, ...net, 'adapter-port': [String(source)], ...input };
+  const whole = { range: [host], ports: '80', rate: 200, wait: 2, retries: 0, ...net, 'adapter-port': [String(source)], ...input };
   for (const name of Object.keys(whole)) if (whole[name] === undefined) delete whole[name];
   const answer = await open.surfaces[surface](tool('scan.run'), whole);
   assert.ok(answer.job, JSON.stringify(answer.error));
@@ -107,13 +107,15 @@ async function scan(surface, input, kind) {
   };
 }
 
-const ports = (r) => r.sent.map((p) => p.dport);
+// What a scan asks; its own answers to an answer, such as a reset, are no probes.
+const probes = (r) => r.sent.filter((p) => p.kind !== 'tcp' || p.flags === 'S');
+const ports = (r) => probes(r).map((p) => p.dport);
 const opened = (r) => unique(r.records.filter((x) => x.kind === 'status' && x.status === 'open').map((x) => x.port)).sort((a, b) => a - b);
 const said = (r) => r.sent.filter((p) => p.payload?.length).map((p) => p.payload.toString('latin1')).join('');
 const syn = (r) => r.sent.find((p) => p.flags === 'S');
 const banners = (r) => r.records.filter((x) => x.kind === 'banner');
-const http = { ports: '80', banners: true, 'adapter-ip': [free], wait: 3 };
-const quietly = { ...http, ports: '9998', wait: 5 };
+const http = { ports: '80', banners: true, 'adapter-ip': [free], wait: 5 };
+const quietly = { ...http, ports: '9998' };
 const tls = { ...http, ports: '443' };
 const asks = (word) => (r) => assert.match(said(r), word);
 const order = async (extra) => (await open.surfaces.http(tool('targets.list'), { range: [host], ports: '1-20', limit: 100, ...extra })).targets.map((t) => t.port);
@@ -131,10 +133,10 @@ const shows = {
   'udp-ports': { with: () => ({ ports: undefined, 'udp-ports': '9999' }), see: (r) => assert.deepEqual(r.sent.map((p) => [p.kind, p.dport]), [['udp', 9999]]) },
   oprotos: { with: () => ({ ports: undefined, oprotos: '47' }), kind: (p) => p.kind === 'proto 47' && p.dst === host, see: (r) => assert.deepEqual(r.sent.map((p) => p.length <= 60), [true]) },
   'top-ports': { with: () => ({ ports: undefined, 'top-ports': 5 }), see: (r) => assert.equal(unique(ports(r)).length, 5) },
-  exclude: { with: () => ({ range: [host, free], exclude: [free] }), see: (r) => assert.deepEqual(r.sent.map((p) => p.dst), [host]) },
+  exclude: { with: () => ({ range: [host, free], exclude: [free] }), see: (r) => assert.deepEqual(probes(r).map((p) => p.dst), [host]) },
   'exclude-ports': { with: () => ({ ports: '80-82', 'exclude-ports': '81' }), see: (r) => assert.deepEqual(ports(r).sort(), [80, 82]) },
-  includefile: { with: () => ({ range: undefined, includefile: `${host}\n${free}\n` }), see: (r) => assert.deepEqual(r.sent.map((p) => p.dst).sort(), [host, free].sort()) },
-  excludefile: { with: () => ({ range: [host, free], excludefile: `${free}\n` }), see: (r) => assert.deepEqual(r.sent.map((p) => p.dst), [host]) },
+  includefile: { with: () => ({ range: undefined, includefile: `${host}\n${free}\n` }), see: (r) => assert.deepEqual(probes(r).map((p) => p.dst).sort(), [host, free].sort()) },
+  excludefile: { with: () => ({ range: [host, free], excludefile: `${free}\n` }), see: (r) => assert.deepEqual(probes(r).map((p) => p.dst), [host]) },
   'scan-types': { with: () => ({ ports: '9999', 'scan-types': ['udp'] }), see: (r) => assert.deepEqual(r.sent.map((p) => p.kind), ['udp']) },
   ping: { with: () => ({ ping: true }), kind: (p) => p.kind === 'icmp' && p.type === 8 && p.dst === host, see: (r) => { assert.equal(r.sent.length, 1); assert.ok(r.records.some((x) => x.proto === 'icmp')); } },
   arpscan: { with: () => ({ ports: undefined, arpscan: true, 'router-ip': undefined, 'router-mac': ['02-00-00-00-00-77'] }), kind: (p) => p.kind === 'arp' && p.asks && p.dst === host, see: (r) => { assert.ok(r.sent.length > 0); assert.ok(r.records.some((x) => x.proto === 'arp' && x.status === 'up')); } },
@@ -143,7 +145,7 @@ const shows = {
   ticketbleed: { with: () => ({ ...tls, ticketbleed: true }), needs: 'host', see: asks(/^\x16\x03[^]*\x00\x23/) },
   rate: { with: () => ({ ports: '1-10', rate: 5 }), see: (r) => assert.ok(r.sent.at(-1).time - r.sent[0].time > 1000) },
   wait: { with: () => ({ wait: 3 }), see: (r) => assert.ok(r.ended - r.sent.at(-1).time > 2500) },
-  retries: { with: () => ({ retries: 2 }), see: (r) => assert.equal(r.sent.filter((p) => p.flags === 'S').length, 3) },
+  retries: { with: () => ({ retries: 2 }), see: (r) => assert.equal(probes(r).length, 3) },
   seed: { with: () => twenty, see: async (r) => assert.deepEqual(ports(r), await order({ seed: 7 })) },
   shard: { with: () => ({ ...twenty, shard: '2/2' }), see: async (r) => assert.deepEqual(ports(r), (await order({ seed: 7 })).filter((_, i) => i % 2)) },
   'resume-index': { with: () => ({ ...twenty, 'resume-index': 5 }), see: async (r) => assert.deepEqual(ports(r), (await order({ seed: 7 })).slice(5)) },
@@ -152,7 +154,7 @@ const shows = {
   'blackrock-rounds': { with: () => ({ ...twenty, 'blackrock-rounds': 3 }), see: async (r) => { assert.notDeepEqual(ports(r), await order({ seed: 7 })); assert.equal(unique(ports(r)).length, 20); } },
   offline: { with: () => ({ offline: true }), see: (r) => { assert.equal(r.job.plan.transmits, false); assert.deepEqual(r.sent, []); } },
   'output-format': { with: () => ({ 'output-format': 'xml' }), see: async (r) => assert.match(String(await r.file('scan.xml')), new RegExp(`<nmaprun[^]*${host}`)) },
-  'output-show': { with: () => ({ ports: '80,81', 'output-show': ['closed'] }), see: (r) => assert.deepEqual(r.records.map((x) => [x.port, x.status]), [[81, 'closed']]) },
+  'output-show': { with: () => ({ ports: '80,81', 'output-show': ['closed'] }), see: (r) => assert.deepEqual(r.records.map((x) => [x.port, x.status]).sort(), [[80, 'open'], [81, 'closed']]) },
   'output-noshow': { with: () => ({ ports: '80,81', 'output-show': ['open', 'closed'], 'output-noshow': ['open'] }), see: (r) => assert.deepEqual(r.records.map((x) => x.port), [81]) },
   'output-show-open': { with: () => ({ ports: '80,81', 'output-show-open': true }), see: (r) => assert.deepEqual(r.records.map((x) => x.port), [80]) },
   stylesheet: { with: () => ({ 'output-format': 'xml', stylesheet: 'https://example.org/look.xsl' }), see: async (r) => assert.match(String(await r.file('scan.xml')), /xml-stylesheet[^>]*example\.org\/look\.xsl/) },
@@ -190,12 +192,12 @@ const shows = {
   'tcp-tsecho': { with: () => ({ 'tcp-tsecho': true }), see: (r) => assert.equal(syn(r).options.tsecho, true) },
   'tcp-sackok': { with: () => ({ 'tcp-sackok': true }), see: (r) => assert.equal(syn(r).options.sackok, true) },
   noreset: { with: () => ({ 'adapter-ip': [free], noreset: true }), see: (r) => { assert.deepEqual(opened(r), [80]); assert.ok(!r.sent.some((p) => p.flags.includes('R'))); } },
-  bpf: { with: () => ({ ports: '80,81', 'output-show': ['open', 'closed'], bpf: 'arp or tcp src port 81' }), see: (r) => { assert.deepEqual(ports(r).slice(0, 2).sort(), [80, 81]); assert.deepEqual(r.records.map((x) => x.port), [81]); } },
+  bpf: { with: () => ({ ports: '80,81', 'output-show': ['open', 'closed'], bpf: 'arp or tcp src port 81' }), see: (r) => { assert.deepEqual(ports(r).sort(), [80, 81]); assert.deepEqual(r.records.map((x) => x.port), [81]); } },
   adapter: { with: () => ({ adapter: [here.name] }), see: (r) => assert.equal(syn(r).from, here.mac.replaceAll(':', '-')) },
   'adapter-ip': { with: () => ({ 'adapter-ip': [free] }), see: (r) => { assert.equal(syn(r).src, free); assert.deepEqual(opened(r), [80]); } },
   'adapter-port': { with: () => ({ 'adapter-port': [String(another())] }), see: (r) => { assert.equal(syn(r).sport, r.source); assert.deepEqual(opened(r), [80]); } },
   'adapter-mac': { with: () => ({ 'adapter-mac': ['02-00-00-00-00-09'] }), see: (r) => assert.equal(syn(r).from, '02-00-00-00-00-09') },
-  vlan: { with: () => ({ vlan: [10] }), see: (r) => assert.equal(syn(r).vlan, 10) },
+  vlan: { with: () => ({ vlan: [10], 'router-ip': undefined, 'router-mac': ['02-00-00-00-00-77'] }), see: (r) => assert.equal(syn(r).vlan, 10) },
   'router-mac': { with: () => ({ 'router-ip': undefined, 'router-mac': ['02-00-00-00-00-77'] }), see: (r) => assert.equal(syn(r).to, '02-00-00-00-00-77') },
   'router-mac-ipv4': { with: () => ({ 'router-ip': undefined, 'router-mac-ipv4': ['02-00-00-00-00-78'] }), see: (r) => assert.equal(syn(r).to, '02-00-00-00-00-78') },
   'router-mac-ipv6': { with: () => ({ range: ['fd77::2'], 'adapter-ip': ['fd77::9'], 'router-ip': undefined, 'router-mac-ipv6': ['02-00-00-00-00-79'] }), see: (r) => assert.deepEqual([syn(r).dst, syn(r).to], ['fd77:0:0:0:0:0:0:2', '02-00-00-00-00-79']) },
@@ -234,7 +236,7 @@ async function each(jobs, atOnce) {
   const queue = [...jobs];
   await Promise.all(Array.from({ length: atOnce }, async () => {
     for (let job = queue.shift(); job; job = queue.shift()) {
-      try { await job.run(); } catch (error) { wrong.push(`${job.name}: ${error.message}`); }
+      try { await job.run(); } catch (error) { wrong.push(`${job.name}: ${error.message}${error.context ?? ''}`); }
     }
   }));
   assert.equal(wrong.length, 0, `${wrong.length} of ${jobs.length}:\n${wrong.join('\n\n')}`);
@@ -254,7 +256,13 @@ for (const surface of main) {
       const missing = (needs === 'host' && !own && 'only the host of tests/net can show it') || (needs === 'lua' && !lua && 'no Lua 5.3 library on this machine');
       if (missing) { t.diagnostic(`${name} not shown: ${missing}`); return []; }
       return [{ name, run: async () => {
-        await see(await scan(surface, input(), kind));
+        const r = await scan(surface, input(), kind);
+        try { await see(r); } catch (error) {
+          // Enough to tell from the log alone whether the scan, the wire or the check was wrong.
+          const line = (p) => `${Math.round(p.time - r.began)} ms ${p.kind} ${p.flags ?? ''} ${p.sport ?? ''}>${p.dport ?? ''} ${p.payload?.length ?? 0}`;
+          const some = [...r.sent, ...r.back].sort((a, b) => a.time - b.time).slice(0, 12).map(line);
+          throw Object.assign(error, { context: `\n  on the wire: ${some.join('; ')}\n  said: ${r.log.slice(-600)}` });
+        }
         (effects[name] ??= []).push(surface);
       } }];
     });

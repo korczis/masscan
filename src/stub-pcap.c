@@ -104,6 +104,8 @@ static int null_PCAP_CAN_SET_RFMON(pcap_t *p) {return 0;}
 static int null_PCAP_ACTIVATE(pcap_t *p) {return 0;}
 #endif
 
+static int null_PCAP_SETNONBLOCK(pcap_t *p, int nonblock, char *errbuf) {return -1;}
+static int null_PCAP_GET_SELECTABLE_FD(pcap_t *p) {return -1;}
 static int null_PCAP_COMPILE(pcap_t *p, struct pcap_filter_program *program, const char *expression, int is_optimized, unsigned netmask) {return -1;}
 static int null_PCAP_SETFILTER(pcap_t *p, struct pcap_filter_program *program) {return -1;}
 static void null_PCAP_FREECODE(struct pcap_filter_program *program) {}
@@ -451,6 +453,13 @@ pl->func_err=0, pl->datalink = null_##PCAP_DATALINK;
     DOLINK(PCAP_CAN_SET_RFMON       , can_set_rfmon);
     DOLINK(PCAP_ACTIVATE            , activate);
 
+#ifndef WIN32
+    DOLINK(PCAP_SETNONBLOCK         , setnonblock);
+    DOLINK(PCAP_GET_SELECTABLE_FD   , get_selectable_fd);
+#else
+    pl->setnonblock = null_PCAP_SETNONBLOCK;
+    pl->get_selectable_fd = null_PCAP_GET_SELECTABLE_FD;
+#endif
     DOLINK(PCAP_COMPILE             , compile);
     DOLINK(PCAP_SETFILTER           , setfilter);
     DOLINK(PCAP_FREECODE            , freecode);
