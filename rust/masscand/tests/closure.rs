@@ -331,4 +331,15 @@ fn a_contract_that_contradicts_itself_is_refused() {
     );
     let dangling = entry("a.b", "/x", "").replace("type: object", "ref: Nothing");
     assert!(grown(&dangling).contains("no definition Nothing"));
+
+    let switch = |name: &str, more: &str| {
+        let entry = format!("  - name: {name}\n    role: setting\n    summary: s\n{more}");
+        Contract::parse(OPTIONS, OPERATIONS, &format!("{SWITCHES}{entry}")).unwrap_err()
+    };
+    let number = "    value: N\n    schema: {type: integer, minimum: 1}\n";
+    assert!(switch("api", number).contains("switch api is declared twice"));
+    let zero = format!("{number}    default: \"0\"\n");
+    assert!(switch("zz", &zero).contains("the default of switch zz is not one of its values"));
+    let bare = "    schema: {type: integer}\n";
+    assert!(switch("zz", bare).contains("switch zz takes a value, or it is true or false"));
 }

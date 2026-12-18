@@ -109,8 +109,17 @@ impl Engine {
         })
     }
 
+    /// The masscan that answered at the start, as long as it is still there. Everything that says
+    /// whether this server can scan asks here, so that no two answers differ.
     fn masscan(&self) -> Result<&Masscan, Fault> {
-        self.masscan.as_ref().map_err(Clone::clone)
+        let masscan = self.masscan.as_ref().map_err(Clone::clone)?;
+        match masscan.file().is_file() {
+            true => Ok(masscan),
+            false => {
+                let gone = format!("{} is gone", masscan.path.display());
+                Err(Fault::new(Code::PrerequisiteMissing, gone))
+            }
+        }
     }
 
     /// A short masscan run that prints and ends. Few run at once, however many callers ask.
@@ -152,7 +161,7 @@ impl Engine {
     /// Whether this server can do its work now, for a supervisor. What a scan needs besides is
     /// shown apart, because a server without it still plans, converts and answers.
     pub fn readiness(&self) -> (bool, Value) {
-        let worker = masscan::describe(&self.masscan, self.required);
+        let worker = masscan::describe(self.masscan(), self.required);
         let checks = json!({
             "state-directory": self.store.workspace().is_ok(),
             "accepts-work": !*self.stopping(),
@@ -380,10 +389,11 @@ impl Engine {
     /// Every operation, its names, and whether it can work on this server now.
     pub fn operations(&self) -> Vec<Value> {
         let mut out = describe_operations(self.contract);
+        let without = self.masscan().err().map(|fault| fault.message);
         for o in &mut out {
             let blocked = match o["effect"].as_str() {
                 Some("read" | "state") => None,
-                _ => self.masscan.as_ref().err().map(|f| f.message.clone()),
+                _ => without.clone(),
             };
             o["available"] = json!(blocked.is_none());
             o["blocked"] = json!(blocked);
@@ -393,8 +403,9 @@ impl Engine {
     }
 
     pub fn status(&self) -> Value {
+        let masscan = self.masscan();
         let mut missing: Vec<String> =
-            self.masscan.as_ref().err().map(|f| f.message.clone()).into_iter().collect();
+            masscan.as_ref().err().map(|f| f.message.clone()).into_iter().collect();
         if self.policy.spans.is_empty() {
             missing
                 .push("no scope: start the server with --allow RANGE to let scans transmit".into());
@@ -405,7 +416,7 @@ impl Engine {
         }
         json!({
             "name": env!("CARGO_PKG_NAME"), "version": env!("CARGO_PKG_VERSION"),
-            "masscan": self.masscan.as_ref().ok().map(|m| &m.version),
+            "masscan": masscan.as_ref().ok().map(|m| &m.version),
             "ready": missing.is_empty(), "missing": missing, "policy": self.policy.json(),
             "jobs": jobs, "source": env!("CARGO_PKG_REPOSITORY"),
             "service": self.serving.get().map(|s| json!({
@@ -413,7 +424,7 @@ impl Engine {
                 "transport": if s.address.is_some() { "http" } else { "stdio" },
                 "contract": self.contract.fingerprint,
             })),
-            "worker": masscan::describe(&self.masscan, self.required),
+            "worker": masscan::describe(masscan, self.required),
             "job-defaults": self.job_defaults,
         })
     }
@@ -624,7 +635,8 @@ impl Engine {
     }
 
     /// Plans `input` and queues it. `asked` is what the caller said of it: an idempotency key stands
-    /// for that, so it still finds its job after the operator changed the defaults.
+    /// for that, so it still finds its job after the operator changed the defaults, even if this
+    /// server would refuse the scan now.
     async fn start(
         self: &Arc<Self>,
         op: &str,
@@ -632,14 +644,18 @@ impl Engine {
         input: Input,
         caller: &str,
     ) -> Result<Arc<Job>, Fault> {
-        let planned = self.plan(&input, true).await?;
         let secrets: Vec<&str> =
             self.contract.options.iter().filter(|o| o.secret).map(|o| o.name.as_str()).collect();
         let kept = |input: &Input| -> Input {
             let open = input.iter().filter(|(k, _)| !secrets.contains(&k.as_str()));
             open.map(|(k, v)| (k.clone(), v.clone())).collect()
         };
-        let (asked, input) = (input_hash(&kept(asked)), kept(&input));
+        let asked = input_hash(&kept(asked));
+        if let Some(job) = self.store.known(caller, op, &input, &asked)? {
+            return Ok(job);
+        }
+        let planned = self.plan(&input, true).await?;
+        let input = kept(&input);
         let before = planned.ws.dir.to_string_lossy().into_owned();
         let (job, new) = {
             let stopping = self.stopping();

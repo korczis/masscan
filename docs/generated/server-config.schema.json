@@ -405,60 +405,6 @@
           ],
           "description": "What to say first on every port."
         },
-        "hello-string": {
-          "type": "array",
-          "maxItems": 64,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "port",
-              "data"
-            ],
-            "properties": {
-              "port": {
-                "description": "The TCP port that gets these bytes.",
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 65535
-              },
-              "data": {
-                "description": "The bytes, in base64.",
-                "type": "string",
-                "maxLength": 16384,
-                "pattern": "^[A-Za-z0-9+/]+={0,2}$"
-              }
-            }
-          },
-          "description": "Base64 of what to say first, per TCP port."
-        },
-        "hello-file": {
-          "type": "array",
-          "maxItems": 64,
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "port",
-              "data"
-            ],
-            "properties": {
-              "port": {
-                "description": "The TCP port that gets these bytes.",
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 65535
-              },
-              "data": {
-                "description": "The bytes, in base64.",
-                "type": "string",
-                "maxLength": 16384,
-                "contentEncoding": "base64"
-              }
-            }
-          },
-          "description": "Base64 content of a file to send first, per TCP port."
-        },
         "hello-timeout": {
           "type": "integer",
           "minimum": 0,
@@ -469,12 +415,6 @@
           "type": "string",
           "pattern": "^[A-Za-z]{1,32}$",
           "description": "HTTP method."
-        },
-        "http-url": {
-          "type": "string",
-          "pattern": "^[!-~]+$",
-          "maxLength": 8192,
-          "description": "HTTP request target."
         },
         "http-version": {
           "type": "string",
@@ -500,12 +440,6 @@
             "maxLength": 256
           },
           "description": "Names of HTTP headers to leave out; each removes the first field with that name."
-        },
-        "http-payload": {
-          "type": "string",
-          "pattern": "^[!-~]([ -~]*[!-~])?$",
-          "maxLength": 16384,
-          "description": "HTTP request body."
         },
         "ttl": {
           "type": "integer",
@@ -682,30 +616,9 @@
           "type": "boolean",
           "description": "Use the Windows send queue."
         },
-        "nmap-payloads": {
-          "type": "string",
-          "maxLength": 4194304,
-          "description": "The content of an nmap-payloads file."
-        },
-        "nmap-service-probes": {
-          "type": "string",
-          "maxLength": 8388608,
-          "description": "The content of an nmap-service-probes file."
-        },
-        "pcap-payloads": {
-          "type": "string",
-          "contentEncoding": "base64",
-          "maxLength": 8388608,
-          "description": "Base64 of a capture whose UDP payloads are used."
-        },
         "pcap-filename": {
           "type": "boolean",
           "description": "Keep the received packets as the artifact capture.pcap."
-        },
-        "script": {
-          "type": "string",
-          "maxLength": 1048576,
-          "description": "The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts."
         },
         "verbosity": {
           "type": "integer",
