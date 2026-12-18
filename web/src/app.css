@@ -2,6 +2,8 @@
 @import "flowbite/src/themes/default" theme(static);
 @plugin "flowbite/plugin";
 @source "./*.{html,js}";
+/* The classes Flowbite's script sets while it runs. */
+@source "../node_modules/flowbite/dist/flowbite.js";
 @custom-variant dark (&:where(.dark, .dark *));
 @layer base {
   :root { color-scheme: light; }
