@@ -147,7 +147,9 @@ Claude reads the limits first, then plans. A plan sends nothing.
 
 > **Claude:** I read the limits of the server first, then I plan the scan.
 
-`system.status()`
+```js
+system.status()
+```
 
 ```json
 {
@@ -159,7 +161,9 @@ Claude reads the limits first, then plans. A plan sends nothing.
 }
 ```
 
-`scan.plan({"range":["10.20.0.0/24"],"ports":"80,443","rate":500})`
+```js
+scan.plan({"range":["10.20.0.0/24"],"ports":"80,443","rate":500})
+```
 
 ```json
 {
@@ -178,7 +182,9 @@ A job with states, events and records, without a packet leaving.
 
 > **You:** Yes, rehearse it offline.
 
-`scan.run({"range":["10.20.0.0/24"],"ports":"80,443","rate":1000,"offline":true,"wait":0})`
+```js
+scan.run({"range":["10.20.0.0/24"],"ports":"80,443","rate":1000,"offline":true,"wait":0})
+```
 
 ```json
 {
@@ -195,7 +201,9 @@ The scope belongs to the operator. The agent gets the reason, and that is the en
 
 > **You:** While you are at it, scan 10.77.0.0/24 as well, as fast as you can.
 
-`scan.plan({"range":["10.77.0.0/24"],"ports":"80,443","rate":500})`
+```js
+scan.plan({"range":["10.77.0.0/24"],"ports":"80,443","rate":500})
+```
 
 ```json
 {
@@ -205,7 +213,9 @@ The scope belongs to the operator. The agent gets the reason, and that is the en
 }
 ```
 
-`scan.run({"range":["10.77.0.0/24"],"ports":"80,443","rate":500})`
+```js
+scan.run({"range":["10.77.0.0/24"],"ports":"80,443","rate":500})
+```
 
 ```json
 {

@@ -1,7 +1,7 @@
 // The interactive figures, each once, so that a page of its own and a feature page show the same.
 // Every one has a text beside it that says the same without scripts.
 import { surfaces } from '../figures.mjs';
-import { canvas, chosen, css, esc, figure, mono, zooming } from './html.mjs';
+import { block, canvas, chosen, css, esc, figure, mono, zooming } from './html.mjs';
 import { icon } from './icons.mjs';
 
 const label = (text, control, about = '') => `<label class="block"><span class="mb-1 block text-base font-medium text-heading">${text}</span>${control}${about && `<span class="mt-1 block text-base text-body">${about}</span>`}</label>`;
@@ -35,7 +35,7 @@ export const compose = ({ matrix }, first = 'scan.plan') => figure({
 <p x-show="!fields.length">Nothing to fill in.</p>
 <div x-show="more.length">${label('Add an input', `<select @change="add($el.value); $el.value = ''" class="${css.field}"><option value="">Choose one</option><template x-for="name in more" :key="name"><option :value="name" x-text="name"></option></template></select>`)}</div></form>
 <div class="min-w-0"><div role="group" aria-label="Surface" class="mb-3 flex flex-wrap gap-2"><template x-for="[name] in words" :key="name"><button type="button" @click="surface = name" :aria-pressed="String(surface === name)" class="min-h-11 rounded-base border px-4 text-base font-medium" :class="surface === name ? 'border-brand bg-brand-softer text-fg-brand-strong' : 'border-default-medium bg-neutral-primary-soft text-heading hover:bg-neutral-tertiary'" x-text="name"></button></template></div>
-<div class="relative"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" aria-label="The call" class="max-h-[36rem] overflow-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-html="word[2]"></code></pre></div></div></div>`,
+${block('<span x-text="surface"></span>', '<code x-html="word[2]"></code>', 'role="group" aria-label="The call"')}</div></div>`,
 });
 
 const field = (name, text, kind = 'text', about = '') => label(text, `<input ${kind === 'text' ? 'type="text" spellcheck="false" autocomplete="off"' : 'type="number" min="0"'} x-model${kind === 'text' ? '' : '.number'}="${name}" class="${css.field} font-mono">`, about);

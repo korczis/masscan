@@ -6,7 +6,7 @@ import { surfaces } from '../figures.mjs';
 import { examples } from '../src/webmcp.js';
 import { clients, usual } from './clients.mjs';
 import { flow } from './flow.mjs';
-import { a, badge, card, code, css, diagram, esc, mono, repository, rich, summary, table } from './html.mjs';
+import { a, badge, block, card, code, css, diagram, esc, mono, repository, rich, summary, table } from './html.mjs';
 import { icon } from './icons.mjs';
 import * as play from './play.mjs';
 import { accordion, band, feature, grid, headline, stepper, tabs } from './ui.mjs';
@@ -51,7 +51,9 @@ export function showcase(d, { written, tiles, list, stats }) {
   const { matrix, features, prompts, tutorial, demo } = d;
   const { site } = d.config;
   const byId = new Map(features.map((f) => [f.id, f]));
-  const cards = (root, some) => `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${some.map((f) => feature(root, { ...f, ...facts(f, d) })).join('\n')}</div>`;
+  // Three in a row; what would leave a hole in the last row stands two in a row at the top.
+  const pairs = (n) => ({ 0: 0, 1: 4, 2: 2 })[n % 3];
+  const cards = (root, some) => `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-6">${some.map((f, i) => `<div class="grid ${i < pairs(some.length) ? 'lg:col-span-3' : 'lg:col-span-2'}">${feature(root, { ...f, ...facts(f, d) })}</div>`).join('\n')}</div>`;
   const configs = clients(usual, matrix.operations);
   const pages = [];
 
@@ -121,7 +123,7 @@ ${f.switches?.length ? `<h2 class="${css.h2}" id="switches">Switches of the oper
 <label class="block"><span class="mb-1 block font-medium text-heading">Where masscan is</span><input type="text" x-model="command" spellcheck="false" autocomplete="off" class="${css.field} font-mono"></label>
 <label class="flex min-h-11 items-center gap-3 self-end"><input type="checkbox" x-model="http" class="size-5 rounded-xs border border-default-medium text-brand"><span class="font-medium text-heading">Use a server that runs already, over HTTP</span></label></div>
 <div x-cloak class="mt-4 grid items-start gap-4 lg:grid-cols-[16rem_1fr]"><div role="group" aria-label="Client" class="flex flex-wrap gap-2 lg:flex-col">${configs.map((c) => `<button type="button" @click="chosen = '${c.id}'" :aria-pressed="String(chosen === '${c.id}')" class="min-h-11 rounded-base border px-4 text-start text-base font-medium" :class="chosen === '${c.id}' ? 'border-brand bg-brand-softer text-fg-brand-strong' : 'border-default-medium bg-neutral-primary-soft text-heading hover:bg-neutral-tertiary'">${esc(c.client)}</button>`).join('')}</div>
-<div class="${css.card} min-w-0"><p class="text-base" x-text="file.about"></p><p class="mt-1 font-medium text-heading">Goes to <span class="font-mono text-sm" x-text="file.file"></span></p><div class="relative my-4"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" aria-label="The configuration" class="max-h-[32rem] overflow-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-text="file.text"></code></pre></div></div></div></div>
+<div class="${css.card} min-w-0"><p class="text-base" x-text="file.about"></p><p class="mt-1 font-medium text-heading">Goes to <span class="font-mono text-sm" x-text="file.file"></span></p>${block('<span x-text="file.name"></span>', '<code x-text="file.text"></code>', 'role="group" aria-label="The configuration"')}</div></div></div>
 <h3 class="${css.h3}" id="files">The same as files</h3>${table('Configurations', ['Client', 'File', 'Goes to'], configs.map((c) => [esc(c.client), a(`${root}configs/${c.name}`, mono(c.name), 'row'), esc(c.file)]))}
 <h2 class="${css.h2}" id="permissions">What the agent may do without asking</h2><p class="max-w-3xl leading-7">Each tool says what it does, in its MCP annotations and here. The permissions file above lets the first two kinds run and asks before the others.</p>${table('Tools by effect', ['Effect', 'Claude Code', 'Tools'], Object.entries(effects).map(([effect, words]) => [words, badge(['read', 'process'].includes(effect) ? 'runs' : 'asks first', ['read', 'process'].includes(effect) ? 'good' : 'info'), list(matrix.operations.filter((o) => o.effect === effect).map((o) => a(`${root}operations/${o.id}/`, mono(o.mcp), 'row')))]))}
 <h2 class="${css.h2}" id="prompts">Prompts to start from</h2><p class="max-w-3xl leading-7">Each names the operations it should use. Change the network to yours.</p>${accordion(prompts.map((p) => [`${esc(p.title)} ${badge(p.sends ? 'may transmit, after your yes' : 'sends nothing', p.sends ? 'bad' : 'good')}`, `<p>${esc(p.about)}</p>${code(p.text.trim(), 'text')}${list(p.uses.map((id) => a(`${root}operations/${id}/`, mono(id), 'row')))}`]))}

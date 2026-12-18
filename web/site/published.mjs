@@ -46,8 +46,10 @@ export async function pages({ ask = fetch } = {}) {
     const plain = await ask(site.replace('https:', 'http:'), { redirect: 'manual' });
     if (!plain.headers.get('location')?.startsWith('https:')) return [10, 'GitHub Pages do not send a reader to HTTPS'];
     const [branch, served] = await Promise.all([`${raw}revision.txt`, `${site}revision.txt`].map(async (url) => (await ask(`${url}?at=${Date.now()}`)).text()));
+    const script = await ask(`${site}install.sh`);
+    if (!script.ok || !(await script.text()).startsWith('#!/bin/sh')) return [10, `${site}install.sh, the command every page shows, answers ${script.status} and no script`];
     if (branch !== served) return [10, `the branch gh-pages holds ${branch.trim()}, and production serves ${served.trim()}`];
-    return [0, 'GitHub Pages are on, serve the branch gh-pages and send a reader to HTTPS'];
+    return [0, 'GitHub Pages are on, serve the branch gh-pages and its install script, and send a reader to HTTPS'];
   } catch (error) {
     return [12, error.message];
   }

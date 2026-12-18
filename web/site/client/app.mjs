@@ -14,11 +14,24 @@ const go = (href) => { location.href = root + href; };
 const kept = (name) => JSON.parse(localStorage.getItem(name) ?? '[]');
 const copied = (self, text) => {
   self.done = true;
-  setTimeout(() => { self.done = false; }, 1500);
+  setTimeout(() => { self.done = false; }, 2000);
   return navigator.clipboard.writeText(text);
 };
 
 Alpine.data('copy', () => ({ done: false, copy() { return copied(this, this.$refs.text.textContent); } }));
+
+/** Which surface the calls are shown for, on this page and the next. Flowbite's tabs do the showing. */
+Alpine.data('choice', () => ({
+  chosen: '',
+  init() {
+    const said = localStorage.getItem('surface');
+    this.chosen = this.tabs.some((tab) => tab.textContent === said) ? said : this.tabs[0].textContent;
+    if (document.readyState === 'complete') this.show(); else addEventListener('load', () => this.show());
+  },
+  get tabs() { return [...this.$root.querySelectorAll('[role=tab]')]; },
+  show() { this.tabs.find((tab) => tab.textContent === this.chosen).click(); },
+  keep(name) { this.chosen = name; localStorage.setItem('surface', name); },
+}));
 
 Alpine.data('grid', grid);
 
@@ -163,12 +176,13 @@ Alpine.data('player', player);
 
 /** The form for any call. The contract and the words come when the form is near. */
 Alpine.data('compose', (first) => ({
-  ...frame, tools: [], id: query.get('call', first), input: {}, surface: 'HTTP', done: false, parts: null,
+  ...frame, tools: [], id: query.get('call', first), input: {}, surface: localStorage.getItem('surface') ?? 'HTTP', done: false, parts: null,
   init() {
     this.start(async () => {
       if (this.parts) return;
       const [parts, { tools }] = await Promise.all([import('./compose.mjs'), data('webmcp.json')]);
       this.parts = Object.assign({ ...parts }, { __v_skip: true });
+      this.$watch('surface', (name) => localStorage.setItem('surface', name));
       this.tools = tools;
       this.example();
       this.input = this.parts.given(this.tool, query.get('input', '')) ?? this.input;

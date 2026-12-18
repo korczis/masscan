@@ -3,6 +3,7 @@
 /* Static: the canvases read these tokens from scripts, where Tailwind does not look for them. */
 @import "flowbite/src/themes/default" theme(static);
 @plugin "flowbite/plugin";
+@plugin "flowbite-typography";
 @source "./*.mjs";
 @source "./client/*.mjs";
 @source "./kit/ui/*.html";
@@ -26,6 +27,42 @@
 }
 [x-cloak] { display: none !important; }
 [data-ready] > div > table [data-more]:not([data-open]) { display: none; }
+/* A table in a narrow box, whatever the screen: each row is a card, each cell under the name of its
+   column. A table that can be sorted keeps its heads as a row of buttons. The markup carries the
+   roles, which a table shown as blocks would lose. */
+.cards { container-type: inline-size; }
+@container (width < 48rem) {
+  .cards table, .cards :is(thead, tbody, tr, td, th):not([hidden], [hidden] *) { display: block; }
+  .cards :is(thead, tbody)[hidden], .cards :is(td, th)[hidden] { display: none; }
+  .cards > table > thead:not([data-sorts]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cards > table > thead[data-sorts] > tr { display: flex; flex-wrap: wrap; padding: 0.25rem 0.5rem; }
+  .cards > table > thead[data-sorts] > tr > * { width: auto; padding-inline: 0.5rem; }
+  .cards > table > tbody > tr:not([data-more]) { padding-block: 0.75rem; }
+  .cards > table > tbody > tr:not([data-more]) > * { width: auto; padding-block: 0.25rem; text-align: start; }
+  .cards > table > tbody > tr > th { font-size: 1.125rem; }
+  /* The name stands left of the words, whatever markup those are. */
+  .cards > table > tbody > tr > [data-label] { display: flow-root; padding-inline-start: 8rem; overflow-wrap: anywhere; }
+  .cards [data-label]::before { content: attr(data-label); float: inline-start; width: 6.5rem; margin-inline-start: -7rem; color: var(--color-body); }
+  .cards [data-label]:empty { display: none !important; }
+}
+
+/* Flowbite's typography, in the tokens of the theme, so it follows light and dark by itself. */
+.format {
+  --tw-format-body: var(--color-body);
+  --tw-format-headings: var(--color-heading);
+  --tw-format-lead: var(--color-body);
+  --tw-format-links: var(--color-fg-brand);
+  --tw-format-bold: var(--color-heading);
+  --tw-format-counters: var(--color-body);
+  --tw-format-bullets: var(--color-body);
+  --tw-format-hr: var(--color-default);
+  --tw-format-quotes: var(--color-heading);
+  --tw-format-quote-borders: var(--color-default-medium);
+  --tw-format-code: var(--color-heading);
+  --tw-format-code-bg: var(--color-neutral-tertiary);
+}
+.format > :is(p, ul, ol) { max-width: 48rem; }
+.format code { font-weight: 400; }
 @media print { header nav, footer, [data-toc], [data-find], figure button { display: none !important; } }
 
 /* The quiet background: masscan's own order of probes, computed when the site is built. It fades

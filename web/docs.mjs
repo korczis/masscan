@@ -105,7 +105,7 @@ const prompts = yaml(text('web/site/prompts.yaml'));
 const demo = json('docs/generated/demo.json');
 const fenced = (language, body) => `\`\`\`${language}\n${body.trim()}\n\`\`\``;
 const effects = { read: ['reads the state of the server', 'runs'], process: ['runs masscan here and sends nothing', 'runs'], state: ['changes or deletes a job', 'asks first'], network: ['may transmit', 'asks first'] };
-const says = { you: (t) => `> **You:** ${t}`, claude: (t) => `> **Claude:** ${t}`, shell: (t) => fenced('sh', t), output: (t) => fenced('text', t), call: (t) => `\`${t}\``, answer: (t) => fenced('json', t) };
+const says = { you: (t) => `> **You:** ${t}`, claude: (t) => `> **Claude:** ${t}`, shell: (t) => fenced('sh', t), output: (t) => fenced('text', t), call: (t) => fenced('js', t), answer: (t) => fenced('json', t) };
 const regions = {
   clients: (from) => table(['Client', 'File', 'Goes to', 'Note'], configs.map((c) => [c.client, `[${c.name}](${relative(dirname(from), `examples/clients/${c.name}`)})`, `\`${c.file}\``, c.about])),
   effects: () => table(['Effect', 'It', 'Claude Code', 'Tools'], Object.entries(effects).map(([effect, [what, then]]) => [`\`${effect}\``, what, then, matrix.operations.filter((o) => o.effect === effect).map((o) => `\`${o.mcp}\``).join(', ')])),

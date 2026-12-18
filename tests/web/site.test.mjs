@@ -103,6 +103,40 @@ test('on a phone nothing is wider than the screen and the menu opens', async () 
   }
 });
 
+test('the command every page shows fetches the script of this build', async () => {
+  const { page, close } = await visit('');
+  const [shown] = (await page.locator('main').innerText()).match(/https:\S+install\.sh/);
+  const answer = await fetch(shown.replace(data.config.site, base));
+  assert.equal(answer.status, 200);
+  // The published script installs the commit this site was built from.
+  assert.equal((await answer.text()).replace(/(MASSCAN_REF:-)[0-9a-f]{40}/, '$1master'), readFileSync(join(root, 'scripts/install.sh'), 'utf8'));
+  await close();
+});
+
+test('nothing scrolls sideways and no button lies over a text, on a phone, a tablet and a desk', async () => {
+  const { page, go, close } = await visit('');
+  const all = [];
+  for (const route of ['', 'claude/', 'compose/', 'options/', 'operations/scan.run/', 'features/service/', 'docs/agents/', 'docs/verification/', 'examples/05-stream/', 'tests/']) {
+    for (const width of [360, 390, 768, 1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      await go(route);
+      all.push(...(await page.evaluate(() => {
+        const shown = (e) => e.checkVisibility() && !e.closest('.sr-only, svg');
+        const wide = [...document.querySelectorAll('main *')].filter((e) => shown(e) && /auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1);
+        const text = document.createRange();
+        const covered = [...document.querySelectorAll('main pre')].filter((pre) => shown(pre) && [...pre.parentElement.querySelectorAll('button')].some((button) => {
+          text.selectNodeContents(pre);
+          const b = button.getBoundingClientRect();
+          return [...text.getClientRects()].some((t) => t.right > b.left && t.left < b.right && t.bottom > b.top && t.top < b.bottom);
+        }));
+        return [...wide, ...covered].map((e) => `${e.tagName} ${e.scrollWidth} in ${e.clientWidth}: ${e.textContent.trim().slice(0, 50)}`);
+      })).map((found) => `${route || 'landing'} at ${width}: ${found}`));
+    }
+  }
+  assert.deepEqual(all, []);
+  await close();
+});
+
 test('charts are live, follow the theme and the width, fill the screen and close on Escape', async () => {
   const { page, faults, close } = await visit('docs/verification/');
   await page.locator('#chart-latency').scrollIntoViewIfNeeded();
@@ -286,8 +320,8 @@ test('the landing page: the command, the surfaces, the carousel, the menu and th
   await page.getByRole('button', { name: 'Copied' }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), `curl -fsSL ${data.config.site}install.sh | sh -s -- --claude --allow 10.20.0.0/24`);
   await page.getByRole('button', { name: 'Copy' }).first().waitFor();
-  await page.getByRole('tab', { name: 'MCP', exact: true }).click();
-  await page.getByRole('tabpanel').filter({ hasText: 'masscan_scan_plan' }).first().waitFor();
+  await page.getByRole('combobox', { name: 'Surfaces' }).selectOption('MCP');
+  await page.getByRole('tabpanel', { name: 'MCP' }).filter({ hasText: 'masscan_scan_plan' }).waitFor();
   const carousel = page.getByRole('region', { name: 'The features, one by one' });
   await carousel.getByRole('button', { name: 'Next feature' }).click();
   await carousel.getByRole('link', { name: `See ${data.features[1].title}` }).waitFor();
@@ -305,6 +339,23 @@ test('the landing page: the command, the surfaces, the carousel, the menu and th
   await page.getByRole('button', { name: 'Features', exact: true }).click();
   await page.getByRole('banner').getByRole('link', { name: data.features[0].title }).first().click();
   await page.waitForURL(/features\/one-contract\//);
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('a surface that was chosen is shown on the next page, as a tab or from a list', async () => {
+  const { page, faults, go, close } = await visit('operations/scan.plan/');
+  const shows = async (name, text) => { await page.getByRole('tabpanel', { name, exact: true }).filter({ hasText: text }).waitFor(); assert.equal(await page.getByRole('tabpanel').count(), 1); };
+  await shows('HTTP', 'curl');
+  await page.getByRole('tab', { name: 'GraphQL', exact: true }).click();
+  await shows('GraphQL', 'scanPlan');
+  await go('operations/targets.cidr/');
+  await shows('GraphQL', 'targetsCidr');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('combobox', { name: 'Surface' }).selectOption('Command line');
+  await shows('Command line', 'targets cidr');
+  await go('compose/?call=targets.cidr');
+  await page.getByRole('button', { name: 'Command line', exact: true, pressed: true }).waitFor();
   assert.deepEqual(faults, []);
   await close();
 });
@@ -710,14 +761,15 @@ test('this fork publishes its site, and each part it would need to stop is notic
     assert.equal(found.length, 1, `${from}: ${found.join('; ')}`);
     assert.match(found[0], lacks);
   }
-  const play = ({ ok = true, on = true, location = 'https://x/', fails = false, branch = 'a' } = {}) => pages({
+  const play = ({ ok = true, on = true, location = 'https://x/', fails = false, branch = 'a', script = '#!/bin/sh' } = {}) => pages({
     ask: async (url) => {
       if (fails) throw new Error('no network');
       if (url.startsWith('https://api.github.com')) return { ok, status: 403, json: async () => ({ has_pages: on }) };
+      if (url.endsWith('install.sh')) return { ok: Boolean(script), status: 404, text: async () => script };
       return { headers: new Headers(location ? { location } : {}), text: async () => (url.includes('raw.githubusercontent.com') ? branch : 'a') };
     },
   });
-  for (const [change, code] of [[{}, 0], [{ on: false }, 10], [{ location: '' }, 10], [{ branch: 'b' }, 10], [{ ok: false }, 12], [{ fails: true }, 12]]) assert.equal((await play(change))[0], code);
+  for (const [change, code] of [[{}, 0], [{ on: false }, 10], [{ location: '' }, 10], [{ branch: 'b' }, 10], [{ script: '' }, 10], [{ script: '<!doctype html>' }, 10], [{ ok: false }, 12], [{ fails: true }, 12]]) assert.equal((await play(change))[0], code);
 });
 
 test('a publication is a commit on top of the last one, and only a built site is one', () => {

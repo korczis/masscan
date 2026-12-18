@@ -33,11 +33,15 @@ export const card = (title, body, id = '') => `<section class="${css.card}"${id 
 /** What opens a <details>, with the sign of it. */
 export const summary = (text) => `<summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium text-heading"><span class="transition-transform in-open:rotate-180 motion-reduce:transition-none">${icon('down', 'size-4')}</span>${text}</summary>`;
 
-/** A table that scrolls inside its own box. Cells are markup. ui.mjs has the one for many rows. */
+/** What a cell says of its column where site.css shows each row as a card of its own. */
+export const named = (name) => ` data-label="${name.replace(/<[^>]+>/g, '').replaceAll('"', '&quot;')}"`;
+
+/** A table. Where its box is narrow each row becomes a card. Cells are markup. ui.mjs has the one for many rows. */
 export function table(caption, head, rows) {
-  const body = rows.map((cells) => `<tr class="border-b border-default last:border-0">${cells.map((c, i) => `<${i ? 'td' : 'th scope="row"'} class="px-4 py-2.5 align-top ${i ? '' : 'font-medium text-heading'}">${c}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('\n');
-  return `<div class="relative overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="${esc(caption)}">
-<table class="w-full ${['', '', '', 'min-w-xl ', 'min-w-2xl '][Math.min(head.length, 4)]}text-left text-base text-body"><caption class="sr-only">${esc(caption)}</caption><thead class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr>${head.map((h) => `<th scope="col" class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  const stacked = head.length > 2;
+  const body = rows.map((cells) => `<tr role="row" class="border-b border-default last:border-0">${cells.map((c, i) => `<${i ? 'td role="cell"' : 'th scope="row" role="rowheader"'}${stacked && i ? named(head[i]) : ''} class="px-4 py-2.5 align-top ${i ? '' : 'font-medium text-heading'}">${c}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('\n');
+  return `<div class="not-format${stacked ? ' cards' : ''} relative overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="${esc(caption)}">
+<table role="table" class="w-full text-left text-base text-body"><caption class="sr-only">${esc(caption)}</caption><thead role="rowgroup" class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr role="row">${head.map((h) => `<th scope="col" role="columnheader" class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead><tbody role="rowgroup">${body}</tbody></table></div>`;
 }
 
 /** A sentence of a YAML source: `code` in backticks, which links where it names an operation. */
@@ -45,11 +49,13 @@ export const rich = (text, root = '', matrix = { operations: [] }) => esc(text).
 
 const aliases = { mjs: 'js', sh: 'bash', py: 'python', text: 'plaintext', '': 'plaintext' };
 
+const spoken = { sh: 'Shell', bash: 'Shell', js: 'JavaScript', mjs: 'JavaScript', python: 'Python', py: 'Python', json: 'JSON', yaml: 'YAML', graphql: 'GraphQL', ini: 'TOML', http: 'HTTP' };
+
+/** Text to take away: a bar with what it is and a button, and the text under it, its long lines wrapped. */
+export const block = (name, inner, attributes = '') => `<div class="not-format my-4 overflow-hidden rounded-base border border-default bg-neutral-secondary-soft" ${attributes}><div class="flex items-center justify-between gap-3 border-b border-default ps-4 pe-1"><span class="text-sm font-medium text-body">${name}</span><button type="button" @click="copy()" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-base px-3 text-sm font-medium text-heading hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><span role="status" class="sr-only" x-text="done ? 'Copied to the clipboard' : ''"></span></div><pre class="whitespace-pre-wrap wrap-anywhere p-4 text-sm leading-6 text-heading">${inner}</pre></div>`;
+
 /** Code, highlighted when the site is built, with a button that copies it. */
-export function code(text, language = '') {
-  const shown = hljs.highlight(text, { language: aliases[language] ?? language }).value;
-  return `<div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="${shown.includes('\n') ? 'overflow-x-auto' : 'whitespace-pre-wrap wrap-anywhere'} rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text">${shown}</code></pre></div>`;
-}
+export const code = (text, language = '') => block(spoken[language] ?? 'Text', `<code x-ref="text">${hljs.highlight(text, { language: aliases[language] ?? language }).value}</code>`, 'x-data="copy"');
 
 /** A schema in words: `integer, 0 to 65535`. */
 export function type(schema) {
@@ -68,14 +74,14 @@ export function type(schema) {
 export function properties(schema, named = (name) => mono(name), path = '') {
   return Object.entries(schema.properties ?? {}).flatMap(([name, shape]) => {
     const inner = shape.type === 'array' ? shape.items : shape;
-    return [[path ? `${mono(path + name)}` : named(name), type(shape), esc(shape.description ?? ''), shape.default === undefined ? (schema.required?.includes(name) ? 'required' : '') : mono(JSON.stringify(shape.default))],
+    return [[path ? `${mono(path + name)}` : named(name), type(shape), rich(shape.description ?? ''), shape.default === undefined ? (schema.required?.includes(name) ? 'required' : '') : mono(JSON.stringify(shape.default))],
       ...properties(inner, named, `${path}${name}${shape.type === 'array' ? '[]' : ''}.`)];
   });
 }
 
 /** A visual: its name, its controls, full screen, and whatever `inner` draws into. */
 export function figure({ id, component, name, about = '', controls = '', inner, under = '' }) {
-  return `<figure id="${id}" x-data="${component}" class="my-6" :class="full ? 'fixed inset-0 z-50 m-0! flex flex-col overflow-auto bg-neutral-primary p-4' : ''" @keydown.escape.window="full && toggle()">
+  return `<figure id="${id}" x-data="${component}" class="not-format my-6" :class="full ? 'fixed inset-0 z-50 m-0! flex flex-col overflow-auto bg-neutral-primary p-4' : ''" @keydown.escape.window="full && toggle()">
 <div class="mb-3 flex flex-wrap items-end gap-3"><figcaption class="min-w-0 flex-1 basis-full md:basis-64"><span class="block text-lg font-semibold text-heading">${esc(name)}</span><span class="block text-base text-body">${about}</span></figcaption>${controls}
 <button type="button" @click="toggle()" :aria-pressed="String(full)" class="${css.button}" x-text="full ? 'Close' : 'Full screen'">Full screen</button></div>
 ${inner}${under}</figure>`;
@@ -120,12 +126,13 @@ export function markdown(text, { path, root, routes, operations, figures, leads:
   };
   const inline = new Marked({
     renderer: {
-      heading({ tokens, depth }) { const html = this.parser.parseInline(tokens); heading = html.replace(/<[^>]+>/g, ''); return `<h${depth} id="${slug(html)}" class="${depth > 2 ? css.h3 : css.h2}">${html}</h${depth}>`; },
-      paragraph({ tokens }) { seen = new Set(); return `<p class="my-4 max-w-3xl text-base leading-7 text-body">${this.parser.parseInline(tokens)}</p>`; },
-      list({ items, ordered }) { const tag = ordered ? 'ol' : 'ul'; return `<${tag} class="my-4 max-w-3xl ${ordered ? 'list-decimal' : 'list-disc'} space-y-2 ps-6 text-base leading-7 text-body">${items.map((i) => { seen = new Set(); return `<li>${this.parser.parse(i.tokens, false)}</li>`; }).join('')}</${tag}>`; },
+      heading({ tokens, depth }) { const html = this.parser.parseInline(tokens); heading = html.replace(/<[^>]+>/g, ''); return `<h${depth} id="${slug(html)}" class="scroll-mt-24">${html}</h${depth}>`; },
+      paragraph({ tokens }) { seen = new Set(); return `<p>${this.parser.parseInline(tokens)}</p>`; },
+      list({ items, ordered }) { const tag = ordered ? 'ol' : 'ul'; return `<${tag}>${items.map((i) => { seen = new Set(); return `<li>${this.parser.parse(i.tokens, false)}</li>`; }).join('')}</${tag}>`; },
       text(token) { return token.tokens ? this.parser.parseInline(token.tokens) : token.text; },
       table({ header, rows }) { return `<div class="my-4">${table('Table', header.map((c) => this.parser.parseInline(c.tokens)), rows.map((r) => { seen = new Set(); return r.map((c) => this.parser.parseInline(c.tokens)); }))}</div>`; },
-      strong({ tokens }) { return `<strong class="font-semibold text-heading">${this.parser.parseInline(tokens)}</strong>`; },
+      blockquote({ tokens }) { return `<div class="not-format"><blockquote class="my-4 max-w-3xl rounded-base border-s-4 border-brand bg-neutral-secondary-soft px-4 py-3 leading-7 text-heading [&_p]:my-0">${this.parser.parse(tokens)}</blockquote></div>`; },
+      strong({ tokens }) { return `<strong>${this.parser.parseInline(tokens)}</strong>`; },
       link({ href, tokens }) { const inner = this.parser.parseInline(tokens).replace(/<\/?a\b[^>]*>/g, ''); return a(esc(leads(href)), inner); },
       codespan({ text: said }) {
         if (!operations.has(said) || seen.has(said)) return mono(said);
@@ -136,7 +143,7 @@ export function markdown(text, { path, root, routes, operations, figures, leads:
       html({ text: raw }) { const part = raw.match(/data-shown="(\w+)"/)?.[1]; if (part) return shown[part]; const name = raw.match(/figures\/(\w+)-light\.svg/)?.[1]; return name ? chart(name, figures[name], root) : ''; },
     },
   });
-  return inline.parse(text);
+  return `<div class="format max-w-none lg:format-lg">${inline.parse(text)}</div>`;
 }
 
 const main = [['tutorial/', 'Tutorial'], ['claude/', 'Claude'], ['operations/', 'Operations'], ['docs/', 'Docs'], ['tests/', 'Evidence']];

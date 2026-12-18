@@ -7,7 +7,7 @@ import { examples } from '../src/webmcp.js';
 import { a, badge, card, chart, code, css, esc, markdown, mono, page, properties, repository, rich, search, table, type } from './html.mjs';
 import * as play from './play.mjs';
 import { facts, groups, showcase } from './showcase.mjs';
-import { feature, grid } from './ui.mjs';
+import { feature, grid, tabs } from './ui.mjs';
 
 const server = 'http://127.0.0.1:8080';
 const roles = { surface: 'on the command line, or in the settings file', setting: 'on the command line, or in the settings file', start: 'on the command line only' };
@@ -34,7 +34,7 @@ export function routes(d) {
   const written = (root, { path, text }) => markdown(text.replace(/<!-- begin features -->[\s\S]*?<!-- end features -->/, '<div data-shown="features"></div>'), {
     path, root, routes: files, operations: operation, figures, leads: d.leads, shown: { features: `<div class="my-6 grid gap-4 md:grid-cols-2">${d.features.map((f) => feature(root, { ...f, ...facts(f, d) })).join('')}</div>` },
   });
-  const calls = (t, input) => examples(t, input, server).map(([name, language, text]) => `<h3 class="${css.h3}">${name}</h3>${code(text, language)}`).join('\n');
+  const calls = (t, input) => tabs('Surface', examples(t, input, server).map(([name, language, text]) => [name, code(text, language)]));
   const tests = suites.flatMap((s) => s.tests);
   const count = (state, of = tests) => of.filter((t) => t.state === state).length;
   const covered = suites.flatMap((s) => s.coverage ?? []);
@@ -146,7 +146,7 @@ ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOpe
 
   add({
     route: 'matrix/', title: 'What exists where', lead: `Each operation on each surface with its documentation, example, test and page, found in the generated files and not claimed. ${gaps(d.existence).length} gaps.`,
-    html: (root) => table('What exists where', ['Operation', ...Object.values(columns)], d.existence.map((row) => [toOperation(root, row.id), ...Object.keys(columns).map((c) => (row[c] ? `<span title="${esc(row[c])}">${badge(['bench', 'named'].includes(c) ? row[c] : 'yes', 'good')}</span>` : badge('missing', 'bad')))])),
+    html: (root) => table('What exists where', ['Operation', ...Object.values(columns)], d.existence.map((row) => [toOperation(root, row.id), ...Object.keys(columns).map((c) => (row[c] ? `<span class="font-medium text-fg-success-strong" title="${esc(row[c])}">${['bench', 'named'].includes(c) ? row[c] : 'yes'}</span>` : badge('missing', 'bad')))])),
   });
 
   add({
