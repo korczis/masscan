@@ -805,6 +805,19 @@ rawsock_init_adapter(const char *adapter_name,
                 goto pcap_error;
             }
 
+#if defined(__linux__)
+            /* In immediate mode, libpcap keeps a slot of 64 KB for every
+             * packet on an interface with offloading. Its default of 2 MB
+             * holds 32 packets, and what comes while they wait is lost.
+             * This holds about 500. Where memory is short, libpcap takes
+             * less by itself. */
+            err = PCAP.set_buffer_size(adapter->pcap, 32 * 1024 * 1024);
+            if (err) {
+                PCAP.perror(adapter->pcap, "if: set_buffer_size");
+                goto pcap_error;
+            }
+#endif
+
             /* If errors happen, they aren't likely to happen above, but will
              * happen where when they are applied */
             err = PCAP.activate(adapter->pcap);

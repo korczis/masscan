@@ -54,6 +54,7 @@ Calling every parameter on a real network, and counting the probes that were sen
 | `--hello smbv1` | changed nothing, the hello was the default one | asks for SMBv1 alone |
 | `--hello-timeout` | ignored, always 2 seconds | the time you give |
 | `--banners` on Linux | on a quiet network the timers of a connection waited for the next packet | they run ten times a second |
+| answers in a burst on Linux | beyond 32 waiting packets they were lost, on an interface with offloading | about 500 can wait |
 | the status line | counted places in the range | counts probes |
 
 `tests/sanitize.sh` counts the probes of offline scans, and `tests/lan/endpoints.test.mjs` those of real ones.
