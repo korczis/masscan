@@ -59,7 +59,7 @@ export async function pages({ ask = fetch } = {}) {
 export function wired(read = (path) => readFileSync(`${root}/${path}`, 'utf8')) {
   const lacks = [];
   const want = (holds, what) => { if (!holds) lacks.push(what); };
-  const yaml = (path) => load(read(path)) ?? {};
+  const yaml = (path) => load(read(path) || '{}') ?? {};
   const runs = (job) => (job?.steps ?? []).map((step) => `${step.uses ?? ''} ${step.run ?? ''}`).join('\n');
   const { on = {}, jobs = {} } = yaml('.github/workflows/surfaces.yml');
   want(on.push?.branches?.includes('master'), 'surfaces.yml runs on a push to master');
