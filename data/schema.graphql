@@ -1,0 +1,4201 @@
+type Artifact {
+	"""
+	
+	"""
+	name: String!
+	"""
+	
+	"""
+	size: Long!
+	"""
+	
+	"""
+	encoding: ArtifactEncoding!
+	"""
+	
+	"""
+	content: String!
+	"""
+	Pass as `offset` for the next piece.
+	"""
+	next: Long
+}
+
+enum ArtifactEncoding {
+	"""
+	`utf-8`
+	"""
+	utf_8
+	"""
+	`base64`
+	"""
+	base64
+}
+
+enum BannerTypes {
+	"""
+	`ssh1`
+	"""
+	ssh1
+	"""
+	`ssh2`
+	"""
+	ssh2
+	"""
+	`ssh`
+	"""
+	ssh
+	"""
+	`http`
+	"""
+	http
+	"""
+	`ftp`
+	"""
+	ftp
+	"""
+	`dns-ver`
+	"""
+	dns_ver
+	"""
+	`snmp`
+	"""
+	snmp
+	"""
+	`nbtstat`
+	"""
+	nbtstat
+	"""
+	`ssl`
+	"""
+	ssl
+	"""
+	`smtp`
+	"""
+	smtp
+	"""
+	`smb`
+	"""
+	smb
+	"""
+	`pop`
+	"""
+	pop
+	"""
+	`imap`
+	"""
+	imap
+	"""
+	`x509`
+	"""
+	x509
+	"""
+	`zeroaccess`
+	"""
+	zeroaccess
+	"""
+	`title`
+	"""
+	title
+	"""
+	`html`
+	"""
+	html
+	"""
+	`ntp`
+	"""
+	ntp
+	"""
+	`vuln`
+	"""
+	vuln
+	"""
+	`heartbleed`
+	"""
+	heartbleed
+	"""
+	`ticketbleed`
+	"""
+	ticketbleed
+	"""
+	`vnc-old`
+	"""
+	vnc_old
+	"""
+	`safe`
+	"""
+	safe
+	"""
+	`memcached`
+	"""
+	memcached
+	"""
+	`scripting`
+	"""
+	scripting
+	"""
+	`versioning`
+	"""
+	versioning
+	"""
+	`coap`
+	"""
+	coap
+	"""
+	`telnet`
+	"""
+	telnet
+	"""
+	`rdp`
+	"""
+	rdp
+	"""
+	`minecraft`
+	"""
+	minecraft
+	"""
+	`vnc`
+	"""
+	vnc
+	"""
+	`vnc-info`
+	"""
+	vnc_info
+	"""
+	`isakmp`
+	"""
+	isakmp
+}
+
+enum Capture {
+	"""
+	`cert`
+	"""
+	cert
+	"""
+	`servername`
+	"""
+	servername
+	"""
+	`html`
+	"""
+	html
+	"""
+	`heartbleed`
+	"""
+	heartbleed
+	"""
+	`ticketbleed`
+	"""
+	ticketbleed
+}
+
+input ConfigEchoInput {
+	"""
+	Ask for every setting (--echo-all).
+	"""
+	all: Boolean = false
+	"""
+	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+	"""
+	range: [String!]
+	"""
+	Ports to scan; U: and S: prefixes select UDP and SCTP.
+	"""
+	ports: String
+	"""
+	TCP ports to scan.
+	"""
+	tcpPorts: String
+	"""
+	UDP ports to scan.
+	"""
+	udpPorts: String
+	"""
+	Other IP protocol numbers to scan.
+	"""
+	oprotos: String
+	"""
+	The N most common ports; true means 20.
+	"""
+	topPorts: TopPorts
+	"""
+	Addresses never to scan, whatever the targets say.
+	"""
+	exclude: [String!]
+	"""
+	Ports never to scan.
+	"""
+	excludePorts: String
+	"""
+	The content of a target file, one range per line.
+	"""
+	includefile: String
+	"""
+	The content of an exclusion file, one range per line.
+	"""
+	excludefile: String
+	"""
+	What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+	"""
+	scanTypes: [ScanTypes!]
+	"""
+	Send ICMP echo requests too.
+	"""
+	ping: Boolean
+	"""
+	ARP-scan the local segment instead of scanning ports.
+	"""
+	arpscan: Boolean
+	"""
+	Run one built-in vulnerability check.
+	"""
+	vuln: Vuln
+	"""
+	Check TLS servers for Heartbleed.
+	"""
+	heartbleed: Boolean
+	"""
+	Check TLS servers for Ticketbleed.
+	"""
+	ticketbleed: Boolean
+	"""
+	Packets per second; the server's budget is the upper bound.
+	"""
+	rate: Float
+	"""
+	Seconds to listen after the last packet; `forever` until the deadline.
+	"""
+	wait: Wait
+	"""
+	How often to repeat each probe.
+	"""
+	retries: Int
+	"""
+	Seed of the scan order and the SYN cookies; `time` for the clock.
+	"""
+	seed: Seed
+	"""
+	This scan's part of the whole, as 1/4.
+	"""
+	shard: String
+	"""
+	Start at this position of the permuted order.
+	"""
+	resumeIndex: Long
+	"""
+	Stop after this many probes.
+	"""
+	resumeCount: Long
+	"""
+	Repeat the scan until the deadline or a cancel.
+	"""
+	infinite: Boolean
+	"""
+	Rounds of the permutation that orders the scan.
+	"""
+	blackrockRounds: Int
+	"""
+	Do everything except transmit.
+	"""
+	offline: Boolean
+	"""
+	Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+	"""
+	outputFormat: OutputFormat
+	"""
+	Port states to report.
+	"""
+	outputShow: [OutputShow!]
+	"""
+	Port states to leave out.
+	"""
+	outputNoshow: [OutputShow!]
+	"""
+	Report open ports only.
+	"""
+	outputShowOpen: Boolean
+	"""
+	Keep the reason a port was judged open or closed.
+	"""
+	reason: Boolean
+	"""
+	Stylesheet reference written into XML output.
+	"""
+	stylesheet: String
+	"""
+	Write no stylesheet reference into XML output.
+	"""
+	noStylesheet: Boolean
+	"""
+	Refer to nmap's public stylesheet in XML output.
+	"""
+	webxml: Boolean
+	"""
+	Start a new result file at this interval; needs a file format.
+	"""
+	rotate: String
+	"""
+	Offset of the rotation from the hour.
+	"""
+	rotateOffset: String
+	"""
+	Start a new result file at this size.
+	"""
+	rotateSize: String
+	"""
+	Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+	"""
+	redis: String
+	"""
+	Password of the Redis server; never stored in a record or a log.
+	"""
+	redisPwd: String
+	"""
+	Complete the connection and read what the service says.
+	"""
+	banners: Boolean
+	"""
+	Do not grab banners.
+	"""
+	nobanners: Boolean
+	"""
+	Report unparsed UDP answers as banners.
+	"""
+	rawudp: Boolean
+	"""
+	Only these banner protocols.
+	"""
+	bannerTypes: [BannerTypes!]
+	"""
+	Banner parts to keep.
+	"""
+	capture: [Capture!]
+	"""
+	Banner parts to drop.
+	"""
+	nocapture: [Capture!]
+	"""
+	Seconds a banner connection may last.
+	"""
+	connectionTimeout: Int
+	"""
+	What to say first on every port.
+	"""
+	hello: Hello
+	"""
+	Base64 of what to say first, per TCP port.
+	"""
+	helloString: [HelloStringInput!]
+	"""
+	Base64 content of a file to send first, per TCP port.
+	"""
+	helloFile: [HelloFileInput!]
+	"""
+	Seconds to wait for the server to speak first.
+	"""
+	helloTimeout: Int
+	"""
+	HTTP method.
+	"""
+	httpMethod: String
+	"""
+	HTTP request target.
+	"""
+	httpUrl: String
+	"""
+	HTTP version text.
+	"""
+	httpVersion: String
+	"""
+	HTTP Host header.
+	"""
+	httpHost: String
+	"""
+	HTTP User-Agent header.
+	"""
+	httpUserAgent: String
+	"""
+	Further HTTP headers, each `Name:value`.
+	"""
+	httpHeader: [String!]
+	"""
+	HTTP cookies.
+	"""
+	httpCookie: [String!]
+	"""
+	HTTP request body.
+	"""
+	httpPayload: String
+	"""
+	IP time to live.
+	"""
+	ttl: Int
+	"""
+	Send wrong checksums.
+	"""
+	badsum: Boolean
+	"""
+	Random bytes appended to each packet.
+	"""
+	dataLength: Int
+	"""
+	Smallest frame to send.
+	"""
+	minPacket: Int
+	"""
+	TCP MSS option: a value, or true/false to add or remove it.
+	"""
+	tcpMss: TcpMss
+	"""
+	TCP window scale option: a value, or true/false.
+	"""
+	tcpWscale: TcpWscale
+	"""
+	TCP timestamp option: a value, or true/false.
+	"""
+	tcpTsecho: TcpTsecho
+	"""
+	TCP SACK-permitted option.
+	"""
+	tcpSackok: Boolean
+	"""
+	Do not reset connections after a SYN-ACK.
+	"""
+	noreset: Boolean
+	"""
+	BPF filter for PF_RING.
+	"""
+	bpf: String
+	"""
+	Network interfaces to send from.
+	"""
+	adapter: [String!]
+	"""
+	Source addresses, one entry per adapter.
+	"""
+	adapterIp: [String!]
+	"""
+	Source port or a power-of-two range, one entry per adapter.
+	"""
+	adapterPort: [String!]
+	"""
+	Source MAC addresses, one entry per adapter.
+	"""
+	adapterMac: [String!]
+	"""
+	VLAN tags, one entry per adapter.
+	"""
+	vlan: [Int!]
+	"""
+	Gateway MAC addresses, one entry per adapter.
+	"""
+	routerMac: [String!]
+	"""
+	Gateway MAC addresses for IPv4.
+	"""
+	routerMacIpv4: [String!]
+	"""
+	Gateway MAC addresses for IPv6.
+	"""
+	routerMacIpv6: [String!]
+	"""
+	Gateway IPv4 addresses whose MAC is resolved by ARP.
+	"""
+	routerIp: [String!]
+	"""
+	Use the PF_RING driver.
+	"""
+	pfring: Boolean
+	"""
+	Use the Windows send queue.
+	"""
+	sendq: Boolean
+	"""
+	The content of an nmap-payloads file.
+	"""
+	nmapPayloads: String
+	"""
+	The content of an nmap-service-probes file.
+	"""
+	nmapServiceProbes: String
+	"""
+	Base64 of a capture whose UDP payloads are used.
+	"""
+	pcapPayloads: String
+	"""
+	Keep the received packets as the artifact capture.pcap.
+	"""
+	pcapFilename: Boolean
+	"""
+	The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+	"""
+	script: String
+	"""
+	Log level; the lines arrive as log events.
+	"""
+	verbosity: Int
+	"""
+	Log every packet.
+	"""
+	packetTrace: Boolean
+	"""
+	Log the user-mode TCP stack.
+	"""
+	debugTcp: Boolean
+}
+
+type ConfigParseResult {
+	"""
+	Input for any operation that accepts scan options.
+	"""
+	options: JSON!
+	"""
+	
+	"""
+	skipped: [ConfigParseResultSkipped!]!
+}
+
+type ConfigParseResultSkipped {
+	"""
+	
+	"""
+	line: Long!
+	"""
+	
+	"""
+	name: String!
+	"""
+	
+	"""
+	reason: String!
+}
+
+type ContractOperationsResult {
+	"""
+	SHA-256 of the contract files.
+	"""
+	fingerprint: String!
+	"""
+	
+	"""
+	operations: [JSON!]!
+}
+
+type ContractOptionsResult {
+	"""
+	
+	"""
+	options: [JSON!]!
+	"""
+	
+	"""
+	total: Long!
+}
+
+type Event {
+	"""
+	
+	"""
+	seq: Long!
+	"""
+	Unix milliseconds.
+	"""
+	time: Long!
+	"""
+	
+	"""
+	type: EventType!
+	"""
+	
+	"""
+	data: JSON!
+}
+
+enum EventType {
+	"""
+	`state`
+	"""
+	state
+	"""
+	`progress`
+	"""
+	progress
+	"""
+	`record`
+	"""
+	record
+	"""
+	`log`
+	"""
+	log
+	"""
+	`missed`
+	"""
+	missed
+}
+
+type Finished {
+	"""
+	
+	"""
+	job: Job!
+	"""
+	The first 10000.
+	"""
+	records: [Record!]!
+	"""
+	
+	"""
+	truncated: Boolean!
+}
+
+enum Hello {
+	"""
+	`ssl`
+	"""
+	ssl
+	"""
+	`smbv1`
+	"""
+	smbv1
+	"""
+	`http`
+	"""
+	http
+}
+
+input HelloFileInput {
+	"""
+	
+	"""
+	port: Int!
+	"""
+	
+	"""
+	data: String!
+}
+
+input HelloStringInput {
+	"""
+	
+	"""
+	port: Int!
+	"""
+	
+	"""
+	data: String!
+}
+
+"""
+Any JSON value, its keys as the contract writes them.
+"""
+scalar JSON
+
+type Job {
+	"""
+	A job's id.
+	"""
+	id: String!
+	"""
+	
+	"""
+	operation: String!
+	"""
+	
+	"""
+	state: JobState!
+	"""
+	Part of the plan was not carried out.
+	"""
+	partial: Boolean!
+	"""
+	Why it did not succeed.
+	"""
+	reason: String
+	"""
+	
+	"""
+	label: String
+	"""
+	Which surface asked.
+	"""
+	caller: String!
+	"""
+	Unix milliseconds.
+	"""
+	created: Long!
+	"""
+	
+	"""
+	started: Long
+	"""
+	
+	"""
+	finished: Long
+	"""
+	
+	"""
+	records: Long!
+	"""
+	
+	"""
+	progress: Progress!
+	"""
+	
+	"""
+	plan: Plan!
+	"""
+	
+	"""
+	artifacts: [String!]!
+	"""
+	Sequence number of the last event.
+	"""
+	events: Long!
+	"""
+	
+	"""
+	resumable: Boolean!
+}
+
+enum JobState {
+	"""
+	`queued`
+	"""
+	queued
+	"""
+	`running`
+	"""
+	running
+	"""
+	`succeeded`
+	"""
+	succeeded
+	"""
+	`failed`
+	"""
+	failed
+	"""
+	`cancelled`
+	"""
+	cancelled
+	"""
+	`interrupted`
+	"""
+	interrupted
+}
+
+type JobsDeleteResult {
+	"""
+	A job's id.
+	"""
+	deleted: String!
+}
+
+type JobsEventsResult {
+	"""
+	
+	"""
+	events: [Event!]!
+	"""
+	Pass as `after` next time.
+	"""
+	cursor: Long!
+	"""
+	Events after the cursor that retention already dropped.
+	"""
+	missed: Long!
+	"""
+	No further event will come.
+	"""
+	finished: Boolean!
+}
+
+type JobsListResult {
+	"""
+	
+	"""
+	jobs: [Job!]!
+	"""
+	Pass as `after` for the next page.
+	"""
+	next: String
+}
+
+type JobsResultsResult {
+	"""
+	
+	"""
+	records: [Record!]!
+	"""
+	Records that match so far.
+	"""
+	total: Long!
+	"""
+	Pass as `offset` for the next page.
+	"""
+	next: Long
+}
+
+type JobsStreamUpdate {
+	"""
+	
+	"""
+	event: Event
+	"""
+	
+	"""
+	done: Finished
+}
+
+"""
+A whole number up to 2^53, beyond GraphQL's 32-bit `Int`.
+"""
+scalar Long
+
+type Mutation {
+	"""
+	Scan and wait. Runs one scan and answers with its records. Closing the request cancels the scan.
+	"""
+	scanRun(
+		"""
+		Every option the operation takes.
+		"""
+		input: ScanRunInput
+	): Finished!
+	"""
+	Start a scan. Queues a scan and answers at once with its job. The job outlives the request.
+	"""
+	scanStart(
+		"""
+		Every option the operation takes.
+		"""
+		input: ScanStartInput
+	): Job!
+	"""
+	Resume a scan. Continues a cancelled or interrupted scan from where masscan paused it, as a new job.
+	"""
+	scanResume(
+		"""
+		A job's id.
+		"""
+		job: String!
+	): Job!
+	"""
+	Cancel a job. Stops the job's whole process group; what was found so far stays, marked partial.
+	"""
+	jobsCancel(
+		"""
+		A job's id.
+		"""
+		job: String!
+	): Job!
+	"""
+	Delete a job. Removes a finished job and its files.
+	"""
+	jobsDelete(
+		"""
+		A job's id.
+		"""
+		job: String!
+	): JobsDeleteResult!
+	"""
+	Check an adapter. Opens the adapter and says what masscan detects on it. It resolves the gateway by ARP, so it needs an allowed scope.
+	"""
+	systemAdapterCheck(
+		"""
+		Adapter to check; the default route's when absent.
+		"""
+		adapter: String
+	): Text!
+}
+
+enum OutputFormat {
+	"""
+	`ndjson`
+	"""
+	ndjson
+	"""
+	`json`
+	"""
+	json
+	"""
+	`xml`
+	"""
+	xml
+	"""
+	`binary`
+	"""
+	binary
+	"""
+	`grepable`
+	"""
+	grepable
+	"""
+	`list`
+	"""
+	list
+	"""
+	`unicornscan`
+	"""
+	unicornscan
+	"""
+	`certs`
+	"""
+	certs
+	"""
+	`hostonly`
+	"""
+	hostonly
+	"""
+	`none`
+	"""
+	none
+}
+
+enum OutputShow {
+	"""
+	`open`
+	"""
+	open
+	"""
+	`closed`
+	"""
+	closed
+	"""
+	`host`
+	"""
+	host
+	"""
+	`all`
+	"""
+	all
+}
+
+type Plan {
+	"""
+	What masscan will scan, after exclusions.
+	"""
+	ranges: [String!]!
+	"""
+	
+	"""
+	ports: String!
+	"""
+	Number of addresses, as a decimal string.
+	"""
+	addresses: String!
+	"""
+	Addresses times ports times tries, as a decimal string.
+	"""
+	probes: String!
+	"""
+	
+	"""
+	rate: Float!
+	"""
+	Least time the probes take at this rate.
+	"""
+	seconds: Float!
+	"""
+	
+	"""
+	transmits: Boolean!
+	"""
+	Whether this server would run it.
+	"""
+	admitted: Boolean!
+	"""
+	Why not.
+	"""
+	refusal: String
+	"""
+	SHA-256 of the exact configuration.
+	"""
+	fingerprint: String!
+	"""
+	SHA-256 of the operator's policy it was judged by.
+	"""
+	policy: String!
+}
+
+type Progress {
+	"""
+	
+	"""
+	percent: Float!
+	"""
+	
+	"""
+	sent: Long!
+	"""
+	
+	"""
+	total: Long!
+	"""
+	
+	"""
+	found: Long!
+	"""
+	
+	"""
+	pps: Float!
+	"""
+	waiting to start, running, or listening for late answers.
+	"""
+	phase: String!
+}
+
+type Query {
+	"""
+	Plan a scan. Says what a scan would do, and whether this server would admit it, without sending anything.
+	"""
+	scanPlan(
+		"""
+		Every option the operation takes.
+		"""
+		input: ScanPlanInput
+	): Plan!
+	"""
+	List targets. The first address and port pairs, in the order a scan would probe them.
+	"""
+	targetsList(
+		"""
+		Every option the operation takes.
+		"""
+		input: TargetsListInput
+	): TargetsListResult!
+	"""
+	Normalise ranges. The targets as masscan merged them, after exclusions.
+	"""
+	targetsRanges(
+		"""
+		Every option the operation takes.
+		"""
+		input: TargetsRangesInput
+	): Ranges!
+	"""
+	Ranges as CIDR. The targets after exclusions, as the fewest CIDR blocks.
+	"""
+	targetsCidr(
+		"""
+		Every option the operation takes.
+		"""
+		input: TargetsCidrInput
+	): Ranges!
+	"""
+	Echo the configuration. The configuration masscan understood, in its own file format. Secrets are left out.
+	"""
+	configEcho(
+		"""
+		Every option the operation takes.
+		"""
+		input: ConfigEchoInput
+	): Text!
+	"""
+	Read a configuration. Turns the text of a masscan configuration file into typed options, and says which lines it left out and why.
+	"""
+	configParse(
+		"""
+		The file's content.
+		"""
+		text: String!
+	): ConfigParseResult!
+	"""
+	Convert saved results. Reads a binary scan file, a job's or one sent along, and writes it in another format.
+	"""
+	resultsConvert(
+		"""
+		Every option the operation takes.
+		"""
+		input: ResultsConvertInput
+	): Artifact!
+	"""
+	List jobs. The jobs this server knows, newest first.
+	"""
+	jobsList(
+		"""
+		Only jobs in this state.
+		"""
+		state: JobState,
+		"""
+		Page size.
+		"""
+		limit: Int = 50,
+		"""
+		A job's id.
+		"""
+		after: String
+	): JobsListResult!
+	"""
+	Show a job. One job with its state, plan and progress.
+	"""
+	jobsGet(
+		"""
+		A job's id.
+		"""
+		job: String!
+	): Job!
+	"""
+	Read records. The records of a job, page by page, also while it runs.
+	"""
+	jobsResults(
+		"""
+		A job's id.
+		"""
+		job: String!,
+		"""
+		Records to skip.
+		"""
+		offset: Long = 0,
+		"""
+		Page size.
+		"""
+		limit: Int = 1000,
+		"""
+		Only this port.
+		"""
+		port: Int,
+		"""
+		Only this address.
+		"""
+		ip: String
+	): JobsResultsResult!
+	"""
+	Read events. A job's events after a cursor; with wait-ms the answer is held until there is one.
+	"""
+	jobsEvents(
+		"""
+		A job's id.
+		"""
+		job: String!,
+		"""
+		The last sequence number already seen.
+		"""
+		after: Long = 0,
+		"""
+		Page size.
+		"""
+		limit: Int = 200,
+		"""
+		Longest time to hold the answer.
+		"""
+		waitMs: Int = 0
+	): JobsEventsResult!
+	"""
+	Read an artifact. A file a job kept, in pieces.
+	"""
+	jobsArtifact(
+		"""
+		A job's id.
+		"""
+		job: String!,
+		"""
+		A name from the job's `artifacts`.
+		"""
+		name: String!,
+		"""
+		Bytes to skip.
+		"""
+		offset: Long = 0,
+		"""
+		Most bytes to return.
+		"""
+		limit: Int = 1048576
+	): Artifact!
+	"""
+	Server status. What this server is, what it may do, and what it is missing.
+	"""
+	systemStatus: Status!
+	"""
+	List adapters. The network adapters masscan can see.
+	"""
+	systemAdapters: SystemAdaptersResult!
+	"""
+	masscan's version. Version, compiler and platform of the masscan this server drives.
+	"""
+	systemVersion: SystemVersionResult!
+	"""
+	Run the self-test. masscan's own regression test.
+	"""
+	systemSelftest: SystemSelftestResult!
+	"""
+	Run the benchmark. masscan's own benchmark of its permutation and pattern matcher.
+	"""
+	systemBenchmark: Text!
+	"""
+	masscan's help. The help text of the command line.
+	"""
+	systemHelp(
+		"""
+		Which text.
+		"""
+		topic: Topic = help
+	): Text!
+	"""
+	Parse a capture. Feeds a capture through masscan's frame parser (--banner1) and says whether it survived.
+	"""
+	systemCaptureParse(
+		"""
+		Base64 of a pcap file.
+		"""
+		data: String!
+	): SystemCaptureParseResult!
+	"""
+	Describe the options. Every name masscan's command line knows, and how it is reached here.
+	"""
+	contractOptions(
+		"""
+		Only options of this kind.
+		"""
+		use: Use,
+		"""
+		Only the option with this name or alias.
+		"""
+		name: String
+	): ContractOptionsResult!
+	"""
+	Describe the operations. Every operation with its name on each surface, its effect and its availability on this server.
+	"""
+	contractOperations: ContractOperationsResult!
+}
+
+type Ranges {
+	"""
+	
+	"""
+	ranges: [String!]!
+}
+
+type Record {
+	"""
+	
+	"""
+	ip: String!
+	"""
+	
+	"""
+	port: Int!
+	"""
+	
+	"""
+	proto: String!
+	"""
+	Unix seconds.
+	"""
+	time: Long!
+	"""
+	
+	"""
+	kind: RecordKind!
+	"""
+	
+	"""
+	status: String
+	"""
+	
+	"""
+	reason: String
+	"""
+	
+	"""
+	ttl: Int
+	"""
+	
+	"""
+	service: String
+	"""
+	Untrusted text sent by the scanned host.
+	"""
+	banner: String
+}
+
+enum RecordKind {
+	"""
+	`status`
+	"""
+	status
+	"""
+	`banner`
+	"""
+	banner
+}
+
+input ResultsConvertInput {
+	"""
+	A job's id.
+	"""
+	job: String
+	"""
+	Base64 of a binary scan file.
+	"""
+	data: String
+	"""
+	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+	"""
+	range: [String!]
+	"""
+	Ports to scan; U: and S: prefixes select UDP and SCTP.
+	"""
+	ports: String
+	"""
+	Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+	"""
+	outputFormat: OutputFormat
+	"""
+	Port states to report.
+	"""
+	outputShow: [OutputShow!]
+	"""
+	Port states to leave out.
+	"""
+	outputNoshow: [OutputShow!]
+	"""
+	Report open ports only.
+	"""
+	outputShowOpen: Boolean
+	"""
+	Keep the reason a port was judged open or closed.
+	"""
+	reason: Boolean
+	"""
+	Stylesheet reference written into XML output.
+	"""
+	stylesheet: String
+	"""
+	Write no stylesheet reference into XML output.
+	"""
+	noStylesheet: Boolean
+	"""
+	Refer to nmap's public stylesheet in XML output.
+	"""
+	webxml: Boolean
+	"""
+	Complete the connection and read what the service says.
+	"""
+	banners: Boolean
+	"""
+	Only these banner protocols.
+	"""
+	bannerTypes: [BannerTypes!]
+}
+
+input ScanPlanInput {
+	"""
+	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+	"""
+	range: [String!]
+	"""
+	Ports to scan; U: and S: prefixes select UDP and SCTP.
+	"""
+	ports: String
+	"""
+	TCP ports to scan.
+	"""
+	tcpPorts: String
+	"""
+	UDP ports to scan.
+	"""
+	udpPorts: String
+	"""
+	Other IP protocol numbers to scan.
+	"""
+	oprotos: String
+	"""
+	The N most common ports; true means 20.
+	"""
+	topPorts: TopPorts
+	"""
+	Addresses never to scan, whatever the targets say.
+	"""
+	exclude: [String!]
+	"""
+	Ports never to scan.
+	"""
+	excludePorts: String
+	"""
+	The content of a target file, one range per line.
+	"""
+	includefile: String
+	"""
+	The content of an exclusion file, one range per line.
+	"""
+	excludefile: String
+	"""
+	What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+	"""
+	scanTypes: [ScanTypes!]
+	"""
+	Send ICMP echo requests too.
+	"""
+	ping: Boolean
+	"""
+	ARP-scan the local segment instead of scanning ports.
+	"""
+	arpscan: Boolean
+	"""
+	Run one built-in vulnerability check.
+	"""
+	vuln: Vuln
+	"""
+	Check TLS servers for Heartbleed.
+	"""
+	heartbleed: Boolean
+	"""
+	Check TLS servers for Ticketbleed.
+	"""
+	ticketbleed: Boolean
+	"""
+	Packets per second; the server's budget is the upper bound.
+	"""
+	rate: Float
+	"""
+	Seconds to listen after the last packet; `forever` until the deadline.
+	"""
+	wait: Wait
+	"""
+	How often to repeat each probe.
+	"""
+	retries: Int
+	"""
+	Seed of the scan order and the SYN cookies; `time` for the clock.
+	"""
+	seed: Seed
+	"""
+	This scan's part of the whole, as 1/4.
+	"""
+	shard: String
+	"""
+	Start at this position of the permuted order.
+	"""
+	resumeIndex: Long
+	"""
+	Stop after this many probes.
+	"""
+	resumeCount: Long
+	"""
+	Repeat the scan until the deadline or a cancel.
+	"""
+	infinite: Boolean
+	"""
+	Rounds of the permutation that orders the scan.
+	"""
+	blackrockRounds: Int
+	"""
+	Do everything except transmit.
+	"""
+	offline: Boolean
+	"""
+	Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+	"""
+	outputFormat: OutputFormat
+	"""
+	Port states to report.
+	"""
+	outputShow: [OutputShow!]
+	"""
+	Port states to leave out.
+	"""
+	outputNoshow: [OutputShow!]
+	"""
+	Report open ports only.
+	"""
+	outputShowOpen: Boolean
+	"""
+	Keep the reason a port was judged open or closed.
+	"""
+	reason: Boolean
+	"""
+	Stylesheet reference written into XML output.
+	"""
+	stylesheet: String
+	"""
+	Write no stylesheet reference into XML output.
+	"""
+	noStylesheet: Boolean
+	"""
+	Refer to nmap's public stylesheet in XML output.
+	"""
+	webxml: Boolean
+	"""
+	Start a new result file at this interval; needs a file format.
+	"""
+	rotate: String
+	"""
+	Offset of the rotation from the hour.
+	"""
+	rotateOffset: String
+	"""
+	Start a new result file at this size.
+	"""
+	rotateSize: String
+	"""
+	Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+	"""
+	redis: String
+	"""
+	Password of the Redis server; never stored in a record or a log.
+	"""
+	redisPwd: String
+	"""
+	Complete the connection and read what the service says.
+	"""
+	banners: Boolean
+	"""
+	Do not grab banners.
+	"""
+	nobanners: Boolean
+	"""
+	Report unparsed UDP answers as banners.
+	"""
+	rawudp: Boolean
+	"""
+	Only these banner protocols.
+	"""
+	bannerTypes: [BannerTypes!]
+	"""
+	Banner parts to keep.
+	"""
+	capture: [Capture!]
+	"""
+	Banner parts to drop.
+	"""
+	nocapture: [Capture!]
+	"""
+	Seconds a banner connection may last.
+	"""
+	connectionTimeout: Int
+	"""
+	What to say first on every port.
+	"""
+	hello: Hello
+	"""
+	Base64 of what to say first, per TCP port.
+	"""
+	helloString: [HelloStringInput!]
+	"""
+	Base64 content of a file to send first, per TCP port.
+	"""
+	helloFile: [HelloFileInput!]
+	"""
+	Seconds to wait for the server to speak first.
+	"""
+	helloTimeout: Int
+	"""
+	HTTP method.
+	"""
+	httpMethod: String
+	"""
+	HTTP request target.
+	"""
+	httpUrl: String
+	"""
+	HTTP version text.
+	"""
+	httpVersion: String
+	"""
+	HTTP Host header.
+	"""
+	httpHost: String
+	"""
+	HTTP User-Agent header.
+	"""
+	httpUserAgent: String
+	"""
+	Further HTTP headers, each `Name:value`.
+	"""
+	httpHeader: [String!]
+	"""
+	HTTP cookies.
+	"""
+	httpCookie: [String!]
+	"""
+	HTTP request body.
+	"""
+	httpPayload: String
+	"""
+	IP time to live.
+	"""
+	ttl: Int
+	"""
+	Send wrong checksums.
+	"""
+	badsum: Boolean
+	"""
+	Random bytes appended to each packet.
+	"""
+	dataLength: Int
+	"""
+	Smallest frame to send.
+	"""
+	minPacket: Int
+	"""
+	TCP MSS option: a value, or true/false to add or remove it.
+	"""
+	tcpMss: TcpMss
+	"""
+	TCP window scale option: a value, or true/false.
+	"""
+	tcpWscale: TcpWscale
+	"""
+	TCP timestamp option: a value, or true/false.
+	"""
+	tcpTsecho: TcpTsecho
+	"""
+	TCP SACK-permitted option.
+	"""
+	tcpSackok: Boolean
+	"""
+	Do not reset connections after a SYN-ACK.
+	"""
+	noreset: Boolean
+	"""
+	BPF filter for PF_RING.
+	"""
+	bpf: String
+	"""
+	Network interfaces to send from.
+	"""
+	adapter: [String!]
+	"""
+	Source addresses, one entry per adapter.
+	"""
+	adapterIp: [String!]
+	"""
+	Source port or a power-of-two range, one entry per adapter.
+	"""
+	adapterPort: [String!]
+	"""
+	Source MAC addresses, one entry per adapter.
+	"""
+	adapterMac: [String!]
+	"""
+	VLAN tags, one entry per adapter.
+	"""
+	vlan: [Int!]
+	"""
+	Gateway MAC addresses, one entry per adapter.
+	"""
+	routerMac: [String!]
+	"""
+	Gateway MAC addresses for IPv4.
+	"""
+	routerMacIpv4: [String!]
+	"""
+	Gateway MAC addresses for IPv6.
+	"""
+	routerMacIpv6: [String!]
+	"""
+	Gateway IPv4 addresses whose MAC is resolved by ARP.
+	"""
+	routerIp: [String!]
+	"""
+	Use the PF_RING driver.
+	"""
+	pfring: Boolean
+	"""
+	Use the Windows send queue.
+	"""
+	sendq: Boolean
+	"""
+	The content of an nmap-payloads file.
+	"""
+	nmapPayloads: String
+	"""
+	The content of an nmap-service-probes file.
+	"""
+	nmapServiceProbes: String
+	"""
+	Base64 of a capture whose UDP payloads are used.
+	"""
+	pcapPayloads: String
+	"""
+	Keep the received packets as the artifact capture.pcap.
+	"""
+	pcapFilename: Boolean
+	"""
+	The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+	"""
+	script: String
+	"""
+	Log level; the lines arrive as log events.
+	"""
+	verbosity: Int
+	"""
+	Log every packet.
+	"""
+	packetTrace: Boolean
+	"""
+	Log the user-mode TCP stack.
+	"""
+	debugTcp: Boolean
+}
+
+input ScanRunInput {
+	"""
+	Stop after this many seconds; never past the server's own limit.
+	"""
+	deadlineSeconds: Int
+	"""
+	A note kept with the job.
+	"""
+	label: String
+	"""
+	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+	"""
+	range: [String!]
+	"""
+	Ports to scan; U: and S: prefixes select UDP and SCTP.
+	"""
+	ports: String
+	"""
+	TCP ports to scan.
+	"""
+	tcpPorts: String
+	"""
+	UDP ports to scan.
+	"""
+	udpPorts: String
+	"""
+	Other IP protocol numbers to scan.
+	"""
+	oprotos: String
+	"""
+	The N most common ports; true means 20.
+	"""
+	topPorts: TopPorts
+	"""
+	Addresses never to scan, whatever the targets say.
+	"""
+	exclude: [String!]
+	"""
+	Ports never to scan.
+	"""
+	excludePorts: String
+	"""
+	The content of a target file, one range per line.
+	"""
+	includefile: String
+	"""
+	The content of an exclusion file, one range per line.
+	"""
+	excludefile: String
+	"""
+	What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+	"""
+	scanTypes: [ScanTypes!]
+	"""
+	Send ICMP echo requests too.
+	"""
+	ping: Boolean
+	"""
+	ARP-scan the local segment instead of scanning ports.
+	"""
+	arpscan: Boolean
+	"""
+	Run one built-in vulnerability check.
+	"""
+	vuln: Vuln
+	"""
+	Check TLS servers for Heartbleed.
+	"""
+	heartbleed: Boolean
+	"""
+	Check TLS servers for Ticketbleed.
+	"""
+	ticketbleed: Boolean
+	"""
+	Packets per second; the server's budget is the upper bound.
+	"""
+	rate: Float
+	"""
+	Seconds to listen after the last packet; `forever` until the deadline.
+	"""
+	wait: Wait
+	"""
+	How often to repeat each probe.
+	"""
+	retries: Int
+	"""
+	Seed of the scan order and the SYN cookies; `time` for the clock.
+	"""
+	seed: Seed
+	"""
+	This scan's part of the whole, as 1/4.
+	"""
+	shard: String
+	"""
+	Start at this position of the permuted order.
+	"""
+	resumeIndex: Long
+	"""
+	Stop after this many probes.
+	"""
+	resumeCount: Long
+	"""
+	Repeat the scan until the deadline or a cancel.
+	"""
+	infinite: Boolean
+	"""
+	Rounds of the permutation that orders the scan.
+	"""
+	blackrockRounds: Int
+	"""
+	Do everything except transmit.
+	"""
+	offline: Boolean
+	"""
+	Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+	"""
+	outputFormat: OutputFormat
+	"""
+	Port states to report.
+	"""
+	outputShow: [OutputShow!]
+	"""
+	Port states to leave out.
+	"""
+	outputNoshow: [OutputShow!]
+	"""
+	Report open ports only.
+	"""
+	outputShowOpen: Boolean
+	"""
+	Keep the reason a port was judged open or closed.
+	"""
+	reason: Boolean
+	"""
+	Stylesheet reference written into XML output.
+	"""
+	stylesheet: String
+	"""
+	Write no stylesheet reference into XML output.
+	"""
+	noStylesheet: Boolean
+	"""
+	Refer to nmap's public stylesheet in XML output.
+	"""
+	webxml: Boolean
+	"""
+	Start a new result file at this interval; needs a file format.
+	"""
+	rotate: String
+	"""
+	Offset of the rotation from the hour.
+	"""
+	rotateOffset: String
+	"""
+	Start a new result file at this size.
+	"""
+	rotateSize: String
+	"""
+	Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+	"""
+	redis: String
+	"""
+	Password of the Redis server; never stored in a record or a log.
+	"""
+	redisPwd: String
+	"""
+	Complete the connection and read what the service says.
+	"""
+	banners: Boolean
+	"""
+	Do not grab banners.
+	"""
+	nobanners: Boolean
+	"""
+	Report unparsed UDP answers as banners.
+	"""
+	rawudp: Boolean
+	"""
+	Only these banner protocols.
+	"""
+	bannerTypes: [BannerTypes!]
+	"""
+	Banner parts to keep.
+	"""
+	capture: [Capture!]
+	"""
+	Banner parts to drop.
+	"""
+	nocapture: [Capture!]
+	"""
+	Seconds a banner connection may last.
+	"""
+	connectionTimeout: Int
+	"""
+	What to say first on every port.
+	"""
+	hello: Hello
+	"""
+	Base64 of what to say first, per TCP port.
+	"""
+	helloString: [HelloStringInput!]
+	"""
+	Base64 content of a file to send first, per TCP port.
+	"""
+	helloFile: [HelloFileInput!]
+	"""
+	Seconds to wait for the server to speak first.
+	"""
+	helloTimeout: Int
+	"""
+	HTTP method.
+	"""
+	httpMethod: String
+	"""
+	HTTP request target.
+	"""
+	httpUrl: String
+	"""
+	HTTP version text.
+	"""
+	httpVersion: String
+	"""
+	HTTP Host header.
+	"""
+	httpHost: String
+	"""
+	HTTP User-Agent header.
+	"""
+	httpUserAgent: String
+	"""
+	Further HTTP headers, each `Name:value`.
+	"""
+	httpHeader: [String!]
+	"""
+	HTTP cookies.
+	"""
+	httpCookie: [String!]
+	"""
+	HTTP request body.
+	"""
+	httpPayload: String
+	"""
+	IP time to live.
+	"""
+	ttl: Int
+	"""
+	Send wrong checksums.
+	"""
+	badsum: Boolean
+	"""
+	Random bytes appended to each packet.
+	"""
+	dataLength: Int
+	"""
+	Smallest frame to send.
+	"""
+	minPacket: Int
+	"""
+	TCP MSS option: a value, or true/false to add or remove it.
+	"""
+	tcpMss: TcpMss
+	"""
+	TCP window scale option: a value, or true/false.
+	"""
+	tcpWscale: TcpWscale
+	"""
+	TCP timestamp option: a value, or true/false.
+	"""
+	tcpTsecho: TcpTsecho
+	"""
+	TCP SACK-permitted option.
+	"""
+	tcpSackok: Boolean
+	"""
+	Do not reset connections after a SYN-ACK.
+	"""
+	noreset: Boolean
+	"""
+	BPF filter for PF_RING.
+	"""
+	bpf: String
+	"""
+	Network interfaces to send from.
+	"""
+	adapter: [String!]
+	"""
+	Source addresses, one entry per adapter.
+	"""
+	adapterIp: [String!]
+	"""
+	Source port or a power-of-two range, one entry per adapter.
+	"""
+	adapterPort: [String!]
+	"""
+	Source MAC addresses, one entry per adapter.
+	"""
+	adapterMac: [String!]
+	"""
+	VLAN tags, one entry per adapter.
+	"""
+	vlan: [Int!]
+	"""
+	Gateway MAC addresses, one entry per adapter.
+	"""
+	routerMac: [String!]
+	"""
+	Gateway MAC addresses for IPv4.
+	"""
+	routerMacIpv4: [String!]
+	"""
+	Gateway MAC addresses for IPv6.
+	"""
+	routerMacIpv6: [String!]
+	"""
+	Gateway IPv4 addresses whose MAC is resolved by ARP.
+	"""
+	routerIp: [String!]
+	"""
+	Use the PF_RING driver.
+	"""
+	pfring: Boolean
+	"""
+	Use the Windows send queue.
+	"""
+	sendq: Boolean
+	"""
+	The content of an nmap-payloads file.
+	"""
+	nmapPayloads: String
+	"""
+	The content of an nmap-service-probes file.
+	"""
+	nmapServiceProbes: String
+	"""
+	Base64 of a capture whose UDP payloads are used.
+	"""
+	pcapPayloads: String
+	"""
+	Keep the received packets as the artifact capture.pcap.
+	"""
+	pcapFilename: Boolean
+	"""
+	The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+	"""
+	script: String
+	"""
+	Log level; the lines arrive as log events.
+	"""
+	verbosity: Int
+	"""
+	Log every packet.
+	"""
+	packetTrace: Boolean
+	"""
+	Log the user-mode TCP stack.
+	"""
+	debugTcp: Boolean
+}
+
+input ScanStartInput {
+	"""
+	Stop after this many seconds; never past the server's own limit.
+	"""
+	deadlineSeconds: Int
+	"""
+	A note kept with the job.
+	"""
+	label: String
+	"""
+	The same key with the same input answers the same job; with another input it is a conflict. Secrets are not compared.
+	"""
+	idempotencyKey: String
+	"""
+	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+	"""
+	range: [String!]
+	"""
+	Ports to scan; U: and S: prefixes select UDP and SCTP.
+	"""
+	ports: String
+	"""
+	TCP ports to scan.
+	"""
+	tcpPorts: String
+	"""
+	UDP ports to scan.
+	"""
+	udpPorts: String
+	"""
+	Other IP protocol numbers to scan.
+	"""
+	oprotos: String
+	"""
+	The N most common ports; true means 20.
+	"""
+	topPorts: TopPorts
+	"""
+	Addresses never to scan, whatever the targets say.
+	"""
+	exclude: [String!]
+	"""
+	Ports never to scan.
+	"""
+	excludePorts: String
+	"""
+	The content of a target file, one range per line.
+	"""
+	includefile: String
+	"""
+	The content of an exclusion file, one range per line.
+	"""
+	excludefile: String
+	"""
+	What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+	"""
+	scanTypes: [ScanTypes!]
+	"""
+	Send ICMP echo requests too.
+	"""
+	ping: Boolean
+	"""
+	ARP-scan the local segment instead of scanning ports.
+	"""
+	arpscan: Boolean
+	"""
+	Run one built-in vulnerability check.
+	"""
+	vuln: Vuln
+	"""
+	Check TLS servers for Heartbleed.
+	"""
+	heartbleed: Boolean
+	"""
+	Check TLS servers for Ticketbleed.
+	"""
+	ticketbleed: Boolean
+	"""
+	Packets per second; the server's budget is the upper bound.
+	"""
+	rate: Float
+	"""
+	Seconds to listen after the last packet; `forever` until the deadline.
+	"""
+	wait: Wait
+	"""
+	How often to repeat each probe.
+	"""
+	retries: Int
+	"""
+	Seed of the scan order and the SYN cookies; `time` for the clock.
+	"""
+	seed: Seed
+	"""
+	This scan's part of the whole, as 1/4.
+	"""
+	shard: String
+	"""
+	Start at this position of the permuted order.
+	"""
+	resumeIndex: Long
+	"""
+	Stop after this many probes.
+	"""
+	resumeCount: Long
+	"""
+	Repeat the scan until the deadline or a cancel.
+	"""
+	infinite: Boolean
+	"""
+	Rounds of the permutation that orders the scan.
+	"""
+	blackrockRounds: Int
+	"""
+	Do everything except transmit.
+	"""
+	offline: Boolean
+	"""
+	Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+	"""
+	outputFormat: OutputFormat
+	"""
+	Port states to report.
+	"""
+	outputShow: [OutputShow!]
+	"""
+	Port states to leave out.
+	"""
+	outputNoshow: [OutputShow!]
+	"""
+	Report open ports only.
+	"""
+	outputShowOpen: Boolean
+	"""
+	Keep the reason a port was judged open or closed.
+	"""
+	reason: Boolean
+	"""
+	Stylesheet reference written into XML output.
+	"""
+	stylesheet: String
+	"""
+	Write no stylesheet reference into XML output.
+	"""
+	noStylesheet: Boolean
+	"""
+	Refer to nmap's public stylesheet in XML output.
+	"""
+	webxml: Boolean
+	"""
+	Start a new result file at this interval; needs a file format.
+	"""
+	rotate: String
+	"""
+	Offset of the rotation from the hour.
+	"""
+	rotateOffset: String
+	"""
+	Start a new result file at this size.
+	"""
+	rotateSize: String
+	"""
+	Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+	"""
+	redis: String
+	"""
+	Password of the Redis server; never stored in a record or a log.
+	"""
+	redisPwd: String
+	"""
+	Complete the connection and read what the service says.
+	"""
+	banners: Boolean
+	"""
+	Do not grab banners.
+	"""
+	nobanners: Boolean
+	"""
+	Report unparsed UDP answers as banners.
+	"""
+	rawudp: Boolean
+	"""
+	Only these banner protocols.
+	"""
+	bannerTypes: [BannerTypes!]
+	"""
+	Banner parts to keep.
+	"""
+	capture: [Capture!]
+	"""
+	Banner parts to drop.
+	"""
+	nocapture: [Capture!]
+	"""
+	Seconds a banner connection may last.
+	"""
+	connectionTimeout: Int
+	"""
+	What to say first on every port.
+	"""
+	hello: Hello
+	"""
+	Base64 of what to say first, per TCP port.
+	"""
+	helloString: [HelloStringInput!]
+	"""
+	Base64 content of a file to send first, per TCP port.
+	"""
+	helloFile: [HelloFileInput!]
+	"""
+	Seconds to wait for the server to speak first.
+	"""
+	helloTimeout: Int
+	"""
+	HTTP method.
+	"""
+	httpMethod: String
+	"""
+	HTTP request target.
+	"""
+	httpUrl: String
+	"""
+	HTTP version text.
+	"""
+	httpVersion: String
+	"""
+	HTTP Host header.
+	"""
+	httpHost: String
+	"""
+	HTTP User-Agent header.
+	"""
+	httpUserAgent: String
+	"""
+	Further HTTP headers, each `Name:value`.
+	"""
+	httpHeader: [String!]
+	"""
+	HTTP cookies.
+	"""
+	httpCookie: [String!]
+	"""
+	HTTP request body.
+	"""
+	httpPayload: String
+	"""
+	IP time to live.
+	"""
+	ttl: Int
+	"""
+	Send wrong checksums.
+	"""
+	badsum: Boolean
+	"""
+	Random bytes appended to each packet.
+	"""
+	dataLength: Int
+	"""
+	Smallest frame to send.
+	"""
+	minPacket: Int
+	"""
+	TCP MSS option: a value, or true/false to add or remove it.
+	"""
+	tcpMss: TcpMss
+	"""
+	TCP window scale option: a value, or true/false.
+	"""
+	tcpWscale: TcpWscale
+	"""
+	TCP timestamp option: a value, or true/false.
+	"""
+	tcpTsecho: TcpTsecho
+	"""
+	TCP SACK-permitted option.
+	"""
+	tcpSackok: Boolean
+	"""
+	Do not reset connections after a SYN-ACK.
+	"""
+	noreset: Boolean
+	"""
+	BPF filter for PF_RING.
+	"""
+	bpf: String
+	"""
+	Network interfaces to send from.
+	"""
+	adapter: [String!]
+	"""
+	Source addresses, one entry per adapter.
+	"""
+	adapterIp: [String!]
+	"""
+	Source port or a power-of-two range, one entry per adapter.
+	"""
+	adapterPort: [String!]
+	"""
+	Source MAC addresses, one entry per adapter.
+	"""
+	adapterMac: [String!]
+	"""
+	VLAN tags, one entry per adapter.
+	"""
+	vlan: [Int!]
+	"""
+	Gateway MAC addresses, one entry per adapter.
+	"""
+	routerMac: [String!]
+	"""
+	Gateway MAC addresses for IPv4.
+	"""
+	routerMacIpv4: [String!]
+	"""
+	Gateway MAC addresses for IPv6.
+	"""
+	routerMacIpv6: [String!]
+	"""
+	Gateway IPv4 addresses whose MAC is resolved by ARP.
+	"""
+	routerIp: [String!]
+	"""
+	Use the PF_RING driver.
+	"""
+	pfring: Boolean
+	"""
+	Use the Windows send queue.
+	"""
+	sendq: Boolean
+	"""
+	The content of an nmap-payloads file.
+	"""
+	nmapPayloads: String
+	"""
+	The content of an nmap-service-probes file.
+	"""
+	nmapServiceProbes: String
+	"""
+	Base64 of a capture whose UDP payloads are used.
+	"""
+	pcapPayloads: String
+	"""
+	Keep the received packets as the artifact capture.pcap.
+	"""
+	pcapFilename: Boolean
+	"""
+	The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+	"""
+	script: String
+	"""
+	Log level; the lines arrive as log events.
+	"""
+	verbosity: Int
+	"""
+	Log every packet.
+	"""
+	packetTrace: Boolean
+	"""
+	Log the user-mode TCP stack.
+	"""
+	debugTcp: Boolean
+}
+
+input ScanStreamInput {
+	"""
+	Stop after this many seconds; never past the server's own limit.
+	"""
+	deadlineSeconds: Int
+	"""
+	A note kept with the job.
+	"""
+	label: String
+	"""
+	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+	"""
+	range: [String!]
+	"""
+	Ports to scan; U: and S: prefixes select UDP and SCTP.
+	"""
+	ports: String
+	"""
+	TCP ports to scan.
+	"""
+	tcpPorts: String
+	"""
+	UDP ports to scan.
+	"""
+	udpPorts: String
+	"""
+	Other IP protocol numbers to scan.
+	"""
+	oprotos: String
+	"""
+	The N most common ports; true means 20.
+	"""
+	topPorts: TopPorts
+	"""
+	Addresses never to scan, whatever the targets say.
+	"""
+	exclude: [String!]
+	"""
+	Ports never to scan.
+	"""
+	excludePorts: String
+	"""
+	The content of a target file, one range per line.
+	"""
+	includefile: String
+	"""
+	The content of an exclusion file, one range per line.
+	"""
+	excludefile: String
+	"""
+	What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+	"""
+	scanTypes: [ScanTypes!]
+	"""
+	Send ICMP echo requests too.
+	"""
+	ping: Boolean
+	"""
+	ARP-scan the local segment instead of scanning ports.
+	"""
+	arpscan: Boolean
+	"""
+	Run one built-in vulnerability check.
+	"""
+	vuln: Vuln
+	"""
+	Check TLS servers for Heartbleed.
+	"""
+	heartbleed: Boolean
+	"""
+	Check TLS servers for Ticketbleed.
+	"""
+	ticketbleed: Boolean
+	"""
+	Packets per second; the server's budget is the upper bound.
+	"""
+	rate: Float
+	"""
+	Seconds to listen after the last packet; `forever` until the deadline.
+	"""
+	wait: Wait
+	"""
+	How often to repeat each probe.
+	"""
+	retries: Int
+	"""
+	Seed of the scan order and the SYN cookies; `time` for the clock.
+	"""
+	seed: Seed
+	"""
+	This scan's part of the whole, as 1/4.
+	"""
+	shard: String
+	"""
+	Start at this position of the permuted order.
+	"""
+	resumeIndex: Long
+	"""
+	Stop after this many probes.
+	"""
+	resumeCount: Long
+	"""
+	Repeat the scan until the deadline or a cancel.
+	"""
+	infinite: Boolean
+	"""
+	Rounds of the permutation that orders the scan.
+	"""
+	blackrockRounds: Int
+	"""
+	Do everything except transmit.
+	"""
+	offline: Boolean
+	"""
+	Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+	"""
+	outputFormat: OutputFormat
+	"""
+	Port states to report.
+	"""
+	outputShow: [OutputShow!]
+	"""
+	Port states to leave out.
+	"""
+	outputNoshow: [OutputShow!]
+	"""
+	Report open ports only.
+	"""
+	outputShowOpen: Boolean
+	"""
+	Keep the reason a port was judged open or closed.
+	"""
+	reason: Boolean
+	"""
+	Stylesheet reference written into XML output.
+	"""
+	stylesheet: String
+	"""
+	Write no stylesheet reference into XML output.
+	"""
+	noStylesheet: Boolean
+	"""
+	Refer to nmap's public stylesheet in XML output.
+	"""
+	webxml: Boolean
+	"""
+	Start a new result file at this interval; needs a file format.
+	"""
+	rotate: String
+	"""
+	Offset of the rotation from the hour.
+	"""
+	rotateOffset: String
+	"""
+	Start a new result file at this size.
+	"""
+	rotateSize: String
+	"""
+	Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+	"""
+	redis: String
+	"""
+	Password of the Redis server; never stored in a record or a log.
+	"""
+	redisPwd: String
+	"""
+	Complete the connection and read what the service says.
+	"""
+	banners: Boolean
+	"""
+	Do not grab banners.
+	"""
+	nobanners: Boolean
+	"""
+	Report unparsed UDP answers as banners.
+	"""
+	rawudp: Boolean
+	"""
+	Only these banner protocols.
+	"""
+	bannerTypes: [BannerTypes!]
+	"""
+	Banner parts to keep.
+	"""
+	capture: [Capture!]
+	"""
+	Banner parts to drop.
+	"""
+	nocapture: [Capture!]
+	"""
+	Seconds a banner connection may last.
+	"""
+	connectionTimeout: Int
+	"""
+	What to say first on every port.
+	"""
+	hello: Hello
+	"""
+	Base64 of what to say first, per TCP port.
+	"""
+	helloString: [HelloStringInput!]
+	"""
+	Base64 content of a file to send first, per TCP port.
+	"""
+	helloFile: [HelloFileInput!]
+	"""
+	Seconds to wait for the server to speak first.
+	"""
+	helloTimeout: Int
+	"""
+	HTTP method.
+	"""
+	httpMethod: String
+	"""
+	HTTP request target.
+	"""
+	httpUrl: String
+	"""
+	HTTP version text.
+	"""
+	httpVersion: String
+	"""
+	HTTP Host header.
+	"""
+	httpHost: String
+	"""
+	HTTP User-Agent header.
+	"""
+	httpUserAgent: String
+	"""
+	Further HTTP headers, each `Name:value`.
+	"""
+	httpHeader: [String!]
+	"""
+	HTTP cookies.
+	"""
+	httpCookie: [String!]
+	"""
+	HTTP request body.
+	"""
+	httpPayload: String
+	"""
+	IP time to live.
+	"""
+	ttl: Int
+	"""
+	Send wrong checksums.
+	"""
+	badsum: Boolean
+	"""
+	Random bytes appended to each packet.
+	"""
+	dataLength: Int
+	"""
+	Smallest frame to send.
+	"""
+	minPacket: Int
+	"""
+	TCP MSS option: a value, or true/false to add or remove it.
+	"""
+	tcpMss: TcpMss
+	"""
+	TCP window scale option: a value, or true/false.
+	"""
+	tcpWscale: TcpWscale
+	"""
+	TCP timestamp option: a value, or true/false.
+	"""
+	tcpTsecho: TcpTsecho
+	"""
+	TCP SACK-permitted option.
+	"""
+	tcpSackok: Boolean
+	"""
+	Do not reset connections after a SYN-ACK.
+	"""
+	noreset: Boolean
+	"""
+	BPF filter for PF_RING.
+	"""
+	bpf: String
+	"""
+	Network interfaces to send from.
+	"""
+	adapter: [String!]
+	"""
+	Source addresses, one entry per adapter.
+	"""
+	adapterIp: [String!]
+	"""
+	Source port or a power-of-two range, one entry per adapter.
+	"""
+	adapterPort: [String!]
+	"""
+	Source MAC addresses, one entry per adapter.
+	"""
+	adapterMac: [String!]
+	"""
+	VLAN tags, one entry per adapter.
+	"""
+	vlan: [Int!]
+	"""
+	Gateway MAC addresses, one entry per adapter.
+	"""
+	routerMac: [String!]
+	"""
+	Gateway MAC addresses for IPv4.
+	"""
+	routerMacIpv4: [String!]
+	"""
+	Gateway MAC addresses for IPv6.
+	"""
+	routerMacIpv6: [String!]
+	"""
+	Gateway IPv4 addresses whose MAC is resolved by ARP.
+	"""
+	routerIp: [String!]
+	"""
+	Use the PF_RING driver.
+	"""
+	pfring: Boolean
+	"""
+	Use the Windows send queue.
+	"""
+	sendq: Boolean
+	"""
+	The content of an nmap-payloads file.
+	"""
+	nmapPayloads: String
+	"""
+	The content of an nmap-service-probes file.
+	"""
+	nmapServiceProbes: String
+	"""
+	Base64 of a capture whose UDP payloads are used.
+	"""
+	pcapPayloads: String
+	"""
+	Keep the received packets as the artifact capture.pcap.
+	"""
+	pcapFilename: Boolean
+	"""
+	The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+	"""
+	script: String
+	"""
+	Log level; the lines arrive as log events.
+	"""
+	verbosity: Int
+	"""
+	Log every packet.
+	"""
+	packetTrace: Boolean
+	"""
+	Log the user-mode TCP stack.
+	"""
+	debugTcp: Boolean
+}
+
+type ScanStreamUpdate {
+	"""
+	
+	"""
+	event: Event
+	"""
+	
+	"""
+	done: Finished
+}
+
+enum ScanTypes {
+	"""
+	`tcp`
+	"""
+	tcp
+	"""
+	`udp`
+	"""
+	udp
+	"""
+	`sctp`
+	"""
+	sctp
+	"""
+	`oproto`
+	"""
+	oproto
+}
+
+"""
+an integer from 1 to 9007199254740991, or `"time"`
+"""
+scalar Seed
+
+type Status {
+	"""
+	
+	"""
+	name: String!
+	"""
+	
+	"""
+	version: String!
+	"""
+	Version of the driven masscan.
+	"""
+	masscan: String
+	"""
+	Scans that transmit can be admitted.
+	"""
+	ready: Boolean!
+	"""
+	What is missing for that.
+	"""
+	missing: [String!]!
+	"""
+	
+	"""
+	policy: StatusPolicy!
+	"""
+	
+	"""
+	jobs: JSON!
+	"""
+	Where the source of this server is (AGPL-3.0).
+	"""
+	source: String!
+}
+
+type StatusPolicy {
+	"""
+	
+	"""
+	allow: [String!]!
+	"""
+	
+	"""
+	maxRate: Float!
+	"""
+	
+	"""
+	maxPackets: Long!
+	"""
+	
+	"""
+	maxDuration: Long!
+	"""
+	
+	"""
+	maxJobs: Long!
+	"""
+	
+	"""
+	maxOutput: Long!
+	"""
+	
+	"""
+	allowScripts: Boolean!
+	"""
+	A bearer token is required.
+	"""
+	token: Boolean!
+	"""
+	
+	"""
+	fingerprint: String!
+}
+
+type Subscription {
+	"""
+	Scan and stream. Runs one scan and streams its events while it runs. Closing the stream cancels the scan.
+	"""
+	scanStream(
+		"""
+		Every option the operation takes.
+		"""
+		input: ScanStreamInput
+	): ScanStreamUpdate!
+	"""
+	Follow a job. Streams a job's events from a cursor until it ends. Closing the stream leaves the job alone.
+	"""
+	jobsStream(
+		"""
+		A job's id.
+		"""
+		job: String!,
+		"""
+		The last sequence number already seen.
+		"""
+		after: Long = 0
+	): JobsStreamUpdate!
+}
+
+type SystemAdaptersResult {
+	"""
+	
+	"""
+	adapters: [SystemAdaptersResultAdapters!]!
+}
+
+type SystemAdaptersResultAdapters {
+	"""
+	
+	"""
+	index: Long!
+	"""
+	
+	"""
+	name: String!
+	"""
+	
+	"""
+	description: String!
+}
+
+type SystemCaptureParseResult {
+	"""
+	
+	"""
+	parsed: Boolean!
+	"""
+	
+	"""
+	text: String!
+}
+
+type SystemSelftestResult {
+	"""
+	
+	"""
+	passed: Boolean!
+	"""
+	
+	"""
+	text: String!
+}
+
+type SystemVersionResult {
+	"""
+	
+	"""
+	version: String!
+	"""
+	
+	"""
+	details: JSON!
+}
+
+type Target {
+	"""
+	
+	"""
+	ip: String!
+	"""
+	
+	"""
+	port: Int!
+	"""
+	
+	"""
+	proto: String!
+}
+
+input TargetsCidrInput {
+	"""
+	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+	"""
+	range: [String!]
+	"""
+	Ports to scan; U: and S: prefixes select UDP and SCTP.
+	"""
+	ports: String
+	"""
+	TCP ports to scan.
+	"""
+	tcpPorts: String
+	"""
+	UDP ports to scan.
+	"""
+	udpPorts: String
+	"""
+	Other IP protocol numbers to scan.
+	"""
+	oprotos: String
+	"""
+	The N most common ports; true means 20.
+	"""
+	topPorts: TopPorts
+	"""
+	Addresses never to scan, whatever the targets say.
+	"""
+	exclude: [String!]
+	"""
+	Ports never to scan.
+	"""
+	excludePorts: String
+	"""
+	The content of a target file, one range per line.
+	"""
+	includefile: String
+	"""
+	The content of an exclusion file, one range per line.
+	"""
+	excludefile: String
+	"""
+	What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+	"""
+	scanTypes: [ScanTypes!]
+	"""
+	Send ICMP echo requests too.
+	"""
+	ping: Boolean
+	"""
+	ARP-scan the local segment instead of scanning ports.
+	"""
+	arpscan: Boolean
+	"""
+	Run one built-in vulnerability check.
+	"""
+	vuln: Vuln
+	"""
+	Check TLS servers for Heartbleed.
+	"""
+	heartbleed: Boolean
+	"""
+	Check TLS servers for Ticketbleed.
+	"""
+	ticketbleed: Boolean
+	"""
+	Packets per second; the server's budget is the upper bound.
+	"""
+	rate: Float
+	"""
+	Seconds to listen after the last packet; `forever` until the deadline.
+	"""
+	wait: Wait
+	"""
+	How often to repeat each probe.
+	"""
+	retries: Int
+	"""
+	Seed of the scan order and the SYN cookies; `time` for the clock.
+	"""
+	seed: Seed
+	"""
+	This scan's part of the whole, as 1/4.
+	"""
+	shard: String
+	"""
+	Start at this position of the permuted order.
+	"""
+	resumeIndex: Long
+	"""
+	Stop after this many probes.
+	"""
+	resumeCount: Long
+	"""
+	Repeat the scan until the deadline or a cancel.
+	"""
+	infinite: Boolean
+	"""
+	Rounds of the permutation that orders the scan.
+	"""
+	blackrockRounds: Int
+	"""
+	Do everything except transmit.
+	"""
+	offline: Boolean
+	"""
+	Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+	"""
+	outputFormat: OutputFormat
+	"""
+	Port states to report.
+	"""
+	outputShow: [OutputShow!]
+	"""
+	Port states to leave out.
+	"""
+	outputNoshow: [OutputShow!]
+	"""
+	Report open ports only.
+	"""
+	outputShowOpen: Boolean
+	"""
+	Keep the reason a port was judged open or closed.
+	"""
+	reason: Boolean
+	"""
+	Stylesheet reference written into XML output.
+	"""
+	stylesheet: String
+	"""
+	Write no stylesheet reference into XML output.
+	"""
+	noStylesheet: Boolean
+	"""
+	Refer to nmap's public stylesheet in XML output.
+	"""
+	webxml: Boolean
+	"""
+	Start a new result file at this interval; needs a file format.
+	"""
+	rotate: String
+	"""
+	Offset of the rotation from the hour.
+	"""
+	rotateOffset: String
+	"""
+	Start a new result file at this size.
+	"""
+	rotateSize: String
+	"""
+	Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+	"""
+	redis: String
+	"""
+	Password of the Redis server; never stored in a record or a log.
+	"""
+	redisPwd: String
+	"""
+	Complete the connection and read what the service says.
+	"""
+	banners: Boolean
+	"""
+	Do not grab banners.
+	"""
+	nobanners: Boolean
+	"""
+	Report unparsed UDP answers as banners.
+	"""
+	rawudp: Boolean
+	"""
+	Only these banner protocols.
+	"""
+	bannerTypes: [BannerTypes!]
+	"""
+	Banner parts to keep.
+	"""
+	capture: [Capture!]
+	"""
+	Banner parts to drop.
+	"""
+	nocapture: [Capture!]
+	"""
+	Seconds a banner connection may last.
+	"""
+	connectionTimeout: Int
+	"""
+	What to say first on every port.
+	"""
+	hello: Hello
+	"""
+	Base64 of what to say first, per TCP port.
+	"""
+	helloString: [HelloStringInput!]
+	"""
+	Base64 content of a file to send first, per TCP port.
+	"""
+	helloFile: [HelloFileInput!]
+	"""
+	Seconds to wait for the server to speak first.
+	"""
+	helloTimeout: Int
+	"""
+	HTTP method.
+	"""
+	httpMethod: String
+	"""
+	HTTP request target.
+	"""
+	httpUrl: String
+	"""
+	HTTP version text.
+	"""
+	httpVersion: String
+	"""
+	HTTP Host header.
+	"""
+	httpHost: String
+	"""
+	HTTP User-Agent header.
+	"""
+	httpUserAgent: String
+	"""
+	Further HTTP headers, each `Name:value`.
+	"""
+	httpHeader: [String!]
+	"""
+	HTTP cookies.
+	"""
+	httpCookie: [String!]
+	"""
+	HTTP request body.
+	"""
+	httpPayload: String
+	"""
+	IP time to live.
+	"""
+	ttl: Int
+	"""
+	Send wrong checksums.
+	"""
+	badsum: Boolean
+	"""
+	Random bytes appended to each packet.
+	"""
+	dataLength: Int
+	"""
+	Smallest frame to send.
+	"""
+	minPacket: Int
+	"""
+	TCP MSS option: a value, or true/false to add or remove it.
+	"""
+	tcpMss: TcpMss
+	"""
+	TCP window scale option: a value, or true/false.
+	"""
+	tcpWscale: TcpWscale
+	"""
+	TCP timestamp option: a value, or true/false.
+	"""
+	tcpTsecho: TcpTsecho
+	"""
+	TCP SACK-permitted option.
+	"""
+	tcpSackok: Boolean
+	"""
+	Do not reset connections after a SYN-ACK.
+	"""
+	noreset: Boolean
+	"""
+	BPF filter for PF_RING.
+	"""
+	bpf: String
+	"""
+	Network interfaces to send from.
+	"""
+	adapter: [String!]
+	"""
+	Source addresses, one entry per adapter.
+	"""
+	adapterIp: [String!]
+	"""
+	Source port or a power-of-two range, one entry per adapter.
+	"""
+	adapterPort: [String!]
+	"""
+	Source MAC addresses, one entry per adapter.
+	"""
+	adapterMac: [String!]
+	"""
+	VLAN tags, one entry per adapter.
+	"""
+	vlan: [Int!]
+	"""
+	Gateway MAC addresses, one entry per adapter.
+	"""
+	routerMac: [String!]
+	"""
+	Gateway MAC addresses for IPv4.
+	"""
+	routerMacIpv4: [String!]
+	"""
+	Gateway MAC addresses for IPv6.
+	"""
+	routerMacIpv6: [String!]
+	"""
+	Gateway IPv4 addresses whose MAC is resolved by ARP.
+	"""
+	routerIp: [String!]
+	"""
+	Use the PF_RING driver.
+	"""
+	pfring: Boolean
+	"""
+	Use the Windows send queue.
+	"""
+	sendq: Boolean
+	"""
+	The content of an nmap-payloads file.
+	"""
+	nmapPayloads: String
+	"""
+	The content of an nmap-service-probes file.
+	"""
+	nmapServiceProbes: String
+	"""
+	Base64 of a capture whose UDP payloads are used.
+	"""
+	pcapPayloads: String
+	"""
+	Keep the received packets as the artifact capture.pcap.
+	"""
+	pcapFilename: Boolean
+	"""
+	The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+	"""
+	script: String
+	"""
+	Log level; the lines arrive as log events.
+	"""
+	verbosity: Int
+	"""
+	Log every packet.
+	"""
+	packetTrace: Boolean
+	"""
+	Log the user-mode TCP stack.
+	"""
+	debugTcp: Boolean
+}
+
+input TargetsListInput {
+	"""
+	Most targets to return.
+	"""
+	limit: Int = 100
+	"""
+	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+	"""
+	range: [String!]
+	"""
+	Ports to scan; U: and S: prefixes select UDP and SCTP.
+	"""
+	ports: String
+	"""
+	TCP ports to scan.
+	"""
+	tcpPorts: String
+	"""
+	UDP ports to scan.
+	"""
+	udpPorts: String
+	"""
+	Other IP protocol numbers to scan.
+	"""
+	oprotos: String
+	"""
+	The N most common ports; true means 20.
+	"""
+	topPorts: TopPorts
+	"""
+	Addresses never to scan, whatever the targets say.
+	"""
+	exclude: [String!]
+	"""
+	Ports never to scan.
+	"""
+	excludePorts: String
+	"""
+	The content of a target file, one range per line.
+	"""
+	includefile: String
+	"""
+	The content of an exclusion file, one range per line.
+	"""
+	excludefile: String
+	"""
+	What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+	"""
+	scanTypes: [ScanTypes!]
+	"""
+	Send ICMP echo requests too.
+	"""
+	ping: Boolean
+	"""
+	ARP-scan the local segment instead of scanning ports.
+	"""
+	arpscan: Boolean
+	"""
+	Run one built-in vulnerability check.
+	"""
+	vuln: Vuln
+	"""
+	Check TLS servers for Heartbleed.
+	"""
+	heartbleed: Boolean
+	"""
+	Check TLS servers for Ticketbleed.
+	"""
+	ticketbleed: Boolean
+	"""
+	Packets per second; the server's budget is the upper bound.
+	"""
+	rate: Float
+	"""
+	Seconds to listen after the last packet; `forever` until the deadline.
+	"""
+	wait: Wait
+	"""
+	How often to repeat each probe.
+	"""
+	retries: Int
+	"""
+	Seed of the scan order and the SYN cookies; `time` for the clock.
+	"""
+	seed: Seed
+	"""
+	This scan's part of the whole, as 1/4.
+	"""
+	shard: String
+	"""
+	Start at this position of the permuted order.
+	"""
+	resumeIndex: Long
+	"""
+	Stop after this many probes.
+	"""
+	resumeCount: Long
+	"""
+	Repeat the scan until the deadline or a cancel.
+	"""
+	infinite: Boolean
+	"""
+	Rounds of the permutation that orders the scan.
+	"""
+	blackrockRounds: Int
+	"""
+	Do everything except transmit.
+	"""
+	offline: Boolean
+	"""
+	Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+	"""
+	outputFormat: OutputFormat
+	"""
+	Port states to report.
+	"""
+	outputShow: [OutputShow!]
+	"""
+	Port states to leave out.
+	"""
+	outputNoshow: [OutputShow!]
+	"""
+	Report open ports only.
+	"""
+	outputShowOpen: Boolean
+	"""
+	Keep the reason a port was judged open or closed.
+	"""
+	reason: Boolean
+	"""
+	Stylesheet reference written into XML output.
+	"""
+	stylesheet: String
+	"""
+	Write no stylesheet reference into XML output.
+	"""
+	noStylesheet: Boolean
+	"""
+	Refer to nmap's public stylesheet in XML output.
+	"""
+	webxml: Boolean
+	"""
+	Start a new result file at this interval; needs a file format.
+	"""
+	rotate: String
+	"""
+	Offset of the rotation from the hour.
+	"""
+	rotateOffset: String
+	"""
+	Start a new result file at this size.
+	"""
+	rotateSize: String
+	"""
+	Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+	"""
+	redis: String
+	"""
+	Password of the Redis server; never stored in a record or a log.
+	"""
+	redisPwd: String
+	"""
+	Complete the connection and read what the service says.
+	"""
+	banners: Boolean
+	"""
+	Do not grab banners.
+	"""
+	nobanners: Boolean
+	"""
+	Report unparsed UDP answers as banners.
+	"""
+	rawudp: Boolean
+	"""
+	Only these banner protocols.
+	"""
+	bannerTypes: [BannerTypes!]
+	"""
+	Banner parts to keep.
+	"""
+	capture: [Capture!]
+	"""
+	Banner parts to drop.
+	"""
+	nocapture: [Capture!]
+	"""
+	Seconds a banner connection may last.
+	"""
+	connectionTimeout: Int
+	"""
+	What to say first on every port.
+	"""
+	hello: Hello
+	"""
+	Base64 of what to say first, per TCP port.
+	"""
+	helloString: [HelloStringInput!]
+	"""
+	Base64 content of a file to send first, per TCP port.
+	"""
+	helloFile: [HelloFileInput!]
+	"""
+	Seconds to wait for the server to speak first.
+	"""
+	helloTimeout: Int
+	"""
+	HTTP method.
+	"""
+	httpMethod: String
+	"""
+	HTTP request target.
+	"""
+	httpUrl: String
+	"""
+	HTTP version text.
+	"""
+	httpVersion: String
+	"""
+	HTTP Host header.
+	"""
+	httpHost: String
+	"""
+	HTTP User-Agent header.
+	"""
+	httpUserAgent: String
+	"""
+	Further HTTP headers, each `Name:value`.
+	"""
+	httpHeader: [String!]
+	"""
+	HTTP cookies.
+	"""
+	httpCookie: [String!]
+	"""
+	HTTP request body.
+	"""
+	httpPayload: String
+	"""
+	IP time to live.
+	"""
+	ttl: Int
+	"""
+	Send wrong checksums.
+	"""
+	badsum: Boolean
+	"""
+	Random bytes appended to each packet.
+	"""
+	dataLength: Int
+	"""
+	Smallest frame to send.
+	"""
+	minPacket: Int
+	"""
+	TCP MSS option: a value, or true/false to add or remove it.
+	"""
+	tcpMss: TcpMss
+	"""
+	TCP window scale option: a value, or true/false.
+	"""
+	tcpWscale: TcpWscale
+	"""
+	TCP timestamp option: a value, or true/false.
+	"""
+	tcpTsecho: TcpTsecho
+	"""
+	TCP SACK-permitted option.
+	"""
+	tcpSackok: Boolean
+	"""
+	Do not reset connections after a SYN-ACK.
+	"""
+	noreset: Boolean
+	"""
+	BPF filter for PF_RING.
+	"""
+	bpf: String
+	"""
+	Network interfaces to send from.
+	"""
+	adapter: [String!]
+	"""
+	Source addresses, one entry per adapter.
+	"""
+	adapterIp: [String!]
+	"""
+	Source port or a power-of-two range, one entry per adapter.
+	"""
+	adapterPort: [String!]
+	"""
+	Source MAC addresses, one entry per adapter.
+	"""
+	adapterMac: [String!]
+	"""
+	VLAN tags, one entry per adapter.
+	"""
+	vlan: [Int!]
+	"""
+	Gateway MAC addresses, one entry per adapter.
+	"""
+	routerMac: [String!]
+	"""
+	Gateway MAC addresses for IPv4.
+	"""
+	routerMacIpv4: [String!]
+	"""
+	Gateway MAC addresses for IPv6.
+	"""
+	routerMacIpv6: [String!]
+	"""
+	Gateway IPv4 addresses whose MAC is resolved by ARP.
+	"""
+	routerIp: [String!]
+	"""
+	Use the PF_RING driver.
+	"""
+	pfring: Boolean
+	"""
+	Use the Windows send queue.
+	"""
+	sendq: Boolean
+	"""
+	The content of an nmap-payloads file.
+	"""
+	nmapPayloads: String
+	"""
+	The content of an nmap-service-probes file.
+	"""
+	nmapServiceProbes: String
+	"""
+	Base64 of a capture whose UDP payloads are used.
+	"""
+	pcapPayloads: String
+	"""
+	Keep the received packets as the artifact capture.pcap.
+	"""
+	pcapFilename: Boolean
+	"""
+	The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+	"""
+	script: String
+	"""
+	Log level; the lines arrive as log events.
+	"""
+	verbosity: Int
+	"""
+	Log every packet.
+	"""
+	packetTrace: Boolean
+	"""
+	Log the user-mode TCP stack.
+	"""
+	debugTcp: Boolean
+}
+
+type TargetsListResult {
+	"""
+	
+	"""
+	targets: [Target!]!
+	"""
+	More targets follow.
+	"""
+	truncated: Boolean!
+}
+
+input TargetsRangesInput {
+	"""
+	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+	"""
+	range: [String!]
+	"""
+	Ports to scan; U: and S: prefixes select UDP and SCTP.
+	"""
+	ports: String
+	"""
+	TCP ports to scan.
+	"""
+	tcpPorts: String
+	"""
+	UDP ports to scan.
+	"""
+	udpPorts: String
+	"""
+	Other IP protocol numbers to scan.
+	"""
+	oprotos: String
+	"""
+	The N most common ports; true means 20.
+	"""
+	topPorts: TopPorts
+	"""
+	Addresses never to scan, whatever the targets say.
+	"""
+	exclude: [String!]
+	"""
+	Ports never to scan.
+	"""
+	excludePorts: String
+	"""
+	The content of a target file, one range per line.
+	"""
+	includefile: String
+	"""
+	The content of an exclusion file, one range per line.
+	"""
+	excludefile: String
+	"""
+	What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+	"""
+	scanTypes: [ScanTypes!]
+	"""
+	Send ICMP echo requests too.
+	"""
+	ping: Boolean
+	"""
+	ARP-scan the local segment instead of scanning ports.
+	"""
+	arpscan: Boolean
+	"""
+	Run one built-in vulnerability check.
+	"""
+	vuln: Vuln
+	"""
+	Check TLS servers for Heartbleed.
+	"""
+	heartbleed: Boolean
+	"""
+	Check TLS servers for Ticketbleed.
+	"""
+	ticketbleed: Boolean
+	"""
+	Packets per second; the server's budget is the upper bound.
+	"""
+	rate: Float
+	"""
+	Seconds to listen after the last packet; `forever` until the deadline.
+	"""
+	wait: Wait
+	"""
+	How often to repeat each probe.
+	"""
+	retries: Int
+	"""
+	Seed of the scan order and the SYN cookies; `time` for the clock.
+	"""
+	seed: Seed
+	"""
+	This scan's part of the whole, as 1/4.
+	"""
+	shard: String
+	"""
+	Start at this position of the permuted order.
+	"""
+	resumeIndex: Long
+	"""
+	Stop after this many probes.
+	"""
+	resumeCount: Long
+	"""
+	Repeat the scan until the deadline or a cancel.
+	"""
+	infinite: Boolean
+	"""
+	Rounds of the permutation that orders the scan.
+	"""
+	blackrockRounds: Int
+	"""
+	Do everything except transmit.
+	"""
+	offline: Boolean
+	"""
+	Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+	"""
+	outputFormat: OutputFormat
+	"""
+	Port states to report.
+	"""
+	outputShow: [OutputShow!]
+	"""
+	Port states to leave out.
+	"""
+	outputNoshow: [OutputShow!]
+	"""
+	Report open ports only.
+	"""
+	outputShowOpen: Boolean
+	"""
+	Keep the reason a port was judged open or closed.
+	"""
+	reason: Boolean
+	"""
+	Stylesheet reference written into XML output.
+	"""
+	stylesheet: String
+	"""
+	Write no stylesheet reference into XML output.
+	"""
+	noStylesheet: Boolean
+	"""
+	Refer to nmap's public stylesheet in XML output.
+	"""
+	webxml: Boolean
+	"""
+	Start a new result file at this interval; needs a file format.
+	"""
+	rotate: String
+	"""
+	Offset of the rotation from the hour.
+	"""
+	rotateOffset: String
+	"""
+	Start a new result file at this size.
+	"""
+	rotateSize: String
+	"""
+	Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+	"""
+	redis: String
+	"""
+	Password of the Redis server; never stored in a record or a log.
+	"""
+	redisPwd: String
+	"""
+	Complete the connection and read what the service says.
+	"""
+	banners: Boolean
+	"""
+	Do not grab banners.
+	"""
+	nobanners: Boolean
+	"""
+	Report unparsed UDP answers as banners.
+	"""
+	rawudp: Boolean
+	"""
+	Only these banner protocols.
+	"""
+	bannerTypes: [BannerTypes!]
+	"""
+	Banner parts to keep.
+	"""
+	capture: [Capture!]
+	"""
+	Banner parts to drop.
+	"""
+	nocapture: [Capture!]
+	"""
+	Seconds a banner connection may last.
+	"""
+	connectionTimeout: Int
+	"""
+	What to say first on every port.
+	"""
+	hello: Hello
+	"""
+	Base64 of what to say first, per TCP port.
+	"""
+	helloString: [HelloStringInput!]
+	"""
+	Base64 content of a file to send first, per TCP port.
+	"""
+	helloFile: [HelloFileInput!]
+	"""
+	Seconds to wait for the server to speak first.
+	"""
+	helloTimeout: Int
+	"""
+	HTTP method.
+	"""
+	httpMethod: String
+	"""
+	HTTP request target.
+	"""
+	httpUrl: String
+	"""
+	HTTP version text.
+	"""
+	httpVersion: String
+	"""
+	HTTP Host header.
+	"""
+	httpHost: String
+	"""
+	HTTP User-Agent header.
+	"""
+	httpUserAgent: String
+	"""
+	Further HTTP headers, each `Name:value`.
+	"""
+	httpHeader: [String!]
+	"""
+	HTTP cookies.
+	"""
+	httpCookie: [String!]
+	"""
+	HTTP request body.
+	"""
+	httpPayload: String
+	"""
+	IP time to live.
+	"""
+	ttl: Int
+	"""
+	Send wrong checksums.
+	"""
+	badsum: Boolean
+	"""
+	Random bytes appended to each packet.
+	"""
+	dataLength: Int
+	"""
+	Smallest frame to send.
+	"""
+	minPacket: Int
+	"""
+	TCP MSS option: a value, or true/false to add or remove it.
+	"""
+	tcpMss: TcpMss
+	"""
+	TCP window scale option: a value, or true/false.
+	"""
+	tcpWscale: TcpWscale
+	"""
+	TCP timestamp option: a value, or true/false.
+	"""
+	tcpTsecho: TcpTsecho
+	"""
+	TCP SACK-permitted option.
+	"""
+	tcpSackok: Boolean
+	"""
+	Do not reset connections after a SYN-ACK.
+	"""
+	noreset: Boolean
+	"""
+	BPF filter for PF_RING.
+	"""
+	bpf: String
+	"""
+	Network interfaces to send from.
+	"""
+	adapter: [String!]
+	"""
+	Source addresses, one entry per adapter.
+	"""
+	adapterIp: [String!]
+	"""
+	Source port or a power-of-two range, one entry per adapter.
+	"""
+	adapterPort: [String!]
+	"""
+	Source MAC addresses, one entry per adapter.
+	"""
+	adapterMac: [String!]
+	"""
+	VLAN tags, one entry per adapter.
+	"""
+	vlan: [Int!]
+	"""
+	Gateway MAC addresses, one entry per adapter.
+	"""
+	routerMac: [String!]
+	"""
+	Gateway MAC addresses for IPv4.
+	"""
+	routerMacIpv4: [String!]
+	"""
+	Gateway MAC addresses for IPv6.
+	"""
+	routerMacIpv6: [String!]
+	"""
+	Gateway IPv4 addresses whose MAC is resolved by ARP.
+	"""
+	routerIp: [String!]
+	"""
+	Use the PF_RING driver.
+	"""
+	pfring: Boolean
+	"""
+	Use the Windows send queue.
+	"""
+	sendq: Boolean
+	"""
+	The content of an nmap-payloads file.
+	"""
+	nmapPayloads: String
+	"""
+	The content of an nmap-service-probes file.
+	"""
+	nmapServiceProbes: String
+	"""
+	Base64 of a capture whose UDP payloads are used.
+	"""
+	pcapPayloads: String
+	"""
+	Keep the received packets as the artifact capture.pcap.
+	"""
+	pcapFilename: Boolean
+	"""
+	The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+	"""
+	script: String
+	"""
+	Log level; the lines arrive as log events.
+	"""
+	verbosity: Int
+	"""
+	Log every packet.
+	"""
+	packetTrace: Boolean
+	"""
+	Log the user-mode TCP stack.
+	"""
+	debugTcp: Boolean
+}
+
+"""
+an integer from 0 to 65535, or `true` or `false`
+"""
+scalar TcpMss
+
+"""
+an integer from 0 to 4294967295, or `true` or `false`
+"""
+scalar TcpTsecho
+
+"""
+an integer from 0 to 255, or `true` or `false`
+"""
+scalar TcpWscale
+
+type Text {
+	"""
+	
+	"""
+	text: String!
+}
+
+"""
+an integer from 1 to 65535, or `true` or `false`
+"""
+scalar TopPorts
+
+enum Topic {
+	"""
+	`help`
+	"""
+	help
+	"""
+	`usage`
+	"""
+	usage
+	"""
+	`nmap`
+	"""
+	nmap
+}
+
+enum Use {
+	"""
+	`input`
+	"""
+	input
+	"""
+	`content`
+	"""
+	content
+	"""
+	`artifact`
+	"""
+	artifact
+	"""
+	`operation`
+	"""
+	operation
+	"""
+	`managed`
+	"""
+	managed
+	"""
+	`refused`
+	"""
+	refused
+	"""
+	`inert`
+	"""
+	inert
+}
+
+enum Vuln {
+	"""
+	`heartbleed`
+	"""
+	heartbleed
+	"""
+	`ticketbleed`
+	"""
+	ticketbleed
+	"""
+	`poodle`
+	"""
+	poodle
+	"""
+	`sslv3`
+	"""
+	sslv3
+	"""
+	`ntp-monlist`
+	"""
+	ntp_monlist
+}
+
+"""
+an integer from 0 to 86400, or `"forever"`
+"""
+scalar Wait
+
+"""
+Directs the executor to include this field or fragment only when the `if` argument is true.
+"""
+directive @include(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+"""
+Directs the executor to skip this field or fragment when the `if` argument is true.
+"""
+directive @skip(if: Boolean!) on FIELD | FRAGMENT_SPREAD | INLINE_FRAGMENT
+schema {
+	query: Query
+	mutation: Mutation
+	subscription: Subscription
+}

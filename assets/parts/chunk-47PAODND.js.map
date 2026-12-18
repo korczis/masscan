@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/@mermaid-js/shared/dist/parser/state.js"],
+  "mappings": "mCAAAA",
+  "names": ["init_define_SBOX"]
+}

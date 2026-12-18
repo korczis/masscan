@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d4ed8">
+<script>
+  // Flowbite's dark-mode rule, before the first paint: the remembered choice, else the system's.
+  if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<title>Option output-noshow - masscan, derived</title>
+<meta name="description" content="Port states to leave out. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<!-- site-kit:begin -->
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://korczis.github.io/masscan/options/output-noshow/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="masscan, derived">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Option output-noshow - masscan, derived">
+  <meta property="og:description" content="Port states to leave out. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.">
+  <meta property="og:url" content="https://korczis.github.io/masscan/options/output-noshow/">
+  <meta property="og:image" content="https://korczis.github.io/masscan/og/options-output-noshow.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Option output-noshow, masscan, derived">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Option output-noshow - masscan, derived">
+  <meta name="twitter:description" content="Port states to leave out. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.">
+  <meta name="twitter:image" content="https://korczis.github.io/masscan/og/options-output-noshow.png">
+  <meta name="twitter:image:alt" content="Option output-noshow, masscan, derived">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://korczis.github.io/masscan/options/output-noshow/","url":"https://korczis.github.io/masscan/options/output-noshow/","name":"Option output-noshow","description":"Port states to leave out. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.","inLanguage":"en","isPartOf":{"@id":"https://korczis.github.io/masscan/#website"},"headline":"Option output-noshow"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"masscan, derived","item":"https://korczis.github.io/masscan/"},{"@type":"ListItem","position":2,"name":"Options","item":"https://korczis.github.io/masscan/options/"},{"@type":"ListItem","position":3,"name":"Option output-noshow","item":"https://korczis.github.io/masscan/options/output-noshow/"}]}]}</script>
+<!-- site-kit:end -->
+</head>
+<body class="bg-neutral-primary font-sans text-base text-body antialiased">
+<a href="#main" class="sr-only z-50 rounded-base bg-brand font-medium text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:px-4 focus:py-3">Skip to the content</a>
+<header>
+  <nav class="fixed start-0 top-0 z-40 w-full border-b border-default bg-neutral-primary/90 backdrop-blur-md" aria-label="Main">
+    <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-6 px-4 py-2 lg:px-6">
+      <a href="../../" class="flex min-h-11 items-center gap-2.5 rounded-base focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium">
+        <span class="flex h-9 w-9 items-center justify-center rounded-base bg-brand text-lg font-extrabold text-white shadow-xs" aria-hidden="true">m</span>
+        <span class="text-xl font-bold tracking-tight text-heading">masscan</span>
+      </a>
+      <div class="flex items-center gap-1 md:order-2">
+        <button id="theme-toggle" type="button" x-data aria-pressed="false" :aria-pressed="String($store.theme.dark)" @click="$store.theme.toggle()" class="inline-flex h-11 w-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+  <span class="sr-only">Dark mode</span>
+  <svg class="h-5 w-5 dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+  </svg>
+  <svg class="hidden h-5 w-5 dark:block" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+</button>
+        <a href="https://github.com/korczis/masscan" class="hidden min-h-11 items-center gap-2 rounded-base bg-brand px-4 text-base font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium sm:inline-flex">GitHub</a>
+        <button data-collapse-toggle="site-menu" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary md:hidden" aria-controls="site-menu" aria-expanded="false">
+          <span class="sr-only">Open the main menu</span>
+          <svg class="h-6 w-6" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h14"/>
+          </svg>
+        </button>
+      </div>
+      <div id="site-menu" class="hidden w-full md:order-1 md:flex md:w-auto md:flex-1 md:items-center">
+        <ul class="flex flex-col gap-1 border-t border-default py-3 md:flex-row md:items-center md:gap-6 md:border-0 md:py-0">
+          <li><a href="../../docs/fork/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">The fork</a></li>
+<li><a href="../../operations/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Operations</a></li>
+<li><a href="../../examples/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Examples</a></li>
+<li><a href="../../docs/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Docs</a></li>
+<li><a href="../../tests/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Tests</a></li>
+<li><a href="../../docs/verification/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Cost</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+<main id="main" class="pt-16"><div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-12">
+<p role="status" class="mb-6 rounded-base border border-default bg-neutral-secondary-medium px-4 py-3 text-base text-heading">First edition. Test results, coverage and benchmarks are still being measured and are not shown yet. <a class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline" href="https://github.com/korczis/masscan/actions/runs/50346373053">Follow the run</a>.</p>
+<nav class="mb-4 flex" aria-label="Breadcrumb">
+  <ol class="inline-flex min-w-0 flex-wrap items-center gap-x-1.5">
+    <li class="inline-flex items-center gap-1.5">
+      <a href="../../" class="inline-flex min-h-11 min-w-11 items-center gap-1.5 text-sm font-medium text-body hover:text-fg-brand">
+        <svg class="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12 8-8 8 8M6 10v10h4v-6h4v6h4V10"/>
+        </svg>
+        Home
+      </a>
+    </li>
+    <li class="inline-flex items-center gap-1.5">
+  <svg class="h-4 w-4 shrink-0 text-body-subtle rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7"/>
+  </svg>
+  <a href="../../options/" class="inline-flex min-h-11 min-w-11 items-center text-sm font-medium text-body hover:text-fg-brand">Options</a>
+</li>
+    <li class="inline-flex min-w-0 items-center gap-1.5" aria-current="page">
+      <svg class="h-4 w-4 shrink-0 text-body-subtle rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7"/>
+      </svg>
+      <span class="truncate text-sm font-medium text-body-subtle">Option output-noshow</span>
+    </li>
+  </ol>
+</nav><h1 class="mb-3 text-3xl font-extrabold tracking-tight text-heading md:text-4xl">Option output-noshow</h1><p class="mb-8 max-w-3xl text-lg text-body">Port states to leave out.</p>
+
+<div class="relative overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="Facts">
+<table class="w-full text-left text-base text-body"><caption class="sr-only">Facts</caption><thead class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr><th scope="col" class="px-4 py-3 font-semibold">Fact</th><th scope="col" class="px-4 py-3 font-semibold">Value</th></tr></thead><tbody><tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Names</th><td class="px-4 py-2.5 align-top "><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">--output-noshow</code> <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">--noshow</code></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Reached as</th><td class="px-4 py-2.5 align-top ">typed input</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Group</th><td class="px-4 py-2.5 align-top ">output: <a href="../../options/output-format/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">output-format</a>, <a href="../../options/output-show/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">output-show</a>, <a href="../../options/output-show-open/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">output-show-open</a>, <a href="../../options/reason/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">reason</a>, <a href="../../options/stylesheet/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">stylesheet</a>, <a href="../../options/no-stylesheet/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">no-stylesheet</a>, <a href="../../options/webxml/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">webxml</a>, <a href="../../options/rotate/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">rotate</a>, <a href="../../options/rotate-offset/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">rotate-offset</a>, <a href="../../options/rotate-size/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">rotate-size</a>, <a href="../../options/redis/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">redis</a>, <a href="../../options/redis-pwd/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">redis-pwd</a>, <a href="../../options/output-filename/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">output-filename</a>, <a href="../../options/output-append/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">output-append</a>, <a href="../../options/output-flush/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">output-flush</a>, <a href="../../options/rotate-dir/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">rotate-dir</a>, <a href="../../options/ndjson-status/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">ndjson-status</a>, <a href="../../options/status/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">status</a>, <a href="../../options/nostatus/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">nostatus</a>, <a href="../../options/interactive/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">interactive</a>, <a href="../../options/nointeractive/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">nointeractive</a>, <a href="../../options/json-status/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">json-status</a></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Type</th><td class="px-4 py-2.5 align-top ">list of one of <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">open</code>, <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">closed</code>, <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">host</code>, <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">all</code></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Taken by</th><td class="px-4 py-2.5 align-top "><a href="../../operations/scan.run/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">scan.run</code></a> <a href="../../operations/scan.start/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">scan.start</code></a> <a href="../../operations/scan.stream/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">scan.stream</code></a> <a href="../../operations/scan.plan/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">scan.plan</code></a> <a href="../../operations/targets.list/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">targets.list</code></a> <a href="../../operations/targets.ranges/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">targets.ranges</code></a> <a href="../../operations/targets.cidr/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">targets.cidr</code></a> <a href="../../operations/config.echo/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">config.echo</code></a> <a href="../../operations/results.convert/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">results.convert</code></a></td></tr></tbody></table></div>
+<h2 class="mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading" id="call">Set it</h2><p class="max-w-3xl"><a href="../../operations/config.echo/" class="inline-flex min-h-11 min-w-11 items-center font-medium text-fg-brand hover:underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">config.echo</code></a> says what masscan understood and transmits nothing.</p><h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">HTTP</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text">curl <span class="hljs-attr">-sX</span> POST <span class="hljs-string">&#x27;http://127.0.0.1:8765/api/v1/config/echo&#x27;</span> \
+  <span class="hljs-attr">-H</span> <span class="hljs-string">&#x27;content-type: application/json&#x27;</span> \
+  <span class="hljs-attr">-d</span> <span class="hljs-string">&#x27;{&quot;range&quot;:[&quot;10.0.0.0/30&quot;],&quot;output-noshow&quot;:[&quot;closed&quot;]}&#x27;</span></code></pre></div>
+<h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">Command line</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text">masscand config <span class="hljs-built_in">echo</span> \
+  <span class="hljs-attr">--server</span> http://127.0.0.1:8765 \
+  <span class="hljs-attr">--json</span> <span class="hljs-string">&#x27;{&quot;range&quot;:[&quot;10.0.0.0/30&quot;],&quot;output-noshow&quot;:[&quot;closed&quot;]}&#x27;</span></code></pre></div>
+<h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">GraphQL</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text"><span class="hljs-keyword">query</span> ConfigEcho<span class="hljs-punctuation">(</span><span class="hljs-variable">$input</span>: ConfigEchoInput<span class="hljs-punctuation">)</span> <span class="hljs-punctuation">{</span> configEcho<span class="hljs-punctuation">(</span><span class="hljs-symbol">input</span><span class="hljs-punctuation">:</span> <span class="hljs-variable">$input</span>) <span class="hljs-punctuation">{</span> text <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span></code></pre></div>
+<h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">GraphQL variables</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;input&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;range&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-string">&quot;10.0.0.0/30&quot;</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;outputNoshow&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-string">&quot;closed&quot;</span>
+    <span class="hljs-punctuation">]</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">MCP</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;jsonrpc&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2.0&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;method&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;tools/call&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;params&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;masscan_config_echo&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;arguments&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;range&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-string">&quot;10.0.0.0/30&quot;</span>
+      <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-attr">&quot;output-noshow&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+        <span class="hljs-string">&quot;closed&quot;</span>
+      <span class="hljs-punctuation">]</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">WebMCP</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text"><span class="hljs-keyword">const</span> tools = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">document</span>.<span class="hljs-property">modelContext</span>.<span class="hljs-title function_">getTools</span>();
+<span class="hljs-keyword">const</span> tool = tools.<span class="hljs-title function_">find</span>(<span class="hljs-function">(<span class="hljs-params">t</span>) =&gt;</span> t.<span class="hljs-property">name</span> === <span class="hljs-string">&#x27;masscan_config_echo&#x27;</span>);
+<span class="hljs-keyword">await</span> <span class="hljs-variable language_">document</span>.<span class="hljs-property">modelContext</span>.<span class="hljs-title function_">executeTool</span>(tool, {
+  <span class="hljs-string">&quot;range&quot;</span>: [
+    <span class="hljs-string">&quot;10.0.0.0/30&quot;</span>
+  ],
+  <span class="hljs-string">&quot;output-noshow&quot;</span>: [
+    <span class="hljs-string">&quot;closed&quot;</span>
+  ]
+});</code></pre></div>
+</div></main>
+<footer class="border-t border-default bg-neutral-secondary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-12 lg:px-6 lg:py-16">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+      <div class="max-w-sm">
+        <a href="../../" class="inline-flex min-h-11 items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-base bg-brand text-lg font-extrabold text-white" aria-hidden="true">m</span>
+          <span class="text-xl font-bold tracking-tight text-heading">masscan</span>
+        </a>
+        <p class="mt-4 text-base leading-7 text-body">masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, all derived from one contract.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-2">
+        <div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Reference</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="../../operations/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Operations</a></li>
+<li><a href="../../options/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Options</a></li>
+<li><a href="../../switches/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Switches</a></li>
+<li><a href="../../swagger/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Swagger UI</a></li>
+<li><a href="../../graphiql/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">GraphiQL</a></li>
+  </ul>
+</div>
+<div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Understand</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="../../docs/fork/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">What the fork changes</a></li>
+<li><a href="../../graph/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">The contract as a graph</a></li>
+<li><a href="../../order/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">The order of probes</a></li>
+<li><a href="../../examples/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Examples</a></li>
+<li><a href="../../docs/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">All documents</a></li>
+  </ul>
+</div>
+<div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Evidence</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="../../tests/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Test results</a></li>
+<li><a href="../../coverage/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Coverage</a></li>
+<li><a href="../../matrix/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">What exists where</a></li>
+<li><a href="../../search/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Search</a></li>
+<li><a href="../../data/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Machine-readable</a></li>
+  </ul>
+</div>
+      </div>
+    </div>
+    <hr class="my-8 border-default">
+    <div class="flex flex-col gap-4 text-base text-body sm:flex-row sm:items-center sm:justify-between">
+      <p>AGPL-3.0. Built from <a href="https://github.com/korczis/masscan/commit/7fdb4dc287e12f70f19e6e8ea515b8016f021c32" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">7fdb4dc</a> on 2026-12-18.</p>
+      <p>A fork of <a href="https://github.com/robertdavidgraham/masscan" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">masscan</a>.</p>
+    </div>
+  </div>
+</footer>
+<script defer src="../../assets/flowbite.js"></script>
+<script type="module" src="../../assets/app.js"></script>
+</body>
+</html>

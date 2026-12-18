@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/codemirror-graphql/src/utils/forEachState.ts"],
+  "mappings": "wCAYAA,IAAc,SAAPC,EAA8BC,EAAcC,EAA0B,CAC3E,IAAMC,EAAoB,CAAA,EACtBC,EAAsBH,EAC1B,KAAOG,GAAO,MACZD,EAAkB,KAAKC,CAAK,EAC5BA,EAAQA,EAAM,UAEhB,QAASC,EAAIF,EAAkB,OAAS,EAAGE,GAAK,EAAGA,IACjDH,EAAGC,EAAkBE,CAAC,CAAC,CAE3B",
+  "names": ["init_define_SBOX", "forEachState", "stack", "fn", "reverseStateStack", "state", "i"]
+}

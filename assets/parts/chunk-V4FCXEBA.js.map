@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/@mermaid-js/core/dist/theme/index.js"],
+  "mappings": "wCAAAA",
+  "names": ["init_define_SBOX"]
+}

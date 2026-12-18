@@ -1,0 +1,2 @@
+import{a as f}from"./chunk-UEZ7ML26.js";import{e as r}from"./chunk-SWECJ53W.js";r();async function h(i,o,c,t){if(!i.ascii&&!o.loadAscii)return;let s=i[f];s&&!t.has(i)&&t.set(i,await s());let e=i.ascii?.bind(i)??c.hook;if(e||!o.loadAscii)return e;let a=await o.loadAscii();if(typeof a!="function")throw new TypeError(`The ascii entry of "${o.id}" has no ascii function`);return c.hook=a,a}export{h as loadAscii};
+//# sourceMappingURL=load-hook-OYUERXJF.js.map

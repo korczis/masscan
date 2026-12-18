@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/@mermaid-js/shared/dist/layout/grown.js"],
+  "mappings": "wCAAAA,IAMO,SAASC,EAASC,EAAUC,EAAK,CACpC,IAAMC,EAAQD,GAAOA,EAAI,MAAQD,EAAS,MAAQ,IAAUC,EAAI,MAAQD,EAAS,MAC3EG,EAASF,GAAOA,EAAI,OAASD,EAAS,OAAS,IAAUC,EAAI,OAASD,EAAS,OACrF,MAAO,CAAE,MAAAE,EAAO,OAAAC,EAAQ,IAAKD,EAAQF,EAAS,OAAS,EAAG,IAAKG,EAASH,EAAS,QAAU,CAAE,CACjG",
+  "names": ["init_define_SBOX", "grownBox", "measured", "box", "width", "height"]
+}

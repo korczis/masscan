@@ -1,0 +1,266 @@
+# masscan, derived
+
+> masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+
+## Pages
+
+- [masscan, derived](https://korczis.github.io/masscan/): masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+
+## Coverage
+
+- [Coverage](https://korczis.github.io/masscan/coverage/): Not measured for this edition yet. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+
+## Machine-readable
+
+- [Machine-readable](https://korczis.github.io/masscan/data/): The generated files the documentation, the tests and this site are made from. Each has a stable address.
+
+## Documents
+
+- [Documents](https://korczis.github.io/masscan/docs/): How to install, operate and integrate the server, what the fork changes, and what is verified.
+- [The fork](https://korczis.github.io/masscan/docs/fork/): masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that a program, an agent or a browser can use…
+- [Install](https://korczis.github.io/masscan/docs/install/): masscan alone still needs only a C compiler. The surfaces need Rust 1.90 or newer as well; node is needed only to change the web page or to run the browser tests.
+- [Integrate](https://korczis.github.io/masscan/docs/integrate/): Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:
+- [Jobs, events and errors](https://korczis.github.io/masscan/docs/jobs/): A scan is a job, whichever way it was asked for. What differs is who waits.
+- [Operate](https://korczis.github.io/masscan/docs/operate/): Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right to it.
+- [What is tested, and what it costs](https://korczis.github.io/masscan/docs/verification/): Each line has its own denominator, because "everything" means something else in each.
+
+## Examples
+
+- [Examples](https://korczis.github.io/masscan/examples/): 7 examples, from one synchronous request to a streamed scan. A test runs each one as it stands; its result joins this site with the first full run.
+- [Plan a scan with curl](https://korczis.github.io/masscan/examples/01-plan/): One synchronous request. The file examples/surfaces/01-plan.sh.
+- [The command line](https://korczis.github.io/masscan/examples/02-command-line/): One synchronous command, no server. The file examples/surfaces/02-command-line.sh.
+- [A job in Python](https://korczis.github.io/masscan/examples/03-job/): Asynchronous, asks now and then. The file examples/surfaces/03-job.py.
+- [Events with a cursor](https://korczis.github.io/masscan/examples/04-events/): Asynchronous, long polling. The file examples/surfaces/04-events.mjs.
+- [A stream](https://korczis.github.io/masscan/examples/05-stream/): Streamed and asynchronous, can be cancelled. The file examples/surfaces/05-stream.mjs.
+- [An MCP client](https://korczis.github.io/masscan/examples/06-mcp/): A tool call with live progress. The file examples/surfaces/06-mcp.mjs.
+- [WebMCP](https://korczis.github.io/masscan/examples/07-webmcp/): The browser's agent calls the open page. The file examples/surfaces/07-webmcp.mjs.
+
+## The contract as a graph
+
+- [The contract as a graph](https://korczis.github.io/masscan/graph/): Which surface leads to which operation, what each may do, and what it answers.
+
+## GraphiQL
+
+- [GraphiQL](https://korczis.github.io/masscan/graphiql/): The GraphQL schema with its documentation and an editor that completes and checks queries.
+
+## What exists where
+
+- [What exists where](https://korczis.github.io/masscan/matrix/): Not measured for this edition yet. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+
+## Operations
+
+- [Operations](https://korczis.github.io/masscan/operations/): 29 operations, each reachable over HTTP, MCP, WebMCP, GraphQL and the command line.
+- [Echo the configuration](https://korczis.github.io/masscan/operations/config.echo/): The configuration masscan understood, in its own file format. Secrets are left out.
+- [Read a configuration](https://korczis.github.io/masscan/operations/config.parse/): Turns the text of a masscan configuration file into typed options, and says which lines it left out and why.
+- [Describe the operations](https://korczis.github.io/masscan/operations/contract.operations/): Every operation with its name on each surface, its effect and its availability on this server.
+- [Describe the options](https://korczis.github.io/masscan/operations/contract.options/): Every name masscan's command line knows, and how it is reached here.
+- [Read an artifact](https://korczis.github.io/masscan/operations/jobs.artifact/): A file a job kept, in pieces. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Cancel a job](https://korczis.github.io/masscan/operations/jobs.cancel/): Stops the job's whole process group; what was found so far stays, marked partial.
+- [Delete a job](https://korczis.github.io/masscan/operations/jobs.delete/): Removes a finished job and its files. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Read events](https://korczis.github.io/masscan/operations/jobs.events/): A job's events after a cursor; with wait-ms the answer is held until there is one.
+- [Show a job](https://korczis.github.io/masscan/operations/jobs.get/): One job with its state, plan and progress. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [List jobs](https://korczis.github.io/masscan/operations/jobs.list/): The jobs this server knows, newest first. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Read records](https://korczis.github.io/masscan/operations/jobs.results/): The records of a job, page by page, also while it runs.
+- [Follow a job](https://korczis.github.io/masscan/operations/jobs.stream/): Streams a job's events from a cursor until it ends. Closing the stream leaves the job alone.
+- [Convert saved results](https://korczis.github.io/masscan/operations/results.convert/): Reads a binary scan file, a job's or one sent along, and writes it in another format.
+- [Plan a scan](https://korczis.github.io/masscan/operations/scan.plan/): Says what a scan would do, and whether this server would admit it, without sending anything.
+- [Resume a scan](https://korczis.github.io/masscan/operations/scan.resume/): Continues a cancelled or interrupted scan from where masscan paused it, as a new job.
+- [Scan and wait](https://korczis.github.io/masscan/operations/scan.run/): Runs one scan and answers with its records. Closing the request cancels the scan.
+- [Start a scan](https://korczis.github.io/masscan/operations/scan.start/): Queues a scan and answers at once with its job. The job outlives the request.
+- [Scan and stream](https://korczis.github.io/masscan/operations/scan.stream/): Runs one scan and streams its events while it runs. Closing the stream cancels the scan.
+- [Check an adapter](https://korczis.github.io/masscan/operations/system.adapter_check/): Opens the adapter and says what masscan detects on it. It resolves the gateway by ARP, so it needs an allowed scope.
+- [List adapters](https://korczis.github.io/masscan/operations/system.adapters/): The network adapters masscan can see. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Run the benchmark](https://korczis.github.io/masscan/operations/system.benchmark/): masscan's own benchmark of its permutation and pattern matcher.
+- [Parse a capture](https://korczis.github.io/masscan/operations/system.capture_parse/): Feeds a capture through masscan's frame parser (--banner1) and says whether it survived.
+- [masscan's help](https://korczis.github.io/masscan/operations/system.help/): The help text of the command line. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Run the self-test](https://korczis.github.io/masscan/operations/system.selftest/): masscan's own regression test. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Server status](https://korczis.github.io/masscan/operations/system.status/): What this server is, what it may do, and what it is missing.
+- [masscan's version](https://korczis.github.io/masscan/operations/system.version/): Version, compiler and platform of the masscan this server drives.
+- [Ranges as CIDR](https://korczis.github.io/masscan/operations/targets.cidr/): The targets after exclusions, as the fewest CIDR blocks.
+- [List targets](https://korczis.github.io/masscan/operations/targets.list/): The first address and port pairs, in the order a scan would probe them.
+- [Normalise ranges](https://korczis.github.io/masscan/operations/targets.ranges/): The targets as masscan merged them, after exclusions.
+
+## Options
+
+- [Options](https://korczis.github.io/masscan/options/): Every one of the 142 options masscan's command line and configuration file know, and where it went.
+- [Option adapter-ip](https://korczis.github.io/masscan/options/adapter-ip/): Source addresses, one entry per adapter. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option adapter-mac](https://korczis.github.io/masscan/options/adapter-mac/): Source MAC addresses, one entry per adapter. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option adapter-port](https://korczis.github.io/masscan/options/adapter-port/): Source port or a power-of-two range, one entry per adapter.
+- [Option adapter](https://korczis.github.io/masscan/options/adapter/): Network interfaces to send from. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option arpscan](https://korczis.github.io/masscan/options/arpscan/): ARP-scan the local segment instead of scanning ports.
+- [Option backtrace](https://korczis.github.io/masscan/options/backtrace/): Only the crash handler looks at it. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option badsum](https://korczis.github.io/masscan/options/badsum/): Send wrong checksums. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option banner-types](https://korczis.github.io/masscan/options/banner-types/): Only these banner protocols. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option banner1](https://korczis.github.io/masscan/options/banner1/): An operation of its own here: parse a capture. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option banners](https://korczis.github.io/masscan/options/banners/): Complete the connection and read what the service says.
+- [Option benchmark](https://korczis.github.io/masscan/options/benchmark/): An operation of its own here: run the benchmark. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option blackrock-rounds](https://korczis.github.io/masscan/options/blackrock-rounds/): Rounds of the permutation that orders the scan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option bpf](https://korczis.github.io/masscan/options/bpf/): BPF filter for PF_RING. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option call](https://korczis.github.io/masscan/options/call/): Carries out one operation from the command line, as the first argument of masscan.
+- [Option capture](https://korczis.github.io/masscan/options/capture/): Banner parts to keep. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option conf](https://korczis.github.io/masscan/options/conf/): An operation of its own here: read a configuration.
+- [Option connection-timeout](https://korczis.github.io/masscan/options/connection-timeout/): Seconds a banner connection may last. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option data-length](https://korczis.github.io/masscan/options/data-length/): Random bytes appended to each packet. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option datadir](https://korczis.github.io/masscan/options/datadir/): Stored and never read. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option debug-tcp](https://korczis.github.io/masscan/options/debug-tcp/): Log the user-mode TCP stack. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option debug](https://korczis.github.io/masscan/options/debug/): An operation of its own here: check an adapter. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option dns-servers](https://korczis.github.io/masscan/options/dns-servers/): Masscan does no DNS. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option echo-all](https://korczis.github.io/masscan/options/echo-all/): An operation of its own here: echo the configuration.
+- [Option echo-cidr](https://korczis.github.io/masscan/options/echo-cidr/): An operation of its own here: ranges as cidr. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option echo](https://korczis.github.io/masscan/options/echo/): An operation of its own here: echo the configuration.
+- [Option exclude-ports](https://korczis.github.io/masscan/options/exclude-ports/): Ports never to scan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option exclude](https://korczis.github.io/masscan/options/exclude/): Addresses never to scan, whatever the targets say.
+- [Option excludefile](https://korczis.github.io/masscan/options/excludefile/): The content of an exclusion file, one range per line.
+- [Option heartbleed](https://korczis.github.io/masscan/options/heartbleed/): Check TLS servers for Heartbleed. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option hello-file](https://korczis.github.io/masscan/options/hello-file/): Base64 content of a file to send first, per TCP port.
+- [Option hello-string](https://korczis.github.io/masscan/options/hello-string/): Base64 of what to say first, per TCP port. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option hello-timeout](https://korczis.github.io/masscan/options/hello-timeout/): Seconds to wait for the server to speak first. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option hello](https://korczis.github.io/masscan/options/hello/): What to say first on every port. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option help](https://korczis.github.io/masscan/options/help/): An operation of its own here: masscan's help. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option host-timeout](https://korczis.github.io/masscan/options/host-timeout/): Masscan is asynchronous and keeps no host timeouts.
+- [Option http-cookie](https://korczis.github.io/masscan/options/http-cookie/): HTTP cookies. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option http-header](https://korczis.github.io/masscan/options/http-header/): Further HTTP headers, each `Name:value`. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option http-host](https://korczis.github.io/masscan/options/http-host/): HTTP Host header. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option http-method](https://korczis.github.io/masscan/options/http-method/): HTTP method. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option http-payload](https://korczis.github.io/masscan/options/http-payload/): HTTP request body. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option http-url](https://korczis.github.io/masscan/options/http-url/): HTTP request target. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option http-user-agent](https://korczis.github.io/masscan/options/http-user-agent/): HTTP User-Agent header. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option http-version](https://korczis.github.io/masscan/options/http-version/): HTTP version text. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option iflist](https://korczis.github.io/masscan/options/iflist/): An operation of its own here: list adapters. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option includefile](https://korczis.github.io/masscan/options/includefile/): The content of a target file, one range per line. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option infinite](https://korczis.github.io/masscan/options/infinite/): Repeat the scan until the deadline or a cancel. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option interactive](https://korczis.github.io/masscan/options/interactive/): It prints for a terminal; use jobs.stream. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option ip-options](https://korczis.github.io/masscan/options/ip-options/): Not implemented by masscan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option json-status](https://korczis.github.io/masscan/options/json-status/): Masscan answers that the option was renamed to --ndjson-status.
+- [Option list-scan](https://korczis.github.io/masscan/options/list-scan/): An operation of its own here: list targets. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option log-errors](https://korczis.github.io/masscan/options/log-errors/): Not implemented by masscan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option mcp](https://korczis.github.io/masscan/options/mcp/): Starts this server on standard input and output, as the first argument of masscan.
+- [Option min-hostgroup](https://korczis.github.io/masscan/options/min-hostgroup/): Masscan randomises all groups. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option min-packet](https://korczis.github.io/masscan/options/min-packet/): Smallest frame to send. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option min-parallelism](https://korczis.github.io/masscan/options/min-parallelism/): Masscan has no parallelism setting; use rate. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option min-rate](https://korczis.github.io/masscan/options/min-rate/): Masscan goes as fast as the rate allows. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option min-rtt-timeout](https://korczis.github.io/masscan/options/min-rtt-timeout/): Masscan tracks no round-trip times. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option mtu](https://korczis.github.io/masscan/options/mtu/): Fragmentation is not implemented. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option ndjson-status](https://korczis.github.io/masscan/options/ndjson-status/): Always on: the progress events are read from it. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option nmap-defaults](https://korczis.github.io/masscan/options/nmap-defaults/): Already how masscan works. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option nmap-payloads](https://korczis.github.io/masscan/options/nmap-payloads/): The content of an nmap-payloads file. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option nmap-refused](https://korczis.github.io/masscan/options/nmap-refused/): Nmap switches masscan refuses. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option nmap-service-probes](https://korczis.github.io/masscan/options/nmap-service-probes/): The content of an nmap-service-probes file. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option nmap](https://korczis.github.io/masscan/options/nmap/): An operation of its own here: masscan's help. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option no-stylesheet](https://korczis.github.io/masscan/options/no-stylesheet/): Write no stylesheet reference into XML output. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option nobanners](https://korczis.github.io/masscan/options/nobanners/): Do not grab banners. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option nocapture](https://korczis.github.io/masscan/options/nocapture/): Banner parts to drop. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option nointeractive](https://korczis.github.io/masscan/options/nointeractive/): Always the case. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option noreset](https://korczis.github.io/masscan/options/noreset/): Do not reset connections after a SYN-ACK. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option nostatus](https://korczis.github.io/masscan/options/nostatus/): Progress is read from the status lines; ignore the progress events instead.
+- [Option offline](https://korczis.github.io/masscan/options/offline/): Do everything except transmit. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option oprotos](https://korczis.github.io/masscan/options/oprotos/): Other IP protocol numbers to scan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option osscan-limit](https://korczis.github.io/masscan/options/osscan-limit/): Masscan detects no operating systems. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option output-append](https://korczis.github.io/masscan/options/output-append/): Each job writes its own file; a resumed scan is a job of its own.
+- [Option output-filename](https://korczis.github.io/masscan/options/output-filename/): The server owns every path; read the file with jobs.artifact.
+- [Option output-flush](https://korczis.github.io/masscan/options/output-flush/): Always on, so that results stream. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option output-format](https://korczis.github.io/masscan/options/output-format/): Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+- [Option output-noshow](https://korczis.github.io/masscan/options/output-noshow/): Port states to leave out. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option output-show-open](https://korczis.github.io/masscan/options/output-show-open/): Report open ports only. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option output-show](https://korczis.github.io/masscan/options/output-show/): Port states to report. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option packet-trace](https://korczis.github.io/masscan/options/packet-trace/): Log every packet. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option pcap-filename](https://korczis.github.io/masscan/options/pcap-filename/): Keep the received packets as the artifact capture.pcap.
+- [Option pcap-payloads](https://korczis.github.io/masscan/options/pcap-payloads/): Base64 of a capture whose UDP payloads are used. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option pfring](https://korczis.github.io/masscan/options/pfring/): Use the PF_RING driver. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option ping](https://korczis.github.io/masscan/options/ping/): Send ICMP echo requests too. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option port-ratio](https://korczis.github.io/masscan/options/port-ratio/): Not implemented by masscan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option ports](https://korczis.github.io/masscan/options/ports/): Ports to scan; U: and S: prefixes select UDP and SCTP.
+- [Option privileged](https://korczis.github.io/masscan/options/privileged/): Not implemented by masscan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option randomize-hosts](https://korczis.github.io/masscan/options/randomize-hosts/): The order is always randomised. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option range](https://korczis.github.io/masscan/options/range/): Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+- [Option rate](https://korczis.github.io/masscan/options/rate/): Packets per second; the server's budget is the upper bound.
+- [Option rawudp](https://korczis.github.io/masscan/options/rawudp/): Report unparsed UDP answers as banners. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option readrange](https://korczis.github.io/masscan/options/readrange/): An operation of its own here: normalise ranges. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option readscan](https://korczis.github.io/masscan/options/readscan/): An operation of its own here: convert saved results.
+- [Option reason](https://korczis.github.io/masscan/options/reason/): Keep the reason a port was judged open or closed. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option redis-pwd](https://korczis.github.io/masscan/options/redis-pwd/): Password of the Redis server; never stored in a record or a log.
+- [Option redis](https://korczis.github.io/masscan/options/redis/): Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+- [Option release-memory](https://korczis.github.io/masscan/options/release-memory/): Always the case. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option resume-count](https://korczis.github.io/masscan/options/resume-count/): Stop after this many probes. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option resume-index](https://korczis.github.io/masscan/options/resume-index/): Start at this position of the permuted order. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option resume](https://korczis.github.io/masscan/options/resume/): An operation of its own here: resume a scan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option retries](https://korczis.github.io/masscan/options/retries/): How often to repeat each probe. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option rotate-dir](https://korczis.github.io/masscan/options/rotate-dir/): Rotated files stay in the job's directory. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option rotate-offset](https://korczis.github.io/masscan/options/rotate-offset/): Offset of the rotation from the hour. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option rotate-size](https://korczis.github.io/masscan/options/rotate-size/): Start a new result file at this size. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option rotate](https://korczis.github.io/masscan/options/rotate/): Start a new result file at this interval; needs a file format.
+- [Option router-ip](https://korczis.github.io/masscan/options/router-ip/): Gateway IPv4 addresses whose MAC is resolved by ARP.
+- [Option router-mac-ipv4](https://korczis.github.io/masscan/options/router-mac-ipv4/): Gateway MAC addresses for IPv4. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option router-mac-ipv6](https://korczis.github.io/masscan/options/router-mac-ipv6/): Gateway MAC addresses for IPv6. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option router-mac](https://korczis.github.io/masscan/options/router-mac/): Gateway MAC addresses, one entry per adapter. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option scan-delay](https://korczis.github.io/masscan/options/scan-delay/): Masscan times by rate. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option scan-types](https://korczis.github.io/masscan/options/scan-types/): What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+- [Option scanflags](https://korczis.github.io/masscan/options/scanflags/): TCP flags cannot be chosen. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option script](https://korczis.github.io/masscan/options/script/): The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+- [Option seed](https://korczis.github.io/masscan/options/seed/): Seed of the scan order and the SYN cookies; `time` for the clock.
+- [Option selftest](https://korczis.github.io/masscan/options/selftest/): An operation of its own here: run the self-test. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option send-eth](https://korczis.github.io/masscan/options/send-eth/): Always the case. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option send-ip](https://korczis.github.io/masscan/options/send-ip/): Masscan only sends raw Ethernet frames. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option sendq](https://korczis.github.io/masscan/options/sendq/): Use the Windows send queue. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option serve](https://korczis.github.io/masscan/options/serve/): Starts this server; it is the first argument of masscan and takes the operator's switches.
+- [Option shard](https://korczis.github.io/masscan/options/shard/): This scan's part of the whole, as 1/4. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option status](https://korczis.github.io/masscan/options/status/): Always on: the progress events are read from it. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option stylesheet](https://korczis.github.io/masscan/options/stylesheet/): Stylesheet reference written into XML output. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option system-dns](https://korczis.github.io/masscan/options/system-dns/): Masscan does no DNS. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option tcp-mss](https://korczis.github.io/masscan/options/tcp-mss/): TCP MSS option: a value, or true/false to add or remove it.
+- [Option tcp-ports](https://korczis.github.io/masscan/options/tcp-ports/): TCP ports to scan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option tcp-sackok](https://korczis.github.io/masscan/options/tcp-sackok/): TCP SACK-permitted option. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option tcp-tsecho](https://korczis.github.io/masscan/options/tcp-tsecho/): TCP timestamp option: a value, or true/false. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option tcp-wscale](https://korczis.github.io/masscan/options/tcp-wscale/): TCP window scale option: a value, or true/false. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option test](https://korczis.github.io/masscan/options/test/): An operation of its own here: list targets. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option ticketbleed](https://korczis.github.io/masscan/options/ticketbleed/): Check TLS servers for Ticketbleed. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option top-ports](https://korczis.github.io/masscan/options/top-ports/): The N most common ports; true means 20. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option traceroute](https://korczis.github.io/masscan/options/traceroute/): Not implemented by masscan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option ttl](https://korczis.github.io/masscan/options/ttl/): IP time to live. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option udp-ports](https://korczis.github.io/masscan/options/udp-ports/): UDP ports to scan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option verbosity](https://korczis.github.io/masscan/options/verbosity/): Log level; the lines arrive as log events. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option version-intensity](https://korczis.github.io/masscan/options/version-intensity/): Not implemented by masscan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option version](https://korczis.github.io/masscan/options/version/): An operation of its own here: masscan's version. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option vlan](https://korczis.github.io/masscan/options/vlan/): VLAN tags, one entry per adapter. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option vuln](https://korczis.github.io/masscan/options/vuln/): Run one built-in vulnerability check. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option wait](https://korczis.github.io/masscan/options/wait/): Seconds to listen after the last packet; `forever` until the deadline.
+- [Option webxml](https://korczis.github.io/masscan/options/webxml/): Refer to nmap's public stylesheet in XML output. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+
+## The order of probes
+
+- [The order of probes](https://korczis.github.io/masscan/order/): masscan visits every address and port once, in an order that looks random and is computed, not stored. This page computes the same order.
+
+## Search
+
+- [Search](https://korczis.github.io/masscan/search/): Find an operation, an option, a switch, an example, a document or a test suite.
+
+## Swagger UI
+
+- [Swagger UI](https://korczis.github.io/masscan/swagger/): Every HTTP operation with its types, limits and an example, from the OpenAPI document of the server.
+
+## Switches of the server
+
+- [Switches of the server](https://korczis.github.io/masscan/switches/): What only the operator sets when the server starts. A caller can be refused by a switch and can never change one.
+- [Switch --allow-scripts](https://korczis.github.io/masscan/switches/allow-scripts/): Accept Lua scripts. They run as the server's user.
+- [Switch --allow](https://korczis.github.io/masscan/switches/allow/): Addresses a scan may transmit to, CIDR or first-last. Without it only offline work runs.
+- [Switch --keep-jobs](https://korczis.github.io/masscan/switches/keep-jobs/): Finished jobs kept; the oldest are removed. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Switch --listen](https://korczis.github.io/masscan/switches/listen/): Address to serve on. Anything but loopback needs --token-file.
+- [Switch --masscan](https://korczis.github.io/masscan/switches/masscan/): The masscan executable. Default: beside masscand, then PATH.
+- [Switch --max-duration](https://korczis.github.io/masscan/switches/max-duration/): Deadline of every job; the rest of the scan is cut and marked interrupted.
+- [Switch --max-jobs](https://korczis.github.io/masscan/switches/max-jobs/): Jobs running at once; the others wait in the queue.
+- [Switch --max-output](https://korczis.github.io/masscan/switches/max-output/): Most bytes one job may write. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Switch --max-packets](https://korczis.github.io/masscan/switches/max-packets/): Most probes one scan may plan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Switch --max-rate](https://korczis.github.io/masscan/switches/max-rate/): Packets per second over all running jobs together.
+- [Switch --public-host](https://korczis.github.io/masscan/switches/public-host/): Further Host names to answer to, behind a proxy. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Switch --state-dir](https://korczis.github.io/masscan/switches/state-dir/): Where jobs are kept. Default: $XDG_STATE_HOME/masscand, or ~/.local/state/masscand.
+- [Switch --token-file](https://korczis.github.io/masscan/switches/token-file/): File with the bearer token every request must carry.
+
+## Test results
+
+- [Test results](https://korczis.github.io/masscan/tests/): Not measured for this edition yet. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+
+## Optional
+
+- [Sitemap](https://korczis.github.io/masscan/sitemap.xml)
+
+Derived by site-kit from every page's title and description.

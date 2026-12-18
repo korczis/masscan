@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/@mermaid-js/shared/dist/parser/fold.js"],
+  "mappings": "uFAAAA,IAUO,SAASC,EAASC,EAAMC,EAAO,CAClC,GAAI,CAACD,EAAK,WAAW,IAAI,GAAK,CAACA,EAAK,SAAS,GAAG,EAC5C,OACJ,GAAM,CAAE,MAAAE,EAAO,YAAAC,CAAY,EAAIC,EAAUJ,EAAK,MAAM,CAAC,CAAC,EACtD,GAAI,EAAAG,EAAY,KAAME,GAAMA,EAAE,WAAa,OAAO,GAC9C,CAACC,EAAUJ,CAAK,GAChB,OAAO,KAAKA,CAAK,EAAE,SAAW,GAElC,OAAOD,EAAM,KAAMM,GAAMA,IAAML,EAAM,IAAI,CAC7C,CAEO,SAASM,EAAgBR,EAAM,CAClC,OAAOD,EAASC,EAAM,CAAC,WAAW,CAAC,IAAM,MAC7C",
+  "names": ["init_define_SBOX", "foldView", "data", "views", "value", "diagnostics", "parseYaml", "d", "isYamlMap", "v", "isCollapsedView"]
+}

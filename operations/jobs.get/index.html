@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d4ed8">
+<script>
+  // Flowbite's dark-mode rule, before the first paint: the remembered choice, else the system's.
+  if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<title>Show a job - masscan, derived</title>
+<meta name="description" content="One job with its state, plan and progress. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<!-- site-kit:begin -->
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://korczis.github.io/masscan/operations/jobs.get/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="masscan, derived">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Show a job - masscan, derived">
+  <meta property="og:description" content="One job with its state, plan and progress. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.">
+  <meta property="og:url" content="https://korczis.github.io/masscan/operations/jobs.get/">
+  <meta property="og:image" content="https://korczis.github.io/masscan/og/operations-jobs.get.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Show a job, masscan, derived">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Show a job - masscan, derived">
+  <meta name="twitter:description" content="One job with its state, plan and progress. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.">
+  <meta name="twitter:image" content="https://korczis.github.io/masscan/og/operations-jobs.get.png">
+  <meta name="twitter:image:alt" content="Show a job, masscan, derived">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://korczis.github.io/masscan/operations/jobs.get/","url":"https://korczis.github.io/masscan/operations/jobs.get/","name":"Show a job","description":"One job with its state, plan and progress. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.","inLanguage":"en","isPartOf":{"@id":"https://korczis.github.io/masscan/#website"},"headline":"Show a job"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"masscan, derived","item":"https://korczis.github.io/masscan/"},{"@type":"ListItem","position":2,"name":"Operations","item":"https://korczis.github.io/masscan/operations/"},{"@type":"ListItem","position":3,"name":"Show a job","item":"https://korczis.github.io/masscan/operations/jobs.get/"}]}]}</script>
+<!-- site-kit:end -->
+</head>
+<body class="bg-neutral-primary font-sans text-base text-body antialiased">
+<a href="#main" class="sr-only z-50 rounded-base bg-brand font-medium text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:px-4 focus:py-3">Skip to the content</a>
+<header>
+  <nav class="fixed start-0 top-0 z-40 w-full border-b border-default bg-neutral-primary/90 backdrop-blur-md" aria-label="Main">
+    <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-6 px-4 py-2 lg:px-6">
+      <a href="../../" class="flex min-h-11 items-center gap-2.5 rounded-base focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium">
+        <span class="flex h-9 w-9 items-center justify-center rounded-base bg-brand text-lg font-extrabold text-white shadow-xs" aria-hidden="true">m</span>
+        <span class="text-xl font-bold tracking-tight text-heading">masscan</span>
+      </a>
+      <div class="flex items-center gap-1 md:order-2">
+        <button id="theme-toggle" type="button" x-data aria-pressed="false" :aria-pressed="String($store.theme.dark)" @click="$store.theme.toggle()" class="inline-flex h-11 w-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+  <span class="sr-only">Dark mode</span>
+  <svg class="h-5 w-5 dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+  </svg>
+  <svg class="hidden h-5 w-5 dark:block" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+</button>
+        <a href="https://github.com/korczis/masscan" class="hidden min-h-11 items-center gap-2 rounded-base bg-brand px-4 text-base font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium sm:inline-flex">GitHub</a>
+        <button data-collapse-toggle="site-menu" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary md:hidden" aria-controls="site-menu" aria-expanded="false">
+          <span class="sr-only">Open the main menu</span>
+          <svg class="h-6 w-6" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h14"/>
+          </svg>
+        </button>
+      </div>
+      <div id="site-menu" class="hidden w-full md:order-1 md:flex md:w-auto md:flex-1 md:items-center">
+        <ul class="flex flex-col gap-1 border-t border-default py-3 md:flex-row md:items-center md:gap-6 md:border-0 md:py-0">
+          <li><a href="../../docs/fork/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">The fork</a></li>
+<li><a href="../../operations/" aria-current="page" class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Operations</a></li>
+<li><a href="../../examples/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Examples</a></li>
+<li><a href="../../docs/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Docs</a></li>
+<li><a href="../../tests/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Tests</a></li>
+<li><a href="../../docs/verification/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Cost</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+<main id="main" class="pt-16"><div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-12">
+<p role="status" class="mb-6 rounded-base border border-default bg-neutral-secondary-medium px-4 py-3 text-base text-heading">First edition. Test results, coverage and benchmarks are still being measured and are not shown yet. <a class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline" href="https://github.com/korczis/masscan/actions/runs/50346373053">Follow the run</a>.</p>
+<nav class="mb-4 flex" aria-label="Breadcrumb">
+  <ol class="inline-flex min-w-0 flex-wrap items-center gap-x-1.5">
+    <li class="inline-flex items-center gap-1.5">
+      <a href="../../" class="inline-flex min-h-11 min-w-11 items-center gap-1.5 text-sm font-medium text-body hover:text-fg-brand">
+        <svg class="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12 8-8 8 8M6 10v10h4v-6h4v6h4V10"/>
+        </svg>
+        Home
+      </a>
+    </li>
+    <li class="inline-flex items-center gap-1.5">
+  <svg class="h-4 w-4 shrink-0 text-body-subtle rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7"/>
+  </svg>
+  <a href="../../operations/" class="inline-flex min-h-11 min-w-11 items-center text-sm font-medium text-body hover:text-fg-brand">Operations</a>
+</li>
+    <li class="inline-flex min-w-0 items-center gap-1.5" aria-current="page">
+      <svg class="h-4 w-4 shrink-0 text-body-subtle rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7"/>
+      </svg>
+      <span class="truncate text-sm font-medium text-body-subtle">Show a job</span>
+    </li>
+  </ol>
+</nav><h1 class="mb-3 text-3xl font-extrabold tracking-tight text-heading md:text-4xl">Show a job</h1><p class="mb-8 max-w-3xl text-lg text-body">One job with its state, plan and progress.</p>
+
+<div class="relative overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="Names">
+<table class="w-full text-left text-base text-body"><caption class="sr-only">Names</caption><thead class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr><th scope="col" class="px-4 py-3 font-semibold">Surface</th><th scope="col" class="px-4 py-3 font-semibold">Name</th></tr></thead><tbody><tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Operation</th><td class="px-4 py-2.5 align-top "><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">jobs.get</code></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">HTTP</th><td class="px-4 py-2.5 align-top "><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">GET /api/v1/jobs/{job}</code></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">MCP and WebMCP tool</th><td class="px-4 py-2.5 align-top "><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">masscan_jobs_get</code></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">GraphQL</th><td class="px-4 py-2.5 align-top "><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">query jobsGet</code></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Command</th><td class="px-4 py-2.5 align-top "><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">masscand jobs get</code></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Effect</th><td class="px-4 py-2.5 align-top "><span class="inline-block rounded-sm px-2 py-0.5 text-sm font-medium bg-neutral-tertiary text-heading">read</span> answers from the server’s own state</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Answers</th><td class="px-4 py-2.5 align-top ">when it is done</td></tr></tbody></table></div>
+<h2 class="mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading" id="call">Call it</h2><p class="max-w-3xl">The same call on every surface. <a href="../../swagger/#/default/jobs.get" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">Read it in Swagger UI</a> or <a href="../../graphiql/#query=query%20JobsGet(%24job%3A%20String!)%20%7B%20jobsGet(job%3A%20%24job)%20%7B%20id%20operation%20state%20partial%20reason%20label%20caller%20created%20started%20finished%20records%20progress%20%7B%20percent%20sent%20total%20found%20pps%20phase%20%7D%20plan%20%7B%20ranges%20ports%20addresses%20probes%20rate%20seconds%20transmits%20admitted%20refusal%20fingerprint%20policy%20%7D%20artifacts%20events%20resumable%20%7D%20%7D" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">in GraphiQL</a>.</p><h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">HTTP</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text">curl <span class="hljs-attr">-sX</span> GET <span class="hljs-string">&#x27;http://127.0.0.1:8765/api/v1/jobs/20261218120000-0123456789ab&#x27;</span></code></pre></div>
+<h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">Command line</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text">masscand <span class="hljs-built_in">jobs</span> get \
+  <span class="hljs-attr">--server</span> http://127.0.0.1:8765 \
+  <span class="hljs-attr">--json</span> <span class="hljs-string">&#x27;{&quot;job&quot;:&quot;20261218120000-0123456789ab&quot;}&#x27;</span></code></pre></div>
+<h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">GraphQL</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text"><span class="hljs-keyword">query</span> JobsGet<span class="hljs-punctuation">(</span><span class="hljs-variable">$job</span>: String<span class="hljs-punctuation">!</span><span class="hljs-punctuation">)</span> <span class="hljs-punctuation">{</span> jobsGet<span class="hljs-punctuation">(</span><span class="hljs-symbol">job</span><span class="hljs-punctuation">:</span> <span class="hljs-variable">$job</span>) <span class="hljs-punctuation">{</span> id operation state partial reason label caller created started finished records progress <span class="hljs-punctuation">{</span> percent sent total found pps phase <span class="hljs-punctuation">}</span> plan <span class="hljs-punctuation">{</span> ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy <span class="hljs-punctuation">}</span> artifacts events resumable <span class="hljs-punctuation">}</span> <span class="hljs-punctuation">}</span></code></pre></div>
+<h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">GraphQL variables</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;job&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;20261218120000-0123456789ab&quot;</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">MCP</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text"><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;jsonrpc&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;2.0&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">1</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;method&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;tools/call&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;params&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;masscan_jobs_get&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;arguments&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+      <span class="hljs-attr">&quot;job&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;20261218120000-0123456789ab&quot;</span>
+    <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span></code></pre></div>
+<h3 class="mb-2 mt-6 scroll-mt-24 text-lg font-semibold text-heading">WebMCP</h3><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text"><span class="hljs-keyword">const</span> tools = <span class="hljs-keyword">await</span> <span class="hljs-variable language_">document</span>.<span class="hljs-property">modelContext</span>.<span class="hljs-title function_">getTools</span>();
+<span class="hljs-keyword">const</span> tool = tools.<span class="hljs-title function_">find</span>(<span class="hljs-function">(<span class="hljs-params">t</span>) =&gt;</span> t.<span class="hljs-property">name</span> === <span class="hljs-string">&#x27;masscan_jobs_get&#x27;</span>);
+<span class="hljs-keyword">await</span> <span class="hljs-variable language_">document</span>.<span class="hljs-property">modelContext</span>.<span class="hljs-title function_">executeTool</span>(tool, {
+  <span class="hljs-string">&quot;job&quot;</span>: <span class="hljs-string">&quot;20261218120000-0123456789ab&quot;</span>
+});</code></pre></div>
+<h2 class="mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading" id="input">Input</h2><div class="relative overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="Input">
+<table class="w-full text-left text-base text-body"><caption class="sr-only">Input</caption><thead class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr><th scope="col" class="px-4 py-3 font-semibold">Name</th><th scope="col" class="px-4 py-3 font-semibold">Type</th><th scope="col" class="px-4 py-3 font-semibold">Meaning</th><th scope="col" class="px-4 py-3 font-semibold">Default</th></tr></thead><tbody><tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">job</code></th><td class="px-4 py-2.5 align-top ">text</td><td class="px-4 py-2.5 align-top ">A job's id.</td><td class="px-4 py-2.5 align-top ">required</td></tr></tbody></table></div>
+<h2 class="mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading" id="answer">Answer</h2><div class="relative overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="Answer">
+<table class="w-full text-left text-base text-body"><caption class="sr-only">Answer</caption><thead class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr><th scope="col" class="px-4 py-3 font-semibold">Name</th><th scope="col" class="px-4 py-3 font-semibold">Type</th><th scope="col" class="px-4 py-3 font-semibold">Meaning</th><th scope="col" class="px-4 py-3 font-semibold"></th></tr></thead><tbody><tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">id</code></th><td class="px-4 py-2.5 align-top ">text</td><td class="px-4 py-2.5 align-top ">A job's id.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">operation</code></th><td class="px-4 py-2.5 align-top ">text</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">state</code></th><td class="px-4 py-2.5 align-top ">one of <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">queued</code>, <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">running</code>, <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">succeeded</code>, <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">failed</code>, <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">cancelled</code>, <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">interrupted</code></td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">partial</code></th><td class="px-4 py-2.5 align-top ">yes or no</td><td class="px-4 py-2.5 align-top ">Part of the plan was not carried out.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">reason</code></th><td class="px-4 py-2.5 align-top ">text, or nothing</td><td class="px-4 py-2.5 align-top ">Why it did not succeed.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">label</code></th><td class="px-4 py-2.5 align-top ">text, or nothing</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">caller</code></th><td class="px-4 py-2.5 align-top ">text</td><td class="px-4 py-2.5 align-top ">Which surface asked.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">created</code></th><td class="px-4 py-2.5 align-top ">integer</td><td class="px-4 py-2.5 align-top ">Unix milliseconds.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">started</code></th><td class="px-4 py-2.5 align-top ">integer, or nothing</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">finished</code></th><td class="px-4 py-2.5 align-top ">integer, or nothing</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">records</code></th><td class="px-4 py-2.5 align-top ">integer</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">progress</code></th><td class="px-4 py-2.5 align-top ">object</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">progress.percent</code></th><td class="px-4 py-2.5 align-top ">number</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">progress.sent</code></th><td class="px-4 py-2.5 align-top ">integer</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">progress.total</code></th><td class="px-4 py-2.5 align-top ">integer</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">progress.found</code></th><td class="px-4 py-2.5 align-top ">integer</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">progress.pps</code></th><td class="px-4 py-2.5 align-top ">number</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">progress.phase</code></th><td class="px-4 py-2.5 align-top ">text</td><td class="px-4 py-2.5 align-top ">waiting to start, running, or listening for late answers.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan</code></th><td class="px-4 py-2.5 align-top ">object</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.ranges</code></th><td class="px-4 py-2.5 align-top ">list of text</td><td class="px-4 py-2.5 align-top ">What masscan will scan, after exclusions.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.ports</code></th><td class="px-4 py-2.5 align-top ">text</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.addresses</code></th><td class="px-4 py-2.5 align-top ">text</td><td class="px-4 py-2.5 align-top ">Number of addresses, as a decimal string.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.probes</code></th><td class="px-4 py-2.5 align-top ">text</td><td class="px-4 py-2.5 align-top ">Addresses times ports times tries, as a decimal string.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.rate</code></th><td class="px-4 py-2.5 align-top ">number</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.seconds</code></th><td class="px-4 py-2.5 align-top ">number</td><td class="px-4 py-2.5 align-top ">Least time the probes take at this rate.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.transmits</code></th><td class="px-4 py-2.5 align-top ">yes or no</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.admitted</code></th><td class="px-4 py-2.5 align-top ">yes or no</td><td class="px-4 py-2.5 align-top ">Whether this server would run it.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.refusal</code></th><td class="px-4 py-2.5 align-top ">text, or nothing</td><td class="px-4 py-2.5 align-top ">Why not.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.fingerprint</code></th><td class="px-4 py-2.5 align-top ">text</td><td class="px-4 py-2.5 align-top ">SHA-256 of the exact configuration.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">plan.policy</code></th><td class="px-4 py-2.5 align-top ">text</td><td class="px-4 py-2.5 align-top ">SHA-256 of the operator's policy it was judged by.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">artifacts</code></th><td class="px-4 py-2.5 align-top ">list of text</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">events</code></th><td class="px-4 py-2.5 align-top ">integer</td><td class="px-4 py-2.5 align-top ">Sequence number of the last event.</td><td class="px-4 py-2.5 align-top ">required</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">resumable</code></th><td class="px-4 py-2.5 align-top ">yes or no</td><td class="px-4 py-2.5 align-top "></td><td class="px-4 py-2.5 align-top ">required</td></tr></tbody></table></div>
+<h2 class="mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading" id="proof">Tests</h2><p class="max-w-3xl">These tests call the operation. Their results, and its cost on each surface, join this page when the first full run has finished.</p>
+<div class="relative overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="Tests of this operation">
+<table class="w-full text-left text-base text-body"><caption class="sr-only">Tests of this operation</caption><thead class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr><th scope="col" class="px-4 py-3 font-semibold">Test</th><th scope="col" class="px-4 py-3 font-semibold">Source</th></tr></thead><tbody><tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">a mutation scans and the jobs are queries</th><td class="px-4 py-2.5 align-top "><a href="https://github.com/korczis/masscan/blob/master/rust/masscand/tests/graphql.rs#L114" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">graphql.rs:114</a></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">a refusal is the same one with its facts</th><td class="px-4 py-2.5 align-top "><a href="https://github.com/korczis/masscan/blob/master/rust/masscand/tests/graphql.rs#L140" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">graphql.rs:140</a></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">a started job is followed read and deleted</th><td class="px-4 py-2.5 align-top "><a href="https://github.com/korczis/masscan/blob/master/rust/masscand/tests/http.rs#L29" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">http.rs:29</a></td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">a native call runs the operation, streams it and reports a refusal as an answer</th><td class="px-4 py-2.5 align-top "><a href="https://github.com/korczis/masscan/blob/master/tests/web/page.test.mjs#L45" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">page.test.mjs:45</a></td></tr></tbody></table></div>
+<nav class="mt-10 flex flex-wrap justify-between gap-4" aria-label="Operations"><a href="../jobs.list/" class="inline-flex min-h-11 min-w-11 items-center font-medium text-fg-brand hover:underline">← List jobs</a><a href="../jobs.results/" class="inline-flex min-h-11 min-w-11 items-center font-medium text-fg-brand hover:underline">Read records →</a></nav>
+</div></main>
+<footer class="border-t border-default bg-neutral-secondary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-12 lg:px-6 lg:py-16">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+      <div class="max-w-sm">
+        <a href="../../" class="inline-flex min-h-11 items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-base bg-brand text-lg font-extrabold text-white" aria-hidden="true">m</span>
+          <span class="text-xl font-bold tracking-tight text-heading">masscan</span>
+        </a>
+        <p class="mt-4 text-base leading-7 text-body">masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, all derived from one contract.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-2">
+        <div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Reference</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="../../operations/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Operations</a></li>
+<li><a href="../../options/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Options</a></li>
+<li><a href="../../switches/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Switches</a></li>
+<li><a href="../../swagger/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Swagger UI</a></li>
+<li><a href="../../graphiql/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">GraphiQL</a></li>
+  </ul>
+</div>
+<div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Understand</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="../../docs/fork/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">What the fork changes</a></li>
+<li><a href="../../graph/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">The contract as a graph</a></li>
+<li><a href="../../order/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">The order of probes</a></li>
+<li><a href="../../examples/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Examples</a></li>
+<li><a href="../../docs/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">All documents</a></li>
+  </ul>
+</div>
+<div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Evidence</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="../../tests/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Test results</a></li>
+<li><a href="../../coverage/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Coverage</a></li>
+<li><a href="../../matrix/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">What exists where</a></li>
+<li><a href="../../search/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Search</a></li>
+<li><a href="../../data/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Machine-readable</a></li>
+  </ul>
+</div>
+      </div>
+    </div>
+    <hr class="my-8 border-default">
+    <div class="flex flex-col gap-4 text-base text-body sm:flex-row sm:items-center sm:justify-between">
+      <p>AGPL-3.0. Built from <a href="https://github.com/korczis/masscan/commit/7fdb4dc287e12f70f19e6e8ea515b8016f021c32" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">7fdb4dc</a> on 2026-12-18.</p>
+      <p>A fork of <a href="https://github.com/robertdavidgraham/masscan" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">masscan</a>.</p>
+    </div>
+  </div>
+</footer>
+<script defer src="../../assets/flowbite.js"></script>
+<script type="module" src="../../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/codemirror-graphql/src/utils/mode-indent.ts"],
+  "mappings": "wCAaAA,IAAc,SAAPC,EAKLC,EACAC,EAAiB,SAEjB,GAAM,CAAE,OAAAC,EAAQ,YAAAC,CAAW,EAAKH,EAOhC,QAHE,CAACE,GAAUA,EAAO,SAAW,EACzBC,EACAD,EAAO,GAAG,EAAE,GAAM,GAAAE,EAAA,KAAK,iBAAa,MAAAA,IAAA,SAAAA,EAAE,KAAKH,CAAS,EAAI,EAAI,KACjD,MAAMI,EAAA,KAAK,UAAM,MAAAA,IAAA,OAAA,OAAAA,EAAE,aAAc,EACpD",
+  "names": ["init_define_SBOX", "indent", "state", "textAfter", "levels", "indentLevel", "_a", "_b"]
+}

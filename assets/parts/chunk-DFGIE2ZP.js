@@ -1,0 +1,2 @@
+import{e as u}from"./chunk-SWECJ53W.js";u();function*w(p,d,h,f=!1){let t=h==="unicode",i=t?"\u2502":"|",s=(t?"\u2500":"-").repeat(f?0:2),a=(t?"\u251C":"|")+s+" ",b=(t?"\u2514":"`")+s+" ",l=" ".repeat(a.length),g=i+l.slice(1),e=p.map(n=>({node:n,prefix:"",continuation:"",above:""})).reverse();for(;e.length;){let n=e.pop();yield n;let c=d(n.node);for(let o=c.length-1;o>=0;o--){let r=o===c.length-1;e.push({node:c[o],prefix:n.continuation+(r?b:a),continuation:n.continuation+(r?l:g),above:n.continuation+i})}}}export{w as a};
+//# sourceMappingURL=chunk-DFGIE2ZP.js.map

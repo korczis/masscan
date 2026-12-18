@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/@mermaid-js/core/dist/theme/specs/redux-dark.js"],
+  "mappings": "gRAAAA,IAGA,IAAMC,EAAQ,CACV,KAAM,aACN,KAAM,GACN,OAAQ,QACR,KAAMC,EACN,OAAQC,EACR,MAAO,CACH,GAAGC,EAAc,mCAAoC,SAAS,CAClE,EACA,OAAQC,EAER,SAAU,CACN,eAAgBC,EAChB,GAAGC,EAAcC,EAAkB,EAAE,EAErC,YAAaC,EACb,iBAAkBC,EAClB,GAAGC,CACP,EACA,iBAAkB,CAAE,GAAGJ,EAAcC,EAAkB,EAAE,EAAG,GAAGI,CAAyB,CAC5F,EACOC,EAAQZ",
+  "names": ["init_define_SBOX", "theme", "REDUX_DARK_BASE", "REDUX_DARK_TOKENS", "gitLabelRules", "REDUX_DARK_VALUES", "BASE_PLOT", "darkenedScale", "DARK_HUE_SOURCES", "CONTRAST_LABELS", "REDUX_DARK_SERIES", "REDUX_DARK_GIT", "REDUX_DARK_GIT_DARK_MODE", "redux_dark_default"]
+}

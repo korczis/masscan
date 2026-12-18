@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/@mermaid-js/core/dist/parser-kit/embed-depth.js"],
+  "mappings": "wCAAAA,IAGO,SAASC,EAAYC,EAAMC,EAAI,CAClC,IAAMC,EAAQF,EAAK,YAAY,IAAKC,EAAK,CAAC,EACtCE,EAAQH,EAAK,YAAY;AAAA,EAAME,CAAK,EAAI,EAC5C,KAAOF,EAAKG,CAAK,IAAM,KAAOH,EAAKG,CAAK,IAAM,KAC1CA,IACJ,MAAO,CAAE,MAAAA,EAAO,IAAKD,EAAQ,CAAE,CACnC,CAEO,SAASE,EAAQJ,EAAMK,EAAIJ,EAAI,CAClC,MAAO,CACH,SAAU,QACV,KAAM,cACN,QAAS,iBAAiBI,CAAE,uCAC5B,MAAON,EAAYC,EAAMC,CAAE,CAC/B,CACJ",
+  "names": ["init_define_SBOX", "openerRange", "text", "at", "brace", "start", "tooDeep", "id"]
+}

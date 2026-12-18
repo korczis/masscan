@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/@mermaid-js/diagram-cynefin/dist/domains.js"],
+  "mappings": "wCAAAA,IACO,SAASC,EAAYC,EAAM,CAC9B,OAAOA,EAAK,OAAO,CAAC,EAAE,YAAY,EAAIA,EAAK,MAAM,CAAC,CACtD,CACO,IAAMC,EAAc,CACvB,QAAS,CAAE,MAAO,oCAA2B,SAAU,oBAAqB,EAC5E,YAAa,CAAE,MAAO,sCAA6B,SAAU,gBAAiB,EAC9E,MAAO,CAAE,MAAO,yCAAgC,SAAU,gBAAiB,EAC3E,QAAS,CAAE,MAAO,kCAAyB,SAAU,iBAAkB,EACvE,UAAW,CAAE,MAAO,GAAI,SAAU,UAAW,CACjD",
+  "names": ["init_define_SBOX", "domainTitle", "name", "DOMAIN_META"]
+}

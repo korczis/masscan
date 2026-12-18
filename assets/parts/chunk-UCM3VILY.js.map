@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/@mermaid-js/shared/dist/layout/placement-key.js"],
+  "mappings": "wCAAAA,IAMO,SAASC,EAAkBC,EAAOC,EAAQC,EAAO,CACpD,GAAID,EAAO,SAAW,OAClB,OAAOD,EACX,IAAMG,EAASC,GAAS,CACpB,IAAMC,EAAMH,EAAME,EAAK,EAAE,EACzB,OAAOC,IAAQ,QAAaA,IAAQD,EAAK,GACnCA,EACA,CAAE,GAAGA,EAAM,UAAW,CAAE,GAAGA,EAAK,UAAW,IAAAC,CAAI,CAAE,CAC3D,EACA,MAAO,CAAE,GAAGL,EAAO,MAAOA,EAAM,MAAM,IAAIG,CAAK,EAAG,OAAQH,EAAM,OAAO,IAAIG,CAAK,CAAE,CACtF",
+  "names": ["init_define_SBOX", "withPlacementKeys", "graph", "config", "keyOf", "keyed", "item", "key"]
+}

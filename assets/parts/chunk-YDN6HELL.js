@@ -1,0 +1,2 @@
+import{a as t,i as s}from"./chunk-KX2Z3YBP.js";import{e as r}from"./chunk-SWECJ53W.js";r();function f(e,o){if(!e.startsWith("@{")||!e.endsWith("}"))return;let{value:i,diagnostics:d}=s(e.slice(1));if(!(d.some(n=>n.severity==="error")||!t(i)||Object.keys(i).length!==1))return o.find(n=>n===i.view)}function c(e){return f(e,["collapsed"])!==void 0}export{f as a,c as b};
+//# sourceMappingURL=chunk-YDN6HELL.js.map

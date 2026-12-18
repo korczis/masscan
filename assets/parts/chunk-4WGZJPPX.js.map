@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": ["../../../node_modules/@mermaid-js/core/dist/theme/specs/scales.js"],
+  "mappings": "uFAAAA,IAOO,IAAMC,EAAmCC,EAAW,GAAM,eAAgB,kDAAmD,gDAAgD,EAOvKC,EAAkCC,EAAcC,GAAM,kBAAkBA,CAAC,6BAA6B,EAKtGC,EAAiB,CAACC,EAAO,CAAC,IAAMH,EAAcC,GAAME,EAAKF,CAAC,GAAK,iCAAiC,EAMhGG,EAAoBC,GAAUL,EAAcC,GAAOA,IAAM,GAAKA,IAAM,EAAI,UAAUI,CAAK,IAAMA,EAAQ,CAAC,EAKtGC,EAAYC,IAAS,CAC9B,IAAAA,EACA,OAAQA,EAAI,IAAKC,GAAM,UAAUA,CAAC,GAAG,CACzC,GAQaC,EAAgB,CAACC,EAAMC,EAAQC,EAAa,oBAAsB,CAC3E,eAAgB,6BAA6BF,CAAI,IACjD,SAAUE,EACV,cAAe,6BAA6BD,CAAM,GACtD",
+  "names": ["init_define_SBOX", "DARK_HUE_SOURCES", "hueSources", "CONTRAST_LABELS", "paletteSlots", "i", "darkModeLabels", "keep", "classicGitLabels", "label", "fixedGit", "git", "c", "gitLabelRules", "text", "border", "background"]
+}

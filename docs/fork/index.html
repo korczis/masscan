@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d4ed8">
+<script>
+  // Flowbite's dark-mode rule, before the first paint: the remembered choice, else the system's.
+  if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<title>The fork - masscan, derived</title>
+<meta name="description" content="masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that a program, an agent or a browser can use…">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<!-- site-kit:begin -->
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://korczis.github.io/masscan/docs/fork/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="masscan, derived">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="The fork - masscan, derived">
+  <meta property="og:description" content="masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that a program, an agent or a browser can use…">
+  <meta property="og:url" content="https://korczis.github.io/masscan/docs/fork/">
+  <meta property="og:image" content="https://korczis.github.io/masscan/og/docs-fork.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The fork, masscan, derived">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The fork - masscan, derived">
+  <meta name="twitter:description" content="masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that a program, an agent or a browser can use…">
+  <meta name="twitter:image" content="https://korczis.github.io/masscan/og/docs-fork.png">
+  <meta name="twitter:image:alt" content="The fork, masscan, derived">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://korczis.github.io/masscan/docs/fork/","url":"https://korczis.github.io/masscan/docs/fork/","name":"The fork","description":"masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that a program, an agent or a browser can use…","inLanguage":"en","isPartOf":{"@id":"https://korczis.github.io/masscan/#website"},"headline":"The fork"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"masscan, derived","item":"https://korczis.github.io/masscan/"},{"@type":"ListItem","position":2,"name":"Documents","item":"https://korczis.github.io/masscan/docs/"},{"@type":"ListItem","position":3,"name":"The fork","item":"https://korczis.github.io/masscan/docs/fork/"}]}]}</script>
+<!-- site-kit:end -->
+</head>
+<body class="bg-neutral-primary font-sans text-base text-body antialiased">
+<a href="#main" class="sr-only z-50 rounded-base bg-brand font-medium text-white focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:px-4 focus:py-3">Skip to the content</a>
+<header>
+  <nav class="fixed start-0 top-0 z-40 w-full border-b border-default bg-neutral-primary/90 backdrop-blur-md" aria-label="Main">
+    <div class="mx-auto flex max-w-screen-xl flex-wrap items-center justify-between gap-x-6 px-4 py-2 lg:px-6">
+      <a href="../../" class="flex min-h-11 items-center gap-2.5 rounded-base focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium">
+        <span class="flex h-9 w-9 items-center justify-center rounded-base bg-brand text-lg font-extrabold text-white shadow-xs" aria-hidden="true">m</span>
+        <span class="text-xl font-bold tracking-tight text-heading">masscan</span>
+      </a>
+      <div class="flex items-center gap-1 md:order-2">
+        <button id="theme-toggle" type="button" x-data aria-pressed="false" :aria-pressed="String($store.theme.dark)" @click="$store.theme.toggle()" class="inline-flex h-11 w-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary">
+  <span class="sr-only">Dark mode</span>
+  <svg class="h-5 w-5 dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+  </svg>
+  <svg class="hidden h-5 w-5 dark:block" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+    <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+</button>
+        <a href="https://github.com/korczis/masscan" class="hidden min-h-11 items-center gap-2 rounded-base bg-brand px-4 text-base font-medium text-white shadow-xs hover:bg-brand-strong focus:outline-none focus:ring-4 focus:ring-brand-medium sm:inline-flex">GitHub</a>
+        <button data-collapse-toggle="site-menu" type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-neutral-tertiary md:hidden" aria-controls="site-menu" aria-expanded="false">
+          <span class="sr-only">Open the main menu</span>
+          <svg class="h-6 w-6" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h14"/>
+          </svg>
+        </button>
+      </div>
+      <div id="site-menu" class="hidden w-full md:order-1 md:flex md:w-auto md:flex-1 md:items-center">
+        <ul class="flex flex-col gap-1 border-t border-default py-3 md:flex-row md:items-center md:gap-6 md:border-0 md:py-0">
+          <li><a href="../../docs/fork/" aria-current="page" class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">The fork</a></li>
+<li><a href="../../operations/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Operations</a></li>
+<li><a href="../../examples/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Examples</a></li>
+<li><a href="../../docs/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Docs</a></li>
+<li><a href="../../tests/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Tests</a></li>
+<li><a href="../../docs/verification/"  class="flex min-h-11 items-center rounded-base px-3 py-2 text-base font-medium text-heading hover:bg-neutral-tertiary aria-[current=page]:text-fg-brand md:px-0 md:hover:bg-transparent md:hover:text-fg-brand">Cost</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+</header>
+<main id="main" class="pt-16"><div class="mx-auto max-w-screen-xl px-4 py-8 lg:px-6 lg:py-12">
+<p role="status" class="mb-6 rounded-base border border-default bg-neutral-secondary-medium px-4 py-3 text-base text-heading">First edition. Test results, coverage and benchmarks are still being measured and are not shown yet. <a class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline" href="https://github.com/korczis/masscan/actions/runs/50346373053">Follow the run</a>.</p>
+<nav class="mb-4 flex" aria-label="Breadcrumb">
+  <ol class="inline-flex min-w-0 flex-wrap items-center gap-x-1.5">
+    <li class="inline-flex items-center gap-1.5">
+      <a href="../../" class="inline-flex min-h-11 min-w-11 items-center gap-1.5 text-sm font-medium text-body hover:text-fg-brand">
+        <svg class="h-4 w-4" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m4 12 8-8 8 8M6 10v10h4v-6h4v6h4V10"/>
+        </svg>
+        Home
+      </a>
+    </li>
+    <li class="inline-flex items-center gap-1.5">
+  <svg class="h-4 w-4 shrink-0 text-body-subtle rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7"/>
+  </svg>
+  <a href="../../docs/" class="inline-flex min-h-11 min-w-11 items-center text-sm font-medium text-body hover:text-fg-brand">Docs</a>
+</li>
+    <li class="inline-flex min-w-0 items-center gap-1.5" aria-current="page">
+      <svg class="h-4 w-4 shrink-0 text-body-subtle rtl:rotate-180" aria-hidden="true" fill="none" viewBox="0 0 24 24">
+        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 5 7 7-7 7"/>
+      </svg>
+      <span class="truncate text-sm font-medium text-body-subtle">The fork</span>
+    </li>
+  </ol>
+</nav><h1 class="mb-3 text-3xl font-extrabold tracking-tight text-heading md:text-4xl">The fork</h1><p class="mb-8 max-w-3xl text-lg text-body">masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that a program, an agent or a browser can use all of it safely.</p>
+<p class="my-4 max-w-3xl text-base leading-7 text-body">masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed
+server in front of it, so that a program, an agent or a browser can use all of it safely.</p><h2 id="why" class="mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading">Why</h2><ul class="my-4 max-w-3xl list-disc space-y-2 ps-6 text-base leading-7 text-body"><li><strong class="font-semibold text-heading">Programs and agents had to guess.</strong> They built a command line from text, read text back, and could
+not tell a refused option from an empty result: masscan exits with 0 after some errors.</li><li><strong class="font-semibold text-heading">Raw packets need rights.</strong> Whatever scans has to be allowed to send them. A web service or an agent
+should not be.</li><li><strong class="font-semibold text-heading">A scan needs a limit the caller cannot change.</strong> masscan does what it is told. Someone has to say
+which network, how fast and how long, before anyone asks.</li><li><strong class="font-semibold text-heading">Hand-written wrappers fall behind.</strong> They cover the options their author used. Here the list is
+checked against masscan's own source, and a missing option fails the build.</li></ul><h2 id="what-is-different" class="mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading">What is different</h2><div class="my-4"><div class="relative overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="Table">
+<table class="w-full text-left text-base text-body"><caption class="sr-only">Table</caption><thead class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr><th scope="col" class="px-4 py-3 font-semibold"></th><th scope="col" class="px-4 py-3 font-semibold">masscan</th><th scope="col" class="px-4 py-3 font-semibold">This fork</th></tr></thead><tbody><tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Ways in</th><td class="px-4 py-2.5 align-top ">command line, configuration file</td><td class="px-4 py-2.5 align-top ">the same, and HTTP, MCP, WebMCP, GraphQL, a web page and a second command line</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Options</th><td class="px-4 py-2.5 align-top ">text, checked while it starts</td><td class="px-4 py-2.5 align-top ">typed, with ranges and examples, refused before anything starts</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Who may scan what</th><td class="px-4 py-2.5 align-top ">whoever can start it</td><td class="px-4 py-2.5 align-top ">an allowed network, rate and budget set by the operator</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">A long scan</th><td class="px-4 py-2.5 align-top ">a process in a terminal</td><td class="px-4 py-2.5 align-top ">a job with states, events, a cursor, cancelling and resuming</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Results</th><td class="px-4 py-2.5 align-top ">files and text in seven formats</td><td class="px-4 py-2.5 align-top ">typed records, page by page or as a stream, and the same seven formats</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Errors</th><td class="px-4 py-2.5 align-top ">a line of text, sometimes with exit code 0</td><td class="px-4 py-2.5 align-top ">a code, the words, whether to try again, and the details</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Rights</th><td class="px-4 py-2.5 align-top ">the caller's process sends packets</td><td class="px-4 py-2.5 align-top ">only masscan sends packets; the server has no rights</td></tr>
+<tr class="border-b border-default last:border-0"><th scope="row" class="px-4 py-2.5 align-top font-medium text-heading">Documentation</th><td class="px-4 py-2.5 align-top ">a manual page</td><td class="px-4 py-2.5 align-top ">OpenAPI with Swagger UI, GraphiQL, and a page for every operation and option</td></tr></tbody></table></div></div><p class="my-4 max-w-3xl text-base leading-7 text-body">The scanning code is unchanged, and <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">make</code> without Rust builds the same masscan as before.</p><h2 id="features" class="mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading">Features</h2><ul class="my-4 max-w-3xl list-disc space-y-2 ps-6 text-base leading-7 text-body"><li><strong class="font-semibold text-heading">Every function of the command line.</strong> Each option is a typed input, an operation of its own, a
+switch of the operator, or refused with the reason. <a href="../../options/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">Options</a> says which.</li><li><strong class="font-semibold text-heading">One contract, every surface.</strong> The routes, tools, types, forms, help and reference pages are derived
+from it. Adding an option to the contract adds it everywhere, typed, without code.</li><li><strong class="font-semibold text-heading">Synchronous, asynchronous and streamed calls.</strong> Wait for a scan, start it and ask later, or follow
+its events. See <a href="../../docs/jobs/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">jobs</a>.</li><li><strong class="font-semibold text-heading">Plans.</strong> <a href="../../operations/scan.plan/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">scan.plan</code></a> says how many probes a scan would send, how long it takes and whether it is
+allowed, and sends nothing.</li><li><strong class="font-semibold text-heading">Proof.</strong> Every operation has tests, an example, a benchmark and a page, and the build fails when one
+is missing. <a href="../../docs/verification/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">What is tested</a>.</li><li><strong class="font-semibold text-heading">A public site that cannot go stale.</strong> Every push to <code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">master</code> publishes it from that run's own test
+results, and a daily check asks whether production still serves the trunk.</li></ul><h2 id="how-it-works" class="mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading">How it works</h2><figure id="diagram-2" x-data="diagram" class="my-6" :class="full ? 'fixed inset-0 z-50 m-0! flex flex-col overflow-auto bg-neutral-primary p-4' : ''" @keydown.escape.window="full && toggle()">
+<div class="mb-3 flex flex-wrap items-end gap-3"><figcaption class="min-w-0 flex-1 basis-64"><span class="block text-lg font-semibold text-heading">How the parts fit together</span><span class="block text-base text-body"></span></figcaption>
+<button type="button" @click="toggle()" :aria-pressed="String(full)" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-base border border-default-medium bg-neutral-secondary-medium px-4 text-base font-medium text-heading hover:bg-neutral-tertiary-medium focus:outline-none focus:ring-4 focus:ring-neutral-tertiary" x-text="full ? 'Close' : 'Full screen'">Full screen</button></div>
+<div x-ref="box" role="img" aria-label="Flow chart; its text version is below" class="relative flex min-h-64 justify-center overflow-x-auto rounded-base border border-default bg-neutral-primary-soft p-4" :class="full && 'min-h-0 flex-1'"><p class="absolute inset-0 flex items-center justify-center text-base text-body">Drawing</p></div><details class="mt-2"><summary class="inline-flex min-h-11 cursor-pointer items-center font-medium text-heading">Text version</summary><pre x-ref="text" tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 text-sm text-heading">flowchart TB
+  C[&quot;contract&lt;br&gt;options, operations, switches&quot;] --&gt; S[&quot;surfaces&lt;br&gt;HTTP, MCP, WebMCP, GraphQL, command line&quot;]
+  C --&gt; D[&quot;documents&lt;br&gt;OpenAPI, schema, reference, this site&quot;]
+  S --&gt; P[&quot;plan&lt;br&gt;masscan says what it understood&quot;]
+  P --&gt; O[&quot;policy&lt;br&gt;network, rate, budget&quot;]
+  O --&gt; X[&quot;masscan&lt;br&gt;the only process that sends&quot;]
+  X --&gt; J[&quot;job&lt;br&gt;events, records, files&quot;]
+  J --&gt; S</pre></details></figure><ol class="my-4 max-w-3xl list-decimal space-y-2 ps-6 text-base leading-7 text-body"><li>A request arrives on any surface and is checked against the types of the contract.</li><li>The server writes a configuration file that holds only what was asked for, and masscan prints back
+what it understood.</li><li>The policy judges that answer, not the words of the request. What is outside is refused with
+<code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">scope_denied</code>.</li><li>masscan runs as a separate process. Its records become typed events of a job.</li></ol><h2 id="use-it" class="mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading">Use it</h2><div class="relative my-4" x-data="copy"><button type="button" @click="copy()" class="absolute end-1 top-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-base bg-neutral-secondary-soft px-2 text-sm font-medium text-body hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><pre tabindex="0" class="overflow-x-auto rounded-base border border-default bg-neutral-secondary-soft p-4 pe-20 text-sm leading-6 text-heading"><code x-ref="text">make <span class="hljs-attr">-j4</span> &amp;&amp; make surfaces
+bin/masscan <span class="hljs-attr">--serve</span> <span class="hljs-attr">--allow</span> 10.20.0.0/24 <span class="hljs-attr">--max-rate</span> 1000</code></pre></div><p class="my-4 max-w-3xl text-base leading-7 text-body">Then open the page, or call <a href="../../operations/scan.plan/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline"><code class="rounded-sm bg-neutral-tertiary px-1 py-0.5 font-mono text-sm text-heading">scan.plan</code></a> from a program. <a href="../../docs/install/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">Install</a>, <a href="../../docs/operate/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">operate</a> and
+<a href="../../docs/integrate/" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">integrate</a> have the rest.</p>
+</div></main>
+<footer class="border-t border-default bg-neutral-secondary-soft">
+  <div class="mx-auto max-w-screen-xl px-4 py-12 lg:px-6 lg:py-16">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
+      <div class="max-w-sm">
+        <a href="../../" class="inline-flex min-h-11 items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-base bg-brand text-lg font-extrabold text-white" aria-hidden="true">m</span>
+          <span class="text-xl font-bold tracking-tight text-heading">masscan</span>
+        </a>
+        <p class="mt-4 text-base leading-7 text-body">masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, all derived from one contract.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-2">
+        <div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Reference</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="../../operations/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Operations</a></li>
+<li><a href="../../options/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Options</a></li>
+<li><a href="../../switches/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Switches</a></li>
+<li><a href="../../swagger/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Swagger UI</a></li>
+<li><a href="../../graphiql/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">GraphiQL</a></li>
+  </ul>
+</div>
+<div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Understand</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="../../docs/fork/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">What the fork changes</a></li>
+<li><a href="../../graph/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">The contract as a graph</a></li>
+<li><a href="../../order/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">The order of probes</a></li>
+<li><a href="../../examples/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Examples</a></li>
+<li><a href="../../docs/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">All documents</a></li>
+  </ul>
+</div>
+<div>
+  <h2 class="mb-4 text-sm font-semibold uppercase tracking-wide text-heading">Evidence</h2>
+  <ul class="space-y-1 text-body">
+    <li><a href="../../tests/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Test results</a></li>
+<li><a href="../../coverage/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Coverage</a></li>
+<li><a href="../../matrix/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">What exists where</a></li>
+<li><a href="../../search/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Search</a></li>
+<li><a href="../../data/" class="inline-flex min-h-11 min-w-11 items-center hover:text-fg-brand hover:underline">Machine-readable</a></li>
+  </ul>
+</div>
+      </div>
+    </div>
+    <hr class="my-8 border-default">
+    <div class="flex flex-col gap-4 text-base text-body sm:flex-row sm:items-center sm:justify-between">
+      <p>AGPL-3.0. Built from <a href="https://github.com/korczis/masscan/commit/7fdb4dc287e12f70f19e6e8ea515b8016f021c32" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">7fdb4dc</a> on 2026-12-18.</p>
+      <p>A fork of <a href="https://github.com/robertdavidgraham/masscan" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">masscan</a>.</p>
+    </div>
+  </div>
+</footer>
+<script defer src="../../assets/flowbite.js"></script>
+<script type="module" src="../../assets/app.js"></script>
+</body>
+</html>
