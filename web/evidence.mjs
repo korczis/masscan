@@ -19,6 +19,29 @@ export default async function* report(source) {
   yield `${JSON.stringify({ tests }, null, 1)}\n`;
 }
 
+/**
+ * The lines of a file that have code, and how many of them a test ran, as llvm-cov marks them line by
+ * line. Its summary counts less: of a function compiled for several types it takes the one that ran
+ * most, not what they ran together. A segment is [line, column, count, has a count, starts, gap].
+ */
+export function counted(segments) {
+  const starts = Map.groupBy(segments, ([line]) => line);
+  let lines = 0;
+  let covered = 0;
+  let before;
+  for (let line = segments[0]?.[0]; line <= segments.at(-1)?.[0]; line += 1) {
+    const here = starts.get(line) ?? [];
+    const begun = here.filter(([, , , has, start, gap]) => has && start && !gap);
+    const skipped = here.length > 0 && !here[0][3] && here[0][4];
+    if ((!skipped && before?.[3]) || here.some(([, , , has, start]) => has && start)) {
+      lines += 1;
+      if (Math.max(before?.[2] ?? 0, ...begun.map(([, , count]) => count)) > 0) covered += 1;
+    }
+    before = here.at(-1) ?? before;
+  }
+  return { lines, covered };
+}
+
 /** `cargo test` output: which binary ran, and what it said of each test. */
 export function cargo(log, coverage) {
   let file = '';
@@ -28,7 +51,7 @@ export function cargo(log, coverage) {
     const [, name, state] = line.match(/^test (.+?) \.\.\. (ok|FAILED|ignored)/) ?? [];
     return name ? [{ name: name.split('::').pop().replaceAll('_', ' '), part: false, file, state: { ok: 'passed', FAILED: 'failed', ignored: 'skipped' }[state] }] : [];
   });
-  const files = coverage.data[0].files.map(({ filename, summary }) => ({ file: filename.replace(/^.*?(?=rust\/masscand\/)/, ''), lines: summary.lines.count, covered: summary.lines.covered }));
+  const files = coverage.data[0].files.map(({ filename, segments }) => ({ file: filename.replace(/^.*?(?=rust\/masscand\/)/, ''), ...counted(segments) }));
   return { tests, coverage: files };
 }
 
