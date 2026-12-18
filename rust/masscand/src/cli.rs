@@ -1,150 +1,105 @@
-//! The command line: the operator's switches, the contract's operations as commands, and the
-//! generated documents. Nothing here names an option of masscan; the contract does.
+//! The command line: the service, the contract's operations as commands, and the generated
+//! documents. Nothing here names an option of masscan; the contract does.
 
-use crate::contract::{self, Contract, Encode, Mode, Operation, Use, scalar, sha256};
+use crate::contract::{self, Contract, Encode, Mode, Operation, Role, Switch, Use, scalar};
 use crate::docs;
-use crate::engine::Engine;
+use crate::engine::{Engine, Serving};
 use crate::fault::{Code, Fault};
 use crate::http::{Site, router};
-use crate::jobs::Store;
 use crate::mcp;
-use crate::policy::{Policy, Span};
+use crate::service::{Service, Settings, version};
+use crate::systemd::{Manager, notify};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use serde_json::{Map, Value, json};
-use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use tokio::signal::unix::{SignalKind, signal};
+use std::time::Duration;
+use tokio::signal::unix::{Signal, SignalKind, signal};
 use tokio::sync::mpsc::channel;
+use tokio::time::timeout;
 
 type Words = std::vec::IntoIter<String>;
 
-/// What the operator's switches said; every name is from the contract.
-#[derive(Default)]
-pub struct Switches(BTreeMap<String, Vec<String>>);
+/// The two signals that ask a program to stop.
+struct Stop(Signal, Signal);
 
-impl Switches {
-    /// Takes `--name value` or `--name=value` if it is a switch, and says whether it was.
-    fn take(&mut self, word: &str, words: &mut Words) -> Result<bool, Fault> {
-        let Some(word) = word.strip_prefix("--") else { return Ok(false) };
-        let (name, given) =
-            word.split_once('=').map_or((word, None), |(n, v)| (n, Some(v.to_owned())));
-        let Some(switch) = Contract::get().switches.iter().find(|s| s.name == name) else {
-            return Ok(false);
-        };
-        let held = self.0.entry(name.to_owned()).or_default();
-        if switch.value.is_some() {
-            let value = given.or_else(|| words.next());
-            let value = value.ok_or_else(|| Fault::invalid(format!("--{name} needs a value")))?;
-            if !switch.repeat {
-                held.clear();
-            }
-            held.push(value);
+impl Stop {
+    fn new() -> std::io::Result<Self> {
+        Ok(Self(signal(SignalKind::terminate())?, signal(SignalKind::interrupt())?))
+    }
+
+    async fn asked(&mut self) {
+        tokio::select! {
+            _ = self.0.recv() => {}
+            _ = self.1.recv() => {}
         }
-        Ok(true)
-    }
-
-    fn all(&self, name: &str) -> Vec<String> {
-        self.0.get(name).cloned().unwrap_or_default()
-    }
-
-    fn one(&self, name: &str) -> Option<String> {
-        let default = || Contract::get().switches.iter().find(|s| s.name == name)?.default.clone();
-        self.all(name).pop().or_else(default)
-    }
-
-    fn number<T: std::str::FromStr>(&self, name: &str) -> Result<T, Fault> {
-        let value = self.one(name).unwrap_or_default();
-        value
-            .parse()
-            .map_err(|_| Fault::invalid(format!("--{name}: {value} is not a number it can use")))
-    }
-
-    fn token(&self) -> Result<Option<String>, Fault> {
-        let Some(path) = self.one("token-file") else { return Ok(None) };
-        let token = std::fs::read_to_string(&path)
-            .map_err(|e| Fault::invalid(format!("--token-file {path}: {e}")))?;
-        match token.trim() {
-            t if t.len() < 16 => Err(Fault::invalid("the token is shorter than 16 characters")),
-            t => Ok(Some(t.to_owned())),
-        }
-    }
-
-    fn policy(&self) -> Result<Policy, Fault> {
-        let allow = self.all("allow");
-        let spans = allow.iter().map(|r| Span::parse(r)).collect::<Result<_, _>>();
-        Ok(Policy {
-            spans: spans.map_err(|e| Fault::invalid(format!("--allow {e}")))?,
-            allow,
-            max_rate: self.number("max-rate")?,
-            max_packets: self.number("max-packets")?,
-            max_duration: self.number("max-duration")?,
-            max_jobs: self.number("max-jobs")?,
-            max_output: self.number("max-output")?,
-            keep_jobs: self.number("keep-jobs")?,
-            allow_scripts: self.0.contains_key("allow-scripts"),
-            token: self.token()?.map(|t| sha256(t.as_bytes())),
-        })
-    }
-
-    fn state_dir(&self) -> PathBuf {
-        let env = |name: &str| std::env::var_os(name).map(PathBuf::from);
-        let given = self.one("state-dir").map(PathBuf::from);
-        let usual = || env("XDG_STATE_HOME").or_else(|| Some(env("HOME")?.join(".local/state")));
-        given.unwrap_or_else(|| usual().unwrap_or_else(std::env::temp_dir).join("masscand"))
-    }
-
-    /// The masscan named, or the one beside this executable, or the one on the path.
-    fn masscan(&self) -> PathBuf {
-        let beside = std::env::current_exe()
-            .ok()
-            .map(|p| p.with_file_name("masscan"))
-            .filter(|p| p.exists());
-        self.one("masscan").map(PathBuf::from).or(beside).unwrap_or_else(|| "masscan".into())
-    }
-
-    async fn engine(&self) -> Result<Arc<Engine>, Fault> {
-        let policy = self.policy()?;
-        let store = Store::open(&self.state_dir(), policy.keep_jobs)?;
-        Ok(Engine::new(self.masscan(), policy, store).await)
     }
 }
 
 /// Does the work until it ends, or until a signal ends it with `stopped`. No scan is left behind.
 async fn attended<T>(
     engine: &Engine,
+    settings: &Settings,
     stopped: Result<T, Fault>,
     work: impl Future<Output = Result<T, Fault>>,
 ) -> Result<T, Fault> {
-    let (mut term, mut int) = (signal(SignalKind::terminate())?, signal(SignalKind::interrupt())?);
+    let mut stop = Stop::new()?;
     let ended = tokio::select! {
         ended = work => ended,
-        _ = term.recv() => stopped,
-        _ = int.recv() => stopped,
+        () = stop.asked() => stopped,
     };
-    engine.close().await;
+    timeout(settings.stop()?, engine.close()).await.map_err(|_| cut_off())?;
     ended
+}
+
+/// What a program says that had to leave before its scans did. They are ended with it.
+fn cut_off() -> Fault {
+    Fault::new(
+        Code::Failed,
+        "stopped before every scan could write down where it was; see --shutdown-timeout",
+    )
 }
 
 pub fn usage() -> String {
     let c = Contract::get();
     let mut out = String::from(
-        "usage: masscand [switches] <command> [options]\n\n\
-         masscan's functions over HTTP, MCP, WebMCP and this command line, from one contract.\n\n\
-         commands:\n  serve                    HTTP API, web interface, MCP at /mcp, WebMCP in the page\n  \
-         mcp                      MCP over standard input and output\n  \
-         generate [--check]       write the derived documents, or refuse stale ones (--root DIR)\n  \
-         closure                  compare the contract with masscan's source (--root DIR)\n",
+        "usage: masscan --api --mcp --webmcp [settings]    a service: any of the three, one address\n       \
+         masscan --mcp --mcp-transport=stdio        MCP for the one client that starts it\n       \
+         masscand [settings] <command> [options]    one operation, then the end\n\n\
+         masscan's functions over HTTP, MCP, WebMCP and this command line, from one contract.\n\
+         masscan hands a command line with one of these switches to masscand, which runs in the\n\
+         foreground in its place. A service starts no scan by itself.\n",
     );
-    for op in &c.operations {
-        out.push_str(&format!("  {:<24} {}\n", op.command(), op.title));
+    for (role, title) in [
+        (Role::Surface, "what a service serves"),
+        (Role::Start, "how it starts"),
+        (Role::Setting, "settings, here or in the file of --server-config"),
+    ] {
+        out.push_str(&format!("\n{title}:\n"));
+        for s in c.switches.iter().filter(|s| s.role == role) {
+            let name = format!("--{} {}", s.name, s.value.as_deref().unwrap_or_default());
+            let default = s.default.as_ref().map_or(String::new(), |d| format!(" [{d}]"));
+            out.push_str(&format!("  {name:<26} {}{default}\n", s.summary));
+        }
     }
-    out.push_str("\noptions of a command: masscand <command> --help\n  --server URL             ask a running server instead of working here\n  --json JSON              the whole input at once\n\nswitches:\n");
-    for s in &c.switches {
-        let name = format!("--{} {}", s.name, s.value.as_deref().unwrap_or_default());
-        let default = s.default.as_ref().map_or(String::new(), |d| format!(" [{d}]"));
-        out.push_str(&format!("  {name:<24} {}{default}\n", s.summary));
+    out.push_str("\ncommands:\n");
+    for op in &c.operations {
+        out.push_str(&format!("  {:<26} {}\n", op.command(), op.title));
+    }
+    for (name, about) in [
+        ("generate [--check]", "write the derived documents, or refuse stale ones (--root DIR)"),
+        ("closure", "compare the contract with masscan's source (--root DIR)"),
+        ("help, --version", "this text; the build and its contract"),
+    ] {
+        out.push_str(&format!("  {name:<26} {about}\n"));
+    }
+    out.push_str("\noptions of a command: masscand <command> --help\n");
+    for (name, about) in [
+        ("--server URL", "ask a running service with --api instead of working here"),
+        ("--json JSON", "the whole input at once"),
+    ] {
+        out.push_str(&format!("  {name:<26} {about}\n"));
     }
     out
 }
@@ -174,15 +129,26 @@ pub async fn main(args: Vec<String>, out: &mut (dyn Write + Send)) -> i32 {
     }
 }
 
+/// Whether a word makes the whole command line that of a service. masscan's front door, in
+/// src/main-surfaces.c, asks the same; `--server-config` alone may also go with a command.
+fn begins_service(word: &str) -> bool {
+    let name = word.strip_prefix("--").map(|w| w.split_once('=').map_or(w, |(name, _)| name));
+    let is = |s: &Switch| s.role != Role::Setting && s.name != "server-config";
+    Contract::get().switches.iter().any(|s| Some(s.name.as_str()) == name && is(s))
+}
+
 async fn run(args: Vec<String>, out: &mut (dyn Write + Send)) -> Result<(), Fault> {
-    let (mut words, mut switches) = (args.into_iter(), Switches::default());
+    if args.iter().any(|word| begins_service(word)) {
+        return start(args, out).await;
+    }
+    let (mut words, mut settings) = (args.into_iter(), Settings::default());
     let mut command: Vec<String> = Vec::new();
     while let Some(word) = words.next() {
-        if switches.take(&word, &mut words)? {
+        if settings.take(&word, &mut words)? {
             continue;
         }
         command.push(word);
-        let single = ["serve", "mcp", "generate", "closure", "help", "--help", "-h"]
+        let single = ["generate", "closure", "help", "--help", "-h", "--version", "-V"]
             .contains(&command[0].as_str());
         if command.len() == 2 || single {
             break;
@@ -190,65 +156,148 @@ async fn run(args: Vec<String>, out: &mut (dyn Write + Send)) -> Result<(), Faul
     }
     let name = command.join(" ");
     match name.as_str() {
-        "" | "help" | "--help" | "-h" => Ok(write!(out, "{}", usage())?),
-        "generate" | "closure" => maintain(&name, words, out),
-        "serve" | "mcp" => {
-            while let Some(word) = words.next() {
-                if !switches.take(&word, &mut words)? {
-                    return Err(Fault::invalid(format!(
-                        "{name}: {word} is not a switch; see masscand help"
-                    )));
-                }
-            }
-            if name == "mcp" {
-                let engine = switches.engine().await?;
-                let talk = async {
-                    Ok(mcp::stdio(engine.clone(), tokio::io::stdin(), tokio::io::stdout()).await?)
-                };
-                return attended(&engine, Ok(()), talk).await;
-            }
-            serve(&switches, out).await
+        // The file may say what to serve.
+        "" if !settings.is_empty() => {
+            settings.load()?;
+            serve(&settings, out).await
         }
+        "" | "help" | "--help" | "-h" => Ok(write!(out, "{}", usage())?),
+        "--version" | "-V" => Ok(write!(out, "{}", version())?),
+        "generate" | "closure" => maintain(&name, words, out),
         _ => {
             let op = Contract::get().operations.iter().find(|o| o.command() == name);
             let op =
                 op.ok_or_else(|| Fault::invalid(format!("no command {name}; see masscand help")))?;
-            operate(op, words, switches, out).await
+            operate(op, words, settings, out).await
         }
     }
 }
 
-async fn serve(switches: &Switches, out: &mut (dyn Write + Send)) -> Result<(), Fault> {
-    let listen = switches.one("listen").unwrap_or_default();
-    let engine = switches.engine().await?;
-    let listener = tokio::net::TcpListener::bind(&listen).await;
-    let listener = listener.map_err(|e| Fault::invalid(format!("--listen {listen}: {e}")))?;
-    let address = listener.local_addr()?;
-    if !address.ip().is_loopback() && engine.policy.token.is_none() {
-        return Err(Fault::invalid(format!(
-            "{address} can be reached from outside; that needs --token-file"
-        )));
+/// The command line of a service. Help, the version, the check and the unit answer and end, in
+/// this order, and only after all of them does anything listen.
+async fn start(args: Vec<String>, out: &mut (dyn Write + Send)) -> Result<(), Fault> {
+    let asks = |long: &str, short: &str| args.iter().any(|word| word == long || word == short);
+    if asks("--help", "-h") {
+        return Ok(write!(out, "{}", usage())?);
     }
-    let url = format!("http://{address}");
-    let mut hosts = switches.all("public-host");
-    hosts.extend([
-        "localhost".into(),
-        "127.0.0.1".into(),
-        "[::1]".into(),
-        url["http://".len()..].rsplit_once(':').map_or("", |(h, _)| h).into(),
-    ]);
+    if asks("--version", "-V") {
+        return Ok(write!(out, "{}", version())?);
+    }
+    let (mut words, mut settings) = (args.into_iter(), Settings::default());
+    while let Some(word) = words.next() {
+        if !settings.take(&word, &mut words)? {
+            return Err(stray(&word));
+        }
+    }
+    settings.load()?;
+    if settings.on("check-server-config") {
+        return Ok(writeln!(out, "{:#}", settings.report().await?)?);
+    }
+    let stdio = settings.stdio()?;
+    if let Some(manager) = settings.one("systemd-unit") {
+        let manager = if manager == "system" { Manager::System } else { Manager::User };
+        let (unit, notes) = settings.unit(manager)?;
+        notes.iter().for_each(|note| eprintln!("note: {note}"));
+        return Ok(write!(out, "{}", unit.render())?);
+    }
+    if !stdio {
+        return serve(&settings, out).await;
+    }
+    let engine = settings.engine().await?;
+    engine.serving.get_or_init(|| Serving { surfaces: vec!["mcp"], address: None });
+    let talk =
+        async { Ok(mcp::stdio(engine.clone(), tokio::io::stdin(), tokio::io::stdout()).await?) };
+    attended(&engine, &settings, Ok(()), talk).await
+}
+
+/// Why a word has no place on the command line of a service.
+fn stray(word: &str) -> Fault {
+    let c = Contract::get();
+    let name = word.trim_start_matches('-');
+    let long = word.strip_prefix("--").map(|w| w.split_once('=').map_or(w, |(name, _)| name));
+    let short = |o: &&contract::Opt| o.short.iter().any(|s| word.starts_with(s.as_str()));
+    let option = match long {
+        Some(name) => c.option(name),
+        None => c.options.iter().filter(|_| word.starts_with('-')).find(short),
+    };
+    let why = if let Some(option) = option {
+        format!(
+            "it is an option of a scan, and a service starts none; send {} with a request, or put \
+             it under job-defaults in the file of --server-config",
+            option.name
+        )
+    } else if word.starts_with('-') {
+        "it is no switch; see masscand help".to_owned()
+    } else if c.operations.iter().any(|o| o.command().split(' ').next() == Some(name)) {
+        "a command does one thing and ends, so it goes without the switches of a service".to_owned()
+    } else {
+        format!("a service starts no scan; to let its callers scan this, say --allow {word}")
+    };
+    Fault::invalid(format!("{word}: {why}"))
+}
+
+/// Runs the service in this very process until a signal ends it.
+async fn serve(settings: &Settings, out: &mut (dyn Write + Send)) -> Result<(), Fault> {
+    let service = settings.service()?;
+    // From here on a signal is kept, also one that comes before the service is ready.
+    let mut stop = Stop::new()?;
+    let supervisor = std::env::var_os("NOTIFY_SOCKET");
+    let tell = |state: &str| {
+        let told = notify(supervisor.as_deref(), state);
+        told.unwrap_or_else(|e| eprintln!("the service manager was not told {state}: {e}"));
+    };
+    let engine = settings.engine().await?;
+    let Service { surfaces, listen, hosts, stop: limit } = service;
+    let listener = tokio::net::TcpListener::bind(listen).await.map_err(|e| {
+        let taken = e.kind() == std::io::ErrorKind::AddrInUse;
+        let code = if taken { Code::Conflict } else { Code::InvalidInput };
+        Fault::new(code, format!("--listen {listen}: {e}"))
+    })?;
+    let url = format!("http://{}", listener.local_addr()?);
+    let site = Site { engine: engine.clone(), hosts, surfaces, address: url.clone() };
+    let app = router(Arc::new(site));
+    let (drain, drained) = tokio::sync::oneshot::channel::<()>();
+    let server = axum::serve(listener, app).with_graceful_shutdown(async { drop(drained.await) });
+    let mut server = tokio::spawn(server.into_future());
     engine.store.publish(&url)?;
-    let app = router(Arc::new(Site { engine: engine.clone(), hosts }));
-    // Announced only once a signal would be heard.
-    let work =
-        async { Ok(announce(&engine, &url, out).map(|()| axum::serve(listener, app))?.await?) };
-    attended(&engine, Ok(()), work).await
+    announce(&engine, &url, out)?;
+    tell("READY=1");
+    tokio::select! {
+        ended = &mut server => {
+            return Err(Fault::new(Code::Internal, format!("the listener ended by itself: {ended:?}")));
+        }
+        () = stop.asked() => {}
+    }
+    tell("STOPPING=1");
+    // It answers on while the scans end, and refuses new ones.
+    tokio::select! {
+        closed = timeout(limit, engine.close()) => closed.map_err(|_| cut_off())?,
+        () = stop.asked() => return Err(cut_off()),
+    }
+    drop(drain);
+    // Every scan is written down. A client that still reads gets a moment, not a say.
+    let _ = timeout(Duration::from_secs(2), server).await;
+    Ok(())
 }
 
 fn announce(engine: &Engine, url: &str, out: &mut dyn Write) -> std::io::Result<()> {
-    writeln!(out, "masscand serves {url}  (MCP {url}/mcp, OpenAPI {url}/openapi.json)")?;
-    for missing in engine.operations().iter().filter_map(|o| o["blocked"].as_str()).take(1) {
-        writeln!(out, "masscan is not available: {missing}")?;
+    let status = engine.status();
+    let on = engine.serving.get().map(|s| s.surfaces.join(", ")).unwrap_or_default();
+    writeln!(out, "masscand serves {url} ({on})")?;
+    for (surface, text) in [
+        ("api", "HTTP API at /api/v1/, described at /swagger, /graphiql and /openapi.json"),
+        ("mcp", "MCP at /mcp"),
+        ("webmcp", "the web page and its WebMCP tools at /"),
+    ] {
+        if on.split(", ").any(|name| name == surface) {
+            writeln!(out, "  {text}")?;
+        }
+    }
+    writeln!(out, "{}", version().trim_end().replace('\n', ", "))?;
+    let (worker, said) = (&status["worker"], |v: &Value| contract::text(v));
+    match worker["available"] == true {
+        true => writeln!(out, "masscan {}: {}", said(&status["masscan"]), said(&worker["how"]))?,
+        false => writeln!(out, "masscan is not available: {}", said(&worker["reason"]))?,
     }
     if engine.policy.spans.is_empty() {
         writeln!(out, "no --allow: only offline work runs, nothing is transmitted")?;
@@ -292,7 +341,7 @@ fn maintain(name: &str, mut words: Words, out: &mut (dyn Write + Send)) -> Resul
 fn read_input(
     op: &Operation,
     mut words: Words,
-    switches: &mut Switches,
+    settings: &mut Settings,
 ) -> Result<(Map<String, Value>, Option<String>), Fault> {
     let c = Contract::get();
     let accepted: Vec<_> = c.accepted(op).collect();
@@ -364,7 +413,7 @@ fn read_input(
                 (Some((name, given)), _) => {
                     let o = accepted.iter().find(|o| o.answers_to(name));
                     let Some(o) = o else {
-                        if switches.take(&word, &mut words)? {
+                        if settings.take(&word, &mut words)? {
                             continue;
                         }
                         let known = c
@@ -427,28 +476,29 @@ fn file(path: &str) -> Result<Vec<u8>, Fault> {
 async fn operate(
     op: &'static Operation,
     words: Words,
-    mut switches: Switches,
+    mut settings: Settings,
     out: &mut (dyn Write + Send),
 ) -> Result<(), Fault> {
     if words.as_slice().iter().any(|w| w == "--help") {
         return Ok(write!(out, "{}", command_usage(op))?);
     }
-    let (input, server) = read_input(op, words, &mut switches)?;
+    let (input, server) = read_input(op, words, &mut settings)?;
+    settings.load()?;
     if let Some(url) = server {
-        return remote(op, &url, input, &switches, out);
+        return remote(op, &url, input, &settings, out);
     }
-    let engine = match switches.engine().await {
+    let engine = match settings.engine().await {
         Ok(engine) => engine,
         // A running server owns the jobs and the budgets, so it does the work.
         Err(f) if f.code == Code::Conflict && f.details[0].starts_with("http") => {
-            return remote(op, &f.details[0], input, &switches, out);
+            return remote(op, &f.details[0], input, &settings, out);
         }
         Err(f) => return Err(f),
     };
     if op.mode == Mode::Job {
         return Err(Fault::new(
             Code::Conflict,
-            "a job needs a running server: masscand serve, then --server URL; or use scan run",
+            "a job needs a running service: masscan --api, then --server URL; or use scan run",
         ));
     }
     let (sink, mut events) = channel::<Value>(64);
@@ -461,7 +511,8 @@ async fn operate(
         Ok::<_, std::io::Error>(out)
     };
     let stopped = Err(Fault::new(Code::Failed, "stopped by a signal"));
-    let (answer, out) = attended(&engine, stopped, async { Ok(tokio::join!(call, print)) }).await?;
+    let (answer, out) =
+        attended(&engine, &settings, stopped, async { Ok(tokio::join!(call, print)) }).await?;
     Ok(show(op, &answer?, out?)?)
 }
 
@@ -474,7 +525,7 @@ fn remote(
     op: &Operation,
     url: &str,
     mut input: Map<String, Value>,
-    switches: &Switches,
+    settings: &Settings,
     out: &mut (dyn Write + Send),
 ) -> Result<(), Fault> {
     let mut path = op.path.clone();
@@ -487,7 +538,7 @@ fn remote(
     let agent: ureq::Agent =
         ureq::Agent::config_builder().http_status_as_error(false).build().into();
     let target = format!("{}{path}", url.trim_end_matches('/'));
-    let token = switches.token()?.map(|t| format!("Bearer {t}")).unwrap_or_default();
+    let token = settings.token()?.map(|t| format!("Bearer {t}")).unwrap_or_default();
     let common = [("x-masscan-surface", "cli"), ("authorization", token.as_str())];
     let sent = if op.method == "POST" {
         let request = common.iter().fold(agent.post(&target), |r, (k, v)| r.header(*k, *v));

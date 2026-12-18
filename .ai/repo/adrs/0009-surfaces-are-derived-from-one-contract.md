@@ -47,7 +47,8 @@ apart, and the one that forgets a check is the one that scans what it should not
   another contract, figures older than `web/site/policy.json` allows, and anything private.
 - Which public C functions the command line reaches is read from the linker. Each one it does not
   reach is listed in `functions.yaml` with the reason.
-- `src/main-surfaces.c` only hands `--serve`, `--mcp` and `--call` over to that program.
+- `src/main-surfaces.c` only hands a command line with `--api`, `--mcp`, `--webmcp` or `--call` over to
+  that program (adr-0011).
 
 ## Alternatives rejected
 

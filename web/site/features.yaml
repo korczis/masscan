@@ -255,7 +255,7 @@
   icon: split
   title: Two processes
   claim: The part that listens cannot send. The part that sends does not listen.
-  about: The server runs without privilege and starts the unchanged masscan as a separate process, the only one that sends raw packets.
+  about: The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets.
   problem: Sending raw packets needs rights. A server that answers requests from a network should not have them.
   answer:
     - '`masscand` is an ordinary program of an ordinary user. It starts masscan without a shell, with a configuration file it wrote itself, and reads what comes back.'
@@ -276,6 +276,36 @@
   documents: [operate, install]
   examples: []
   source: [src/main-surfaces.c, rust/masscand/src/masscan.rs]
+
+- id: service
+  group: trust
+  icon: service
+  title: One service
+  claim: Start it once. systemd keeps it running.
+  about: One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit.
+  problem: A scan in a terminal ends with the terminal. A server started by hand is gone after a restart, and nobody knows what it was allowed to do.
+  answer:
+    - '`--api`, `--mcp` and `--webmcp` choose what is served. They share one queue, one rate and one policy, so a second surface adds no second budget. `--check-server-config` says what would be in effect before anything opens.'
+    - '`--systemd-unit` prints a unit that matches the settings beside it. Printing installs nothing and starts nothing. When the service stops, each running scan writes down where it was, and `scan.resume` goes on from there.'
+  points:
+    - [Any mix of surfaces, on one address]
+    - [Health and readiness, at /healthz and /readyz without a token]
+    - [A clean stop, no scan outlives the service and no place is lost]
+  flow: |
+    flowchart LR
+      U["settings<br>switches or a YAML file"] --> C["--check-server-config<br>what would be in effect"]
+      C -->|"refused"| X["ends<br>with the reason"]
+      C -->|"good"| S["service<br>one process, one address"]
+      S -->|"--api"| H["HTTP API, GraphQL"]
+      S -->|"--mcp"| M["MCP"]
+      S -->|"--webmcp"| W["web page"]
+      S -->|"SIGTERM"| E["scans write down<br>where they were"]
+  figure: job
+  operations: [system.status, scan.resume]
+  switches: [api, mcp, webmcp, mcp-transport, server-config, check-server-config, systemd-unit, service-executable, shutdown-timeout]
+  documents: [service, operate]
+  examples: []
+  source: [scripts/service.sh, examples/surfaces/masscand.yaml]
 
 - id: errors
   group: trust

@@ -2,12 +2,11 @@
 
 mod common;
 
-use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use common::{Dir, Server, TOKEN, policy, real, root, with_token};
 use masscand::cli;
 use masscand::contract::Contract;
 use serde_json::{Value, json};
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -32,9 +31,9 @@ fn program(dir: &Dir, args: &[&str]) -> Command {
     c
 }
 
-/// Starts `masscand serve` and reads where it answers.
+/// Starts the service and reads where it answers.
 fn serve(dir: &Dir, args: &[&str]) -> (Child, String, BufReader<std::process::ChildStdout>) {
-    let mut child = program(dir, &["serve", "--listen", "127.0.0.1:0"])
+    let mut child = program(dir, &["--api", "--mcp", "--webmcp", "--listen", "127.0.0.1:0"])
         .args(args)
         .stdout(Stdio::piped())
         .spawn()
@@ -160,15 +159,14 @@ async fn what_the_command_line_does_not_know_is_refused() {
         vec!["targets", "cidr", "--json", "{"],
         vec!["targets", "cidr", "--exclude-ports"],
         vec!["jobs", "list", "10.0.0.1"],
-        vec!["serve", "--bogus"],
+        vec!["serve"],
+        vec!["mcp"],
         vec!["generate", "--bogus"],
         vec!["--allow"],
         vec!["--allow", "x", "jobs", "list"],
         vec!["--max-jobs", "many", "jobs", "list"],
         vec!["--token-file", "/no/such", "jobs", "list"],
         vec!["--token-file", ended.to_str().unwrap(), "jobs", "list"],
-        vec!["serve", "--listen", "nowhere"],
-        vec!["serve", "--listen", "0.0.0.0:0"],
     ] {
         assert_eq!(local(&dir, &args).await.0, 2, "{args:?}");
     }
@@ -288,7 +286,7 @@ async fn no_scan_outlives_the_server_however_the_server_ends() {
         eventually("the scan ended", || scanning(&dir) == 0);
         let (_, jobs) = local(&dir, &["jobs", "list"]).await;
         let state = serde_json::from_str::<Value>(&jobs).unwrap()["jobs"][0]["state"].clone();
-        assert_eq!(state, if graceful { "cancelled" } else { "interrupted" }, "{name}");
+        assert_eq!(state, "interrupted", "{name}");
     }
 }
 
@@ -302,42 +300,6 @@ async fn an_interrupted_command_stops_its_scan() {
     signal(&child, "-INT");
     assert_eq!(child.wait().unwrap().code(), Some(1));
     assert_eq!(scanning(&dir), 0);
-}
-
-#[test]
-fn mcp_speaks_over_the_program_s_streams() {
-    let dir = Dir::new();
-    let mut child =
-        program(&dir, &["mcp"]).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(b"{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}\n")
-        .unwrap();
-    let mut text = String::new();
-    child.stdout.take().unwrap().read_to_string(&mut text).unwrap();
-    assert_eq!(serde_json::from_str::<Value>(&text).unwrap()["result"], json!({}));
-    assert!(child.wait().unwrap().success());
-}
-
-#[test]
-fn a_server_says_what_it_cannot_do() {
-    let dir = Dir::new();
-    let mut child = Command::new(env!("CARGO_BIN_EXE_masscand"))
-        .args(["serve", "--listen", "127.0.0.1:0", "--masscan", "/no/such", "--state-dir"])
-        .arg(dir.0.join("state"))
-        .stdout(Stdio::piped())
-        .spawn()
-        .unwrap();
-    let lines = BufReader::new(child.stdout.take().unwrap())
-        .lines()
-        .take(3)
-        .map(Result::unwrap)
-        .collect::<Vec<_>>();
-    assert!(lines[1].contains("/no/such") && lines[2].contains("no --allow"), "{lines:?}");
-    signal(&child, "-TERM");
-    child.wait().unwrap();
 }
 
 /// Where jobs go and which masscan is used, when no switch says.
@@ -396,7 +358,7 @@ async fn the_closure_command_compares_with_the_source_it_is_given() {
     assert_eq!(run(&["closure", "--root", "/no/such"]).await.0, 1);
 }
 
-/// `masscan --serve`, `--mcp` and `--call` start the masscand beside masscan.
+/// `--api`, `--mcp`, `--webmcp` and `--call` start the masscand beside masscan.
 #[test]
 fn masscan_s_own_front_door_leads_here() {
     let dir = Dir::new();
@@ -405,7 +367,7 @@ fn masscan_s_own_front_door_leads_here() {
     let call = |args: &[&str]| {
         Command::new(&masscan).args(args).env("PATH", "/usr/bin:/bin").output().unwrap()
     };
-    let missing = call(&["--serve"]);
+    let missing = call(&["--api"]);
     assert_eq!(missing.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&missing.stderr).contains("make surfaces"));
     std::os::unix::fs::symlink(env!("CARGO_BIN_EXE_masscand"), &beside).unwrap();
@@ -414,7 +376,7 @@ fn masscan_s_own_front_door_leads_here() {
         call(&["--call", "targets", "cidr", "10.0.0.0/30", "--state-dir", state.to_str().unwrap()]);
     let answer: Value = serde_json::from_slice(&done.stdout).unwrap();
     assert_eq!(answer["ranges"], json!(["10.0.0.0/30"]));
-    assert_eq!(call(&["--serve", "--bogus"]).status.code(), Some(2));
-    assert_eq!(call(&["--mcp", "--bogus"]).status.code(), Some(2));
-    assert!(BASE64.encode(b"x").len() == 4);
+    for args in [vec!["--api", "--bogus"], vec!["--bogus", "--mcp"], vec!["-p80", "--webmcp"]] {
+        assert_eq!(call(&args).status.code(), Some(2), "{args:?}");
+    }
 }

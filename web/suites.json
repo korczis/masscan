@@ -7,5 +7,6 @@
   "functions": { "name": "Public functions of the C code", "proves": "Each public function is reached by masscan's command line, and so by every surface, or is listed with the reason it is not.", "run": "node --test tests/surfaces/functions.test.mjs" },
   "site": { "name": "This site", "proves": "Every kind of page works in a real Chrome, nothing is missing or leaked, and the order of probes is masscan's own.", "run": "node --test tests/web/site.test.mjs" },
   "guide": { "name": "The first hour", "proves": "The install script installs, connects and removes what it says and refuses the rest, each step of the tutorial answers as printed, and the recorded session is what the programs say.", "run": "node --test tests/web/guide.test.mjs" },
-  "lan": { "name": "A real network", "proves": "A real scan finds the open ports that ordinary TCP connections find, and no other.", "run": "LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs" }
+  "lan": { "name": "A real network", "proves": "A real scan finds the open ports that ordinary TCP connections find, and no other.", "run": "LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs" },
+  "systemd": { "name": "A real systemd service", "proves": "The service installs, starts, scans, stops in the middle of a scan, recovers from a kill and is removed, under a real systemd, for the machine and for a user.", "run": "SYSTEMD=1 node --test tests/service/systemd.test.mjs" }
 }

@@ -1,0 +1,28 @@
+# Printed by masscand --systemd-unit; change the settings and print it again.
+[Unit]
+Description=masscan as a service: api, mcp, webmcp
+Documentation=https://korczis.github.io/masscan/docs/service/
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+# Ready means that it answers on its address, not only that the program began.
+Type=notify
+NotifyAccess=main
+ExecStart=:/usr/bin/masscand --api --mcp --webmcp --shutdown-timeout=10 --state-dir=/home/you/.local/state/masscand
+Restart=on-failure
+RestartSec=2
+# 2 and 3 are refused settings. They stay refused, so it is not tried again.
+RestartPreventExitStatus=2 3
+# masscand stops its scans itself and lets each write down where it was. Whatever is
+# left after that is ended by systemd, so no scan outlives the service.
+KillMode=mixed
+TimeoutStartSec=90
+TimeoutStopSec=20
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=masscand
+UMask=0077
+
+[Install]
+WantedBy=default.target

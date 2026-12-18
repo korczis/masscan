@@ -39,13 +39,14 @@ without it.
 Try it. Without `--allow`, nothing can be transmitted:
 
 ```sh
-bin/masscan --serve                     # then open http://127.0.0.1:8765
+bin/masscan --api --mcp --webmcp        # then open http://127.0.0.1:8080
 bin/masscan --call targets list 10.0.0.0/30 -p80,443 --limit 4
 ```
 
-`masscan --serve`, `masscan --mcp` and `masscan --call` hand over to the `masscand` beside them or on
-the `PATH`. `masscand serve`, `masscand mcp` and `masscand <command>` are the same thing said
-directly.
+`--api`, `--mcp`, `--webmcp` and `--call` hand over to the `masscand` beside masscan or on the `PATH`.
+`masscand` takes the same words itself, and `masscand <command>` is `masscan --call <command>`.
+
+To keep it running, with systemd for yourself or for the machine: [service.md](service.md).
 
 ## On a host others can reach
 

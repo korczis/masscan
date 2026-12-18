@@ -1,3 +1,11 @@
+---
+# Derived by web/docs.mjs from this text and web/site/features.yaml.
+title: "What is tested, and what it costs"
+description: "Each line has its own denominator, because \"everything\" means something else in each."
+features: [proof]
+operations: [scan.run, scan.start, scan.stream, scan.plan, scan.resume, targets.list, targets.ranges, targets.cidr, config.echo, config.parse, results.convert, jobs.list, jobs.get, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel, jobs.delete, system.status, system.adapters, system.adapter_check, system.version, system.selftest, system.benchmark, system.help, system.capture_parse, contract.options, contract.operations]
+---
+
 # What is tested, and what it costs
 
 ## Coverage
@@ -24,9 +32,12 @@ node --test tests/web/page.test.mjs                     # the page and native We
 node --test tests/surfaces/*.test.mjs                   # one answer everywhere, examples, types, C functions
 node web/site/build.mjs && node --test tests/web/site.test.mjs   # the public site
 LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs     # a real scan of the network you name
+SYSTEMD=1 node --test tests/service/systemd.test.mjs    # installs, runs and removes real services
 ```
 
-Only the last one transmits, and only when you name a network you are authorised to scan. It asks every
+The last one needs sudo and a machine made for it, so CI runs it and nobody's own machine should.
+
+The one before it transmits, and only when you name a network you are authorised to scan. It asks every
 address and port with an ordinary TCP connection before and after, and expects the scan to agree. CI
 runs it between two network namespaces of one machine. What it saves has counts and no addresses.
 

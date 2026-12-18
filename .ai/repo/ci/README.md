@@ -16,6 +16,6 @@ children:
 
 # CI model
 
-`gates.yaml` declares the gates of `.github/workflows/unittests.yml`, and nothing that does not run
-there. The gate `sanitize` builds masscan with AddressSanitizer and UndefinedBehaviorSanitizer and
+`gates.yaml` declares the gates of `.github/workflows/unittests.yml` and
+`.github/workflows/surfaces.yml`, and nothing that does not run there. The gate `sanitize` builds masscan with AddressSanitizer and UndefinedBehaviorSanitizer and
 stops at the first finding; there is no list of accepted ones.

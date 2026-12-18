@@ -35,7 +35,7 @@ server in front of it, so that a program, an agent or a browser can use all of i
 | Rights | the caller's process sends packets | only masscan sends packets; the server has no rights |
 | Documentation | a manual page | OpenAPI with Swagger UI, GraphiQL, and a page for every operation and option |
 
-The scanning code is unchanged, and `make` without Rust builds the same masscan as before.
+How masscan scans is unchanged, and `make` without Rust builds the same masscan as before.
 
 ## Before and after
 
@@ -54,7 +54,7 @@ With it, the caller has a typed interface and no rights, and the operator's limi
 flowchart LR
   P["program, agent or browser<br>typed input"] -->|"HTTP, MCP, WebMCP, GraphQL"| D["masscand<br>no rights"]
   D --> O["policy<br>network, rate, budget"]
-  O -->|"inside"| M["masscan<br>rights to send, unchanged"]
+  O -->|"inside"| M["masscan<br>rights to send"]
   O -.->|"outside"| X["refused<br>code and reason"]
   M --> N["networks<br>only what is allowed"]
   M -->|"records"| J["job<br>events, files"]
@@ -75,7 +75,8 @@ flowchart LR
 | [Plans](https://korczis.github.io/masscan/features/plans/) | A plan says how many probes a scan sends, how long that takes at least and whether the server would admit it, without sending a packet. |
 | [Jobs and streams](https://korczis.github.io/masscan/features/jobs/) | A scan is a job with states, numbered events and records, which can be followed, cancelled and resumed over any surface. |
 | [Typed results](https://korczis.github.io/masscan/features/results/) | Findings arrive as typed records, and a saved scan converts to each of masscan's own formats. |
-| [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts the unchanged masscan as a separate process, the only one that sends raw packets. |
+| [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets. |
+| [One service](https://korczis.github.io/masscan/features/service/) | One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit. |
 | [One kind of error](https://korczis.github.io/masscan/features/errors/) | Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details. |
 | [Proof, not promises](https://korczis.github.io/masscan/features/proof/) | Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all. |
 <!-- end features -->
@@ -121,7 +122,7 @@ The [paper](paper.md) explains why it is built this way and what it costs.
 
 ```sh
 make -j4 && make surfaces
-bin/masscan --serve --allow 10.20.0.0/24 --max-rate 1000
+bin/masscan --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
 ```
 
 Then open the page, let [an agent](agents.md) use it, or call `scan.plan` from a program. [Install](install.md), [operate](operate.md) and

@@ -39,7 +39,7 @@ Bitcoin wallet address: 1MASSCANaHUiyTtR3bJ2sLGuMw5kDBaj4T
 
 ```sh
 make -j4 && make surfaces      # the second needs Rust; masscan alone still needs only a C compiler
-bin/masscan --serve            # then open http://127.0.0.1:8765
+bin/masscan --api --mcp --webmcp   # then open http://127.0.0.1:8080
 ```
 
 Nothing is transmitted until the operator names a network with `--allow`.
@@ -62,7 +62,7 @@ feature, operation and option, Swagger UI, GraphiQL, the results of every test a
 every file.
 
 <!-- begin summary -->
-**29 operations**, each on **5 surfaces**; **88** of masscan's **143 options** are typed inputs, 17 became operations, 12 belong to the operator, and 26 are refused or have no effect in masscan itself, each with its reason.
+**29 operations**, each on **5 surfaces**; **88** of masscan's **149 options** are typed inputs, 17 became operations, 18 belong to the operator, and 26 are refused or have no effect in masscan itself, each with its reason.
 <!-- end summary -->
 
 <!-- begin figure options -->
@@ -97,7 +97,8 @@ network may be scanned and how fast, and only masscan itself sends packets.
 | [Plans](https://korczis.github.io/masscan/features/plans/) | A plan says how many probes a scan sends, how long that takes at least and whether the server would admit it, without sending a packet. |
 | [Jobs and streams](https://korczis.github.io/masscan/features/jobs/) | A scan is a job with states, numbered events and records, which can be followed, cancelled and resumed over any surface. |
 | [Typed results](https://korczis.github.io/masscan/features/results/) | Findings arrive as typed records, and a saved scan converts to each of masscan's own formats. |
-| [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts the unchanged masscan as a separate process, the only one that sends raw packets. |
+| [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets. |
+| [One service](https://korczis.github.io/masscan/features/service/) | One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit. |
 | [One kind of error](https://korczis.github.io/masscan/features/errors/) | Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details. |
 | [Proof, not promises](https://korczis.github.io/masscan/features/proof/) | Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all. |
 <!-- end features -->
@@ -106,7 +107,8 @@ network may be scanned and how fast, and only masscan itself sends packets.
 
 | Added | Where |
 |---|---|
-| `masscan --serve`, `--mcp` and `--call`, which hand over to the server program | `src/main-surfaces.c` |
+| `masscan --api`, `--mcp`, `--webmcp` and `--call`, which hand over to the server program | `src/main-surfaces.c` |
+| One service in the foreground for any of them, its settings file and its systemd unit | `rust/masscand/src/service.rs`, `scripts/service.sh` |
 | The server `masscand`, in Rust: HTTP API, MCP, GraphQL, command line, jobs, policy | `rust/masscand/` |
 | The web page, on Flowbite, which is also the WebMCP provider, with Swagger UI at `/swagger` and GraphiQL at `/graphiql` | `web/src/` |
 | The public site, built from the same generated documents | `web/site/` |
@@ -114,7 +116,9 @@ network may be scanned and how fast, and only masscan itself sends packets.
 | Documents, figures, schemas and benchmarks derived from it | `docs/` |
 | Examples, parity tests, browser tests and a test that scans a network you name | `examples/surfaces/`, `tests/` |
 
-The scanning code is untouched, and `make` without Rust builds masscan as before.
+How masscan scans is unchanged, and `make` without Rust builds it as before. Defects the tests found in
+its C code are fixed here: offline scans on Linux, and the banner parsers of IMAP4, SSH, memcached and
+VNC among them.
 
 ```mermaid
 flowchart LR
@@ -131,22 +135,23 @@ flowchart LR
 Ask what a scan would do, then run it. Any of the surfaces can do both:
 
 ```sh
-bin/masscan --serve --allow 10.20.0.0/24 --max-rate 1000
+bin/masscan --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
 
-curl -sS http://127.0.0.1:8765/api/v1/scans/plan -H 'content-type: application/json' \
+curl -sS http://127.0.0.1:8080/api/v1/scans/plan -H 'content-type: application/json' \
   -d '{"range": ["10.20.0.0/24"], "ports": "80,443", "rate": 500}'
 
-bin/masscan --call scan stream 10.20.0.0/24 -p80,443 --rate 500 --server http://127.0.0.1:8765
+bin/masscan --call scan stream 10.20.0.0/24 -p80,443 --rate 500 --server http://127.0.0.1:8080
 
-curl -sS http://127.0.0.1:8765/graphql -H 'content-type: application/json' \
+curl -sS http://127.0.0.1:8080/graphql -H 'content-type: application/json' \
   -d '{"query": "{ scanPlan(input: {range: \"10.20.0.0/24\", ports: \"80\"}) { probes admitted } }"}'
 
-claude mcp add masscan -- $PWD/bin/masscan --mcp --allow 10.20.0.0/24
+claude mcp add masscan -- $PWD/bin/masscan --mcp --mcp-transport=stdio --allow 10.20.0.0/24
 ```
 
 Scan only networks you are authorised to scan. An address outside `--allow` is refused on every
 surface, the rate limit is shared by all jobs, and no request can change either.
-[operate.md](docs/surfaces/operate.md) has tokens, limits and the rights masscan needs.
+[operate.md](docs/surfaces/operate.md) has tokens, limits and the rights masscan needs, and
+[service.md](docs/surfaces/service.md) keeps it running with systemd.
 
 ## Integrate it
 
@@ -172,7 +177,7 @@ The simplest:
 ```sh
 # 1. Synchronous HTTP: what would this scan do? Sends nothing.
 set -eu
-url=${MASSCAND_URL:-http://127.0.0.1:8765}
+url=${MASSCAND_URL:-http://127.0.0.1:8080}
 
 curl -sS --fail-with-body "$url/api/v1/scans/plan" \
   -H "authorization: Bearer ${MASSCAND_TOKEN:-}" \
@@ -187,7 +192,7 @@ And the streamed one, where leaving the loop cancels the scan:
 ```js
 // 5. Streaming: one request, server-sent events as they happen, then the result. Leaving the loop
 // or aborting closes the request, and that cancels the scan.
-const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8765';
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8080';
 const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
 
 async function* events(signal) {

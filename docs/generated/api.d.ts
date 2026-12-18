@@ -574,28 +574,40 @@ export interface components {
         Label: string;
         /** @description Stop after this many seconds; never past the server's own limit. */
         Deadline: number;
+        /** @description What masscan printed. */
         Text: {
+            /** @description The text as masscan wrote it. */
             text: string;
         };
+        /** @description Address ranges. */
         Ranges: {
+            /** @description One range or block in each. */
             ranges: string[];
         };
+        /** @description One probe a scan would send. */
         Target: {
+            /** @description IPv4 or IPv6 address. */
             ip: string;
+            /** @description Port, or the protocol number of an IP protocol scan. */
             port: number;
+            /** @description tcp, udp, sctp, oproto, or another protocol masscan names. */
             proto: string;
         };
+        /** @description What a scan would do, and whether this server would run it. */
         Plan: {
             /** @description What masscan will scan, after exclusions. */
             ranges: string[];
+            /** @description What masscan will probe on each address. */
             ports: string;
             /** @description Number of addresses, as a decimal string. */
             addresses: string;
             /** @description Addresses times ports times tries, as a decimal string. */
             probes: string;
+            /** @description Probes a second. */
             rate: number;
             /** @description Least time the probes take at this rate. */
             seconds: number;
+            /** @description Whether packets would leave this host. */
             transmits: boolean;
             /** @description Whether this server would run it. */
             admitted: boolean;
@@ -606,79 +618,125 @@ export interface components {
             /** @description SHA-256 of the operator's policy it was judged by. */
             policy: string;
         };
+        /** @description One scan this server keeps. */
         Job: {
             id: components["schemas"]["JobId"];
+            /** @description The operation that made it. */
             operation: string;
-            /** @enum {string} */
+            /**
+             * @description Where it stands.
+             * @enum {string}
+             */
             state: "queued" | "running" | "succeeded" | "failed" | "cancelled" | "interrupted";
             /** @description Part of the plan was not carried out. */
             partial: boolean;
             /** @description Why it did not succeed. */
             reason: string | null;
+            /** @description The note its caller gave it. */
             label: string | null;
             /** @description Which surface asked. */
             caller: string;
             /** @description Unix milliseconds. */
             created: number;
+            /** @description Unix milliseconds; null while it waits. */
             started: number | null;
+            /** @description Unix milliseconds; null until it ends. */
             finished: number | null;
+            /** @description How many records it has. */
             records: number;
             progress: components["schemas"]["Progress"];
             plan: components["schemas"]["Plan"];
+            /** @description Names to ask jobs.artifact for. */
             artifacts: string[];
             /** @description Sequence number of the last event. */
             events: number;
+            /** @description Whether scan.resume can continue it. */
             resumable: boolean;
         };
+        /** @description How far a scan has come. */
         Progress: {
+            /** @description Probes sent, in percent of all. */
             percent: number;
+            /** @description Probes sent. */
             sent: number;
+            /** @description Probes to send. */
             total: number;
+            /** @description Answers counted by masscan. */
             found: number;
+            /** @description Probes a second now. */
             pps: number;
             /** @description waiting to start, running, or listening for late answers. */
             phase: string;
         };
+        /** @description One answer of a scanned host. */
         Record: {
+            /** @description The host that answered. */
             ip: string;
+            /** @description The port it answered from. */
             port: number;
+            /** @description tcp, udp, sctp, icmp or arp. */
             proto: string;
             /** @description Unix seconds. */
             time: number;
-            /** @enum {string} */
+            /**
+             * @description A port state or a banner.
+             * @enum {string}
+             */
             kind: "status" | "banner";
+            /** @description open or closed, or up for an ARP answer; only for a port state. */
             status?: string;
+            /** @description What the answer was, such as syn-ack; only for a port state. */
             reason?: string;
+            /** @description Time to live of the answer; only for a port state. */
             ttl?: number;
+            /** @description The protocol that the banner belongs to; only for a banner. */
             service?: string;
             /** @description Untrusted text sent by the scanned host. */
             banner?: string;
         };
+        /** @description One step of a job. */
         Event: {
+            /** @description Its number; a job counts from 1. */
             seq: number;
             /** @description Unix milliseconds. */
             time: number;
-            /** @enum {string} */
+            /**
+             * @description What happened; missed says that older events are gone.
+             * @enum {string}
+             */
             type: "state" | "progress" | "record" | "log" | "missed";
+            /** @description What the type calls for, such as a record or the progress. */
             data: Record<string, never>;
         };
+        /** @description A scan that ended, with its records. */
         Finished: {
             job: components["schemas"]["Job"];
             /** @description The first 10000. */
             records: components["schemas"]["Record"][];
+            /** @description More records exist; read them with jobs.results. */
             truncated: boolean;
         };
+        /** @description A piece of a file that a scan wrote. */
         Artifact: {
+            /** @description The file. */
             name: string;
+            /** @description Bytes in the whole file. */
             size: number;
-            /** @enum {string} */
+            /**
+             * @description How content is written.
+             * @enum {string}
+             */
             encoding: "utf-8" | "base64";
+            /** @description The piece. */
             content: string;
             /** @description Pass as `offset` for the next piece. */
             next: number | null;
         };
+        /** @description What this server is and allows. */
         Status: {
+            /** @description Always masscand. */
             name: string;
+            /** @description Version of the server. */
             version: string;
             /** @description Version of the driven masscan. */
             masscan: string | null;
@@ -686,31 +744,79 @@ export interface components {
             ready: boolean;
             /** @description What is missing for that. */
             missing: string[];
+            /** @description What the operator allows. */
             policy: {
+                /** @description Ranges that may receive packets. */
                 allow: string[];
+                /** @description Most packets a second, over all jobs. */
                 "max-rate": number;
+                /** @description Most packets of one scan. */
                 "max-packets": number;
+                /** @description Most seconds of one scan. */
                 "max-duration": number;
+                /** @description Most scans at the same time. */
                 "max-jobs": number;
+                /** @description Most bytes of output of one scan. */
                 "max-output": number;
+                /** @description Whether a caller may send a Lua script. */
                 "allow-scripts": boolean;
                 /** @description A bearer token is required. */
                 token: boolean;
+                /** @description SHA-256 of this policy. */
                 fingerprint: string;
             };
+            /** @description How many jobs are in each state. */
             jobs: {
                 [key: string]: number;
             };
             /** @description Where the source of this server is (AGPL-3.0). */
             source: string;
+            /** @description What this process serves; null when the command line carries out one operation. */
+            service: {
+                /** @description The surfaces switched on. */
+                surfaces: ("api" | "mcp" | "webmcp")[];
+                /**
+                 * @description How they are reached.
+                 * @enum {string}
+                 */
+                transport: "http" | "stdio";
+                /** @description The one address of all of them; null on standard streams. */
+                address: string | null;
+                /** @description The server was told to stop and takes no new scan. */
+                stopping: boolean;
+                /** @description SHA-256 of the contract this build carries. */
+                contract: string;
+            } | null;
+            /** @description The masscan that does the scans, a process of its own for each. */
+            worker: {
+                /** @description It answers and this server can drive it. */
+                available: boolean;
+                /** @description Why it cannot be used. */
+                reason: string | null;
+                /** @description The operator named it, so the server is not ready without it. */
+                required: boolean;
+                /** @description Whether it may send raw packets, which every scan that transmits needs. null when this system gives no way to tell. */
+                "raw-packets": boolean | null;
+                /** @description What gives it that right, or what is missing. */
+                how: string;
+            };
+            /** @description Options of a scan that apply when the caller leaves them out. */
+            "job-defaults": Record<string, never>;
         };
+        /** @description Why a request was refused or failed. */
         Error: {
+            /** @description The refusal or the failure. */
             error: {
-                /** @enum {string} */
+                /**
+                 * @description What kind it is, for a program.
+                 * @enum {string}
+                 */
                 code: "invalid_input" | "unauthorized" | "scope_denied" | "not_found" | "conflict" | "prerequisite_missing" | "failed" | "internal";
+                /** @description What happened, for a person. */
                 message: string;
                 /** @description The same request may succeed later. */
                 retry: boolean;
+                /** @description Each part of it, such as each wrong field. */
                 details: string[];
             };
         };
@@ -1008,7 +1114,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-string"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -1021,7 +1129,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-file"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -1061,6 +1171,13 @@ export interface operations {
                      *     ]
                      */
                     "http-header"?: string[];
+                    /**
+                     * @description Names of HTTP headers to leave out; each removes the first field with that name.
+                     * @example [
+                     *       "User-Agent"
+                     *     ]
+                     */
+                    "http-field-remove"?: string[];
                     /**
                      * @description HTTP cookies.
                      * @example [
@@ -1547,7 +1664,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-string"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -1560,7 +1679,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-file"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -1600,6 +1721,13 @@ export interface operations {
                      *     ]
                      */
                     "http-header"?: string[];
+                    /**
+                     * @description Names of HTTP headers to leave out; each removes the first field with that name.
+                     * @example [
+                     *       "User-Agent"
+                     *     ]
+                     */
+                    "http-field-remove"?: string[];
                     /**
                      * @description HTTP cookies.
                      * @example [
@@ -2084,7 +2212,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-string"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -2097,7 +2227,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-file"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -2137,6 +2269,13 @@ export interface operations {
                      *     ]
                      */
                     "http-header"?: string[];
+                    /**
+                     * @description Names of HTTP headers to leave out; each removes the first field with that name.
+                     * @example [
+                     *       "User-Agent"
+                     *     ]
+                     */
+                    "http-field-remove"?: string[];
                     /**
                      * @description HTTP cookies.
                      * @example [
@@ -2620,7 +2759,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-string"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -2633,7 +2774,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-file"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -2673,6 +2816,13 @@ export interface operations {
                      *     ]
                      */
                     "http-header"?: string[];
+                    /**
+                     * @description Names of HTTP headers to leave out; each removes the first field with that name.
+                     * @example [
+                     *       "User-Agent"
+                     *     ]
+                     */
+                    "http-field-remove"?: string[];
                     /**
                      * @description HTTP cookies.
                      * @example [
@@ -3191,7 +3341,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-string"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -3204,7 +3356,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-file"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -3244,6 +3398,13 @@ export interface operations {
                      *     ]
                      */
                     "http-header"?: string[];
+                    /**
+                     * @description Names of HTTP headers to leave out; each removes the first field with that name.
+                     * @example [
+                     *       "User-Agent"
+                     *     ]
+                     */
+                    "http-field-remove"?: string[];
                     /**
                      * @description HTTP cookies.
                      * @example [
@@ -3430,6 +3591,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description In the order of the scan. */
                         targets: components["schemas"]["Target"][];
                         /** @description More targets follow. */
                         truncated: boolean;
@@ -3728,7 +3890,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-string"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -3741,7 +3905,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-file"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -3781,6 +3947,13 @@ export interface operations {
                      *     ]
                      */
                     "http-header"?: string[];
+                    /**
+                     * @description Names of HTTP headers to leave out; each removes the first field with that name.
+                     * @example [
+                     *       "User-Agent"
+                     *     ]
+                     */
+                    "http-field-remove"?: string[];
                     /**
                      * @description HTTP cookies.
                      * @example [
@@ -4263,7 +4436,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-string"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -4276,7 +4451,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-file"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -4316,6 +4493,13 @@ export interface operations {
                      *     ]
                      */
                     "http-header"?: string[];
+                    /**
+                     * @description Names of HTTP headers to leave out; each removes the first field with that name.
+                     * @example [
+                     *       "User-Agent"
+                     *     ]
+                     */
+                    "http-field-remove"?: string[];
                     /**
                      * @description HTTP cookies.
                      * @example [
@@ -4802,7 +4986,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-string"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -4815,7 +5001,9 @@ export interface operations {
                      *     ]
                      */
                     "hello-file"?: {
+                        /** @description The TCP port that gets these bytes. */
                         port: number;
+                        /** @description The bytes, in base64. */
                         data: string;
                     }[];
                     /**
@@ -4855,6 +5043,13 @@ export interface operations {
                      *     ]
                      */
                     "http-header"?: string[];
+                    /**
+                     * @description Names of HTTP headers to leave out; each removes the first field with that name.
+                     * @example [
+                     *       "User-Agent"
+                     *     ]
+                     */
+                    "http-field-remove"?: string[];
                     /**
                      * @description HTTP cookies.
                      * @example [
@@ -5084,9 +5279,13 @@ export interface operations {
                     "application/json": {
                         /** @description Input for any operation that accepts scan options. */
                         options: Record<string, never>;
+                        /** @description Lines that name nothing a caller may set. */
                         skipped: {
+                            /** @description Line of the text, from 1. */
                             line: number;
+                            /** @description The name on it. */
                             name: string;
+                            /** @description Why it was left out. */
                             reason: string;
                         }[];
                     };
@@ -5237,6 +5436,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Newest first. */
                         jobs: components["schemas"]["Job"][];
                         /** @description Pass as `after` for the next page. */
                         next: string | null;
@@ -5345,6 +5545,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description In the order masscan wrote them. */
                         records: components["schemas"]["Record"][];
                         /** @description Records that match so far. */
                         total: number;
@@ -5389,6 +5590,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Oldest first. */
                         events: components["schemas"]["Event"][];
                         /** @description Pass as `after` next time. */
                         cursor: number;
@@ -5558,9 +5760,13 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description What libpcap offers. */
                         adapters: {
+                            /** @description Its place in masscan's list. */
                             index: number;
+                            /** @description What the option adapter takes. */
                             name: string;
+                            /** @description What the system calls it. */
                             description: string;
                         }[];
                     };
@@ -5630,7 +5836,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Version of the driven masscan. */
                         version: string;
+                        /** @description What else masscan says of its build. */
                         details: {
                             [key: string]: string;
                         };
@@ -5664,7 +5872,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Whether every self-test passed. */
                         passed: boolean;
+                        /** @description What masscan printed. */
                         text: string;
                     };
                 };
@@ -5769,7 +5979,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Whether masscan could read the capture. */
                         parsed: boolean;
+                        /** @description What masscan made of it. */
                         text: string;
                     };
                 };
@@ -5805,7 +6017,9 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description Each with its type, its use and its reason. */
                         options: Record<string, never>[];
+                        /** @description How many there are. */
                         total: number;
                     };
                 };
@@ -5839,6 +6053,7 @@ export interface operations {
                     "application/json": {
                         /** @description SHA-256 of the contract files. */
                         fingerprint: string;
+                        /** @description Each with its name on every surface and whether it works here. */
                         operations: Record<string, never>[];
                     };
                 };

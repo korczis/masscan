@@ -1,9 +1,11 @@
-//! The HTTP projection: a route per operation, OpenAPI, GraphQL and MCP over HTTP, and the web
-//! interface.
+//! The HTTP projection, on one address: the API with a route per operation, OpenAPI and GraphQL;
+//! MCP over HTTP; and the web page with its own way to the same operations. Each of the three is
+//! there only when the operator chose it.
 
-use crate::contract::{Contract, Effect, Mode, Operation, scalar};
-use crate::engine::{Engine, Told, told};
+use crate::contract::{API, Contract, Effect, Mode, Operation, scalar};
+use crate::engine::{Engine, Serving, Told, told};
 use crate::fault::{Code, Fault};
+use crate::service::Surfaces;
 use crate::{graphql, mcp};
 use async_graphql::dynamic::Schema;
 use axum::Router;
@@ -25,36 +27,71 @@ use tokio::sync::mpsc::{Receiver, channel};
 const MAX_BODY: usize = 32 << 20;
 const KEEP_ALIVE: Duration = Duration::from_secs(15);
 
-const ASSETS: [(&str, &str, &[u8]); 16] = [
-    ("/", "text/html; charset=utf-8", include_bytes!("../../../web/src/index.html")),
-    ("/app.css", "text/css", include_bytes!("../../../web/dist/app.css")),
-    ("/app.js", "text/javascript", include_bytes!("../../../web/src/app.js")),
-    ("/webmcp.js", "text/javascript", include_bytes!("../../../web/src/webmcp.js")),
-    ("/echarts.js", "text/javascript", include_bytes!("../../../web/dist/echarts.js")),
-    ("/theme.js", "text/javascript", include_bytes!("../../../web/src/theme.js")),
-    ("/flowbite.js", "text/javascript", include_bytes!("../../../web/dist/flowbite.js")),
-    ("/swagger", "text/html; charset=utf-8", include_bytes!("../../../web/dist/swagger.html")),
-    ("/swagger.js", "text/javascript", include_bytes!("../../../web/src/swagger.js")),
-    ("/swagger-ui.js", "text/javascript", include_bytes!("../../../web/dist/swagger-ui.js")),
-    ("/swagger-ui.css", "text/css", include_bytes!("../../../web/dist/swagger-ui.css")),
-    ("/graphiql", "text/html; charset=utf-8", include_bytes!("../../../web/dist/graphiql.html")),
-    ("/graphiql.js", "text/javascript", include_bytes!("../../../web/src/graphiql.js")),
-    ("/graphiql-ui.js", "text/javascript", include_bytes!("../../../web/dist/graphiql-ui.js")),
-    ("/graphiql-ui.css", "text/css", include_bytes!("../../../web/dist/graphiql-ui.css")),
+/// Where the web page reaches the operations, so that it works without the API.
+const PAGE: &str = "/web/v1/";
+const HTML: &str = "text/html; charset=utf-8";
+const JS: &str = "text/javascript";
+const CSS: &str = "text/css";
+
+/// What each surface needs of the files built into this program; a file may serve two.
+const API_FILES: [File; 8] = [
+    ("/swagger", HTML, include_bytes!("../../../web/dist/swagger.html")),
+    ("/swagger.js", JS, include_bytes!("../../../web/src/swagger.js")),
+    ("/swagger-ui.js", JS, include_bytes!("../../../web/dist/swagger-ui.js")),
+    ("/swagger-ui.css", CSS, include_bytes!("../../../web/dist/swagger-ui.css")),
+    ("/graphiql", HTML, include_bytes!("../../../web/dist/graphiql.html")),
+    ("/graphiql.js", JS, include_bytes!("../../../web/src/graphiql.js")),
+    ("/graphiql-ui.js", JS, include_bytes!("../../../web/dist/graphiql-ui.js")),
+    ("/graphiql-ui.css", CSS, include_bytes!("../../../web/dist/graphiql-ui.css")),
+];
+const PAGE_FILES: [File; 4] = [
+    ("/", HTML, include_bytes!("../../../web/src/index.html")),
+    ("/app.js", JS, include_bytes!("../../../web/src/app.js")),
+    ("/echarts.js", JS, include_bytes!("../../../web/dist/echarts.js")),
+    ("/flowbite.js", JS, include_bytes!("../../../web/dist/flowbite.js")),
+];
+// webmcp.js also holds the tab's token and the reading of events, which the two editors use.
+const SHARED_FILES: [File; 4] = [
+    ("/webmcp.js", JS, include_bytes!("../../../web/src/webmcp.js")),
+    ("/app.css", CSS, include_bytes!("../../../web/dist/app.css")),
+    ("/theme.js", JS, include_bytes!("../../../web/src/theme.js")),
     ("/icon.svg", "image/svg+xml", include_bytes!("../../../web/src/icon.svg")),
 ];
+/// Open to a supervisor and to whoever is about to send a token.
+const OPEN: [&str; 2] = ["/healthz", "/readyz"];
+
+type File = (&'static str, &'static str, &'static [u8]);
 
 pub struct Site {
     pub engine: Arc<Engine>,
     /// Names this server answers to; anything else in `Host` is a rebinding attempt.
     pub hosts: Vec<String>,
+    pub surfaces: Surfaces,
+    /// Where it answers, for those who ask what is served.
+    pub address: String,
 }
 
 type Shared = Arc<Site>;
 
-pub fn router(site: Shared) -> Router {
-    let mut routes: BTreeMap<&str, MethodRouter<Shared>> = BTreeMap::new();
-    for op in &site.engine.contract.operations {
+/// Which surface a path belongs to, whether or not that surface is on.
+fn surface_of(path: &str) -> Option<&'static str> {
+    let of = |files: &[File]| files.iter().any(|(p, ..)| *p == path);
+    let described = ["/openapi.json", "/schema.graphql", "/graphql"].contains(&path);
+    if described || path.starts_with(API) || of(&API_FILES) {
+        Some("api")
+    } else if path == "/mcp" {
+        Some("mcp")
+    } else if path == "/webmcp.json" || path.starts_with(PAGE) || of(&PAGE_FILES) {
+        Some("webmcp")
+    } else {
+        None
+    }
+}
+
+/// The operations as routes under `prefix`. Every prefix leads to the same engine.
+fn operations(contract: &'static Contract, prefix: &'static str) -> Router<Shared> {
+    let mut routes: BTreeMap<String, MethodRouter<Shared>> = BTreeMap::new();
+    for op in &contract.operations {
         let filter = match op.method.as_str() {
             "GET" => MethodFilter::GET,
             "DELETE" => MethodFilter::DELETE,
@@ -64,39 +101,92 @@ pub fn router(site: Shared) -> Router {
                             path: RawPathParams,
                             query: Query<Vec<(String, String)>>,
                             request: Request| async move {
-            operate(&site, op, &path, query.0, request).await.unwrap_or_else(|f| fault(&f))
+            let done = operate(&site, op, prefix, &path, query.0, request).await;
+            done.unwrap_or_else(|f| fault(&f))
         };
-        let route = routes.remove(op.path.as_str()).unwrap_or_default();
-        routes.insert(&op.path, route.merge(on(filter, handler)));
+        let path = at(&op.path, prefix);
+        let route = routes.remove(&path).unwrap_or_default();
+        routes.insert(path, route.merge(on(filter, handler)));
     }
+    routes.into_iter().fold(Router::new(), |router, (path, route)| router.route(&path, route))
+}
+
+/// The path of an operation under another prefix than the API's.
+fn at(path: &str, prefix: &str) -> String {
+    path.replacen(API, prefix, 1)
+}
+
+/// A route that always answers the same.
+fn fixed(kind: &'static str, body: impl Into<Bytes>) -> MethodRouter<Shared> {
+    let body = body.into();
+    get(move || async move { respond(200, kind, body) })
+}
+
+fn files(files: &[File]) -> Router<Shared> {
+    files.iter().fold(Router::new(), |r, (path, kind, bytes)| r.route(path, fixed(kind, *bytes)))
+}
+
+pub fn router(site: Shared) -> Router {
+    let (contract, on) = (site.engine.contract, site.surfaces);
+    let serving = Serving { surfaces: on.names(), address: Some(site.address.clone()) };
+    site.engine.serving.get_or_init(|| serving);
     let mut router = Router::new();
-    for (path, route) in routes {
-        router = router.route(path, route);
-    }
-    for (path, kind, bytes) in ASSETS {
+    if on.api {
+        let graph = graphql::schema(contract);
         router = router
-            .route(path, get(move || async move { respond(200, kind, Bytes::from_static(bytes)) }));
+            .merge(operations(contract, API))
+            .merge(files(&API_FILES))
+            .route("/openapi.json", fixed(JSON, openapi(contract).to_string()))
+            .route("/schema.graphql", fixed("text/plain", graph.sdl()))
+            .route("/graphql", post(move |site, request| graphql_post(graph, site, request)));
     }
-    let contract = site.engine.contract;
-    let (api, tools) =
-        (Bytes::from(openapi(contract).to_string()), Bytes::from(webmcp(contract).to_string()));
-    let graph = graphql::schema(contract);
-    let sdl = Bytes::from(graph.sdl());
+    if on.mcp {
+        router = router.route("/mcp", post(mcp_post));
+    }
+    if on.webmcp {
+        let mut page = webmcp(contract);
+        page["surfaces"] = json!(on.names());
+        router = router
+            .merge(operations(contract, PAGE))
+            .merge(files(&PAGE_FILES))
+            .route("/webmcp.json", fixed(JSON, page.to_string()));
+    }
+    if on.api || on.webmcp {
+        router = router.merge(files(&SHARED_FILES));
+    }
+    if on.api && !on.webmcp {
+        // Without the page, its place shows what there is to read.
+        router = router.route("/", get(|| async { moved("/swagger") }));
+    }
     router
-        .route("/openapi.json", get(move || async move { respond(200, JSON, api) }))
-        .route("/webmcp.json", get(move || async move { respond(200, JSON, tools) }))
-        .route(
-            "/healthz",
-            get(|| async { respond(200, "text/plain", Bytes::from_static(b"ok\n")) }),
-        )
-        .route("/mcp", post(mcp_post))
-        .route("/schema.graphql", get(move || async move { respond(200, "text/plain", sdl) }))
-        .route("/graphql", post(move |site, request| graphql_post(graph, site, request)))
-        .fallback(|| async {
-            fault(&Fault::new(Code::NotFound, "no such route; GET /openapi.json lists them"))
-        })
+        .route("/healthz", fixed("text/plain", &b"ok\n"[..]))
+        .route("/readyz", get(readyz))
+        .fallback(move |request: Request| async move { fault(&missing(request.uri().path(), on)) })
         .layer(from_fn_with_state(site.clone(), guard))
         .with_state(site)
+}
+
+fn missing(path: &str, on: Surfaces) -> Fault {
+    let why = match surface_of(path) {
+        Some(surface) if !on.names().contains(&surface) => {
+            format!("{path} belongs to a surface that is off; --{surface} serves it")
+        }
+        _ => "no such route; /openapi.json lists those of --api, /readyz the surfaces".into(),
+    };
+    Fault::new(Code::NotFound, why)
+}
+
+fn moved(to: &'static str) -> Response {
+    let mut response = respond(307, "text/plain", Body::empty());
+    response.headers_mut().insert(header::LOCATION, HeaderValue::from_static(to));
+    response
+}
+
+/// Whether a supervisor may send work here. It names no path, address or range, because anyone
+/// who reaches the port may ask.
+async fn readyz(State(site): State<Shared>) -> Response {
+    let (ready, body) = site.engine.readiness();
+    respond(if ready { 200 } else { 503 }, JSON, body.to_string())
 }
 
 const JSON: &str = "application/json";
@@ -134,7 +224,8 @@ fn turned_away(site: &Site, request: &Request) -> Option<Fault> {
         return Some(Fault::new(Code::ScopeDenied, "requests from another origin are refused"));
     }
     let path = request.uri().path();
-    let open = ASSETS.iter().any(|(p, ..)| *p == path) || path == "/healthz";
+    let files = API_FILES.iter().chain(&PAGE_FILES).chain(&SHARED_FILES);
+    let open = OPEN.contains(&path) || files.into_iter().any(|(p, ..)| *p == path);
     let token = text(header::AUTHORIZATION).and_then(|v| v.strip_prefix("Bearer "));
     let refused = !open && !site.engine.policy.token_matches(token);
     refused.then(|| {
@@ -191,11 +282,20 @@ fn caller(headers: &HeaderMap) -> &'static str {
 async fn operate(
     site: &Site,
     op: &'static Operation,
+    prefix: &str,
     path: &RawPathParams,
     query: Vec<(String, String)>,
     request: Request,
 ) -> Result<Response, Fault> {
     let caller = caller(request.headers());
+    // The page's own way in is the page's: a browser lets only a page of this origin set that
+    // header, and everybody else has the API, when the operator serves it.
+    if prefix == PAGE && !["web", "webmcp"].contains(&caller) {
+        return Err(Fault::new(
+            Code::ScopeDenied,
+            "this way in is for the web page alone; --api serves programs",
+        ));
+    }
     let mut input = match op.method.as_str() {
         "POST" => body(request).await?,
         _ => {
@@ -227,7 +327,7 @@ async fn operate(
     let mut response =
         respond(if op.mode == Mode::Job { 202 } else { 200 }, JSON, answer.to_string());
     if op.mode == Mode::Job {
-        let location = format!("/api/v1/jobs/{}", answer["id"].as_str().unwrap_or_default());
+        let location = format!("{prefix}jobs/{}", answer["id"].as_str().unwrap_or_default());
         response
             .headers_mut()
             .insert(header::LOCATION, HeaderValue::from_str(&location).expect("a job id is ASCII"));
@@ -335,7 +435,8 @@ async fn mcp_post(State(site): State<Shared>, headers: HeaderMap, request: Reque
     }
 }
 
-/// What the web page registers as WebMCP tools: the MCP tools, plus the route each one calls.
+/// What the web page registers as WebMCP tools: the MCP tools, plus the route each one calls,
+/// `path` in the API and `page` from the page itself.
 pub fn webmcp(contract: &'static Contract) -> Value {
     let mut tools = mcp::tools(contract);
     let graph = graphql::schema(contract);
@@ -345,7 +446,7 @@ pub fn webmcp(contract: &'static Contract) -> Value {
             "untrustedContentHint": true,
             "consequentialHint": op.destructive || op.effect == Effect::Network,
         });
-        tool["route"] = json!({"id": op.id, "method": op.method, "path": op.path, "mode": op.mode, "cli": format!("masscand {}", op.command()), "graphql": graphql::query(&graph, op)});
+        tool["route"] = json!({"id": op.id, "method": op.method, "path": op.path, "page": at(&op.path, PAGE), "mode": op.mode, "cli": format!("masscand {}", op.command()), "graphql": graphql::query(&graph, op)});
     }
     json!({"fingerprint": contract.fingerprint, "tools": tools})
 }

@@ -580,6 +580,10 @@ test('the verdict of the page is the verdict of the server, and it is shown whil
   const figure = page.locator('#plan');
   await figure.getByText('Refused', { exact: true }).waitFor();
   await figure.getByText('10.20.0.0 to 10.20.1.255').waitFor();
+  await figure.getByLabel('Targets').fill('10.20.1.9-10.20.1.1');
+  await figure.getByText('ends before it starts').first().waitFor();
+  await figure.getByLabel('Targets').fill('10.20.0.0-10.20.1.255');
+  await figure.getByText('10.20.0.0 to 10.20.1.255').waitFor();
   await figure.getByLabel('--allow').fill('10.20.0.0/23');
   await figure.getByText('Admitted').waitFor();
   assert.match(page.url(), /allow=/);

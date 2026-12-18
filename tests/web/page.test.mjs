@@ -77,7 +77,7 @@ test('aborting a native call cancels its scan; a server that is gone is an error
     }
   });
   assert.equal(state, 'cancelled');
-  await page.route('**/api/v1/jobs*', (route) => route.abort());
+  await page.route('**/web/v1/jobs*', (route) => route.abort());
   const gone = await page.evaluate(async () => {
     const tool = (await document.modelContext.getTools()).find((t) => t.name === 'masscan_jobs_list');
     return document.modelContext.executeTool(tool, {}).then(() => 'answered', () => 'failed');
@@ -209,6 +209,16 @@ test('a form reads files, choices, lists and typed values', async () => {
   await close();
 });
 
+test('names become GraphQL names, and the keys of a map stay data', async () => {
+  const { page, close } = await open(chrome, server.url);
+  const spelled = await page.evaluate(async () => (await import('/webmcp.js')).graph(
+    { 'output-format': 'x-ml', 'by-port': { 'U:53': 1 } },
+    { properties: { 'output-format': { enum: ['x-ml'] }, 'by-port': { type: 'object' } } },
+  ));
+  assert.deepEqual(spelled, { outputFormat: 'x_ml', byPort: { 'U:53': 1 } });
+  await close();
+});
+
 test('options are searched, the theme is kept, an unknown page says so', async () => {
   const { page, reload, close } = await open(chrome, `${server.url}/#/options`, { colorScheme: 'dark' });
   await ready(page);
@@ -237,6 +247,35 @@ test('a browser without WebMCP keeps the whole page and is told the truth', asyn
   assert.deepEqual(faults, []);
   await close();
   await plain.close();
+});
+
+test('the page alone is the whole product: no API, and no link to one', async () => {
+  const alone = await serve('--webmcp');
+  try {
+    const { page, faults, close } = await open(chrome, alone.url);
+    const asked = [];
+    page.on('request', (r) => asked.push(new URL(r.url()).pathname));
+    await ready(page);
+    const { length } = await page.evaluate(() => document.modelContext.getTools());
+    assert.equal(length, contract.tools.length, 'every tool is the browser\'s own');
+    assert.equal(await page.getByRole('link', { name: 'Swagger UI' }).count(), 0);
+    const done = await use(page, 'masscan_scan_stream', { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0 });
+    assert.deepEqual([done.job.state, done.job.caller], ['succeeded', 'webmcp']);
+    await visit(page, `#/jobs/${done.job.id}`);
+    await page.locator('#state', { hasText: 'succeeded' }).waitFor();
+    await visit(page, '#/operations/targets.cidr');
+    await page.getByRole('button', { name: 'Run' }).click();
+    await page.locator('#answer', { hasText: 'ranges' }).waitFor();
+    const shown = page.locator('section', { hasText: 'The same call elsewhere' });
+    assert.deepEqual(await shown.locator('h3').allTextContents(), ['WebMCP'], 'only what this service offers');
+    assert.deepEqual(asked.filter((path) => path.startsWith('/api/')), []);
+    assert.equal(await page.evaluate(() => fetch('/api/v1/jobs').then((r) => r.status)), 404);
+    // The browser says that 404 in its console; the page itself complained about nothing.
+    assert.deepEqual(faults.filter((f) => !f.includes('404')), []);
+    await close();
+  } finally {
+    await alone.stop();
+  }
 });
 
 test('registration is closed by its signal, and a failed one is reported', async () => {
@@ -312,8 +351,9 @@ test('GraphiQL knows the schema, asks it, and follows and stops a subscription',
   const ask = encodeURIComponent('{ systemStatus { name } }');
   const { page, faults, close } = await open(chrome, `${server.url}/graphiql#query=${ask}`);
   const answer = page.locator('.result-window');
+  const write = (query) => page.evaluate((text) => document.querySelector('.graphiql-query-editor .CodeMirror, .graphiql-editor .CodeMirror').CodeMirror.setValue(text), query);
   const run = async (query) => {
-    await page.evaluate((text) => document.querySelector('.graphiql-query-editor .CodeMirror, .graphiql-editor .CodeMirror').CodeMirror.setValue(text), query);
+    await write(query);
     await page.getByRole('button', { name: /^Execute query/ }).click();
   };
   await page.getByRole('button', { name: /^Execute query/ }).click();
@@ -328,9 +368,21 @@ test('GraphiQL knows the schema, asks it, and follows and stops a subscription',
   const newest = async () => (await (await fetch(`${server.url}/api/v1/jobs?limit=1`)).json()).jobs[0];
   for (let i = 0; (await newest()).state !== 'cancelled'; i += 1) { assert.ok(i < 200, 'the stopped scan is still running'); await page.waitForTimeout(50); }
   assert.equal((await newest()).caller, 'graphql');
+  await run('{ systemStatus {');
+  await answer.getByText('expected').first().waitFor();
+  await page.route('**/graphql', (route) => route.abort());
+  await run('subscription Lost { jobsStream(job: "20261218120000-0123456789ab") { event { seq } } }');
+  await answer.getByText('Failed to fetch').first().waitFor();
+  await page.unroute('**/graphql');
+  await write('query Now { systemStatus { version } } subscription Then { jobsStream(job: "20261218120000-0123456789ab") { event { seq } } }');
+  // With two operations the button becomes a menu, once GraphiQL has read them.
+  await page.locator('button[aria-haspopup=menu][aria-label^="Execute query"]').click();
+  await page.getByRole('menuitem', { name: 'Now' }).click();
+  await answer.getByText('"version"').waitFor();
   await page.getByRole('button', { name: 'Switch between light and dark' }).click();
   await shot(page, 'graphiql');
-  assert.deepEqual(faults, []);
+  // The browser names the request this test broke in its console.
+  assert.deepEqual(faults.filter((f) => !f.includes('ERR_FAILED')), []);
   await close();
 });
 

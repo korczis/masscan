@@ -45,6 +45,8 @@ impl Running {
         let child = Command::new(path)
             .args(args)
             .current_dir(dir)
+            // Whether the service is ready is the server's word to give, never a scan's.
+            .env_remove("NOTIFY_SOCKET")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
@@ -104,6 +106,14 @@ impl Masscan {
             return Err(Fault::new(Code::PrerequisiteMissing, message).with(wrong));
         }
         Ok(found)
+    }
+
+    /// Its file, also when only its name is known and the path leads to it.
+    fn file(&self) -> PathBuf {
+        let path = std::env::var_os("PATH").unwrap_or_default();
+        let found = std::env::split_paths(&path).map(|dir| dir.join(&self.path));
+        // Joining an absolute path to anything gives that path itself.
+        found.into_iter().find(|p| p.is_file()).unwrap_or_else(|| self.path.clone())
     }
 
     /// Runs masscan to its end, or to the limit of its output or its time.
@@ -166,6 +176,84 @@ pub fn complaints(err: &str) -> Vec<String> {
 pub fn needs_privilege(err: &str) -> bool {
     let err = err.to_ascii_lowercase();
     ["permission denied", "need to sudo", "operation not permitted"].iter().any(|m| err.contains(m))
+}
+
+/// The right to send raw packets, as a bit of Linux's capability sets.
+const NET_RAW: u64 = 1 << 13;
+
+/// Whether a program with this `security.capability` would hold the right to send raw packets
+/// when a process with this `/proc/self/status` starts it, and what decides that.
+pub fn raw_packets(status: &str, file: Option<&[u8]>) -> (bool, &'static str) {
+    let field = |name: &str| {
+        let line = status.lines().find_map(|l| l.strip_prefix(name)?.strip_prefix(':'));
+        line.unwrap_or_default().trim()
+    };
+    let has = |set: &str| u64::from_str_radix(field(set), 16).is_ok_and(|bits| bits & NET_RAW > 0);
+    let root = field("Uid").split_whitespace().nth(1) == Some("0");
+    // Magic with the effective flag, then the permitted set's first half, all little endian.
+    let word = |at: usize| {
+        let bytes = file.and_then(|f| f.get(at..at + 4)).and_then(|b| b.try_into().ok());
+        bytes.map_or(0, u32::from_le_bytes)
+    };
+    let granted = word(0) & 1 == 1 && u64::from(word(4)) & NET_RAW > 0;
+    if !has("CapBnd") {
+        return (false, "this process and all it starts are barred from CAP_NET_RAW");
+    }
+    if root {
+        return (true, "the server runs as root");
+    }
+    if has("CapAmb") {
+        return (true, "the server passes CAP_NET_RAW on");
+    }
+    match (granted, field("NoNewPrivs") == "1") {
+        (true, false) => (true, "masscan's file has CAP_NET_RAW"),
+        (true, true) => {
+            (false, "masscan's file has CAP_NET_RAW, and NoNewPrivileges keeps it away")
+        }
+        (false, _) => {
+            (false, "masscan's file has no CAP_NET_RAW (setcap cap_net_raw,cap_net_admin+ep)")
+        }
+    }
+}
+
+/// The same, asked of this system about one masscan. `None` where there is no way to tell.
+fn raw_rights(path: &Path) -> (Option<bool>, &'static str) {
+    #[cfg(target_os = "linux")]
+    {
+        let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
+        let mut held = [0u8; 64];
+        let read = rustix::fs::getxattr(path, "security.capability", &mut held).ok();
+        let (allowed, how) = raw_packets(&status, read.map(|n| &held[..n]));
+        (Some(allowed), how)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = path;
+        // Any of them does; one that is busy refuses for another reason than rights.
+        let opens = (0..4).any(|n| {
+            let device = std::fs::OpenOptions::new().read(true).open(format!("/dev/bpf{n}"));
+            device.map_or_else(|e| e.kind() != std::io::ErrorKind::PermissionDenied, |_| true)
+        });
+        match opens {
+            true => (Some(true), "this user may open the packet devices /dev/bpf*"),
+            false => (Some(false), "only root, or who may open /dev/bpf*, can send raw packets"),
+        }
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    {
+        let _ = path;
+        (None, "this system gives no way to tell before a scan")
+    }
+}
+
+/// The worker as `system.status` shows it: whether it runs, and whether it may transmit.
+pub fn describe(worker: &Result<Masscan, Fault>, required: bool) -> Value {
+    let (allowed, how) = match worker {
+        Ok(masscan) => raw_rights(&masscan.file()),
+        Err(_) => (Some(false), "there is no masscan to send them"),
+    };
+    let reason = worker.as_ref().err().map(|fault| &fault.message);
+    json!({"available": worker.is_ok(), "reason": reason, "required": required, "raw-packets": allowed, "how": how})
 }
 
 /// masscan looks for Lua 5.3 at run time and crashes on a script when there is none.

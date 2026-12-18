@@ -345,8 +345,20 @@ async fn a_queued_job_can_be_cancelled_and_closing_leaves_nothing_running() {
     assert_eq!(view["reason"], "cancelled before it started");
     let third = start().await;
     tokio::time::timeout(Duration::from_secs(20), s.engine.close()).await.unwrap();
-    assert_eq!(s.engine.store.get(&first).unwrap().state(), "cancelled");
-    assert_eq!(s.engine.store.get(&third).unwrap().state(), "cancelled");
+    // Nobody cancelled these two; the server went away, and their callers can tell.
+    for (job, reason) in
+        [(&first, "the server was stopped"), (&third, "the server was stopped before it started")]
+    {
+        let view = s.call("jobs.get", json!({"job": job})).await.json();
+        assert_eq!((&view["state"], &view["reason"]), (&json!("interrupted"), &json!(reason)));
+    }
+    let late = s.call("scan.start", scan()).await;
+    assert_eq!((late.status, &late.json()["error"]["code"]), (503, &json!("prerequisite_missing")));
+    assert_eq!(
+        s.raw("GET", "/readyz", &[], "").await.status,
+        503,
+        "nothing more should be sent here"
+    );
 }
 
 /// The scope is checked again right before the start, on what masscan would really probe.

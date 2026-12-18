@@ -1,12 +1,12 @@
 ---
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "masscan over HTTP, MCP, WebMCP, GraphQL and one command line"
-description: "masscand is the server this fork adds. It runs the unchanged masscan as a separate process and gives every function of its command line five more doors. One contract describes the functions; the doors are derived from it."
+description: "masscand is the server this fork adds. It runs masscan as a separate process and gives every function of its command line five more doors. One contract describes the functions; the doors are derived from it."
 ---
 
 # masscan over HTTP, MCP, WebMCP, GraphQL and one command line
 
-`masscand` is the server this fork adds. It runs the unchanged masscan as a separate process and
+`masscand` is the server this fork adds. It runs masscan as a separate process and
 gives every function of its command line five more doors. One contract describes the functions; the
 doors are derived from it.
 
@@ -14,6 +14,7 @@ doors are derived from it.
 |---|---|
 | [fork.md](fork.md) | learn what this fork changes, and why |
 | [install.md](install.md) | build and install it |
+| [service.md](service.md) | choose what it serves, keep it running with systemd, stop it |
 | [operate.md](operate.md) | allow a scope, set limits, give masscan its rights, find out what is wrong |
 | [jobs.md](jobs.md) | follow a scan: states, events, cursors, cancelling, resuming, errors |
 | [agents.md](agents.md) | use it from Claude Code, another MCP client or the browser's agent |
@@ -24,7 +25,8 @@ doors are derived from it.
 
 Machine-readable: [openapi.json](../generated/openapi.json), [mcp-tools.json](../generated/mcp-tools.json),
 [webmcp.json](../generated/webmcp.json), [schema.graphql](../generated/schema.graphql),
-[matrix.json](../generated/matrix.json).
+[matrix.json](../generated/matrix.json),
+[server-config.schema.json](../generated/server-config.schema.json).
 
 ## How it fits together
 
@@ -38,7 +40,7 @@ flowchart LR
   D --> L["command line"]
   P --> W["WebMCP<br>the browser's agent"]
   H & M & G & P & L --> E["one engine<br>policy, plan, jobs"]
-  W --> H
+  W --> P
   E -->|"-c plan.conf"| X["masscan<br>separate process"]
   X -->|"ndjson, status"| E
 ```

@@ -59,6 +59,25 @@ The files are in [`examples/clients/`](../../examples/clients/README.md), and th
 | Gemini CLI | [gemini.json](../../examples/clients/gemini.json) | `~/.gemini/settings.json` | An address goes under httpUrl. |
 <!-- end clients -->
 
+### Connect to a service that runs
+
+When masscan runs [as a service](service.md), a client needs its address and nothing else. Scans then
+go on when the client ends, and several agents share one queue, one rate and one scope:
+
+```sh
+masscan --api --mcp --webmcp --allow 10.20.0.0/24
+claude mcp add --transport http masscan http://127.0.0.1:8080/mcp
+```
+
+Beyond this machine the service asks for a token, which the client sends with each request:
+
+```sh
+claude mcp add --transport http masscan https://scanner.example.org/mcp \
+  --header "Authorization: Bearer $MASSCAND_TOKEN"
+```
+
+Put a proxy with TLS in front of it and name it with `--public-host`: [operate.md](operate.md).
+
 ## What the agent may do
 
 Each tool carries MCP annotations that come from the effect in the contract. The permissions file for

@@ -9,7 +9,8 @@ import * as play from './play.mjs';
 import { facts, groups, showcase } from './showcase.mjs';
 import { feature, grid } from './ui.mjs';
 
-const server = 'http://127.0.0.1:8765';
+const server = 'http://127.0.0.1:8080';
+const roles = { surface: 'on the command line, or in the settings file', setting: 'on the command line, or in the settings file', start: 'on the command line only' };
 const states = { passed: 'good', failed: 'bad', skipped: 'none' };
 const source = (t) => `${repository}/blob/master/${t.file}${t.line ? `#L${t.line}` : ''}`;
 const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -95,11 +96,12 @@ ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOpe
 
   add({
     route: 'switches/', title: 'Switches of the server', lead: 'What only the operator sets when the server starts. A caller can be refused by a switch and can never change one.',
-    html: (root) => table('Switches', ['Switch', 'Meaning', 'Default', 'Repeatable'], matrix.switches.map((s) => [a(`${root}switches/${s.name}/`, mono(`--${s.name}`), 'row'), esc(s.summary), s.default ? mono(s.default) : '', s.repeat ? 'yes' : 'no'])),
+    html: (root) => table('Switches', ['Switch', 'Meaning', 'Default', 'Said'], matrix.switches.map((s) => [a(`${root}switches/${s.name}/`, mono(`--${s.name}`), 'row'), esc(s.summary), s.default ? mono(s.default) : '', roles[s.role]])),
   });
   for (const s of matrix.switches) {
-    const shown = `bin/masscan --serve --${s.name}${s.value ? ` ${s.default ?? s.value}` : ''}`;
-    add({ route: `switches/${s.name}/`, title: `Switch --${s.name}`, lead: s.summary, trail: [['switches/', 'Switches']], html: (root) => `${code(shown, 'sh')}${table('Facts', ['Fact', 'Value'], [['Takes', s.value ? mono(s.value) : 'nothing'], ['Default', s.default ? mono(s.default) : 'none'], ['More than once', s.repeat ? 'yes' : 'no'], ['Works with', `${mono('masscan --serve')} ${mono('masscan --mcp')} ${mono('masscand')}`]])}<p class="mt-6">${a(`${root}docs/operate/`, 'Operate the server', 'row')}</p>` });
+    const given = `--${s.name}${s.value ? `=${s.default ?? s.value}` : ''}`;
+    const shown = s.name === 'mcp-transport' ? 'bin/masscan --mcp --mcp-transport=stdio' : s.role === 'surface' ? `bin/masscan ${given}` : `bin/masscan --api --mcp --webmcp ${given}`;
+    add({ route: `switches/${s.name}/`, title: `Switch --${s.name}`, lead: s.summary, trail: [['switches/', 'Switches']], html: (root) => `${code(shown, 'sh')}${table('Facts', ['Fact', 'Value'], [['Takes', s.value ? mono(s.value) : 'nothing'], ['Default', s.default ? mono(s.default) : 'none'], ['More than once', s.repeat ? 'yes' : 'no'], ['Said', roles[s.role]]])}<p class="mt-6">${a(`${root}docs/${s.role === 'setting' ? 'operate' : 'service'}/`, s.role === 'setting' ? 'Operate the server' : 'Run it as a service', 'row')}</p>` });
   }
 
   add({

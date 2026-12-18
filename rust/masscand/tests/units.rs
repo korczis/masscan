@@ -363,3 +363,37 @@ async fn the_queue_keeps_its_order_the_number_of_jobs_and_the_shared_rate() {
     let last = tokio::spawn(async move { drop(waiting.slot("e", 1000.0, 2, 1000.0).await) });
     tokio::time::timeout(Duration::from_secs(5), last).await.unwrap().unwrap();
 }
+
+/// Every way Linux gives or withholds the right to send raw packets.
+#[test]
+fn the_right_to_send_raw_packets_is_read_from_linux() {
+    let status = |uid: u32, ambient: u64, bound: u64, locked: u8| {
+        format!(
+            "Name:\tmasscand\nUid:\t{uid}\t{uid}\t{uid}\t{uid}\nCapInh:\t0000000000000000\n\
+             CapAmb:\t{ambient:016x}\nCapBnd:\t{bound:016x}\nNoNewPrivs:\t{locked}\n"
+        )
+    };
+    let (net, all) = (1 << 13, 0x1ff_ffff_ffff);
+    // As setcap cap_net_raw,cap_net_admin+ep writes it, revision 2, and without its effective flag.
+    let file = |flags: u8| {
+        let mut bytes = vec![flags, 0, 0, 2];
+        bytes.extend(0x3000u32.to_le_bytes());
+        bytes.extend([0; 12]);
+        bytes
+    };
+    for (status, bytes, allowed, how) in [
+        (status(0, 0, all, 0), None, true, "root"),
+        (status(0, 0, all & !net, 0), None, false, "barred"),
+        (status(1000, net, all, 1), None, true, "passes"),
+        (status(1000, 0, all, 0), Some(file(1)), true, "file has"),
+        (status(1000, 0, all, 1), Some(file(1)), false, "NoNewPrivileges"),
+        (status(1000, 0, all & !net, 0), Some(file(1)), false, "barred"),
+        (status(1000, 0, all, 0), Some(file(0)), false, "setcap"),
+        (status(1000, 0, all, 0), Some(vec![1, 0]), false, "setcap"),
+        (status(1000, 0, all, 0), None, false, "setcap"),
+        (String::new(), None, false, "barred"),
+    ] {
+        let (may, why) = masscand::masscan::raw_packets(&status, bytes.as_deref());
+        assert!(may == allowed && why.contains(how), "{why}, not {how}");
+    }
+}

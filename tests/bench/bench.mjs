@@ -69,7 +69,7 @@ const chrome = await browser();
 const page = await chrome.newPage();
 await page.goto(server.url);
 await offered(page, tools.length);
-const child = spawn(masscand, ['mcp', '--masscan', masscan, '--state-dir', join(server.dir, 'stdio')], { stdio: ['pipe', 'pipe', 'inherit'] });
+const child = spawn(masscand, ['--mcp', '--mcp-transport=stdio', '--masscan', masscan, '--state-dir', join(server.dir, 'stdio')], { stdio: ['pipe', 'pipe', 'inherit'] });
 const waiting = [];
 createInterface({ input: child.stdout }).on('line', (line) => waiting.shift()(JSON.parse(line)));
 const stdio = ({ name }, input) => new Promise((resolve) => { waiting.push(resolve); child.stdin.write(`${JSON.stringify(message(name, input))}\n`); });
@@ -174,6 +174,33 @@ const guarded = await serve('--max-rate', '100000');
 const job2 = await measure(n, () => http(guarded.url, tool('scan.run'), through));
 result.scan = { probes: 32768, rate: 100000, masscan: alone, job: job2 };
 await guarded.stop();
+
+// The service itself: from its start until it answers, what its one-shot switches cost, and its stop.
+const settings = ['--api', '--mcp', '--webmcp', '--masscan', masscan, '--state-dir', join(server.dir, 'service')];
+const turns = quick ? 1 : 20;
+async function lifecycle(busy) {
+  const ms = { start: [], stop: [] };
+  for (let i = 0; i < turns; i += 1) {
+    const begun = performance.now();
+    const one = await serve();
+    await send(one.url, 'GET', '/readyz');
+    ms.start.push(performance.now() - begun);
+    if (busy) {
+      const { id } = JSON.parse((await http(one.url, tool('scan.start'), { ...offline, range: ['10.0.0.0/16'], rate: 100 })).text());
+      while (!JSON.parse((await http(one.url, tool('jobs.get'), { job: id })).text()).progress.sent) await new Promise((r) => { setTimeout(r, 20); });
+    }
+    const asked = performance.now();
+    await one.stop();
+    ms.stop.push(performance.now() - asked);
+  }
+  return { start: summary(ms.start), stop: summary(ms.stop) };
+}
+const [idle, busy] = [await lifecycle(false), await lifecycle(true)];
+result.service = {
+  ready: idle.start, stop: idle.stop, 'stop-during-a-scan': busy.stop,
+  check: await measure(turns, () => program(masscand, [...settings, '--check-server-config'])),
+  unit: await measure(turns, () => program(masscand, [...settings, '--systemd-unit=user'])),
+};
 
 // Records: a stand-in prints them as fast as a shell can copy a file, so this is the server's own
 // pace and no scan's result.

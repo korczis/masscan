@@ -48,7 +48,7 @@ refused with a reason. Nothing may be absent. A program reads the tables of mass
 the C source and fails the build for a name the contract does not have.
 
 <!-- begin summary -->
-**29 operations**, each on **5 surfaces**; **88** of masscan's **143 options** are typed inputs, 17 became operations, 12 belong to the operator, and 26 are refused or have no effect in masscan itself, each with its reason.
+**29 operations**, each on **5 surfaces**; **88** of masscan's **149 options** are typed inputs, 17 became operations, 18 belong to the operator, and 26 are refused or have no effect in masscan itself, each with its reason.
 <!-- end summary -->
 
 <!-- begin figure options -->

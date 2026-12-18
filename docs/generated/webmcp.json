@@ -1,5 +1,5 @@
 {
-  "fingerprint": "6537e6b369e098a7591c17c4246a3014223c067ef0fa447744c4c8112be6cc4d",
+  "fingerprint": "8b7805028d9b7f53c8a83b71ad2ec54d298d89a49dedc519629db8d24e849937",
   "tools": [
     {
       "name": "masscan_scan_run",
@@ -1367,6 +1367,7 @@
         "id": "scan.run",
         "method": "POST",
         "path": "/api/v1/scans/run",
+        "page": "/web/v1/scans/run",
         "mode": "sync",
         "cli": "masscand scan run",
         "graphql": {
@@ -2664,6 +2665,7 @@
         "id": "scan.start",
         "method": "POST",
         "path": "/api/v1/scans",
+        "page": "/web/v1/scans",
         "mode": "job",
         "cli": "masscand scan start",
         "graphql": {
@@ -4038,6 +4040,7 @@
         "id": "scan.stream",
         "method": "POST",
         "path": "/api/v1/scans/stream",
+        "page": "/web/v1/scans/stream",
         "mode": "stream",
         "cli": "masscand scan stream",
         "graphql": {
@@ -5176,6 +5179,7 @@
         "id": "scan.plan",
         "method": "POST",
         "path": "/api/v1/scans/plan",
+        "page": "/web/v1/scans/plan",
         "mode": "sync",
         "cli": "masscand scan plan",
         "graphql": {
@@ -5433,6 +5437,7 @@
         "id": "scan.resume",
         "method": "POST",
         "path": "/api/v1/jobs/{job}/resume",
+        "page": "/web/v1/jobs/{job}/resume",
         "mode": "job",
         "cli": "masscand scan resume",
         "graphql": {
@@ -6550,6 +6555,7 @@
         "id": "targets.list",
         "method": "POST",
         "path": "/api/v1/targets/list",
+        "page": "/web/v1/targets/list",
         "mode": "sync",
         "cli": "masscand targets list",
         "graphql": {
@@ -7632,6 +7638,7 @@
         "id": "targets.ranges",
         "method": "POST",
         "path": "/api/v1/targets/ranges",
+        "page": "/web/v1/targets/ranges",
         "mode": "sync",
         "cli": "masscand targets ranges",
         "graphql": {
@@ -8716,6 +8723,7 @@
         "id": "targets.cidr",
         "method": "POST",
         "path": "/api/v1/targets/cidr",
+        "page": "/web/v1/targets/cidr",
         "mode": "sync",
         "cli": "masscand targets cidr",
         "graphql": {
@@ -9801,6 +9809,7 @@
         "id": "config.echo",
         "method": "POST",
         "path": "/api/v1/config/echo",
+        "page": "/web/v1/config/echo",
         "mode": "sync",
         "cli": "masscand config echo",
         "graphql": {
@@ -9885,6 +9894,7 @@
         "id": "config.parse",
         "method": "POST",
         "path": "/api/v1/config/parse",
+        "page": "/web/v1/config/parse",
         "mode": "sync",
         "cli": "masscand config parse",
         "graphql": {
@@ -10148,6 +10158,7 @@
         "id": "results.convert",
         "method": "POST",
         "path": "/api/v1/results/convert",
+        "page": "/web/v1/results/convert",
         "mode": "sync",
         "cli": "masscand results convert",
         "graphql": {
@@ -10440,6 +10451,7 @@
         "id": "jobs.list",
         "method": "GET",
         "path": "/api/v1/jobs",
+        "page": "/web/v1/jobs",
         "mode": "sync",
         "cli": "masscand jobs list",
         "graphql": {
@@ -10697,6 +10709,7 @@
         "id": "jobs.get",
         "method": "GET",
         "path": "/api/v1/jobs/{job}",
+        "page": "/web/v1/jobs/{job}",
         "mode": "sync",
         "cli": "masscand jobs get",
         "graphql": {
@@ -10853,6 +10866,7 @@
         "id": "jobs.results",
         "method": "GET",
         "path": "/api/v1/jobs/{job}/results",
+        "page": "/web/v1/jobs/{job}/results",
         "mode": "sync",
         "cli": "masscand jobs results",
         "graphql": {
@@ -10982,6 +10996,7 @@
         "id": "jobs.events",
         "method": "GET",
         "path": "/api/v1/jobs/{job}/events",
+        "page": "/web/v1/jobs/{job}/events",
         "mode": "sync",
         "cli": "masscand jobs events",
         "graphql": {
@@ -11327,6 +11342,7 @@
         "id": "jobs.stream",
         "method": "GET",
         "path": "/api/v1/jobs/{job}/stream",
+        "page": "/web/v1/jobs/{job}/stream",
         "mode": "stream",
         "cli": "masscand jobs stream",
         "graphql": {
@@ -11431,6 +11447,7 @@
         "id": "jobs.artifact",
         "method": "GET",
         "path": "/api/v1/jobs/{job}/artifacts/{name}",
+        "page": "/web/v1/jobs/{job}/artifacts/{name}",
         "mode": "sync",
         "cli": "masscand jobs artifact",
         "graphql": {
@@ -11688,6 +11705,7 @@
         "id": "jobs.cancel",
         "method": "POST",
         "path": "/api/v1/jobs/{job}/cancel",
+        "page": "/web/v1/jobs/{job}/cancel",
         "mode": "sync",
         "cli": "masscand jobs cancel",
         "graphql": {
@@ -11745,6 +11763,7 @@
         "id": "jobs.delete",
         "method": "DELETE",
         "path": "/api/v1/jobs/{job}",
+        "page": "/web/v1/jobs/{job}",
         "mode": "sync",
         "cli": "masscand jobs delete",
         "graphql": {
@@ -11777,7 +11796,10 @@
           "missing",
           "policy",
           "jobs",
-          "source"
+          "source",
+          "service",
+          "worker",
+          "job-defaults"
         ],
         "properties": {
           "name": {
@@ -11873,6 +11895,102 @@
           "source": {
             "type": "string",
             "description": "Where the source of this server is (AGPL-3.0)."
+          },
+          "service": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "What this process serves; null when the command line carries out one operation.",
+            "additionalProperties": false,
+            "required": [
+              "surfaces",
+              "transport",
+              "address",
+              "stopping",
+              "contract"
+            ],
+            "properties": {
+              "surfaces": {
+                "type": "array",
+                "description": "The surfaces switched on.",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "api",
+                    "mcp",
+                    "webmcp"
+                  ]
+                }
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "http",
+                  "stdio"
+                ],
+                "description": "How they are reached."
+              },
+              "address": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The one address of all of them; null on standard streams."
+              },
+              "stopping": {
+                "type": "boolean",
+                "description": "The server was told to stop and takes no new scan."
+              },
+              "contract": {
+                "type": "string",
+                "description": "SHA-256 of the contract this build carries."
+              }
+            }
+          },
+          "worker": {
+            "type": "object",
+            "description": "The masscan that does the scans, a process of its own for each.",
+            "additionalProperties": false,
+            "required": [
+              "available",
+              "reason",
+              "required",
+              "raw-packets",
+              "how"
+            ],
+            "properties": {
+              "available": {
+                "type": "boolean",
+                "description": "It answers and this server can drive it."
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Why it cannot be used."
+              },
+              "required": {
+                "type": "boolean",
+                "description": "The operator named it, so the server is not ready without it."
+              },
+              "raw-packets": {
+                "type": [
+                  "boolean",
+                  "null"
+                ],
+                "description": "Whether it may send raw packets, which every scan that transmits needs. null when this system gives no way to tell."
+              },
+              "how": {
+                "type": "string",
+                "description": "What gives it that right, or what is missing."
+              }
+            }
+          },
+          "job-defaults": {
+            "type": "object",
+            "description": "Options of a scan that apply when the caller leaves them out."
           }
         }
       },
@@ -11888,10 +12006,11 @@
         "id": "system.status",
         "method": "GET",
         "path": "/api/v1/system/status",
+        "page": "/web/v1/system/status",
         "mode": "sync",
         "cli": "masscand system status",
         "graphql": {
-          "query": "query SystemStatus { systemStatus { name version masscan ready missing policy { allow maxRate maxPackets maxDuration maxJobs maxOutput allowScripts token fingerprint } jobs source } }",
+          "query": "query SystemStatus { systemStatus { name version masscan ready missing policy { allow maxRate maxPackets maxDuration maxJobs maxOutput allowScripts token fingerprint } jobs source service { surfaces transport address stopping contract } worker { available reason required rawPackets how } jobDefaults } }",
           "wrapped": false
         }
       }
@@ -11956,6 +12075,7 @@
         "id": "system.adapters",
         "method": "GET",
         "path": "/api/v1/system/adapters",
+        "page": "/web/v1/system/adapters",
         "mode": "sync",
         "cli": "masscand system adapters",
         "graphql": {
@@ -12008,6 +12128,7 @@
         "id": "system.adapter_check",
         "method": "POST",
         "path": "/api/v1/system/adapter-check",
+        "page": "/web/v1/system/adapter-check",
         "mode": "sync",
         "cli": "masscand system adapter-check",
         "graphql": {
@@ -12061,6 +12182,7 @@
         "id": "system.version",
         "method": "GET",
         "path": "/api/v1/system/version",
+        "page": "/web/v1/system/version",
         "mode": "sync",
         "cli": "masscand system version",
         "graphql": {
@@ -12111,6 +12233,7 @@
         "id": "system.selftest",
         "method": "POST",
         "path": "/api/v1/system/selftest",
+        "page": "/web/v1/system/selftest",
         "mode": "sync",
         "cli": "masscand system selftest",
         "graphql": {
@@ -12157,6 +12280,7 @@
         "id": "system.benchmark",
         "method": "POST",
         "path": "/api/v1/system/benchmark",
+        "page": "/web/v1/system/benchmark",
         "mode": "sync",
         "cli": "masscand system benchmark",
         "graphql": {
@@ -12216,6 +12340,7 @@
         "id": "system.help",
         "method": "GET",
         "path": "/api/v1/system/help",
+        "page": "/web/v1/system/help",
         "mode": "sync",
         "cli": "masscand system help",
         "graphql": {
@@ -12278,6 +12403,7 @@
         "id": "system.capture_parse",
         "method": "POST",
         "path": "/api/v1/system/capture-parse",
+        "page": "/web/v1/system/capture-parse",
         "mode": "sync",
         "cli": "masscand system capture-parse",
         "graphql": {
@@ -12352,6 +12478,7 @@
         "id": "contract.options",
         "method": "GET",
         "path": "/api/v1/contract/options",
+        "page": "/web/v1/contract/options",
         "mode": "sync",
         "cli": "masscand contract options",
         "graphql": {
@@ -12405,6 +12532,7 @@
         "id": "contract.operations",
         "method": "GET",
         "path": "/api/v1/contract/operations",
+        "page": "/web/v1/contract/operations",
         "mode": "sync",
         "cli": "masscand contract operations",
         "graphql": {
