@@ -39,7 +39,7 @@ Bitcoin wallet address: 1MASSCANaHUiyTtR3bJ2sLGuMw5kDBaj4T
 
 ```sh
 make -j4 && make surfaces      # the second needs Rust; masscan alone still needs only a C compiler
-bin/masscan --api --mcp --webmcp   # then open http://127.0.0.1:8080
+bin/masscand --api --mcp --webmcp   # then open http://127.0.0.1:8642
 ```
 
 Nothing is transmitted until the operator names a network with `--allow`.
@@ -139,14 +139,14 @@ flowchart LR
 Ask what a scan would do, then run it. Any of the surfaces can do both:
 
 ```sh
-bin/masscan --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
+bin/masscand --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
 
-curl -sS http://127.0.0.1:8080/api/v1/scans/plan -H 'content-type: application/json' \
+curl -sS http://127.0.0.1:8642/api/v1/scans/plan -H 'content-type: application/json' \
   -d '{"range": ["10.20.0.0/24"], "ports": "80,443", "rate": 500}'
 
-bin/masscan --call scan stream 10.20.0.0/24 -p80,443 --rate 500 --server http://127.0.0.1:8080
+bin/masscand scan stream 10.20.0.0/24 -p80,443 --rate 500 --server http://127.0.0.1:8642
 
-curl -sS http://127.0.0.1:8080/graphql -H 'content-type: application/json' \
+curl -sS http://127.0.0.1:8642/graphql -H 'content-type: application/json' \
   -d '{"query": "{ scanPlan(input: {range: \"10.20.0.0/24\", ports: \"80\"}) { probes admitted } }"}'
 
 claude mcp add masscan -- $PWD/bin/masscan --mcp --mcp-transport=stdio --allow 10.20.0.0/24
@@ -181,7 +181,7 @@ The simplest:
 ```sh
 # 1. Synchronous HTTP: what would this scan do? Sends nothing.
 set -eu
-url=${MASSCAND_URL:-http://127.0.0.1:8080}
+url=${MASSCAND_URL:-http://127.0.0.1:8642}
 
 curl -sS --fail-with-body "$url/api/v1/scans/plan" \
   -H "authorization: Bearer ${MASSCAND_TOKEN:-}" \
@@ -196,7 +196,7 @@ And the streamed one, where leaving the loop cancels the scan:
 ```js
 // 5. Streaming: one request, server-sent events as they happen, then the result. Leaving the loop
 // or aborting closes the request, and that cancels the scan.
-const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8080';
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8642';
 const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
 
 async function* events(signal) {

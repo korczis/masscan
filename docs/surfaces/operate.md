@@ -16,7 +16,7 @@ you a right to it.
 The operator sets these when the service starts. No request can change them.
 
 ```sh
-masscan --api --mcp --webmcp --allow 10.20.0.0/16 --allow 192.0.2.10-192.0.2.20 \
+masscand --api --mcp --webmcp --allow 10.20.0.0/16 --allow 192.0.2.10-192.0.2.20 \
   --max-rate 5000 --max-packets 2000000 --max-jobs 2 --max-duration 1800
 ```
 
@@ -41,11 +41,11 @@ use the copy in a checkout, [`examples/surfaces/masscand.yaml`](../../examples/s
 <!-- begin example masscand.yaml -->
 ```yaml
 # Settings of masscan as a service. Run it:
-#   masscan --server-config examples/surfaces/masscand.yaml
+#   masscand --server-config examples/surfaces/masscand.yaml
 api: true
 mcp: true
 webmcp: true
-listen: 127.0.0.1:8080
+listen: 127.0.0.1:8642
 
 # What may ever be scanned, and how hard. Without `allow`, nothing is transmitted.
 allow: [10.20.0.0/16]
@@ -61,8 +61,8 @@ job-defaults:
 <!-- end example masscand.yaml -->
 
 ```sh
-masscan --server-config masscand.yaml --check-server-config    # what would be in effect, and from where
-masscan --server-config masscand.yaml
+masscand --server-config masscand.yaml --check-server-config    # what would be in effect, and from where
+masscand --server-config masscand.yaml
 ```
 
 - The command line counts more than the file, and the file more than the default. A list on the command
@@ -79,7 +79,7 @@ masscan --server-config masscand.yaml
 
 ## Who may ask
 
-By default the service listens on `127.0.0.1:8080` and takes requests from programs on that machine. It
+By default the service listens on `127.0.0.1:8642` and takes requests from programs on that machine. It
 refuses a foreign `Host` (DNS rebinding) and a foreign `Origin` (other web pages). If the address is in
 use, it says so and ends; it never takes another one.
 
@@ -87,7 +87,7 @@ Anything but loopback needs a token:
 
 ```sh
 umask 077; openssl rand -hex 32 > masscand.token
-masscan --api --mcp --listen 0.0.0.0:8080 --token-file masscand.token \
+masscand --api --mcp --listen 0.0.0.0:8642 --token-file masscand.token \
   --public-host scans.example.org --allow 10.20.0.0/16
 ```
 

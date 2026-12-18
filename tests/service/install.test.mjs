@@ -112,7 +112,7 @@ test('both programs run from where they were installed', { skip }, async () => {
 
 test('Claude Code was given a command that starts a server and offers the tools', { skip }, async () => {
   const [, registered] = asked().at(-1).split(' -- ');
-  assert.equal(registered, `${program('masscan')} --mcp --mcp-transport=stdio --allow 192.0.2.0/24 --max-rate 100`);
+  assert.equal(registered, `${program('masscand')} --mcp --mcp-transport=stdio --allow 192.0.2.0/24 --max-rate 100`);
   const [file, ...args] = registered.split(' ');
   const child = spawn(file, args, { cwd: temporary, env, stdio: ['pipe', 'pipe', 'inherit'] });
   try {

@@ -1,6 +1,6 @@
 // 5. Streaming: one request, server-sent events as they happen, then the result. Leaving the loop
 // or aborting closes the request, and that cancels the scan.
-const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8080';
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8642';
 const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
 
 async function* events(signal) {

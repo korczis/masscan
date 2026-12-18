@@ -12,8 +12,8 @@ Start a server to try the examples. It transmits nothing without `--allow`, and 
 offline unless you set `SCAN`:
 
 ```sh
-bin/masscan --api --mcp --webmcp
-export MASSCAND_URL=http://127.0.0.1:8080      # MASSCAND_TOKEN too, if the server has one
+bin/masscand --api --mcp --webmcp
+export MASSCAND_URL=http://127.0.0.1:8642      # MASSCAND_TOKEN too, if the server has one
 ```
 
 The files are in [`examples/surfaces/`](../../examples/surfaces/README.md). The text below is those
@@ -40,7 +40,7 @@ what a scan would do before anybody runs it. One request, one answer, nothing to
 ```sh
 # 1. Synchronous HTTP: what would this scan do? Sends nothing.
 set -eu
-url=${MASSCAND_URL:-http://127.0.0.1:8080}
+url=${MASSCAND_URL:-http://127.0.0.1:8642}
 
 curl -sS --fail-with-body "$url/api/v1/scans/plan" \
   -H "authorization: Bearer ${MASSCAND_TOKEN:-}" \
@@ -86,7 +86,7 @@ import os
 import time
 import urllib.request
 
-URL = os.environ.get("MASSCAND_URL", "http://127.0.0.1:8080")
+URL = os.environ.get("MASSCAND_URL", "http://127.0.0.1:8642")
 SCAN = {"range": ["10.0.0.0/30"], "ports": "80,443", "offline": True, "wait": 1}
 SCAN.update(json.loads(os.environ.get("SCAN", "{}")))
 
@@ -130,7 +130,7 @@ from the last cursor it kept and misses nothing that the server still has.
 <!-- begin example 04-events.mjs -->
 ```js
 // 4. Long polling with a cursor: no busy waiting, and a client that reconnects loses nothing.
-const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8080';
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8642';
 const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
 const headers = { 'content-type': 'application/json', authorization: `Bearer ${process.env.MASSCAND_TOKEN ?? ''}` };
 
@@ -159,7 +159,7 @@ as server-sent events. The scan belongs to that request: closing it cancels the 
 ```js
 // 5. Streaming: one request, server-sent events as they happen, then the result. Leaving the loop
 // or aborting closes the request, and that cancels the scan.
-const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8080';
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8642';
 const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
 
 async function* events(signal) {
@@ -201,7 +201,7 @@ progress of a long one while it waits.
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 
-const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8080';
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8642';
 const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
 const headers = { authorization: `Bearer ${process.env.MASSCAND_TOKEN ?? ''}` };
 
@@ -235,7 +235,7 @@ through the page like a click of its user.
 // agent, in a Chrome that has WebMCP; `agent` is what runs inside the page.
 import { chromium } from 'playwright-core';
 
-const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8080';
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8642';
 const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
 
 async function agent(input) {
@@ -275,13 +275,13 @@ Two transports, the same tools:
 
 | Transport | Address |
 |---|---|
-| Streamable HTTP | `http://127.0.0.1:8080/mcp` |
-| Standard input and output | the command `masscan --mcp --mcp-transport=stdio` |
+| Streamable HTTP | `http://127.0.0.1:8642/mcp` |
+| Standard input and output | the command `masscand --mcp --mcp-transport=stdio` |
 
 For a client that reads a JSON configuration, to use a running service:
 
 ```json
-{"mcpServers": {"masscan": {"type": "http", "url": "http://127.0.0.1:8080/mcp"}}}
+{"mcpServers": {"masscan": {"type": "http", "url": "http://127.0.0.1:8642/mcp"}}}
 ```
 
 or to start masscan for itself:
@@ -301,7 +301,7 @@ Claude Code:
 
 ```sh
 claude mcp add masscan -- /usr/bin/masscan --mcp --mcp-transport=stdio --allow 10.20.0.0/24
-claude mcp add --transport http masscan http://127.0.0.1:8080/mcp
+claude mcp add --transport http masscan http://127.0.0.1:8642/mcp
 ```
 
 - Revision 2026-07-28, stateless, and the older revisions 2025-11-25, 2025-06-18 and 2025-03-26, which
@@ -355,8 +355,8 @@ A refusal is an entry under `errors` with the same `code`, `retry` and `details`
 Everything is typed at the source, so a client can be generated and need not be written:
 
 ```sh
-npx openapi-typescript http://127.0.0.1:8080/openapi.json -o masscan.d.ts
-curl -s http://127.0.0.1:8080/schema.graphql > masscan.graphql
+npx openapi-typescript http://127.0.0.1:8642/openapi.json -o masscan.d.ts
+curl -s http://127.0.0.1:8642/schema.graphql > masscan.graphql
 ```
 
 The server shows its own OpenAPI document in Swagger UI at `/swagger`, where *Try it out* sends real

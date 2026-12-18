@@ -16,7 +16,7 @@
     },
     {
      "who": "shell",
-     "text": "masscan --call targets list 10.20.0.0/30 -p80,443 --seed 1 --limit 2"
+     "text": "masscand targets list 10.20.0.0/30 -p80,443 --seed 1 --limit 2"
     },
     {
      "who": "output",

@@ -101,7 +101,7 @@ main() {
     for range in $ranges; do set -- "$@" --allow "$range"; done
     if [ -n "$rate" ]; then set -- "$@" --max-rate "$rate"; fi
     claude mcp remove --scope "$scope" masscan > /dev/null 2>&1 || true
-    claude mcp add --scope "$scope" masscan -- "$prefix/bin/masscan" "$@" > /dev/null
+    claude mcp add --scope "$scope" masscan -- "$prefix/bin/masscand" "$@" > /dev/null
     if [ -n "$ranges" ]; then
       say "Claude Code may scan:$ranges"
       if [ "$(uname -s)" = Darwin ]; then

@@ -568,7 +568,7 @@ test('a configuration follows the form, and each published file is the one the p
   await page.getByRole('group', { name: 'Client' }).getByRole('button', { name: 'Codex' }).click();
   await text.filter({ hasText: '[mcp_servers.masscan]' }).waitFor();
   await page.getByLabel('Use a server that runs already').check();
-  await text.filter({ hasText: 'url = "http://127.0.0.1:8080/mcp"' }).waitFor();
+  await text.filter({ hasText: 'url = "http://127.0.0.1:8642/mcp"' }).waitFor();
   const box = text.locator('..');
   await box.getByRole('button', { name: 'Copy' }).click();
   await box.getByRole('button', { name: 'Copied' }).waitFor();
