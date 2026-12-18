@@ -124,7 +124,7 @@ const regions = {
   features: () => table(['Feature', 'What it gives you'], features.map((f) => [`[${f.title}](${site}features/${f.id}/)`, f.about])),
   ...Object.fromEntries(Object.keys(figures).map((name) => [`figure ${name}`, figure(name)])),
   ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, picture((mode) => `editor-${view}-${mode}.png`, alt)])),
-  coverage: () => {
+  coverage: (from) => {
     const rows = Object.values(verified.endpoints.operations).map(({ parameters, surfaces: s }) => ({ parameters, least: Math.min(s.http, s.mcp, s.webmcp) }));
     const sum = (key) => rows.reduce((n, r) => n + r[key], 0);
     const effects = Object.entries(verified.endpoints.effects);
@@ -132,7 +132,7 @@ const regions = {
     const hidden = effects.filter(([, e]) => e.only).map(([name]) => `\`${name}\``);
     return table(['What', 'How much', 'Shown by'], [
     ['Names masscan\'s parser knows that are in the contract', 'all; a new one fails the build', '`masscand closure`, `rust/masscand/tests/closure.rs`'],
-    ['Options a caller can set', `${count(reach['a typed option of an operation'])} of ${matrix.options.length}`, '[options.md](../generated/options.md) names the place of each'],
+    ['Options a caller can set', `${count(reach['a typed option of an operation'])} of ${matrix.options.length}`, `[options.md](${relative(dirname(from), 'docs/generated/options.md')}) names the place of each`],
     ['Options that are an operation', `${count(['operation'])} of ${matrix.options.length}`, 'the same'],
     ['Options the operator or the server sets', `${count(['managed'])} of ${matrix.options.length}`, 'the same'],
     ['Options refused or without effect in masscan', `${count(['refused', 'inert'])} of ${matrix.options.length}`, 'the same, each with its reason'],
