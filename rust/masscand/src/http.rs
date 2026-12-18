@@ -336,7 +336,7 @@ async fn mcp_post(State(site): State<Shared>, headers: HeaderMap, request: Reque
 }
 
 /// What the web page registers as WebMCP tools: the MCP tools, plus the route each one calls.
-pub fn webmcp(contract: &Contract) -> Value {
+pub fn webmcp(contract: &'static Contract) -> Value {
     let mut tools = mcp::tools(contract);
     let graph = graphql::schema(contract);
     for (tool, op) in tools.iter_mut().zip(&contract.operations) {

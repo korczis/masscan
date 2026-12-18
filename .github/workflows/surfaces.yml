@@ -38,6 +38,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: release-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust-toolchain.toml') }}
       - run: make -j4 && make surfaces
       - name: The contract names everything masscan parses
         run: |
@@ -71,14 +77,23 @@ jobs:
         with:
           node-version-file: .node-version
       - run: sudo apt-get update -q && sudo apt-get install -yq libpcap0.8 liblua5.3-0
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            rust/target
+          key: tests-${{ runner.os }}-${{ hashFiles('rust/Cargo.lock', 'rust-toolchain.toml') }}
       - run: make -j4
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      # Each of the next three speaks for itself, so one run tells everything there is to repair.
       - run: cargo fmt --manifest-path rust/Cargo.toml --check
       - run: cargo clippy --manifest-path rust/Cargo.toml --locked --all-targets -- -D warnings
-      - uses: taiki-e/install-action@cargo-llvm-cov
+        if: ${{ !cancelled() }}
       - name: Tests, and no line they leave out
+        if: ${{ !cancelled() }}
         run: |
           mkdir -p "$EVIDENCE"
-          cargo llvm-cov --manifest-path rust/Cargo.toml --locked --json --output-path "$RUNNER_TEMP/coverage.json" 2>&1 | tee "$RUNNER_TEMP/cargo.log"
+          cargo llvm-cov --manifest-path rust/Cargo.toml --locked --no-fail-fast --json --output-path "$RUNNER_TEMP/coverage.json" 2>&1 | tee "$RUNNER_TEMP/cargo.log"
           node web/evidence.mjs cargo "$RUNNER_TEMP/cargo.log" "$RUNNER_TEMP/coverage.json" > "$EVIDENCE/suite-rust.json"
           cargo llvm-cov report --manifest-path rust/Cargo.toml --fail-uncovered-lines 0 --show-missing-lines
       - uses: actions/upload-artifact@v4
