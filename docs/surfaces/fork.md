@@ -46,9 +46,11 @@ it had defects, and where `--bpf` is now applied.
   operations. A script may do what its caller may, no more. See [scripts](scripting.md).
 - **Packet filters that fit.** The server writes the filter that lets only a scan's answers through, shows
   what it does to a packet, and masscan applies it. See [packet filters](bpf.md).
-- **An editor.** The page completes, checks and runs scripts, and draws a filter as a graph.
-- **Proof.** Every operation has tests, an example, a benchmark and a page, and the build fails when one
-  is missing. [What is tested](verification.md).
+- **An editor.** The page completes, checks and runs scripts, draws their calls over time, draws a filter as
+  a graph and walks a packet through it.
+- **Proof.** Every operation does its real work in a test on every surface, and every parameter is sent in a
+  successful request, with its effect on a scan read from the wire. The build fails when a test, an example,
+  a benchmark or a page is missing. [What is tested](verification.md).
 - **A public site that cannot go stale.** Every push to `master` publishes it from that run's own test
   results, and a daily check asks whether production still serves the trunk.
 

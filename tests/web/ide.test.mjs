@@ -32,7 +32,13 @@ test('a script is checked as it is written, run, and shown at work', async () =>
   await page.getByRole('button', { name: 'Run', exact: true }).click();
   await page.locator('#ended', { hasText: 'succeeded' }).waitFor();
   await page.locator('pre', { hasText: '100 pps' }).waitFor();
-  assert.equal(await page.getByRole('region', { name: 'Calls' }).locator('tbody tr').count(), 3);
+  assert.equal(await page.getByRole('region', { name: 'Calls', exact: true }).locator('tbody tr').count(), 3);
+  // The calls are drawn over time; a choice there leads to the row.
+  const bars = page.getByRole('img', { name: /^3 calls over time, 0 of them refused/ }).locator('path[fill="#2a78d6"]');
+  await bars.nth(2).waitFor();
+  await bars.nth(1).click();
+  await page.locator('#main tbody tr:nth-child(2).bg-brand-softer').waitFor();
+  await page.getByText('2. scan.plan').waitFor();
   await shot(page, 'ide-script');
   for (const name of ['two-steps', 'follow-a-job', 'filter-for-a-scan', 'block-by-block']) {
     await page.getByLabel("The server's scripts").selectOption(name);
@@ -208,10 +214,10 @@ test('CodeMirror and the graph are fetched only by the page that draws with them
   const asked = [];
   page.on('request', (r) => asked.push(new URL(r.url()).pathname));
   await page.locator('#main h2').first().waitFor();
-  assert.deepEqual(asked.filter((p) => ['/ide.js', '/editor.js', '/flow.js', '/elk-worker.js'].includes(p)), []);
+  assert.deepEqual(asked.filter((p) => ['/ide.js', '/editor.js', '/echarts.js', '/flow.js', '/elk-worker.js'].includes(p)), []);
   await page.evaluate(() => { location.hash = '#/ide/script'; });
   await editor(page, 'Script').waitFor();
-  assert.ok(asked.includes('/editor.js') && !asked.includes('/flow.js'));
+  assert.ok(asked.includes('/editor.js') && !asked.includes('/flow.js') && !asked.includes('/echarts.js'));
   await page.evaluate(() => { location.hash = '#/ide/filter'; });
   await page.waitForFunction(() => Number(document.querySelector('.ide-graph')?.dataset.nodes) > 5);
   assert.ok(asked.includes('/flow.js') && asked.includes('/elk-worker.js'));
@@ -258,6 +264,19 @@ test('axe finds nothing on either view, light or dark', async () => {
     for (const view of ['script', 'filter']) {
       const { page, close } = await at(view, { colorScheme, reducedMotion: 'reduce' });
       await compiled(page, /parses|compiles/);
+      // With an answer on the page, and as the README shows it.
+      if (view === 'script') {
+        await page.getByRole('button', { name: 'Run', exact: true }).click();
+        await page.getByRole('img', { name: /calls over time/ }).locator('path').nth(2).waitFor();
+        await page.locator('#ended', { hasText: 'succeeded' }).waitFor();
+      } else {
+        await page.waitForFunction(() => Number(document.querySelector('.ide-graph').dataset.nodes) > 5);
+        await page.getByRole('button', { name: 'Try', exact: true }).click();
+        await page.getByRole('button', { name: 'Follow 0' }).click();
+        await page.locator('output', { hasText: 'step 1 of' }).waitFor();
+      }
+      await page.evaluate(() => scrollTo(0, 0));
+      await shot(page, `editor-${view}-${colorScheme}`);
       await page.evaluate(axe);
       const { violations } = await page.evaluate(() => globalThis.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
       found.push(...violations.map((v) => `${colorScheme} ${view} ${v.id}: ${v.nodes[0].html.slice(0, 160)}`));

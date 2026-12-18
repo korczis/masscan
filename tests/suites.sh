@@ -8,6 +8,8 @@ set -eu
 cd "$(dirname "$0")/.."
 : "${EVIDENCE:?names the directory the results go to}"
 mkdir -p "$EVIDENCE"
+# Pictures the tests take of the pages; the README shows some of them.
+export SHOTS="${SHOTS:-$EVIDENCE/shots}"
 failed=
 for suite in "$@"; do
   file=$(ls tests/*/"$suite".test.mjs)

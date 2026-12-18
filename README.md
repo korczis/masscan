@@ -8,8 +8,9 @@
 > **This is a fork** of [robertdavidgraham/masscan](https://github.com/robertdavidgraham/masscan). The
 > scanner is the original. The fork adds a server that gives every function of the command line an
 > HTTP API, MCP tools for agents, WebMCP tools for the browser's agent, and a web page, all derived
-> from one contract, with scripts over all of it and packet filters that fit a scan. Start with [This fork](#this-fork-http-mcp-webmcp-graphql-and-a-web-page); the original
-> documentation follows it unchanged.
+> from one contract. Scripts can use all of it, packet filters are written to fit a scan, and an editor in
+> the page does both. Start with [This fork](#this-fork-http-mcp-webmcp-graphql-and-a-web-page); the
+> original documentation follows it unchanged.
 
 This is an Internet-scale port scanner. It can scan the entire Internet
 in under 5 minutes, transmitting 10 million packets per second,
@@ -127,11 +128,24 @@ Several steps in one request, with every operation as a function and no right th
 <!-- begin example two-steps.rhai -->
 <!-- end example two-steps.rhai -->
 
-The server's page has an editor that completes, checks and runs scripts and draws packet filters.
-[scripting.md](docs/surfaces/scripting.md) and [bpf.md](docs/surfaces/bpf.md) explain both.
-
 <!-- begin scripts -->
 <!-- end scripts -->
+
+### The editor
+
+The server's page has an editor at `#/ide`. It completes functions and their inputs, marks mistakes while
+you type, and shows the calls of a running script over time.
+
+<!-- begin screen script -->
+<!-- end screen script -->
+
+Packet filters are drawn as a graph while you write them, and a slider takes one packet through the program
+step by step. The server can also write the filter that fits a scan.
+
+<!-- begin screen filter -->
+<!-- end screen filter -->
+
+[scripting.md](docs/surfaces/scripting.md) and [bpf.md](docs/surfaces/bpf.md) explain both.
 
 ## Integrate it
 
@@ -167,6 +181,17 @@ And the streamed one, where leaving the loop cancels the scan:
 
 [Options](docs/generated/options.md), [switches](docs/generated/switches.md),
 [OpenAPI](docs/generated/openapi.json), [jobs, events and errors](docs/surfaces/jobs.md).
+
+## What is tested
+
+Every operation does its real work in a test, over HTTP, MCP, WebMCP, GraphQL and the command line. Every
+parameter in the OpenAPI document is sent in a successful request over HTTP, MCP and WebMCP, and what a scan
+option does is read from the packets on the wire. A new parameter without such a test stops the build.
+
+<!-- begin coverage -->
+<!-- end coverage -->
+
+[verification.md](docs/surfaces/verification.md) says how, and what is not tested.
 
 ## What it costs
 

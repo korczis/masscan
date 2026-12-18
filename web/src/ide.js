@@ -30,6 +30,37 @@ function frame({ h, ui }, view, query) {
   return { keep, large, tabs, box: () => h('div', { className: 'ide-editor' }) };
 }
 
+/**
+ * The calls of a script over time: a lane for each operation, a bar for each call. Ctrl or Cmd with
+ * the wheel zooms, a drag moves, and a choice leads to the row of the table.
+ */
+async function timeline(box, made, began, choose) {
+  const { ecInit } = await import('/echarts.js');
+  if (!box.chart) {
+    box.chart = ecInit(box);
+    box.chart.on('click', ({ dataIndex }) => choose(dataIndex));
+  }
+  const lanes = [...new Set(made.map((c) => c.operation))].reverse();
+  const ink = getComputedStyle(box).color;
+  box.ariaLabel = `${made.length} calls over time, ${made.filter((c) => !c.ok).length} of them refused; the table has each`;
+  box.chart.setOption({
+    animation: false, textStyle: { color: ink }, grid: { left: 8, right: 24, top: 8, bottom: 8, containLabel: true },
+    tooltip: { confine: true, formatter: ({ dataIndex: i }) => `${i + 1}. ${made[i].operation}<br>${made[i].ms.toFixed(1)} ms, ${made[i].error ?? 'ok'}` },
+    dataZoom: [{ type: 'inside', zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, preventDefaultMouseMove: false }],
+    xAxis: { type: 'value', min: 0, axisLabel: { color: ink, formatter: '{value} ms' }, splitLine: { lineStyle: { opacity: 0.25 } } },
+    yAxis: { type: 'category', data: lanes, axisLabel: { color: ink } },
+    series: [{
+      type: 'custom', encode: { x: [0, 1], y: 2 },
+      data: made.map((c) => ({ value: [Math.max(0, c.time - c.ms - began), c.time - began, lanes.indexOf(c.operation)], itemStyle: { color: c.ok ? '#2a78d6' : '#d03b3b' } })),
+      renderItem: (_, api) => {
+        const [x, y] = api.coord([api.value(0), api.value(2)]);
+        const height = Math.min(28, api.size([0, 1])[1] * 0.6);
+        return { type: 'rect', shape: { x, y: y - height / 2, width: Math.max(3, api.coord([api.value(1), 0])[0] - x), height, r: 3 }, style: { fill: api.visual('color') } };
+      },
+    }],
+  });
+}
+
 async function script(kit, query) {
   const { h, ui, ask, attempt, control, tool, main, field } = kit;
   const { keep, large, tabs, box } = frame(kit, 'script', query);
@@ -41,7 +72,8 @@ async function script(kit, query) {
   const notice = h('div', { ariaLive: 'polite' });
   const says = h('div', { ariaLive: 'polite', id: 'ended' });
   const output = h('div');
-  const calls = h('div');
+  const calls = h('div', {}, h('p', {}, 'No call yet.'));
+  const lanes = h('div', { className: 'mb-4 h-56 text-heading', role: 'img', ariaLabel: 'Calls over time', hidden: true });
   const params = control('params', { ...tool('script.run').inputSchema.properties.params, maxLength: 10_000 }, false);
   params.set(JSON.parse(query.get('params') ?? JSON.stringify(start.params)));
   let editor;
@@ -66,15 +98,26 @@ async function script(kit, query) {
     stop = mine;
     const lines = [];
     const made = [];
-    const draw = () => {
+    const began = Date.now();
+    let due = false;
+    const choose = (index) => calls.querySelectorAll('tbody tr').forEach((row, i) => {
+      row.classList.toggle('bg-brand-softer', i === index);
+      if (i === index) row.scrollIntoView({ block: 'nearest' });
+    });
+    const paint = () => {
+      due = false;
       output.replaceChildren(ui.code(lines.join('\n') || 'Nothing printed yet.'));
+      lanes.hidden = !made.length;
+      if (made.length) timeline(lanes, made, began, choose);
       calls.replaceChildren(made.length ? ui.table('Calls', ['Operation', 'Answer', 'Time'], made.map((c) => [ui.link(`#/operations/${c.operation}`, c.operation), ui.badge(c.error ?? 'ok', c.ok ? 'good' : 'bad'), `${c.ms.toFixed(1)} ms`])) : h('p', {}, 'No call yet.'));
     };
+    // Many events in one frame are drawn once.
+    const draw = () => { if (!due) { due = true; requestAnimationFrame(paint); } };
     says.replaceChildren(ui.badge('running', 'busy'));
     draw();
-    const take = { print: (data) => lines.push(data.text), call: (data) => made.push(data) };
+    const take = { print: (data) => lines.push(data.text), call: (data, time) => made.push({ ...data, time }) };
     try {
-      const done = await ask('script.stream', { source: editor.text(), params: given() }, { signal: AbortSignal.any([mine.signal, kit.state.leave.signal]), onEvent: ({ type, data }) => { take[type](data); draw(); } });
+      const done = await ask('script.stream', { source: editor.text(), params: given() }, { signal: AbortSignal.any([mine.signal, kit.state.leave.signal]), onEvent: ({ type, data, time }) => { take[type](data, time); draw(); } });
       const { error } = done;
       says.replaceChildren(h('p', { className: 'mb-3 flex flex-wrap items-center gap-3' }, ui.badge(done.state, done.state === 'succeeded' ? 'good' : 'bad'), `${done.calls.length} calls, ${done.ms.toFixed(0)} ms`, error?.line ? ui.button(`Go to line ${error.line}`, () => editor.goto(error)) : null),
         error ? ui.alert({ code: error.code ?? done.state, message: error.message }) : ui.code(done.value));
@@ -97,7 +140,7 @@ async function script(kit, query) {
         h('label', { htmlFor: 'library', className: 'mb-2 block text-sm font-medium text-heading' }, "The server's scripts"), pick, about,
         h('div', { className: 'mt-4' }, place), uses,
         h('div', { className: 'my-4 flex flex-wrap items-center gap-3' }, ui.button('Run', run, 'brand'), ui.button('Stop', halt), h('span', { className: 'text-sm' }, 'Ctrl or Cmd with Enter runs it. A script may do what you may, no more.')), params.el)),
-      h('div', { className: 'min-w-0' }, ui.card('Result', says), ui.card('Output', output), ui.card('Calls', calls))),
+      h('div', { className: 'min-w-0' }, ui.card('Result', says), ui.card('Output', output), ui.card('Calls', lanes, h('div', { className: 'max-h-96 overflow-auto', tabIndex: 0, role: 'region', ariaLabel: 'Every call' }, calls)))),
     ui.card('Functions', h('label', { htmlFor: 'functions', className: 'mb-2 block text-sm font-medium text-heading' }, 'Search the functions'), h('input', { id: 'functions', type: 'search', className: field, oninput: (e) => show(e.target.value) }), list));
   show('');
   params.el.addEventListener('input', remember);

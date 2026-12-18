@@ -79,8 +79,9 @@ Each is a file in [`examples/scripts/`](../../examples/scripts/README.md), and a
 
 The page of the server has an editor at `#/ide`.
 
-- **Script** completes functions and their inputs from the contract, marks mistakes while you type, names
-  the operations the script uses and what each may do, and shows lines and calls while it runs.
+- **Script** completes functions and their inputs from the contract, marks mistakes while you type, and names
+  the operations the script uses and what each may do. While it runs, it shows the lines and draws the calls
+  over time; a bar there leads to its row in the table.
 - **Filter** compiles a [packet filter](bpf.md) as you type, draws it as a graph, lists its instructions
   with the words they came from, tries it on a capture and follows one packet step by step.
 
