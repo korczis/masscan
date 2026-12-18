@@ -124,9 +124,12 @@ fn problem(source: &[char], at: usize, message: impl Into<String>) -> Problem {
     Problem { line, column, message: message.into() }
 }
 
+/// As in C: `0x10` is 16, and so is `020`.
 fn number(word: &str) -> Option<u32> {
     let hex = word.strip_prefix("0x").or_else(|| word.strip_prefix("0X"));
-    hex.map_or_else(|| word.parse().ok(), |h| u32::from_str_radix(h, 16).ok())
+    let (digits, base) =
+        hex.map_or((word, if word.starts_with('0') { 8 } else { 10 }), |h| (h, 16));
+    u32::from_str_radix(digits, base).ok()
 }
 
 fn tokens(source: &[char]) -> Result<Vec<(Token, Span)>, Problem> {
@@ -156,9 +159,8 @@ fn tokens(source: &[char]) -> Result<Vec<(Token, Span)>, Problem> {
                 }
                 i += 1;
             }
-            let word: String = source[start..i].iter().collect::<String>().to_ascii_lowercase();
-            let word = word.trim_start_matches('\\');
-            let token = number(word).map_or_else(|| Token::Word(word.to_owned()), Token::Number);
+            let word: String = source[start..i].iter().collect();
+            let token = number(&word).map_or(Token::Word(word), Token::Number);
             out.push((token, (start, i)));
             continue;
         }
@@ -312,6 +314,8 @@ struct Parser<'a> {
     at: usize,
     link: Link,
     last: Option<Words>,
+    /// Inside the parentheses of `port (80 or 443)`, where only values stand.
+    listed: bool,
     deep: usize,
 }
 
@@ -323,7 +327,7 @@ const DEEPEST: usize = 64;
 pub fn parse(source: &str, link: Link) -> Parsed<Cond> {
     let source: Vec<char> = source.chars().collect();
     let tokens = tokens(&source)?;
-    let mut p = Parser { source: &source, tokens, at: 0, link, last: None, deep: 0 };
+    let mut p = Parser { source: &source, tokens, at: 0, link, last: None, listed: false, deep: 0 };
     if p.tokens.is_empty() {
         return Err(p.wrong("a filter has at least one word"));
     }
@@ -424,6 +428,9 @@ impl Parser<'_> {
     /// A comparison of two numbers, if that is what stands here. A parenthesis may open either a
     /// number or a condition, so what does not turn into a comparison is read again.
     fn comparison(&mut self) -> Parsed<Option<Cond>> {
+        if self.listed {
+            return Ok(None);
+        }
         let (start, deep) = (self.at, self.deep);
         let indexed = matches!(self.tokens.get(start + 1), Some((Token::Sign("["), _)));
         let sure = indexed || self.word() == Some("len");
@@ -590,13 +597,13 @@ impl Parser<'_> {
             return Err(self.wrong(format!("{word} is not supported by this compiler")));
         }
         for (word, cmp, negated) in [("less", Cmp::Gt, true), ("greater", Cmp::Ge, false)] {
-            if self.take(&[word]) {
+            if !self.listed && self.take(&[word]) {
                 let k = self.value()?;
                 let long = Cond::Test { place: Place::Length, size: WORD, mask: u32::MAX, cmp, k };
                 return Ok(if negated { not(long) } else { long });
             }
         }
-        let words = self.words();
+        let words = if self.listed { None } else { self.words() };
         let Some(words) = words.or_else(|| self.last.clone()) else {
             return Err(
                 self.wrong("a filter starts with what it is about, such as host, net, port or tcp")
@@ -611,7 +618,9 @@ impl Parser<'_> {
         }
         self.last = Some(words.clone());
         if self.take(&["("]) {
+            self.listed = true;
             let inner = self.any()?;
+            self.listed = false;
             self.need(")")?;
             return Ok(inner);
         }
@@ -666,6 +675,7 @@ impl Parser<'_> {
         let proto = words.proto.as_deref();
         match words.kind.unwrap_or(Kind::Host) {
             Kind::Port | Kind::Range => self.ports(words.kind == Some(Kind::Range), way, proto),
+            Kind::Proto if words.way.is_some() => Err(self.wrong("proto has no direction")),
             Kind::Proto => self.protocol(proto),
             kind if proto == Some("ether") => self.station(kind, way),
             kind => self.addresses(kind, way, proto),
@@ -728,9 +738,12 @@ impl Parser<'_> {
 
     /// `ip proto 47`, `ip proto \tcp`, `ether proto 0x0806`.
     fn protocol(&mut self, of: Option<&str>) -> Parsed<Cond> {
-        let named = self
-            .word()
-            .and_then(|w| look(if of == Some("ether") { &LINKS } else { &PROTOCOLS }, w));
+        let names = if of == Some("ether") { &LINKS[..] } else { &PROTOCOLS };
+        let word = self.word().unwrap_or_default();
+        if look(names, word).is_some() {
+            return Err(self.wrong(format!("a name is written \\{word} here")));
+        }
+        let named = word.strip_prefix('\\').and_then(|w| look(names, w));
         let n = match named {
             Some(n) => {
                 self.at += 1;

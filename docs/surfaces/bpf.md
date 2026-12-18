@@ -84,4 +84,6 @@ expression mixes `not` with headers that packet does not have.
 - The filter needs libpcap. With PF_RING masscan says that it is not applied.
 - libpcap may hand over a few packets that arrived before the filter was set. masscan checks every
   answer itself, so they cost time and change no result.
+- A filter that no packet can pass, such as `tcp && udp`, compiles here. libpcap refuses it, so a scan
+  with it does not start.
 - `bpf.run` reads pcap files of Ethernet and raw IP packets, not pcapng.
