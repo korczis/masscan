@@ -14,8 +14,9 @@ import { networkInterfaces } from 'node:os';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { root, save, serve } from '../web/harness.mjs';
+import { root, save, serve, until } from '../web/harness.mjs';
 import { connect } from 'node:net';
+import { execFileSync } from 'node:child_process';
 import { listen, packets, decode, pcap } from '../net/wire.mjs';
 import { doors, left, tool, tools } from '../surfaces/doors.mjs';
 
@@ -76,7 +77,7 @@ before(async () => {
   net = { adapter: [here.name], ...given };
   [wire, redis] = await Promise.all([listen(here.name, host), fakeRedis(here.address)]);
 });
-after(async () => { await wire?.stop(); redis?.stop(); await open?.close(); await server?.stop(); });
+after(async () => { const lost = await wire?.stop(); redis?.stop(); await open?.close(); await server?.stop(); if (wire) assert.equal(lost, 0, 'packets the capture lost'); });
 
 let port = 20_000;
 const another = () => { port += 1; return port; };
@@ -271,6 +272,16 @@ for (const surface of main) {
     await each(jobs, 5);
   });
 }
+
+test('masscan has room for a burst of answers', { skip: skip || (process.platform !== 'linux' && 'the kernel shows the buffer on Linux alone') }, async () => {
+  const { id } = await open.surfaces.http(tool('scan.start'), { range: [host], ports: '80', wait: 5, ...net, 'adapter-port': [String(another())] });
+  // One of them is this test's own capture. Each is as many slots as packets that can wait.
+  const rooms = () => [...execFileSync('ss', ['-0', '-e'], { encoding: 'utf8' }).matchAll(/ring_rx\([^)]*frm_nr:(\d+)/g)].map((m) => Number(m[1]));
+  await until('masscan listens', () => rooms().length > 1);
+  const slots = rooms();
+  assert.ok(Math.min(...slots) >= 500, `slots: ${slots.join(', ')}`);
+  await open.surfaces.http(tool('jobs.cancel'), { job: id });
+});
 
 test('every option reaches every other operation that takes it', { skip }, async () => {
   // Offline, so this is about the way there; what an option does was seen on the wire.

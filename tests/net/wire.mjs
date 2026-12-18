@@ -83,7 +83,9 @@ export function pcap(frames) {
 
 /** Listens on `adapter` until `stop`. `host` takes the markers that say how far the capture is. */
 export async function listen(adapter, host) {
-  const child = spawn('tcpdump', ['-i', adapter, '-n', '-U', '--immediate-mode', '-s', '0', '-w', '-'], { stdio: ['ignore', 'pipe', 'pipe'] });
+  // Without a buffer of its own size, tcpdump on Linux has room for 32 packets, fewer than a burst.
+  const room = process.platform === 'linux' ? ['-B', '32768'] : [];
+  const child = spawn('tcpdump', ['-i', adapter, '-n', '-U', '--immediate-mode', ...room, '-s', '0', '-w', '-'], { stdio: ['ignore', 'pipe', 'pipe'] });
   const seen = [];
   let [left, started, said] = [Buffer.alloc(0), false, ''];
   child.stdout.on('data', (chunk) => {
@@ -114,5 +116,10 @@ export async function listen(adapter, host) {
       }
     } finally { socket.close(); }
   }
-  return { seen, caughtUp, stop: () => new Promise((resolve) => { child.once('exit', resolve); child.kill(); }) };
+  /** Ends the capture and returns how many packets it lost; a check that missed one is no finding. */
+  const stop = async () => {
+    await new Promise((resolve) => { child.once('close', resolve); child.kill(); });
+    return Number(said.match(/(\d+) packets? dropped by kernel/)?.[1] ?? NaN);
+  };
+  return { seen, caughtUp, stop };
 }
