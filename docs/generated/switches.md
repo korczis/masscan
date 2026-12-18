@@ -26,7 +26,7 @@ The file's own schema is [server-config.schema.json](server-config.schema.json).
 
 | Switch | Meaning | Default | Repeatable |
 |---|---|---|---|
-| `--listen ADDRESS` | The one address of every surface. Anything but loopback needs --token-file. | `127.0.0.1:8080` | no |
+| `--listen ADDRESS` | The one address of every surface. Anything but loopback needs --token-file. | `127.0.0.1:8642` | no |
 | `--shutdown-timeout SECONDS` | How long running scans may take to write down where they stopped when the server stops. | `10` | no |
 | `--allow RANGE` | Addresses a scan may transmit to, CIDR or first-last. Without it only offline work runs. | - | yes |
 | `--max-rate PPS` | Packets per second over all running jobs together. | `1000` | no |

@@ -14,7 +14,7 @@ foreground, so a terminal, systemd or a container can watch it. It starts no sca
 ## What it serves
 
 ```sh
-masscan --api --mcp --webmcp --listen=127.0.0.1:8080
+masscand --api --mcp --webmcp --listen=127.0.0.1:8642
 ```
 
 | Switch | What you get |
@@ -43,7 +43,7 @@ A scan's options and targets have no place on this command line. They belong to 
 An MCP client can start masscan for itself and speak over standard input and output:
 
 ```sh
-masscan --mcp --mcp-transport=stdio
+masscand --mcp --mcp-transport=stdio
 ```
 
 This serves the one client that started it. It goes with no other surface, no `--listen` and no token.
@@ -98,7 +98,7 @@ The service prints its own unit. Printing installs and starts nothing.
 
 ```sh
 mkdir -p ~/.config/systemd/user
-masscan --api --mcp --webmcp --systemd-unit=user > ~/.config/systemd/user/masscan.service
+masscand --api --mcp --webmcp --systemd-unit=user > ~/.config/systemd/user/masscan.service
 systemctl --user daemon-reload
 systemctl --user enable --now masscan.service
 systemctl --user status masscan.service
@@ -137,7 +137,7 @@ them.
 By hand it is the same with `--systemd-unit=system`:
 
 ```sh
-masscan --api --mcp --webmcp --masscan=/usr/libexec/masscan/masscan --systemd-unit=system \
+masscand --api --mcp --webmcp --masscan=/usr/libexec/masscan/masscan --systemd-unit=system \
   | sudo tee /etc/systemd/system/masscan.service
 ```
 

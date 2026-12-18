@@ -66,13 +66,16 @@ export function wired(read = (path) => readFileSync(`${root}/${path}`, 'utf8')) 
   /** A job and all it waits for. */
   const waits = (name, seen = new Set()) => { for (const n of [jobs[name]?.needs ?? []].flat()) if (!seen.has(n)) waits(n, seen.add(n)); return seen; };
   const before = waits('deploy');
-  want(['current', 'rust', 'surfaces', 'network', 'bench', 'site'].every((name) => before.has(name)), 'deploy waits for the real scan, the benchmark and the tests');
+  want(['current', 'rust', 'surfaces', 'network', 'install', 'bench', 'site'].every((name) => before.has(name)), 'deploy waits for the real scan, the real installation, the benchmark and the tests');
+  want(/suites\.sh install/.test(runs(jobs.install)) && jobs.install.steps.some((step) => step.env?.INSTALL), 'the install command is run for real before it is published');
+  want(/INSTALL="\$SITE_URL" node --test .*install\.test\.mjs/.test(runs(jobs.verify)), 'verify installs with the published command');
   want(runs(jobs.deploy).includes('sh web/site/deploy.sh web/public'), 'deploy publishes on the branch gh-pages');
   want(/site\/audit\.mjs web\/public/.test(runs(jobs.site)) && [jobs.site, jobs.deploy].every((job) => job?.steps?.some((step) => step.with?.name === 'site' && step.with.path === 'web/public')), 'the published site is the audited one');
   want([].concat(jobs.verify?.needs).includes('deploy') && /site\.test\.mjs[^]*site\/audit\.mjs "\$SITE_URL"/.test(runs(jobs.verify)), 'verify tests and audits production');
   want(Object.values(jobs).every((job) => !job['continue-on-error'] && (job.steps ?? []).every((step) => !step['continue-on-error'])), 'no job may fail unnoticed');
   const daily = yaml('.github/workflows/production.yml');
   want(daily.on?.schedule?.length && /published\.mjs origin\/master/.test(Object.values(daily.jobs ?? {}).map(runs).join('\n')), 'production.yml asks every day');
+  want(/INSTALL=https:\S+ node --test .*install\.test\.mjs/.test(Object.values(daily.jobs ?? {}).map(runs).join('\n')), 'production.yml installs with the published command every day');
   const gate = yaml('.ai/repo/ci/gates.yaml').gates?.find(({ id }) => id === 'published');
   want(gate?.['at-finish'] === true && gate.runs === 'node web/site/published.mjs', 'the gate published answers at finish');
   want(yaml('.ai/repo/policy.yaml').verification?.finish_requires?.includes('publication_current'), 'the policy requires publication_current');

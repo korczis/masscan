@@ -31,6 +31,11 @@ gates:
     always: true
     runs: SYSTEMD=1 LAN=10.77.0.0/28 LAN_OPEN=10.77.0.2:8080 node --test tests/service/systemd.test.mjs
     summary: the service installs, starts, scans, stops without an orphan, comes back after a kill and is removed under a real systemd; it changes the machine it runs on, so CI runs it
+  - id: install
+    job: install
+    always: true
+    runs: INSTALL=1 node --test tests/service/install.test.mjs
+    summary: the command every page shows fetches the script, builds both programs from source, installs them, and they run, serve Claude Code and come off again
   - id: site
     job: surfaces
     always: true

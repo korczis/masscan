@@ -490,7 +490,7 @@ options cannot stand beside the first three.
   * `--webmcp`: serves a web page that offers the same operations to the browser through WebMCP.
 
     These three go together in any combination and answer on one address, `--listen <ADDRESS>`,
-    by default 127.0.0.1:8080. Nothing is transmitted unless `--allow <RANGE>` names a network.
+    by default 127.0.0.1:8642. Nothing is transmitted unless `--allow <RANGE>` names a network.
 
   * `--server-config <PATH>`: reads their settings from a YAML file; this is not `-c`.
     `--check-server-config` says what would be in effect, and ends.

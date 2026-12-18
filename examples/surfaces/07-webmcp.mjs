@@ -2,7 +2,7 @@
 // agent, in a Chrome that has WebMCP; `agent` is what runs inside the page.
 import { chromium } from 'playwright-core';
 
-const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8080';
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8642';
 const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
 
 async function agent(input) {

@@ -22,7 +22,7 @@ scenes:
           masscan: before the first real scan give masscan the right to send: sudo setcap cap_net_raw,cap_net_admin+ep "$HOME/.local/bin/masscan"
           masscan: add it to your PATH: export PATH="$HOME/.local/bin:$PATH"
           masscan: next: https://korczis.github.io/masscan/tutorial/
-      - shell: masscan --call targets list 10.20.0.0/30 -p80,443 --seed 1 --limit 2
+      - shell: masscand targets list 10.20.0.0/30 -p80,443 --seed 1 --limit 2
         run: true
 
   - title: Plan

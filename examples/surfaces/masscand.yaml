@@ -1,9 +1,9 @@
 # Settings of masscan as a service. Run it:
-#   masscan --server-config examples/surfaces/masscand.yaml
+#   masscand --server-config examples/surfaces/masscand.yaml
 api: true
 mcp: true
 webmcp: true
-listen: 127.0.0.1:8080
+listen: 127.0.0.1:8642
 
 # What may ever be scanned, and how hard. Without `allow`, nothing is transmitted.
 allow: [10.20.0.0/16]

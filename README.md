@@ -40,7 +40,7 @@ Bitcoin wallet address: 1MASSCANaHUiyTtR3bJ2sLGuMw5kDBaj4T
 
 ```sh
 make -j4 && make surfaces      # the second needs Rust; masscan alone still needs only a C compiler
-bin/masscan --api --mcp --webmcp   # then open http://127.0.0.1:8080
+bin/masscand --api --mcp --webmcp   # then open http://127.0.0.1:8642
 ```
 
 Nothing is transmitted until the operator names a network with `--allow`.
@@ -146,14 +146,14 @@ flowchart LR
 Ask what a scan would do, then run it. Any of the surfaces can do both:
 
 ```sh
-bin/masscan --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
+bin/masscand --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
 
-curl -sS http://127.0.0.1:8080/api/v1/scans/plan -H 'content-type: application/json' \
+curl -sS http://127.0.0.1:8642/api/v1/scans/plan -H 'content-type: application/json' \
   -d '{"range": ["10.20.0.0/24"], "ports": "80,443", "rate": 500}'
 
-bin/masscan --call scan stream 10.20.0.0/24 -p80,443 --rate 500 --server http://127.0.0.1:8080
+bin/masscand scan stream 10.20.0.0/24 -p80,443 --rate 500 --server http://127.0.0.1:8642
 
-curl -sS http://127.0.0.1:8080/graphql -H 'content-type: application/json' \
+curl -sS http://127.0.0.1:8642/graphql -H 'content-type: application/json' \
   -d '{"query": "{ scanPlan(input: {range: \"10.20.0.0/24\", ports: \"80\"}) { probes admitted } }"}'
 
 claude mcp add masscan -- $PWD/bin/masscan --mcp --mcp-transport=stdio --allow 10.20.0.0/24
@@ -214,7 +214,7 @@ The simplest:
 ```sh
 # 1. Synchronous HTTP: what would this scan do? Sends nothing.
 set -eu
-url=${MASSCAND_URL:-http://127.0.0.1:8080}
+url=${MASSCAND_URL:-http://127.0.0.1:8642}
 
 curl -sS --fail-with-body "$url/api/v1/scans/plan" \
   -H "authorization: Bearer ${MASSCAND_TOKEN:-}" \
@@ -229,7 +229,7 @@ And the streamed one, where leaving the loop cancels the scan:
 ```js
 // 5. Streaming: one request, server-sent events as they happen, then the result. Leaving the loop
 // or aborting closes the request, and that cancels the scan.
-const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8080';
+const url = process.env.MASSCAND_URL ?? 'http://127.0.0.1:8642';
 const scan = { range: ['10.0.0.0/30'], ports: '80,443', offline: true, wait: 1, ...JSON.parse(process.env.SCAN ?? '{}') };
 
 async function* events(signal) {
@@ -317,22 +317,23 @@ option does is read from the packets on the wire. A new parameter without such a
 <!-- begin figure latency -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/latency-dark.svg">
-  <img alt="Bar chart: median time of one operation on each surface, with masscan's own share; the table has the numbers" src="docs/figures/latency-light.svg">
+  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="docs/figures/latency-light.svg">
 </picture>
 <!-- end figure latency -->
 
 <!-- begin scans -->
 - An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,870 ms as a job.
-- A stream carried 50,000 of 50,000 records at 71,839 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 2.84 ms.
-- The service answers 99.8 ms after it was started. It ends 9.82 ms after SIGTERM, and 1,260 ms when a scan has to write down its place first.
-- `--check-server-config` takes 12.4 ms and `--systemd-unit` 9.53 ms.
-- masscand is 14.1 MB and held 113 MB of memory after the run; the page loads 560 KB.
+- A stream carried 50,000 of 50,000 records at 83,056 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 3.21 ms.
+- The service answers 112 ms after it was started. It ends 7.4 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
+- `--check-server-config` takes 12.1 ms and `--systemd-unit` 9.38 ms.
+- The install command takes 88 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- masscand is 14.1 MB and held 114 MB of memory after the run; the page loads 560 KB.
 - The full tool list is 178 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 
 <!-- begin machine -->
-Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 2.35 before and 0.3 after, so read the figures as an upper bound.
+Measured on 2026-12-18: INTEL(R) XEON(R) PLATINUM 8573C, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 1.39 before and 0.32 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 [verification.md](docs/surfaces/verification.md) has the other figures, what is tested with which

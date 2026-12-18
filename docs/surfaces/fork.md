@@ -144,7 +144,7 @@ The [paper](paper.md) explains why it is built this way and what it costs.
 
 ```sh
 make -j4 && make surfaces
-bin/masscan --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
+bin/masscand --api --mcp --webmcp --allow 10.20.0.0/24 --max-rate 1000
 ```
 
 Then open the page, let [an agent](agents.md) use it, or call `scan.plan` from a program. [Install](install.md), [operate](operate.md) and

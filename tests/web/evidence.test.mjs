@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
 import { cargo, counted } from '../../web/evidence.mjs';
+import { figures, themes, ways } from '../../web/figures.mjs';
 import { root } from './harness.mjs';
 
 const dir = mkdtempSync(join(tmpdir(), 'masscan-evidence-'));
@@ -60,4 +61,12 @@ test('a failed test and a skipped one stay what they are', () => {
   assert.deepEqual(JSON.parse(stdout).tests.map(({ name, part, line, state, why }) => [name, part, line, state, why]), [
     ['a part', true, 2, 'passed', undefined], ['good', false, 2, 'passed', undefined], ['bad', false, 3, 'failed', undefined], ['left out', false, 4, 'skipped', 'needs a network'],
   ]);
+});
+
+test('the bars of a figure add up to what was measured', () => {
+  const read = (name) => JSON.parse(readFileSync(join(root, 'docs/generated', name), 'utf8'));
+  const [matrix, bench] = [read('matrix.json'), read('benchmarks.json')];
+  const { series } = figures(matrix, bench).latency.draw(themes.light, false);
+  const shown = Object.keys(ways).map((_, i) => Number(series.reduce((sum, { data }) => sum + data[i], 0).toFixed(2)));
+  assert.deepEqual(shown, Object.keys(ways).map((way) => bench.surfaces['targets.cidr'][way].p50));
 });

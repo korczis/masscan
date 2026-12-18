@@ -27,13 +27,14 @@ Each line has its own denominator, because "everything" means something else in 
 | Operations called through a running Command line | 29 of 29 | `tests/surfaces/parity.test.mjs` |
 | Options sent through all 5 surfaces with one result | 88 of 88 | the same |
 | Tools a native WebMCP browser registered | 29 of 29 | `tests/web/page.test.mjs`, Chrome 159 |
-| Lines of `rust/masscand/src` that a test ran | 3,711 of 3,711 | cargo llvm-cov, 115 tests |
+| Lines of `rust/masscand/src` that a test ran | 3,714 of 3,714 | cargo llvm-cov, 115 tests |
 | Lines of the server's page that a test ran | 444 of 444 | `tests/web/page.test.mjs`, 21 tests |
-| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 32 tests |
+| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 33 tests |
 | Public functions of the C code that the command line reaches | 339 of 367; the others are listed with a reason | `tests/surfaces/functions.test.mjs` |
 | Examples run as written | 6 of 7 | `tests/surfaces/examples.test.mjs` |
 | Open ports that a real scan of two network namespaces of one Linux machine found | 2 of 2, with 120 probes | `tests/lan/lan.test.mjs`, against ordinary TCP connections |
-| As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 512 ms, stopped in 1,997 ms; a real scan through it | `tests/service/systemd.test.mjs` |
+| As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 311 ms, stopped in 1,996 ms; a real scan through it | `tests/service/systemd.test.mjs` |
+| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 88 s on 4 cores | `tests/service/install.test.mjs` |
 <!-- end coverage -->
 
 <!-- begin verified -->
@@ -59,13 +60,17 @@ node --test tests/web/ide.test.mjs                      # the editor: scripts, f
 node --test tests/surfaces/*.test.mjs                   # one answer everywhere, examples, types, C functions, waits
 node web/site/build.mjs && node --test tests/web/site.test.mjs   # the public site
 LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs     # a real scan of the network you name
+INSTALL=1 node --test tests/service/install.test.mjs    # the install command, with a real build, in a temporary directory
 sh tests/net/namespaces.sh && . tests/net/env.sh && node --test tests/lan/endpoints.test.mjs   # Linux: every endpoint and parameter
 SYSTEMD=1 node --test tests/service/systemd.test.mjs    # installs, runs and removes real services
 ```
 
 The last one needs sudo and a machine made for it, so CI runs it and nobody's own machine should.
 
-The two before it transmit, and only where you name a network you are authorised to scan. The first of them asks every
+The one for the install command compiles for minutes and transmits nothing. With an address instead
+of `1` it installs what that site publishes: `INSTALL=https://korczis.github.io/masscan/`.
+
+The two with a network transmit, and only where you name a network you are authorised to scan. The one with `LAN` asks every
 address and port with an ordinary TCP connection before and after, and expects the scan to agree. CI
 runs it between two network namespaces of one machine. What it saves has counts and no addresses.
 
@@ -129,8 +134,8 @@ derived filter to the real scan between two namespaces, and then one that fits n
 | Every commit | A change to the contract or a document takes along everything derived from it |
 | Every push | The site builds and passes the site audit, when the push changes it |
 | Every pull request | The whole site is built from that run's own results and used in Chrome |
-| Every push to `master` | The site goes to the branch `gh-pages` only after the real scan, the benchmark and all tests passed, then it is tested again on production |
-| Every day | GitHub Pages are on, production serves the trunk, and the audit passes there |
+| Every push to `master` | The site goes to the branch `gh-pages` only after the real scan, the real installation, the benchmark and all tests passed, then it is tested again on production, its install command included |
+| Every day | GitHub Pages are on, production serves the trunk, the audit passes there, and its install command installs on Linux and macOS |
 | Finishing a task | Production serves its commit. Nothing less counts as done |
 
 ```sh
@@ -156,31 +161,32 @@ markup of Swagger UI and GraphiQL. An entry that no longer fails has to leave th
 ## Benchmarks
 
 <!-- begin machine -->
-Measured on 2026-12-18: AMD EPYC 9V74 80-Core Processor, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 2.35 before and 0.3 after, so read the figures as an upper bound.
+Measured on 2026-12-18: INTEL(R) XEON(R) PLATINUM 8573C, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 1.39 before and 0.32 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 Loopback only, so there is no network latency in any figure. `masscan --echo-cidr` is the same
-question put to masscan without a server, so the difference is what a surface adds.
+question put to masscan without a server. The benchmark starts it from Node, which is slower than the
+server's own start, so the two times stand side by side and neither is subtracted from the other.
 
 <!-- begin figure latency -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../figures/latency-dark.svg">
-  <img alt="Bar chart: median time of one operation on each surface, with masscan's own share; the table has the numbers" src="../figures/latency-light.svg">
+  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="../figures/latency-light.svg">
 </picture>
 <!-- end figure latency -->
 
 <!-- begin latency -->
 | Asked through | `system.status` p50 | p95 | `targets.cidr` p50 | p95 |
 |---|---|---|---|---|
-| HTTP | 0.34 | 0.543 | 2.22 | 2.29 |
-| GraphQL | 0.455 | 0.603 | 2.29 | 2.36 |
-| MCP over HTTP | 0.333 | 0.47 | 2.24 | 2.36 |
-| MCP over stdio | 0.171 | 0.218 | 2.12 | 2.19 |
-| WebMCP, in the page | 1.2 | 1.4 | 3.3 | 5.5 |
-| Command line, server | 9.17 | 9.47 | 15.2 | 16.4 |
-| Command line, alone | 83.7 | 90.3 | 89.6 | 93 |
-| an empty HTTP request | 0.134 | 0.21 |  |  |
-| `masscan --echo-cidr`, no server |  |  | 2.96 | 3.27 |
+| HTTP | 0.482 | 0.688 | 2.05 | 2.2 |
+| GraphQL | 0.626 | 0.885 | 2.17 | 2.31 |
+| MCP over HTTP | 0.375 | 0.601 | 2.07 | 2.15 |
+| MCP over stdio | 0.189 | 0.287 | 1.89 | 1.99 |
+| WebMCP, in the page | 1.7 | 1.9 | 3.3 | 3.6 |
+| Command line, server | 9.35 | 10.1 | 14.9 | 15.7 |
+| Command line, alone | 88.9 | 91.9 | 94.6 | 97 |
+| an empty HTTP request | 0.101 | 0.143 |  |  |
+| `masscan --echo-cidr`, started by the benchmark |  |  | 2.49 | 2.65 |
 <!-- end latency -->
 
 The command line alone is slower because each call starts its own engine. With `--server` it only
@@ -197,11 +203,12 @@ At most four short masscan processes run at once, which is the ceiling of the ri
 
 <!-- begin scans -->
 - An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,870 ms as a job.
-- A stream carried 50,000 of 50,000 records at 71,839 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 2.84 ms.
-- The service answers 99.8 ms after it was started. It ends 9.82 ms after SIGTERM, and 1,260 ms when a scan has to write down its place first.
-- `--check-server-config` takes 12.4 ms and `--systemd-unit` 9.53 ms.
-- masscand is 14.1 MB and held 113 MB of memory after the run; the page loads 560 KB.
+- A stream carried 50,000 of 50,000 records at 83,056 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 3.21 ms.
+- The service answers 112 ms after it was started. It ends 7.4 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
+- `--check-server-config` takes 12.1 ms and `--systemd-unit` 9.38 ms.
+- The install command takes 88 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- masscand is 14.1 MB and held 114 MB of memory after the run; the page loads 560 KB.
 - The full tool list is 178 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 
@@ -220,35 +227,35 @@ Its figure is the time of the refusal.
 <!-- begin costs -->
 | Operation | HTTP p50 | MCP p50 | WebMCP p50 | GraphQL p50 | Runs |
 |---|---|---|---|---|---|
-| `scan.run` | 2870 | 2880 | 2880 | 2880 | 10 |
-| `scan.start` | 2.96 | 2.98 | 4.4 | 3.22 | 10 |
-| `scan.stream` | 2880 | 2880 | 2880 | 2880 | 10 |
-| `scan.plan` | 2.25 | 2.29 | 3.3 | 2.34 | 50 |
-| `scan.resume` | 3.56 | 3.16 | 4.7 | 3.46 | 3 |
-| `targets.list` | 3.7 | 3.72 | 4.7 | 3.82 | 50 |
-| `targets.ranges` | 2.18 | 2.21 | 3.1 | 2.24 | 50 |
-| `targets.cidr` | 2.19 | 2.2 | 3.2 | 2.25 | 50 |
-| `config.echo` | 2.19 | 2.21 | 3.2 | 2.26 | 50 |
-| `config.parse` | 0.301 | 0.315 | 1.2 | 0.306 | 50 |
-| `results.convert` | 2.18 | 2.19 | 3.2 | 2.29 | 50 |
-| `jobs.list` | 1.8 | 2.32 | 3.1 | 3.65 | 50 |
-| `jobs.get` | 0.134 | 0.17 | 1.2 | 0.272 | 50 |
-| `jobs.results` | 0.123 | 0.143 | 1.2 | 0.208 | 50 |
-| `jobs.events` | 0.185 | 0.217 | 1.2 | 0.33 | 50 |
-| `jobs.stream` | 0.193 | 0.231 | 1.3 | 0.477 | 50 |
-| `jobs.artifact` | 0.175 | 0.192 | 1.2 | 0.246 | 50 |
-| `jobs.cancel` | 1520 | 1610 | 1610 | 1510 | 5 |
-| `jobs.delete` | 0.368 | 0.406 | 1.4 | 0.452 | 10 |
-| `system.status` | 0.175 | 0.209 | 1.2 | 0.301 | 50 |
-| `system.adapters` | 3.55 | 3.39 | 4.4 | 3.43 | 50 |
-| `system.adapter_check`, refused: `scope_denied` | 0.142 | 0.152 | 1.1 | 0.153 | 50 |
-| `system.version` | 0.949 | 0.988 | 2 | 1 | 50 |
-| `system.selftest` | 683 | 682 | 685 | 682 | 1 |
-| `system.benchmark` | 1210 | 1210 | 1220 | 1210 | 1 |
-| `system.help` | 0.988 | 1.01 | 2 | 1.02 | 50 |
-| `system.capture_parse` | 1.05 | 1.07 | 2.1 | 1.09 | 50 |
-| `contract.options` | 0.173 | 0.156 | 1.2 | 0.186 | 50 |
-| `contract.operations` | 0.266 | 0.481 | 1.4 | 0.49 | 50 |
+| `scan.run` | 2870 | 2870 | 2870 | 2870 | 10 |
+| `scan.start` | 2.92 | 3.08 | 4.5 | 3.13 | 10 |
+| `scan.stream` | 2870 | 2870 | 2880 | 2870 | 10 |
+| `scan.plan` | 2.11 | 2.13 | 3.5 | 2.23 | 50 |
+| `scan.resume` | 3.91 | 3.92 | 5.5 | 3.95 | 3 |
+| `targets.list` | 3.47 | 3.48 | 4.8 | 3.65 | 50 |
+| `targets.ranges` | 2.02 | 2.04 | 3.3 | 2.12 | 50 |
+| `targets.cidr` | 2.03 | 2.05 | 3.4 | 2.16 | 50 |
+| `config.echo` | 2.02 | 2.05 | 3.4 | 2.13 | 50 |
+| `config.parse` | 0.225 | 0.229 | 1.7 | 0.258 | 50 |
+| `results.convert` | 1.99 | 2.02 | 3.4 | 2.13 | 50 |
+| `jobs.list` | 1.74 | 2.17 | 3.4 | 3.66 | 50 |
+| `jobs.get` | 0.0941 | 0.112 | 1.7 | 0.211 | 50 |
+| `jobs.results` | 0.0894 | 0.16 | 1.6 | 0.307 | 50 |
+| `jobs.events` | 0.0993 | 0.145 | 1.6 | 0.225 | 50 |
+| `jobs.stream` | 0.133 | 0.138 | 1.7 | 0.416 | 50 |
+| `jobs.artifact` | 0.103 | 0.132 | 1.5 | 0.128 | 50 |
+| `jobs.cancel` | 1510 | 1510 | 1500 | 1510 | 5 |
+| `jobs.delete` | 0.279 | 0.53 | 1.9 | 0.586 | 10 |
+| `system.status` | 0.112 | 0.144 | 1.7 | 0.24 | 50 |
+| `system.adapters` | 2.86 | 2.88 | 4.2 | 2.94 | 50 |
+| `system.adapter_check`, refused: `scope_denied` | 0.111 | 0.117 | 1.5 | 0.112 | 50 |
+| `system.version` | 1.02 | 1.08 | 2.4 | 1.08 | 50 |
+| `system.selftest` | 704 | 702 | 705 | 705 | 1 |
+| `system.benchmark` | 1450 | 1450 | 1460 | 1450 | 1 |
+| `system.help` | 1.05 | 1.08 | 2.5 | 1.13 | 50 |
+| `system.capture_parse` | 1.1 | 1.14 | 2.5 | 1.18 | 50 |
+| `contract.options` | 0.105 | 0.139 | 1.6 | 0.151 | 50 |
+| `contract.operations` | 0.276 | 0.483 | 1.9 | 0.548 | 50 |
 <!-- end costs -->
 
 Measure again with `node tests/bench/bench.mjs` on a quiet machine, then `node web/docs.mjs`.

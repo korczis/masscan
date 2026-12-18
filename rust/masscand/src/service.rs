@@ -266,7 +266,7 @@ impl Settings {
         let local = said.strip_prefix("localhost:").and_then(|port| port.parse().ok());
         let listen = local.map(|port| SocketAddr::from((Ipv4Addr::LOCALHOST, port)));
         let listen = listen.or_else(|| said.parse().ok()).ok_or_else(|| {
-            let such = "127.0.0.1:8080, [::1]:8080 or localhost:8080";
+            let such = "127.0.0.1:8642, [::1]:8642 or localhost:8642";
             Fault::invalid(format!("--listen {said}: not an address with a port, such as {such}"))
         })?;
         if !listen.ip().is_loopback() && self.one("token-file").is_none() {

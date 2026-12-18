@@ -60,7 +60,7 @@ if (at > 0) {
     refused: Object.entries(operations).filter(([, o]) => o.refused).map(([id, o]) => `${id}: ${o.refused}`),
     options: { sent: Object.keys(options).length, understood: Object.values(options).filter((n) => n === Object.keys(surfaces).length).length,
       blocked: Object.entries(options).filter(([, n]) => typeof n === 'string').map(([name, why]) => `--${name}: ${why.replace('blocked: ', '')}`) },
-    webmcp: read('webmcp.json'), functions: read('functions.json'), endpoints: read('endpoints.json'), examples: ran('examples'), lan: read('lan.json'), systemd: read('systemd.json'),
+    webmcp: read('webmcp.json'), functions: read('functions.json'), install: read('install.json'), endpoints: read('endpoints.json'), examples: ran('examples'), lan: read('lan.json'), systemd: read('systemd.json'),
     'by-operation': operations, 'by-option': options,
   }, null, 2)}\n`);
 }
@@ -74,7 +74,8 @@ if (verified.contract !== matrix.fingerprint) faults.push('docs/generated/verifi
 
 // Figures ------------------------------------------------------------------------------------------
 
-const font = 'system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif';
+// Single quotes inside: ECharts writes this into an attribute in double quotes, and an SVG has to be XML.
+const font = "system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
 const figures = drawn(matrix, bench);
 for (const [name, { height, head, sub, draw }] of Object.entries(figures)) {
   for (const [mode, t] of Object.entries(themes)) {
@@ -116,6 +117,7 @@ const scripts = readdirSync(join(root, 'examples/scripts')).filter((f) => f.ends
   const [title, ...about] = text(`examples/scripts/${file}`).split('\n\n')[0].split('\n').map((l) => l.replace(/^\/\/ ?/, '')).filter((l) => !l.startsWith('params: '));
   return { file, title, about: about.join(' ') };
 });
+const duration = (ms) => `${number(Math.round(ms / 1000))} s`;
 const regions = {
   scripts: (file) => table(['Script', 'What it does'], scripts.map((s) => [`[${s.title}](${relative(dirname(file), `examples/scripts/${s.file}`)})`, s.about])),
   clients: (from) => table(['Client', 'File', 'Goes to', 'Note'], configs.map((c) => [c.client, `[${c.name}](${relative(dirname(from), `examples/clients/${c.name}`)})`, `\`${c.file}\``, c.about])),
@@ -152,6 +154,7 @@ const regions = {
     ['Examples run as written', `${verified.examples} of ${examples.length}`, '`tests/surfaces/examples.test.mjs`'],
     [`Open ports that a real scan of ${verified.lan.network} found`, `${Math.min(verified.lan.found, verified.lan.expected)} of ${verified.lan.expected}, with ${number(verified.lan.probes)} probes`, '`tests/lan/lan.test.mjs`, against ordinary TCP connections'],
     ['As a systemd service, for the machine and for a user', `installed, started, stopped during a scan, killed, restarted and removed under systemd ${verified.systemd.systemd}; ready in ${number(verified.systemd['start-ms'])} ms, stopped in ${number(verified.systemd['stop-ms'])} ms${verified.systemd['scanned-for-real'] ? '; a real scan through it' : ''}`, '`tests/service/systemd.test.mjs`'],
+    ['The install command of every page, with a real build', `fetched, built, installed, used, registered with Claude Code and removed; ${duration(verified.install.ms)} on ${verified.install.cores} cores`, '`tests/service/install.test.mjs`'],
   ]);
   },
   verified: () => `Measured on ${verified.date}. Answered with a refusal, the same on every surface: ${verified.refused.map((r) => `\`${r}\``).join(', ') || 'none'}.`,
@@ -161,7 +164,7 @@ const regions = {
   latency: () => table(['Asked through', '`system.status` p50', 'p95', '`targets.cidr` p50', 'p95'], [
     ...Object.entries(ways).map(([k, name]) => [name, ...['system.status', 'targets.cidr'].flatMap((id) => [bench.surfaces[id][k].p50, bench.surfaces[id][k].p95])]),
     ['an empty HTTP request', bench.floor.p50, bench.floor.p95, '', ''],
-    ['`masscan --echo-cidr`, no server', '', '', bench.bare.p50, bench.bare.p95],
+    ['`masscan --echo-cidr`, started by the benchmark', '', '', bench.bare.p50, bench.bare.p95],
   ]),
   costs: () => table(['Operation', 'HTTP p50', 'MCP p50', 'WebMCP p50', 'GraphQL p50', 'Runs'], Object.entries(bench.operations).map(([id, v]) => [`\`${id}\`${v.refused ? `, refused: \`${v.refused}\`` : ''}`, ...['http', 'mcp', 'webmcp', 'graphql'].map((s) => v[s].p50), v.http.n])),
   scans: () => [
@@ -170,6 +173,7 @@ const regions = {
     `- The first event of that stream arrived after ${bench.stream['first-event-ms']} ms.`,
     `- The service answers ${number(bench.service.ready.p50)} ms after it was started. It ends ${number(bench.service.stop.p50)} ms after SIGTERM, and ${number(bench.service['stop-during-a-scan'].p50)} ms when a scan has to write down its place first.`,
     `- \`--check-server-config\` takes ${number(bench.service.check.p50)} ms and \`--systemd-unit\` ${number(bench.service.unit.p50)} ms.`,
+    `- The install command takes ${duration(verified.install.ms)}, from \`curl\` to both programs in place: the median of ${verified.install.runs.length} builds from source on ${verified.install.cores} cores, ${verified.install.os}.`,
     `- masscand is ${(bench.size['masscand-bytes'] / 1e6).toFixed(1)} MB and held ${Math.round(bench.size['resident-bytes'] / 1e6)} MB of memory after the run; the page loads ${Math.round(bench.size['first-load-bytes'] / 1000)} KB.`,
     `- The full tool list is ${Math.round(bench.size['tools-list-bytes'] / 1000)} KB of JSON, which an agent pays for in its context.`,
   ].join('\n'),

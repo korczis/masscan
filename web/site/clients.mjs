@@ -6,7 +6,7 @@
 export const stdio = ({ allow, rate }) => ['--mcp', '--mcp-transport=stdio', ...allow.flatMap((range) => ['--allow', range]), ...(rate ? ['--max-rate', String(rate)] : [])];
 
 /** What the examples of this repository use. The network is one nobody should find at home. */
-export const usual = { command: 'masscan', allow: ['10.20.0.0/24'], rate: 1000, url: 'http://127.0.0.1:8080/mcp', http: false };
+export const usual = { command: 'masscand', allow: ['10.20.0.0/24'], rate: 1000, url: 'http://127.0.0.1:8642/mcp', http: false };
 
 const word = (s) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${s.replaceAll("'", "'\\''")}'`);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;

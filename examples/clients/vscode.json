@@ -2,7 +2,7 @@
   "servers": {
     "masscan": {
       "type": "stdio",
-      "command": "masscan",
+      "command": "masscand",
       "args": [
         "--mcp",
         "--mcp-transport=stdio",
