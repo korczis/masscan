@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BarChart, LineChart, ScatterChart } from 'echarts/charts';
-import { GridComponent, LegendComponent, TitleComponent } from 'echarts/components';
+import { GraphicComponent, GridComponent, LegendComponent, TitleComponent } from 'echarts/components';
 import { init, use } from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import openapiTS, { astToString } from 'openapi-typescript';
@@ -22,7 +22,7 @@ import { clients, usual } from './site/clients.mjs';
 import { document, plain } from './site/parts.mjs';
 import { figures as drawn, number, reach, surfaces, themes, ways } from './figures.mjs';
 
-use([BarChart, LineChart, ScatterChart, GridComponent, LegendComponent, TitleComponent, SVGRenderer]);
+use([BarChart, LineChart, ScatterChart, GraphicComponent, GridComponent, LegendComponent, TitleComponent, SVGRenderer]);
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -70,17 +70,20 @@ if (verified.contract !== matrix.fingerprint) faults.push('docs/generated/verifi
 
 // Single quotes inside: ECharts writes this into an attribute in double quotes, and an SVG has to be XML.
 const font = "system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
-const figures = drawn(matrix, bench);
+const figures = drawn(matrix, bench, tests, json('web/suites.json'));
 for (const [name, { height, head, sub, draw }] of Object.entries(figures)) {
   for (const [mode, t] of Object.entries(themes)) {
     const chart = init(null, null, { renderer: 'svg', ssr: true, width: 880, height: height + 80 });
     const option = { animation: false, backgroundColor: t.surface, textStyle: { fontFamily: font }, ...draw(t, false) };
     // On the site the page says what the figure shows; a picture has to say it itself.
+    const below = (part) => part && { elements: [{ type: 'group', y: 76, children: part.elements }] };
     const down = (part) => [part ?? []].flat().map((p) => ({ ...p, top: p.top + 68, left: typeof p.left === 'number' ? p.left + 16 : p.left, ...(p.right === undefined ? {} : { right: p.right + 8 }) }));
     const words = { text: head, subtext: sub, left: 16, top: 12, textStyle: { color: t.ink, fontSize: 17, fontWeight: 600 }, subtextStyle: { color: t.soft, fontSize: 12.5 } };
-    chart.setOption({ ...option, title: [words, ...down(option.title)], legend: down(option.legend), grid: down(option.grid) });
+    chart.setOption({ ...option, title: [words, ...down(option.title)], legend: down(option.legend), grid: down(option.grid), graphic: below(option.graphic) });
     // ECharts numbers its classes by how many charts it drew before; the file must not depend on it.
-    put(`docs/figures/${name}-${mode}.svg`, `${chart.renderToSVGString().replace(/zr\d+-/g, 'c-')}\n`);
+    const classes = new Map();
+    const own = (_, n) => `c-${classes.has(n) ? classes.get(n) : classes.set(n, classes.size).get(n)}`;
+    put(`docs/figures/${name}-${mode}.svg`, `${chart.renderToSVGString().replace(/zr\d+-cls-(\d+)/g, own).replace(/zr\d+-/g, 'c-')}\n`);
     chart.dispose();
   }
 }

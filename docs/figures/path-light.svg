@@ -1,0 +1,87 @@
+<svg width="880" height="420" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 880 420">
+<rect width="880" height="420" x="0" y="0" fill="#ffffff"></rect>
+<path d="M24 0L178 0A8 8 0 0 1 186 8L186 44A8 8 0 0 1 178 52L24 52A8 8 0 0 1 16 44L16 8A8 8 0 0 1 24 0Z" transform="translate(0 76)" fill="#ffffff" stroke="#257de0" stroke-width="2" class="c-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:sans-serif;font-weight:600;" transform="translate(101 93)" fill="#191919">HTTP</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" xml:space="preserve" transform="translate(101 111)" fill="#666666">29 operations</text>
+<polyline points="188 26 298 26" transform="translate(0 76)" fill="none" pointer-events="visible" stroke="#257de0" stroke-width="2" class="c-1"></polyline>
+<polygon points="298 26 289.7 22.5 289.7 29.5" transform="translate(0 76)" fill="#257de0" class="c-2"></polygon>
+<path d="M24 67L178 67A8 8 0 0 1 186 75L186 111A8 8 0 0 1 178 119L24 119A8 8 0 0 1 16 111L16 75A8 8 0 0 1 24 67Z" transform="translate(0 76)" fill="#ffffff" stroke="#257de0" stroke-width="2" class="c-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:sans-serif;font-weight:600;" transform="translate(101 160)" fill="#191919">MCP</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" xml:space="preserve" transform="translate(101 178)" fill="#666666">29 operations</text>
+<polyline points="188 93 298 93" transform="translate(0 76)" fill="none" pointer-events="visible" stroke="#257de0" stroke-width="2" class="c-1"></polyline>
+<polygon points="298 93 289.7 89.5 289.7 96.5" transform="translate(0 76)" fill="#257de0" class="c-2"></polygon>
+<path d="M24 134L178 134A8 8 0 0 1 186 142L186 178A8 8 0 0 1 178 186L24 186A8 8 0 0 1 16 178L16 142A8 8 0 0 1 24 134Z" transform="translate(0 76)" fill="#ffffff" stroke="#257de0" stroke-width="2" class="c-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:sans-serif;font-weight:600;" transform="translate(101 227)" fill="#191919">WebMCP</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" xml:space="preserve" transform="translate(101 245)" fill="#666666">29 operations</text>
+<polyline points="188 160 298 160" transform="translate(0 76)" fill="none" pointer-events="visible" stroke="#257de0" stroke-width="2" class="c-1"></polyline>
+<polygon points="298 160 289.7 156.5 289.7 163.5" transform="translate(0 76)" fill="#257de0" class="c-2"></polygon>
+<path d="M24 201L178 201A8 8 0 0 1 186 209L186 245A8 8 0 0 1 178 253L24 253A8 8 0 0 1 16 245L16 209A8 8 0 0 1 24 201Z" transform="translate(0 76)" fill="#ffffff" stroke="#257de0" stroke-width="2" class="c-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:sans-serif;font-weight:600;" transform="translate(101 294)" fill="#191919">GraphQL</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" xml:space="preserve" transform="translate(101 312)" fill="#666666">29 operations</text>
+<polyline points="188 227 298 227" transform="translate(0 76)" fill="none" pointer-events="visible" stroke="#257de0" stroke-width="2" class="c-1"></polyline>
+<polygon points="298 227 289.7 223.5 289.7 230.5" transform="translate(0 76)" fill="#257de0" class="c-2"></polygon>
+<path d="M24 268L178 268A8 8 0 0 1 186 276L186 312A8 8 0 0 1 178 320L24 320A8 8 0 0 1 16 312L16 276A8 8 0 0 1 24 268Z" transform="translate(0 76)" fill="#ffffff" stroke="#257de0" stroke-width="2" class="c-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:sans-serif;font-weight:600;" xml:space="preserve" transform="translate(101 361)" fill="#191919">Command line</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" xml:space="preserve" transform="translate(101 379)" fill="#666666">29 operations</text>
+<polyline points="188 294 298 294" transform="translate(0 76)" fill="none" pointer-events="visible" stroke="#257de0" stroke-width="2" class="c-1"></polyline>
+<polygon points="298 294 289.7 290.5 289.7 297.5" transform="translate(0 76)" fill="#257de0" class="c-2"></polygon>
+<path d="M308 0L502 0A8 8 0 0 1 510 8L510 312A8 8 0 0 1 502 320L308 320A8 8 0 0 1 300 312L300 8A8 8 0 0 1 308 0Z" transform="translate(0 76)" fill="#ffffff" stroke="#00b894" stroke-width="2" class="c-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:sans-serif;font-weight:600;" transform="translate(405 173)" fill="#191919">masscand</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" xml:space="preserve" transform="translate(405 191)" fill="#666666">types, a plan, one policy</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" transform="translate(405 209)" fill="#191919">--allow</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" transform="translate(405 227)" fill="#191919">--max-rate</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" transform="translate(405 245)" fill="#191919">--max-packets</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" transform="translate(405 263)" fill="#191919">--max-duration</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" transform="translate(405 281)" fill="#191919">--max-jobs</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" transform="translate(405 299)" fill="#191919">--max-output</text>
+<polyline points="512 75 668 75" transform="translate(0 76)" fill="none" pointer-events="visible" stroke="#00b894" stroke-width="2" class="c-1"></polyline>
+<polygon points="668 75 659.7 71.5 659.7 78.5" transform="translate(0 76)" fill="#00b894" class="c-3"></polygon>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" xml:space="preserve" y="-6" transform="translate(590 140)" fill="#666666">a checked plan</text>
+<polyline points="668 115 512 115" transform="translate(0 76)" fill="none" pointer-events="visible" stroke="#b9b9b9" stroke-width="2" class="c-1"></polyline>
+<polygon points="512 115 520.3 118.5 520.3 111.5" transform="translate(0 76)" fill="#b9b9b9" class="c-4"></polygon>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:sans-serif;" xml:space="preserve" y="6" transform="translate(590 206)" fill="#666666">records, progress</text>
+<path d="M678 30L856 30A8 8 0 0 1 864 38L864 152A8 8 0 0 1 856 160L678 160A8 8 0 0 1 670 152L670 38A8 8 0 0 1 678 30Z" transform="translate(0 76)" fill="#ffffff" stroke="#f47230" stroke-width="2" class="c-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:sans-serif;font-weight:600;" transform="translate(767 144)" fill="#191919">masscan</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" xml:space="preserve" transform="translate(767 162)" fill="#666666">the only one that sends</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" xml:space="preserve" transform="translate(767 180)" fill="#666666">packets, on its own</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" xml:space="preserve" transform="translate(767 198)" fill="#666666">TCP/IP stack</text>
+<polyline points="767 162 767 238" transform="translate(0 76)" fill="none" pointer-events="visible" stroke="#f47230" stroke-width="2" class="c-1"></polyline>
+<polygon points="767 238 770.5 229.7 763.5 229.7" transform="translate(0 76)" fill="#f47230" class="c-5"></polygon>
+<path d="M678 240L856 240A8 8 0 0 1 864 248L864 312A8 8 0 0 1 856 320L678 320A8 8 0 0 1 670 312L670 248A8 8 0 0 1 678 240Z" transform="translate(0 76)" fill="#ffffff" stroke="#b9b9b9" stroke-width="2" class="c-0"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:14px;font-family:sans-serif;font-weight:600;" xml:space="preserve" transform="translate(767 347)" fill="#191919">a network you named</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12.5px;font-family:sans-serif;font-weight:400;" xml:space="preserve" transform="translate(767 365)" fill="#666666">with --allow, or nothing</text>
+<path d="M-5 -5l557.8 0l0 49.5l-557.8 0Z" transform="translate(21 17)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="c-6"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:17px;font-family:system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;font-weight:600;" xml:space="preserve" y="8.5" transform="translate(21 17)" fill="#191919">One server in front of masscan</text>
+<text dominant-baseline="central" text-anchor="start" style="font-size:12.5px;font-family:system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;" xml:space="preserve" y="33.25" transform="translate(21 17)" fill="#666666">29 operations on 5 surfaces, judged by limits only the operator sets; masscan alone sends packets</text>
+<style ><![CDATA[
+.c-0:hover {
+cursor:pointer;
+fill:rgba(255,255,255,1);
+}
+.c-1:hover {
+cursor:pointer;
+}
+.c-2:hover {
+cursor:pointer;
+fill:rgba(40,137,246,1);
+}
+.c-3:hover {
+cursor:pointer;
+fill:rgba(0,202,162,1);
+}
+.c-4:hover {
+cursor:pointer;
+fill:rgba(203,203,203,1);
+}
+.c-5:hover {
+cursor:pointer;
+fill:rgba(255,125,52,1);
+}
+.c-6:hover {
+pointer-events:none;
+}
+
+]]>
+
+</style>
+</svg>
