@@ -64,26 +64,11 @@ jobs:
       - name: Every surface, the page and the editor
         if: ${{ !cancelled() && steps.compiles.outcome == 'success' }}
         run: SHOTS="$OUT/shots" sh tests/suites.sh functions types examples parity page ide 2>&1 | tee "$OUT/suites.log"; exit "${PIPESTATUS[0]}"
-      - name: A real scan between two network namespaces
+      - name: A real scan between two network namespaces, with every parameter over every surface
         if: ${{ !cancelled() && steps.compiles.outcome == 'success' }}
-        env:
-          LAN: 10.77.0.0/28
-          LAN_FREE_IP: 10.77.0.9
-          LAN_OPTIONS: '{"adapter": ["scan0"], "router-ip": ["10.77.0.2"]}'
-          LAN_IS: two network namespaces of one Linux machine
         run: |
-          sudo ip netns add other
-          sudo ip link add scan0 type veth peer name host0 netns other
-          sudo ip addr add 10.77.0.1/24 dev scan0
-          sudo ip link set scan0 up
-          sudo ip -n other addr add 10.77.0.2/24 dev host0
-          sudo ip -n other link set host0 up
-          for port in 80 8080; do
-            sudo ip netns exec other python3 -m http.server $port --directory docs/generated > /dev/null 2>&1 &
-          done
-          timeout 20 sh -c 'until curl -sf http://10.77.0.2:80/ && curl -sf http://10.77.0.2:8080/; do sleep 0.2; done' > /dev/null
-          sudo setcap cap_net_raw,cap_net_admin+ep bin/masscan
-          sh tests/suites.sh lan 2>&1 | tee "$OUT/lan.log"; exit "${PIPESTATUS[0]}"
+          sh tests/net/namespaces.sh && . tests/net/env.sh
+          sh tests/suites.sh lan endpoints 2>&1 | tee "$OUT/lan.log"; exit "${PIPESTATUS[0]}"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

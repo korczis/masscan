@@ -446,13 +446,8 @@ options:
     example: true
   - name: reason
     group: output
-    use: input
-    encode: switch
-    convert: true
-    summary: Keep the reason a port was judged open or closed.
-    schema:
-      type: boolean
-    example: true
+    use: inert
+    reason: Always reported.
   - name: stylesheet
     group: output
     use: input
@@ -926,26 +921,14 @@ options:
     example: false
   - name: data-length
     group: packet
-    use: input
-    encode: value
-    summary: Random bytes appended to each packet.
-    schema:
-      type: integer
-      minimum: 0
-      maximum: 1459
-    example: 8
+    use: inert
+    reason: Stored and never read; no bytes are appended.
   - name: min-packet
     aliases:
       - min-pkt
     group: packet
-    use: input
-    encode: value
-    summary: Smallest frame to send.
-    schema:
-      type: integer
-      minimum: 0
-      maximum: 1514
-    example: 60
+    use: inert
+    reason: Stored and never read; the network pads short frames.
   - name: tcp-mss
     aliases:
       - tcpmss
@@ -1207,13 +1190,8 @@ options:
     aliases:
       - nmap-service-probe
     group: payload
-    use: content
-    encode: value
-    summary: The content of an nmap-service-probes file.
-    schema:
-      type: string
-      maxLength: 8388608
-    example: "Probe TCP NULL q||\n"
+    use: inert
+    reason: Read and never used for a scan.
   - name: pcap-payloads
     aliases:
       - pcap-payload

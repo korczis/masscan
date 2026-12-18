@@ -4,7 +4,7 @@
 import { surfaces } from './figures.mjs';
 
 export const columns = {
-  openapi: 'OpenAPI, with an example', mcp: 'MCP tool', webmcp: 'WebMCP tool', graphql: 'GraphQL field', cli: 'Command', reference: 'Reference', tested: 'Called by a test on every surface', named: 'Tests of its own', bench: 'Benchmark on every surface', page: 'Public page',
+  openapi: 'OpenAPI, with an example', mcp: 'MCP tool', webmcp: 'WebMCP tool', graphql: 'GraphQL field', cli: 'Command', reference: 'Reference', tested: 'Called by a test on every surface', real: 'Does its real work on every surface, with every parameter', named: 'Tests of its own', bench: 'Benchmark on every surface', page: 'Public page',
 };
 
 /** One row per operation: what was found in each column, or null. */
@@ -15,6 +15,8 @@ export function operations({ matrix, openapi, mcp, webmcp, graphql, reference, v
     const given = call && (call.requestBody ? call.requestBody.content['application/json'].example : (call.parameters ?? []).every((p) => !p.required || 'example' in p));
     const seen = verified['by-operation'][op.id]?.surfaces ?? [];
     const cost = bench.operations[op.id];
+    const work = verified.endpoints?.operations[op.id];
+    const whole = work && ['stdio', 'graphql', 'cli'].every((s) => s in work.surfaces) && ['http', 'mcp', 'webmcp'].every((s) => work.surfaces[s] === work.parameters);
     return {
       id: op.id,
       openapi: given ? op.http : null,
@@ -24,6 +26,7 @@ export function operations({ matrix, openapi, mcp, webmcp, graphql, reference, v
       cli: op.cli,
       reference: reference.includes(`| \`${op.id}\` |`) ? 'operations' : null,
       tested: Object.keys(surfaces).every((s) => seen.includes(s)) ? seen.join(', ') : null,
+      real: whole ? `${work.parameters} parameters` : null,
       named: named[op.id]?.length ? `${named[op.id].length}` : null,
       bench: ['http', 'mcp', 'webmcp', 'graphql'].every((s) => cost?.[s]?.p50 >= 0) ? `${cost.http.p50} ms` : null,
       page: pages.has(`operations/${op.id}/`) ? `operations/${op.id}/` : null,

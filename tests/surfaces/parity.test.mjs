@@ -2,70 +2,17 @@
 // scan, is sent over HTTP, MCP (the official SDK), native WebMCP, GraphQL and the command line of a
 // running server; the answers must agree. Nothing here transmits: scans are offline, options are echoed.
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
-import { pathToFileURL } from 'node:url';
-import { promisify } from 'node:util';
-import { graph, graphql } from '../../web/src/webmcp.js';
-import { browser, load, masscand, offered, root, save, serve } from '../web/harness.mjs';
+import { graph } from '../../web/src/webmcp.js';
+import { root, save, serve } from '../web/harness.mjs';
+import { agent, doors, program, tool as named, tools } from './doors.mjs';
 
-const sdk = (path) => import(pathToFileURL(load.resolve(`@modelcontextprotocol/sdk/${path}`)));
-const { Client } = await sdk('client/index.js');
-const { StreamableHTTPClientTransport } = await sdk('client/streamableHttp.js');
-const { StdioClientTransport } = await sdk('client/stdio.js');
-const run = promisify(execFile);
-
-const { tools } = JSON.parse(readFileSync(join(root, 'docs/generated/webmcp.json'), 'utf8'));
-const big = { maxBuffer: 1 << 26 };
 let server;
-let chrome;
-let page;
-let client;
+let open;
+let surfaces;
 let options;
-
-const json = { 'content-type': 'application/json' };
-async function overHttp({ route }, input) {
-  const rest = { ...input };
-  const path = route.path.replace(/\{(.+?)\}/g, (_, k) => { const v = rest[k]; delete rest[k]; return v; });
-  const response = route.method === 'POST'
-    ? await fetch(server.url + path, { method: 'POST', headers: json, body: JSON.stringify(rest) })
-    : await fetch(`${server.url}${path}?${new URLSearchParams(rest)}`, { method: route.method });
-  if (route.mode !== 'stream' || !response.ok) return response.json();
-  const last = (await response.text()).trim().split('\n\n').pop();
-  return JSON.parse(last.match(/^data: (.*)$/m)[1]);
-}
-async function overMcp({ name }, input) {
-  const { structuredContent, content } = await client.callTool({ name, arguments: input }, undefined, { timeout: 120_000 });
-  return structuredContent ?? JSON.parse(content[0].text);
-}
-const overWebMcp = ({ name }, input) => page.evaluate(async ([n, i]) => {
-  const found = (await document.modelContext.getTools()).find((t) => t.name === n);
-  return JSON.parse(await document.modelContext.executeTool(found, i));
-}, [name, input]);
-async function program(...args) {
-  try {
-    return (await run(masscand, args, big)).stdout;
-  } catch (error) {
-    if (!error.stderr) throw error;
-    return error.stderr;
-  }
-}
-async function overCommandLine({ route }, input) {
-  const [group, name] = route.id.split('.');
-  const said = await program(group, name.replaceAll('_', '-'), '--server', server.url, '--json', JSON.stringify(input));
-  return JSON.parse(route.mode === 'stream' ? said.trim().split('\n').pop() : said);
-}
-async function overGraphQL(tool, input) {
-  const stream = tool.route.mode === 'stream';
-  const response = await fetch(`${server.url}/graphql`, { method: 'POST', headers: { ...json, accept: stream ? 'text/event-stream' : 'application/json' }, body: JSON.stringify(graphql(tool, input)) });
-  const { data, errors } = stream ? JSON.parse((await response.text()).trim().split('\n\n').at(-2).match(/^data: (.*)$/m)[1]) : await response.json();
-  if (errors) return { error: { message: errors[0].message, ...errors[0].extensions } };
-  const [answer] = Object.values(data);
-  return stream ? answer.done : answer;
-}
-const surfaces = { http: overHttp, mcp: overMcp, webmcp: overWebMcp, graphql: overGraphQL, cli: overCommandLine };
 
 /** What GraphQL should answer when HTTP answers this: its spelling, and null for what is absent. */
 const spelled = (answer, { outputSchema }) => (answer.error ? answer : graph(answer, outputSchema));
@@ -97,19 +44,16 @@ const plain = (value, key) => {
 };
 
 before(async () => {
-  [server, chrome] = await Promise.all([serve('--allow-scripts'), browser()]);
-  page = await chrome.newPage();
-  await page.goto(server.url);
-  await offered(page, tools.length);
-  client = new Client({ name: 'parity', version: '1' });
-  await client.connect(new StreamableHTTPClientTransport(new URL('/mcp', server.url)));
-  ({ options } = await overHttp(tools.find((t) => t.route.id === 'contract.options'), {}));
+  server = await serve('--allow-scripts');
+  open = await doors(server);
+  ({ surfaces } = open);
+  ({ options } = await surfaces.http(named('contract.options'), {}));
 });
-after(async () => { await client?.close(); await chrome?.close(); await server?.stop(); });
+after(async () => { await open?.close(); await server?.stop(); });
 
 const offline = { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0, seed: 1 };
 async function finished(input) {
-  const { job } = await overHttp(tools.find((t) => t.route.id === 'scan.run'), input);
+  const { job } = await surfaces.http(named('scan.run'), input);
   return job.id;
 }
 
@@ -157,7 +101,7 @@ function typed(option, value) {
 }
 
 test('every option of a scan arrives the same from every surface', async () => {
-  const echo = tools.find((t) => t.route.id === 'config.echo');
+  const echo = named('config.echo');
   const inputs = options.filter((o) => ['input', 'content', 'artifact'].includes(o.use));
   const declared = Object.keys(echo.inputSchema.properties).filter((name) => name !== 'all');
   assert.deepEqual(inputs.map((o) => o.name).sort(), declared.sort());
@@ -166,7 +110,7 @@ test('every option of a scan arrives the same from every surface', async () => {
   for (const option of inputs) {
     const value = typeof option.example === 'boolean' ? true : option.example;
     const input = { range: ['10.0.0.0/30'], [option.name]: value };
-    const answers = await Promise.all([overHttp(echo, input), overMcp(echo, input), overWebMcp(echo, input), overGraphQL(echo, input),
+    const answers = await Promise.all([surfaces.http(echo, input), surfaces.mcp(echo, input), surfaces.webmcp(echo, input), surfaces.graphql(echo, input),
       program('config', 'echo', '--server', server.url, ...(option.name === 'range' ? [] : ['10.0.0.0/30']), ...typed(option, value)).then(JSON.parse)]);
     const [http, ...others] = answers.map((a) => JSON.stringify(plain(a)).replaceAll(/\/tmp\/[0-9a-f]{16}\//g, '/tmp/x/'));
     // A masscan that finds no Lua library cannot be asked about a script; CI has one.
@@ -179,8 +123,7 @@ test('every option of a scan arrives the same from every surface', async () => {
 });
 
 test('the official client works over standard streams too', async () => {
-  const child = new Client({ name: 'parity', version: '1' });
-  await child.connect(new StdioClientTransport({ command: masscand, args: ['mcp', '--masscan', join(root, 'bin/masscan'), '--state-dir', join(server.dir, 'stdio')] }));
+  const child = await agent(null, ['--masscan', join(root, 'bin/masscan'), '--state-dir', join(server.dir, 'stdio')]);
   const listed = await child.listTools();
   assert.deepEqual(listed.tools.map((t) => t.name), tools.map((t) => t.name));
   const steps = [];

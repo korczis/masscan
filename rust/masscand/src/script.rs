@@ -101,7 +101,7 @@ fn bind(lang: &mut Rhai, contract: &'static Contract, ask: &Ask) {
             let ask = ask.clone();
             move |input: Bag| -> Result<Dynamic, Box<EvalAltResult>> {
                 let input: Map<String, Value> = from_dynamic(&Dynamic::from_map(input))?;
-                let named = |(k, v)| (spelled(contract, op, &k).unwrap_or(k), v);
+                let named = |(k, v): (String, Value)| (spelled(contract, op, &k).unwrap_or(k), v);
                 match ask(op, Value::Object(input.into_iter().map(named).collect())) {
                     Some(Ok(answer)) => to_dynamic(answer),
                     Some(Err(fault)) => Err(thrown(&fault)),

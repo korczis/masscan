@@ -269,7 +269,7 @@ impl Engine {
                 args.extend(["--debug".into(), "if".into()]);
                 let ws = self.store.workspace()?;
                 let said = self.ask(&args, &ws.dir, ASK_BYTES, ASK_SECONDS).await?;
-                Ok(json!({"text": said.text() + &said.err}))
+                Ok(json!({"text": said.text() + said.err.as_str()}))
             }
             "system.version" => {
                 let text = self.simple(&["--version"], &[1]).await?;
@@ -283,7 +283,7 @@ impl Engine {
             "system.selftest" => {
                 let ws = self.store.workspace()?;
                 let said = self.ask(&["--selftest".into()], &ws.dir, ASK_BYTES, 600).await?;
-                Ok(json!({"passed": said.code == Some(0), "text": said.text() + &said.err}))
+                Ok(json!({"passed": said.code == Some(0), "text": said.text() + said.err.as_str()}))
             }
             "system.benchmark" => Ok(json!({"text": self.simple(&["--benchmark"], &[1]).await?})),
             "system.help" => {
@@ -299,7 +299,7 @@ impl Engine {
                 private_file(&ws.dir.join("capture.pcap"), &bytes_of(&input["data"])?)?;
                 let args = ["--banner1".into(), "capture.pcap".into()];
                 let said = self.ask(&args, &ws.dir, ASK_BYTES, ASK_SECONDS).await?;
-                let text = said.text() + &said.err;
+                let text = said.text() + said.err.as_str();
                 Ok(
                     json!({"parsed": said.code == Some(1) && !text.contains("can't open"), "text": text}),
                 )
@@ -374,7 +374,7 @@ impl Engine {
         let said = self.ask(&args, &ws.dir, ASK_BYTES, 300).await?;
         match said.code {
             // Some print to standard output, some to standard error.
-            Some(code) if good.contains(&code) => Ok(said.text() + &said.err),
+            Some(code) if good.contains(&code) => Ok(said.text() + said.err.as_str()),
             code => Err(Fault::new(
                 Code::Failed,
                 format!("masscan {} ended with {code:?}", args.join(" ")),
@@ -501,15 +501,15 @@ impl Engine {
 
     /// The filter for what a scan gets back, from what masscan makes of the scan.
     async fn answers(&self, input: &Input) -> Answer {
-        if input.contains_key("vlan") {
-            return Err(Fault::invalid("answers with a VLAN tag are not what this filter reads"));
-        }
         let plan = self.plan(input, false).await?.plan;
         let blocks = self.describe(input, "--echo-cidr").await?.text();
         let blocks: Vec<String> = blocks.split_whitespace().map(str::to_owned).collect();
         let own = input.get("adapter-port").and_then(Value::as_array);
         let own: Vec<String> = own.into_iter().flatten().map(text).collect();
-        let (expression, notes) = bpf::answers(&blocks, &text(&plan["ports"]), &own);
+        let (expression, notes) = match input.get("vlan") {
+            Some(_) => bpf::tagged(),
+            None => bpf::answers(&blocks, &text(&plan["ports"]), &own),
+        };
         let program = bpf::program(&bpf::compile(&expression, Link::Ethernet)?, Link::Ethernet);
         Ok(json!({"expression": expression, "notes": notes, "program": program}))
     }

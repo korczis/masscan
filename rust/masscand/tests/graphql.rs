@@ -244,7 +244,7 @@ async fn the_door_is_the_same_and_a_query_has_bounds() {
     assert!(many["errors"][0]["message"].as_str().unwrap().contains("complex"), "{many}");
     let deep = format!(
         "{{ __type(name: \"Job\") {{ name {} }} }}",
-        "ofType { name ".repeat(25) + &"}".repeat(25)
+        "ofType { name ".repeat(25) + "}".repeat(25).as_str()
     );
     let deep = post(&s, &[good], &deep, json!({})).await.json();
     assert!(deep["errors"][0]["message"].as_str().unwrap().contains("deep"), "{deep}");

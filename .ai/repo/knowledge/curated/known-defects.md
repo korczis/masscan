@@ -33,6 +33,10 @@ provenance:
   length of the added line ending for the length of the request. masscan's own request always ends
   with a blank line, so nothing reaches this today.
 
+- **`--data-length`, `--min-packet` and `--reason` are stored and never read, and the file of
+  `--nmap-service-probes` is read and never used.** The contract lists them as without effect, so no surface
+  offers them.
+
 Remove an entry in the change that fixes it.
 
 # Evidence

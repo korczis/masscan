@@ -25,9 +25,10 @@ node --test tests/web/ide.test.mjs                      # the editor: scripts, f
 node --test tests/surfaces/*.test.mjs                   # one answer everywhere, examples, types, C functions
 node web/site/build.mjs && node --test tests/web/site.test.mjs   # the public site
 LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs     # a real scan of the network you name
+sh tests/net/namespaces.sh && . tests/net/env.sh && node --test tests/lan/endpoints.test.mjs   # Linux: every endpoint and parameter
 ```
 
-Only the last one transmits, and only when you name a network you are authorised to scan. It asks every
+Only the last two transmit, and only where you name a network you are authorised to scan. The first of them asks every
 address and port with an ordinary TCP connection before and after, and expects the scan to agree. CI
 runs it between two network namespaces of one machine. What it saves has counts and no addresses.
 
@@ -41,6 +42,22 @@ of another contract and old figures.
 What must fail does fail, and tests prove it: a name added to masscan's source or missing from the
 contract, a contract that contradicts itself (`closure.rs`), and a derived document that is missing or
 altered, which is how a removed operation or a changed schema shows (`cli.rs`).
+
+### Every endpoint and every parameter
+
+`tests/lan/endpoints.test.mjs` scans a host that the test itself starts, so it knows what has to come out:
+
+- each operation does its real work over HTTP, MCP on both transports, native WebMCP, GraphQL and the
+  command line: a scan is started, followed, cancelled in the middle, resumed, read, converted and deleted;
+- each option of a scan is set in a real scan over HTTP, MCP and WebMCP, and `tcpdump` or the answer shows
+  that it did what it says: a TTL in the packet, a header in the request, a port that was left out;
+- each option also reaches every other operation that takes it, and gives the same configuration there;
+- at the end, what was sent is compared with the `/openapi.json` the server serves. A parameter without a
+  successful request fails the build, and a refusal counts as a failure.
+
+`pfring` and `sendq` choose drivers the test machine does not have, so for them only the request is tested.
+
+### Packet filters
 
 Packet filters are compared with libpcap: `node tests/fixtures/filters.mjs` writes what `tcpdump -ddd` makes of
 each expression, and `rust/masscand/tests/bpf.rs` runs both programs over the same packets. CI applies a

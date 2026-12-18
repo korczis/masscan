@@ -132,7 +132,7 @@ fn a_filter_decides_as_libpcap_s_own_program_does() {
 
 #[test]
 fn what_a_filter_may_not_say_is_refused_where_it_stands() {
-    let deep = "(".repeat(70) + "tcp" + &")".repeat(70);
+    let deep = "(".repeat(70) + "tcp" + ")".repeat(70).as_str();
     let sums = format!("{}1{} = 1", "(".repeat(70), ")".repeat(70));
     let cells = format!("{}ip[0]{} = 1", "ip[0] - (".repeat(17), ")".repeat(17));
     let long = (0..1500).map(|i| format!("host 10.0.{}.{}", i / 250, i % 250)).collect::<Vec<_>>();
@@ -593,7 +593,9 @@ async fn filters_over_the_api() {
     let want = "arp or icmp or icmp6 or (((tcp src port 80) and (dst portrange 61000-61015)) and (src net 10.0.0.0/30))";
     assert_eq!(derived["expression"], want);
     let tagged = json!({"range": ["10.0.0.0/30"], "ports": "80", "vlan": [10]});
-    assert_eq!(s.call("bpf.derive", tagged).await.code(), "invalid_input");
+    let derived = s.call("bpf.derive", tagged).await.json();
+    assert_eq!(derived["expression"], "ether proto 0x8100 or arp or ip or ip6");
+    assert!(derived["notes"][0].as_str().unwrap().contains("VLAN"), "{derived}");
 }
 
 #[tokio::test(flavor = "multi_thread")]

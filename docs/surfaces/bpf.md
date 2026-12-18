@@ -28,7 +28,7 @@ A derived filter may pass too much, never too little, and its `notes` say what e
 - Without `adapter-port` the source port of the scan is not known in advance, so answers to any port pass.
 - More than 32 ranges of ports, or more than 32 blocks of addresses, pass as a whole. A long filter would
   cost more than it saves.
-- With `vlan` there is no derived filter: the tag moves every field behind it.
+- With `vlan` every IP packet passes: the tag moves the fields a narrower filter would read.
 
 A filter can only take answers away. It never widens a scan: the scope is judged from the targets, as
 for every scan.

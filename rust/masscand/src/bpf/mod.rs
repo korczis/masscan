@@ -181,6 +181,13 @@ pub fn over(input: &serde_json::Map<String, Value>, file: &[u8]) -> Result<Value
     Ok(out)
 }
 
+/// The filter for a scan with VLAN tags. Whether the system hands the tag over in the packet or
+/// beside it differs, so both kinds pass, and every answer with them.
+pub fn tagged() -> (String, Vec<String>) {
+    let note = "with a VLAN tag every IP packet passes: the tag moves the fields a narrower filter would read";
+    ("ether proto 0x8100 or arp or ip or ip6".into(), vec![note.into()])
+}
+
 /// Beyond this many ports or blocks the filter would cost more than it saves.
 const MANY: usize = 32;
 

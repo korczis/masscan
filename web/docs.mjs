@@ -51,7 +51,7 @@ if (at > 0) {
     refused: Object.entries(operations).filter(([, o]) => o.refused).map(([id, o]) => `${id}: ${o.refused}`),
     options: { sent: Object.keys(options).length, understood: Object.values(options).filter((n) => n === Object.keys(surfaces).length).length,
       blocked: Object.entries(options).filter(([, n]) => typeof n === 'string').map(([name, why]) => `--${name}: ${why.replace('blocked: ', '')}`) },
-    webmcp: read('webmcp.json'), functions: read('functions.json'), examples: ran('examples'), lan: read('lan.json'),
+    webmcp: read('webmcp.json'), functions: read('functions.json'), endpoints: read('endpoints.json'), examples: ran('examples'), lan: read('lan.json'),
     'by-operation': operations, 'by-option': options,
   }, null, 2)}\n`);
 }
@@ -101,7 +101,13 @@ const scripts = readdirSync(join(root, 'examples/scripts')).filter((f) => f.ends
 const regions = {
   scripts: (file) => table(['Script', 'What it does'], scripts.map((s) => [`[${s.title}](${relative(dirname(file), `examples/scripts/${s.file}`)})`, s.about])),
   ...Object.fromEntries(Object.keys(figures).map((name) => [`figure ${name}`, figure(name)])),
-  coverage: () => table(['What', 'How much', 'Shown by'], [
+  coverage: () => {
+    const rows = Object.values(verified.endpoints.operations).map(({ parameters, surfaces: s }) => ({ parameters, least: Math.min(s.http, s.mcp, s.webmcp) }));
+    const sum = (key) => rows.reduce((n, r) => n + r[key], 0);
+    const effects = Object.entries(verified.endpoints.effects);
+    const shown = effects.filter(([, e]) => !e.only && ['http', 'mcp', 'webmcp'].every((s) => e.surfaces.includes(s)));
+    const hidden = effects.filter(([, e]) => e.only).map(([name]) => `\`${name}\``);
+    return table(['What', 'How much', 'Shown by'], [
     ['Names masscan\'s parser knows that are in the contract', 'all; a new one fails the build', '`masscand closure`, `rust/masscand/tests/closure.rs`'],
     ['Options a caller can set', `${count(reach['a typed option of an operation'])} of ${matrix.options.length}`, '[options.md](../generated/options.md) names the place of each'],
     ['Options that are an operation', `${count(['operation'])} of ${matrix.options.length}`, 'the same'],
@@ -114,10 +120,13 @@ const regions = {
       const sum = (key) => tests[id].coverage.reduce((n, f) => n + f[key], 0);
       return [`Lines of ${what} that a test ran`, `${number(sum('covered'))} of ${number(sum('lines'))}`, `${by}, ${tests[id].tests.length} tests`];
     }),
+    ['Parameters of the OpenAPI document that did their work in a real request, over HTTP, MCP and WebMCP alike', `${sum('least')} of ${sum('parameters')}`, '`tests/lan/endpoints.test.mjs`, where a refusal is a failure'],
+    ['Options of a scan whose effect was seen on the wire or in the answer', `${shown.length} of ${effects.length}${hidden.length ? `; only accepted: ${hidden.join(', ')}` : ''}`, 'the same'],
     ['Public functions of the C code that the command line reaches', `${verified.functions.reached} of ${verified.functions.public}; the others are listed with a reason`, '`tests/surfaces/functions.test.mjs`'],
     ['Examples run as written', `${verified.examples} of ${examples.length}`, '`tests/surfaces/examples.test.mjs`'],
     [`Open ports that a real scan of ${verified.lan.network} found`, `${Math.min(verified.lan.found, verified.lan.expected)} of ${verified.lan.expected}, with ${number(verified.lan.probes)} probes`, '`tests/lan/lan.test.mjs`, against ordinary TCP connections'],
-  ]),
+  ]);
+  },
   verified: () => `Measured on ${verified.date}. Answered with a refusal, the same on every surface: ${verified.refused.map((r) => `\`${r}\``).join(', ') || 'none'}.`,
   summary: () => `**${total} operations**, each on **${Object.keys(surfaces).length} surfaces**; **${count(reach['a typed option of an operation'])}** of masscan's **${matrix.options.length} options** are typed inputs, ${count(['operation'])} became operations, ${count(['managed'])} belong to the operator, and ${count(['refused', 'inert'])} are refused or have no effect in masscan itself, each with its reason.`,
   operations: () => table(['Operation', 'HTTP', 'MCP and WebMCP tool', 'GraphQL', 'Command'], matrix.operations.map((o) => [`[\`${o.id}\`](${site}operations/${o.id}/)`, `\`${o.http}\``, `\`${o.mcp}\``, `\`${o.graphql}\``, `\`${o.cli}\``])),

@@ -21,9 +21,12 @@ each file holds.
    contains the page.
 5. Measure it: `node tests/bench/bench.mjs`, alone on the machine. It benchmarks every operation on every
    surface.
-6. If a scan changed, run `tests/lan/lan.test.mjs`. It transmits, so the owner names the network first
+6. A new parameter needs a check of what it does, in `shows` or in a journey of
+   `tests/lan/endpoints.test.mjs`; the suite fails for one that no request carried. It runs on Linux with
+   `sh tests/net/namespaces.sh`, and in CI.
+7. If a scan changed, run `tests/lan/lan.test.mjs`. It transmits, so the owner names the network first
    (rule `project.no-probe-without-authorization`).
-7. Take the results over and derive the documents and the site from them. The site shows its own
+8. Take the results over and derive the documents and the site from them. The site shows its own
    test results too, so its suite runs in between:
 
    ```sh
@@ -34,8 +37,8 @@ each file holds.
 
    A gap, a failed test or results of another contract stop it. Then audit it:
    `node web/site/audit.mjs web/public`.
-8. After the merge, `node web/site/published.mjs` says whether production serves the commit and
+9. After the merge, `node web/site/published.mjs` says whether production serves the commit and
    passed its tests. Until it does, the work is not done (rule `project.the-public-site-is-live`).
 
 The evidence directory needs `suite-rust.json`, which `web/evidence.mjs` makes from cargo's output and
-coverage, and `lan.json` with `suite-lan.json` from the network test. CI makes all of them itself.
+coverage, and `lan.json`, `endpoints.json` and their suites from the network tests. CI makes all of them itself.
