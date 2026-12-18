@@ -72,18 +72,21 @@ verify() {
   systemd-analyze "--$manager" verify "$@"
 }
 
-# A state directory that systemd does not manage has to be there and be the account's. One that
-# belongs to somebody else is never taken over.
-own_state() {
-  state=$(sed -n 's/^ReadWritePaths=//p' "$work/masscan.service")
-  case $state in
-  '') ;;
-  '"'* | *%%*) echo "make sure that the account $account owns $state" >&2 ;;
-  *)
-    [ -e "$state" ] || install -d -o "$account" -g "$account" -m 700 "$state"
-    [ "$(stat -c %U "$state")" = "$account" ] || die "$state does not belong to the account $account"
-    ;;
+# The state directory that systemd does not manage, without the quoting of a unit. Nothing when
+# there is none.
+other_state() {
+  quoted=$(sed -n 's/^ReadWritePaths=//p' "$work/masscan.service")
+  case $quoted in
+  *\\*) die "the installer takes no state directory with a quote or a backslash: $quoted" ;;
   esac
+  printf '%s\n' "$quoted" | sed -e 's/^"\(.*\)"$/\1/' -e 's/%%/%/g'
+}
+
+# It has to be there and be the account's. One that belongs to somebody else is never taken over.
+own_state() {
+  [ -n "$state" ] || return 0
+  [ -e "$state" ] || install -d -o "$account" -g "$account" -m 700 "$state"
+  [ "$(stat -c %U "$state")" = "$account" ] || die "$state does not belong to the account $account"
 }
 
 install_service() {
@@ -96,12 +99,19 @@ install_service() {
     needs setcap useradd getent
   fi
   # Refused settings, and a unit that systemd does not take, end it here: nothing has changed yet.
-  "$BINDIR/masscand" "$@" --check-server-config >/dev/null
-  [ "$manager" = user ] || set -- "$@" "--masscan=$worker"
+  # The service of the machine gets a masscan of its own, which is not there before the first
+  # installation, so what is checked is the one it is copied from.
+  if [ "$manager" = system ]; then
+    "$BINDIR/masscand" "$@" "--masscan=$BINDIR/masscan" --check-server-config >/dev/null
+    set -- "$@" "--masscan=$worker"
+  else
+    "$BINDIR/masscand" "$@" --check-server-config >/dev/null
+  fi
   work=$(mktemp -d)
   trap 'rm -rf "$work"' EXIT
   "$BINDIR/masscand" "$@" "--systemd-unit=$manager" >"$work/masscan.service"
   verify
+  state=$(other_state)
   if [ "$manager" = system ]; then
     getent group "$account" >/dev/null || groupadd --system "$account"
     getent passwd "$account" >/dev/null || useradd --system --gid "$account" \

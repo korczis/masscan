@@ -58,14 +58,18 @@ test('installing for the machine checks everything and starts nothing', { skip }
   writeFileSync(join(dir, 'token'), token, { mode: 0o600 });
   run('sudo', 'install', '-D', '-o', 'root', '-m', '600', join(dir, 'token'), '/etc/masscan/token');
   const service = `--api --mcp --webmcp --token-file /etc/masscan/token${range ? ` --allow ${range}` : ''}`;
+  run('sudo', 'make', '-o', 'bin/masscan', 'install', 'install-surfaces');
+  // An earlier run leaves the account, because it owns the stored jobs.
+  const account = () => says('getent', 'passwd', 'masscand');
+  const before = account();
   const refused = spawnSync('sudo', ['sh', 'scripts/service.sh', 'install', 'system', '--api', '--max-jobs', 'many'], { cwd: root, encoding: 'utf8' });
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /max-jobs/);
   assert.equal(says('systemctl', 'show', 'masscan.service', '--value', '--property', 'LoadState'), 'not-found', 'refused settings install no unit');
-  assert.equal(says('getent', 'passwd', 'masscand'), '', 'and no account');
+  assert.equal(account(), before, 'and no account');
   assert.notEqual(spawnSync('sudo', ['test', '-e', '/usr/libexec/masscan']).status, 0, 'and no masscan that may send');
 
-  const said = run('sudo', 'make', '-o', 'bin/masscan', 'install', 'install-surfaces', 'install-service', `SERVICE=${service}`);
+  const said = run('sudo', 'make', '-o', 'bin/masscan', 'install-service', `SERVICE=${service}`);
   assert.match(said, /installed \/etc\/systemd\/system\/masscan\.service/);
   assert.match(said, /start it: {2}systemctl enable --now masscan\.service/);
   assert.equal(says('systemctl', 'is-active', 'masscan.service'), 'inactive');
@@ -152,13 +156,20 @@ test('a state directory elsewhere is made for the account, and nobody else\'s is
   assert.match(refused.stderr, /\/srv\/somebody does not belong to the account masscand/);
   assert.equal(says('stat', '-c', '%U', '/srv/somebody'), 'root');
   assert.equal(readFileSync('/etc/systemd/system/masscan.service', 'utf8'), before, 'the unit in place is still the one that works');
-  const { status, stderr } = install('/srv/masscand');
-  assert.equal(status, 0, stderr);
-  assert.equal(says('stat', '-c', '%U %a', '/srv/masscand'), 'masscand 700');
-  system('restart', 'masscan.service');
-  assert.equal((await ask('/readyz', undefined, null)).body.checks['state-directory'], true);
-  system('stop', 'masscan.service');
-  run('sudo', 'rm', '-r', '/srv/somebody', '/srv/masscand');
+  const quoted = install('/srv/a "b"');
+  assert.notEqual(quoted.status, 0);
+  assert.match(quoted.stderr, /takes no state directory with a quote or a backslash/);
+  // systemd quotes the second one and doubles its sign; the directory is the one that was named.
+  for (const state of ['/srv/masscand', '/srv/50% of my scans']) {
+    const { status, stderr } = install(state);
+    assert.equal(status, 0, stderr);
+    assert.equal(says('stat', '-c', '%U %a', state), 'masscand 700', state);
+    system('restart', 'masscan.service');
+    assert.equal((await ask('/readyz', undefined, null)).body.checks['state-directory'], true, state);
+    system('stop', 'masscan.service');
+    run('sudo', 'rm', '-r', state);
+  }
+  run('sudo', 'rm', '-r', '/srv/somebody');
 });
 
 test('removing it leaves the jobs', { skip }, () => {

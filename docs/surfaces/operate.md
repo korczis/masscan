@@ -3,6 +3,7 @@
 title: "Operate"
 description: "Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right to it."
 features: [scope, plans, separation, service]
+operations: [system.status]
 ---
 
 # Operate
@@ -68,7 +69,8 @@ masscan --server-config masscand.yaml
 - Paths in the file count from the file's own directory.
 - `job-defaults` are options of a scan that apply when its caller leaves them out. They are habits, not
   limits: a caller may send another value. Targets cannot stand there, so a request without targets
-  never scans anything.
+  never scans anything. Nor can what may hold a login (headers, cookies, a request's body or address,
+  the first words to a server, a whole file), because `system.status` shows the defaults to every caller.
 - An unknown or wrong setting stops the start. The message names its place and never repeats what
   stands there.
 - This is not masscan's own configuration, which goes to `-c` of a scan. The file's schema is

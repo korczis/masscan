@@ -104,7 +104,10 @@ def ask(method, path, body=None):
 
 # The key makes a retry safe: the same request answers the same job and never scans twice.
 job = ask("POST", "/api/v1/scans", {**SCAN, "idempotency-key": f"example-{os.getpid()}"})
+patience = time.monotonic() + float(os.environ.get("PATIENCE", "600"))
 while job["finished"] is None:
+    if time.monotonic() > patience:
+        raise SystemExit(f"{job['id']} is still {job['state']}; it goes on, look again later")
     time.sleep(0.5)
     job = ask("GET", f"/api/v1/jobs/{job['id']}")
 print(job["state"], job["progress"]["sent"], "probes")

@@ -69,7 +69,7 @@ opens no address and creates nothing.
 
 ## Stopping
 
-On SIGTERM, on Ctrl+C or when its terminal closes, the service
+On SIGTERM, on Ctrl+C or when its terminal closes (unless `nohup` started it), the service
 
 1. refuses new scans with 503, and goes on answering questions,
 2. interrupts the running scans and lets each write down where it was,
@@ -153,13 +153,16 @@ masscan --api --mcp --webmcp --masscan=/usr/libexec/masscan/masscan --systemd-un
 - A token given with `--token-file` is handed over as a systemd credential. The unit holds its path,
   never the token. This needs systemd 250. Without a token 244 is enough.
 - systemd creates and owns `/var/lib/masscand`. For another `--state-dir` the installer makes the
-  directory if it is missing, and refuses one that belongs to somebody else.
+  directory if it is missing. It refuses one that belongs to somebody else, and a name with a double
+  quote or a backslash.
 - With a port below 1024 the unit gives the server the one right to use it.
 
 What you say on the command line is written into the unit, so print it again after a change. What you
-leave to the `--server-config` file needs only a restart. Four settings are always written into the unit,
-because systemd acts on them too: `state-dir`, `token-file`, `shutdown-timeout` and a port below 1024.
-`--check-server-config` marks a setting of the file that the command line replaces with `instead-of`.
+leave to the `--server-config` file needs only a restart. Some settings shape the unit wherever they
+stand, because systemd acts on them too: `state-dir`, `token-file`, `shutdown-timeout`, the directory of
+`masscan`, and a `listen` with a port below 1024 or an address that other machines reach. Print the unit
+again after a change of these as well. `--check-server-config` marks a setting of the file that the
+command line replaces with `instead-of`.
 
 Both units, as this build prints them:
 [for a user](../generated/masscan-user.service),

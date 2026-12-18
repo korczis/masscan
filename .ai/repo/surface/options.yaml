@@ -738,6 +738,7 @@ options:
     group: banner
     use: input
     encode: indexed-port
+    credential: true
     summary: Base64 of what to say first, per TCP port.
     schema:
       type: array
@@ -818,6 +819,7 @@ options:
     group: http
     use: input
     encode: value
+    credential: true
     summary: HTTP request target.
     schema:
       type: string
@@ -903,6 +905,7 @@ options:
     group: http
     use: input
     encode: value
+    credential: true
     summary: HTTP request body.
     schema:
       type: string

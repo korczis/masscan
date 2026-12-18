@@ -56,7 +56,8 @@ A job keeps its last 10 000 events in memory. Its records are complete on disk: 
 ## Retrying
 
 Send an `idempotency-key` with a scan. The same key and input answer the same job and scan nothing
-twice; the same key with another input is a `conflict`.
+twice; the same key with another input is a `conflict`. The key finds its job also after a restart with
+other settings, even if they would refuse that scan now.
 
 ## Cancelling and resuming
 

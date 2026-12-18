@@ -75,7 +75,9 @@ send raw packets.
 - The names masscan gives up are `--api`, `--mcp`, `--webmcp` and the four that go with them. None was an
   option of masscan. `--max-rate` is both masscan's alias of `--rate` and the service's ceiling; the
   command line it stands on decides, and a test keeps it the only such name.
-- A browser on the same machine is a caller like any other: loopback is no permission, and the checks of
-  `Host`, `Origin` and the token hold on every route but `/healthz`, `/readyz` and the page's files.
-- A change of `shutdown-timeout`, `state-dir`, `token-file` or of a port below 1024 needs a new unit,
-  because systemd acts on them too. The file's other settings need a restart only.
+- A browser on the same machine is a caller like any other: loopback is no permission. `Host` and
+  `Origin` are checked on every route but `/healthz` and `/readyz`. The token is asked for wherever an
+  operation is called; the page's files and the descriptions of the surfaces do without it.
+- A change of `shutdown-timeout`, `state-dir`, `token-file`, the directory of `masscan`, or of `listen` to
+  or from a port below 1024 or an address beyond loopback needs a new unit, because systemd acts on them
+  too. The file's other settings need a restart only. A test compares this with the units themselves.

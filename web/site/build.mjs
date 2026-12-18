@@ -15,6 +15,7 @@ import { document, plain } from './parts.mjs';
 import { figures } from '../figures.mjs';
 import { clients, usual } from './clients.mjs';
 import { background, maps } from './maps.mjs';
+import { leaks } from './leaks.mjs';
 import { routes } from './pages.mjs';
 import { unknown } from './showcase.mjs';
 
@@ -96,16 +97,6 @@ const days = (since) => (Date.now() - new Date(since).getTime()) / 86_400_000;
 /** Numbers older than the policy allows. */
 export function old({ bench, verified }, policy) {
   return [['benchmarks', bench.measured], ['tests', verified.date]].filter(([name, since]) => days(since) > policy[`${name}-older-than-days`]).map(([name, since]) => `the ${name} are from ${since}, and the policy allows ${policy[`${name}-older-than-days`]} days`);
-}
-
-/** What may not be public: addresses that are no example, hardware addresses, private hosts and paths. */
-export function leaks(name, content) {
-  // 172.30.77 is the made-up network of the tests, 192.168.0.1 stands in masscan's own help.
-  const example = /^(0\.|127\.0\.0\.|255\.|10\.(0|20|77)\.|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|172\.30\.77\.|192\.168\.0\.1$)/;
-  const addresses = [...content.matchAll(/(?<![\w.-])\d{1,3}(?:\.\d{1,3}){3}(?![\w.-])/g)].map(([found]) => found).filter((found) => !example.test(found) && found.split('.').every((part) => part < 256));
-  const others = content.match(/\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b|\/(?:Users|home)\/\w+|[\w-]+\.ts\.net\b|[\w-]+\.local\b(?!host)/gi) ?? [];
-  // The word itself stays out of the log, which is public too.
-  return [...new Set([...addresses, ...others])].map((found) => `${name} holds something private, ${found.length} characters long, at ${content.indexOf(found)}`);
 }
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
