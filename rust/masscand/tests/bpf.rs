@@ -145,6 +145,8 @@ fn what_a_filter_may_not_say_is_refused_where_it_stands() {
         ("tcp and", Link::Ethernet, "1:8: "),
         ("tcp\n  and vlan 3", Link::Ethernet, "2:7: vlan is not supported"),
         ("tcp tcp", Link::Ethernet, "1:5: this does not continue the filter"),
+        ("ip 10.0.0.1", Link::Ethernet, "1:4: this does not continue the filter"),
+        ("tcp 80", Link::Ethernet, "1:5: this does not continue the filter"),
         ("tcp ; ip", Link::Ethernet, "1:5: ; means nothing here"),
         ("(tcp", Link::Ethernet, "1:5: ) is missing"),
         ("80", Link::Ethernet, "1:1: a filter starts with what it is about"),
@@ -203,6 +205,8 @@ fn what_libpcap_takes_and_the_fixture_does_not_show() {
         ("ether proto 0x0800", Link::Raw, false),
         ("ether proto 0x88cc", Link::Raw, false),
         ("net 0.0.0.0/0", Link::Ethernet, true),
+        ("ether[0:1] = 2 and ether[len - 41] = 0", Link::Ethernet, true),
+        ("ip[6:2] = 0 and src port 80", Link::Ethernet, false),
         ("vrrp or len ^ 1 = 43", Link::Ethernet, true),
         ("len >> 1 = 21 and len << 1 = 84 and len * 2 = 84", Link::Ethernet, true),
         ("(len - 2) / (len - 40) = 20 and len % (len - 2) = 2", Link::Ethernet, true),
@@ -447,6 +451,9 @@ fn a_capture_is_read_as_it_was_written() {
         (&seen["truncated"], &seen["packets"], &seen["matched"]),
         (&json!(true), &json!(4), &json!(2))
     );
+    let seen = over(&input(json!({"expression": "ip6"})), &file).unwrap();
+    let last = seen["results"].as_array().unwrap().last().unwrap();
+    assert_eq!(last["summary"], "icmp6 ::1 > ::2", "{seen}");
     file.truncate(file.len() - 1);
     assert_eq!(
         over(&input(json!({"expression": "arp"})), &file).unwrap()["packets"],

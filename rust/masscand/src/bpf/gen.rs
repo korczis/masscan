@@ -108,26 +108,22 @@ impl Maker {
                     return self.load(*base, i, *size, next);
                 }
                 let mut next = next;
-                match base {
-                    Place::Past { header, at } => {
-                        next = self.then(0x40 | size, *at, next);
-                        // x = length of the IPv4 header + index
-                        for (code, k) in [
-                            (0x07, 0),
-                            (0x0c, 0),
-                            (0x61, cell),
-                            (0x87, 0),
-                            (MSH, *header),
-                            (0x02, cell),
-                        ] {
-                            next = self.then(code, k, next);
-                        }
+                if let Place::Past { header, at } = base {
+                    next = self.then(0x40 | size, *at, next);
+                    // x = length of the IPv4 header + index
+                    for (code, k) in [
+                        (0x07, 0),
+                        (0x0c, 0),
+                        (0x61, cell),
+                        (0x87, 0),
+                        (MSH, *header),
+                        (0x02, cell),
+                    ] {
+                        next = self.then(code, k, next);
                     }
-                    Place::At(at) => {
-                        next = self.then(0x40 | size, *at, next);
-                        next = self.then(0x07, 0, next);
-                    }
-                    Place::Length => {}
+                } else if let Place::At(at) = base {
+                    next = self.then(0x40 | size, *at, next);
+                    next = self.then(0x07, 0, next);
                 }
                 self.number(index, cell, next)
             }

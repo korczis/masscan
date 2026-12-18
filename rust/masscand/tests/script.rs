@@ -130,7 +130,9 @@ async fn a_script_ends_at_its_limits() {
     let wait =
         json!({"source": "try { sleep(60000) } catch { } print(\"never\")", "deadline-seconds": 1});
     let spin = json!({"source": "try { loop { } } catch { }", "deadline-seconds": 1});
-    for input in [wait, spin] {
+    let long = "#{ range: [\"10.0.0.0/24\"], ports: \"80\", offline: true, rate: 50, wait: 0 }";
+    let scan = json!({"source": format!("try {{ scan_run({long}) }} catch {{ }} print(\"never\")"), "deadline-seconds": 1});
+    for input in [wait, spin, scan] {
         let began = Instant::now();
         let done = e.call("script.run", input, "test", None).await.unwrap();
         assert_eq!(

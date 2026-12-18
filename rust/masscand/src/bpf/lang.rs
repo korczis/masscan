@@ -607,9 +607,7 @@ impl Parser<'_> {
                 return Err(self.wrong("ether wants host, src, dst or proto"));
             }
             let link = look(&LINKS, name).is_some();
-            if !matches!(self.peek(), Some(Token::Number(_))) && !self.address() {
-                return Ok(if link { self.carries(name) } else { self.inside(name) });
-            }
+            return Ok(if link { self.carries(name) } else { self.inside(name) });
         }
         self.last = Some(words.clone());
         if self.take(&["("]) {
@@ -618,11 +616,6 @@ impl Parser<'_> {
             return Ok(inner);
         }
         self.valued(&words)
-    }
-
-    /// Whether an address stands here.
-    fn address(&self) -> bool {
-        self.word().is_some_and(|w| w.contains(['.', ':']))
     }
 
     fn words(&mut self) -> Option<Words> {
