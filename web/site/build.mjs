@@ -15,6 +15,7 @@ import { document, plain } from './parts.mjs';
 import { figures } from '../figures.mjs';
 import { clients, usual } from './clients.mjs';
 import { background, maps } from './maps.mjs';
+import { installer } from './installer.mjs';
 import { leaks } from './leaks.mjs';
 import { routes } from './pages.mjs';
 import { unknown } from './showcase.mjs';
@@ -120,7 +121,7 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   for (const [name, [, content]] of Object.entries(data.data)) put(`data/${name}`, content);
   put('data/search.json', JSON.stringify(pages.filter((p) => p.route).map(({ route, title, lead }) => ({ route, title, lead }))));
   // The installer builds the commit this site was built from, and the configurations are files too.
-  put('install.sh', text('scripts/install.sh').replace('${MASSCAN_REF:-master}', `\${MASSCAN_REF:-${data.build.commit}}`));
+  put('install.sh', installer(text('scripts/install.sh'), data.build.commit));
   for (const { name, text: content } of clients(usual, data.matrix.operations)) put(`configs/${name}`, content);
   Object.assign(globalThis, { SBOX: data.table, ROUNDS: data.rounds });
   const { shuffle } = await import('./client/order.mjs');

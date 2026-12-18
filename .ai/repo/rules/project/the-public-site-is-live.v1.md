@@ -23,6 +23,9 @@ turns them on, and a site that a person must remember to publish is stale within
 - `surfaces.yml` publishes every push to `master`: `deploy` runs only after the real scan and the
   tests passed, and `verify` tests the served pages in a real Chrome. A publication by hand takes the
   artifact `site` of a run that passed and runs the same `web/site/deploy.sh`, nothing else.
+- The install command every page shows is run for real, with a build from source, before a site is
+  published (`install`), on the published site after it (`verify`), and every day on Linux and macOS.
+  A stand-in for the build proves the refusals only.
 - `production.yml` asks every day whether production still serves the trunk and still passes the
   site audit. A red run is repaired by publishing, never by relaxing the check.
 - The policy's `finish_requires` holds `publication_current`, and the gate `published` answers it.
@@ -43,4 +46,5 @@ node web/site/published.mjs --wired       # this repository still publishes its 
 node web/site/published.mjs --pages       # GitHub Pages are on, as this rule wants them
 node web/site/published.mjs               # production serves this commit, and proved it
 node web/site/audit.mjs https://korczis.github.io/masscan/
+INSTALL=https://korczis.github.io/masscan/ node --test tests/service/install.test.mjs   # its install command installs
 ```

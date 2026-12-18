@@ -58,12 +58,16 @@ node --test tests/web/page.test.mjs                     # the page and native We
 node --test tests/surfaces/*.test.mjs                   # one answer everywhere, examples, types, C functions, waits
 node web/site/build.mjs && node --test tests/web/site.test.mjs   # the public site
 LAN=192.0.2.0/24 node --test tests/lan/lan.test.mjs     # a real scan of the network you name
+INSTALL=1 node --test tests/service/install.test.mjs    # the install command, with a real build, in a temporary directory
 SYSTEMD=1 node --test tests/service/systemd.test.mjs    # installs, runs and removes real services
 ```
 
 The last one needs sudo and a machine made for it, so CI runs it and nobody's own machine should.
 
-The one before it transmits, and only when you name a network you are authorised to scan. It asks every
+The one for the install command compiles for minutes and transmits nothing. With an address instead
+of `1` it installs what that site publishes: `INSTALL=https://korczis.github.io/masscan/`.
+
+The one with `LAN` transmits, and only when you name a network you are authorised to scan. It asks every
 address and port with an ordinary TCP connection before and after, and expects the scan to agree. CI
 runs it between two network namespaces of one machine. What it saves has counts and no addresses.
 
@@ -92,8 +96,8 @@ altered, which is how a removed operation or a changed schema shows (`cli.rs`).
 | Every commit | A change to the contract or a document takes along everything derived from it |
 | Every push | The site builds and passes the site audit, when the push changes it |
 | Every pull request | The whole site is built from that run's own results and used in Chrome |
-| Every push to `master` | The site goes to the branch `gh-pages` only after the real scan, the benchmark and all tests passed, then it is tested again on production |
-| Every day | GitHub Pages are on, production serves the trunk, and the audit passes there |
+| Every push to `master` | The site goes to the branch `gh-pages` only after the real scan, the real installation, the benchmark and all tests passed, then it is tested again on production, its install command included |
+| Every day | GitHub Pages are on, production serves the trunk, the audit passes there, and its install command installs on Linux and macOS |
 | Finishing a task | Production serves its commit. Nothing less counts as done |
 
 ```sh

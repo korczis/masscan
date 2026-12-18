@@ -3,18 +3,21 @@
 // nothing outside a temporary directory changes.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { after, test } from 'node:test';
 import { clients, stdio, usual } from '../../web/site/clients.mjs';
 import { live, pick, record, source } from '../../web/demo.mjs';
 import { load, root } from './harness.mjs';
+import { bash, ran as lines, tracer } from './shell.mjs';
 
 const { load: yaml } = load('js-yaml');
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const temporary = mkdtempSync(join(tmpdir(), 'masscan-guide-'));
 after(() => rmSync(temporary, { recursive: true, force: true }));
+const [traced, trace] = ['traced', 'trace'].map((name) => join(temporary, name));
+if (bash) tracer(traced, trace);
 
 const write = (path, text, mode = 0o644) => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, text); chmodSync(path, mode); };
 const tool = (dir, name, text) => write(join(dir, name), `#!/bin/sh\n${text}\n`, 0o755);
@@ -34,7 +37,7 @@ function stage(name, { rust = '1.90.0', make = '', server = true, system = 'Linu
   tool(bin, 'uname', `echo ${system}`);
   tool(bin, 'claude', `echo "$*" >> "${dir}/claude.log"; case $* in *remove*) exit 1 ;; esac`);
   mkdirSync(home);
-  const run = (args, env = {}) => spawnSync('sh', [join(root, 'scripts/install.sh'), ...args], { encoding: 'utf8', cwd: dir, env: { HOME: home, PATH: `${bin}${delimiter}${process.env.PATH}`, MASSCAN_REPOSITORY: `file://${repository}`, TMPDIR: dir, ...env } });
+  const run = (args, env = {}) => spawnSync('sh', [join(root, 'scripts/install.sh'), ...args], { encoding: 'utf8', cwd: dir, env: { HOME: home, PATH: `${bin}${delimiter}${traced}${delimiter}${process.env.PATH}`, MASSCAN_REPOSITORY: `file://${repository}`, TMPDIR: dir, ...env } });
   return { dir, bin, home, run, commit: git('rev-parse', 'HEAD').toString().trim(), repository, asked: () => (existsSync(join(dir, 'claude.log')) ? readFileSync(join(dir, 'claude.log'), 'utf8').trim().split('\n') : []) };
 }
 
@@ -45,13 +48,13 @@ test('the script installs both programs into the home directory and leaves nothi
   assert.deepEqual(['masscan', 'masscand'].map((name) => readFileSync(join(home, '.local/bin', name), 'utf8')), ['one\n', 'two\n']);
   assert.match(stdout, /add it to your PATH/);
   assert.deepEqual(asked(), [], 'Claude Code is left alone');
-  assert.equal(execFileSync('sh', ['-c', `ls "${dir}" | grep -c tmp || true`], { encoding: 'utf8' }).trim(), '0');
+  assert.deepEqual(readdirSync(dir).sort(), ['bin', 'home', 'repository'], 'the source and the build are gone');
 });
 
 test('with --claude it registers the server, with the networks and the rate it was given', () => {
   const { home, run, asked } = stage('claude');
   const prefix = join(home, 'elsewhere');
-  const { status, stdout, stderr } = run(['--claude', '--allow', '10.20.0.0/24', '--allow', '10.20.9.1-10.20.9.4', '--max-rate', '500', '--prefix', prefix, '--scope', 'project', '--ref', 'master'], { PATH: `${prefix}/bin${delimiter}${join(home, '../bin')}${delimiter}${process.env.PATH}` });
+  const { status, stdout, stderr } = run(['--claude', '--allow', '10.20.0.0/24', '--allow', '10.20.9.1-10.20.9.4', '--max-rate', '500', '--prefix', prefix, '--scope', 'project', '--ref', 'master'], { PATH: `${prefix}/bin${delimiter}${join(home, '../bin')}${delimiter}${traced}${delimiter}${process.env.PATH}` });
   assert.equal(status, 0, stderr);
   assert.deepEqual(asked(), ['mcp remove --scope project masscan', `mcp add --scope project masscan -- ${prefix}/bin/masscan --mcp --mcp-transport=stdio --allow 10.20.0.0/24 --allow 10.20.9.1-10.20.9.4 --max-rate 500`]);
   assert.match(stdout, /Claude Code may scan: 10\.20\.0\.0\/24 10\.20\.9\.1-10\.20\.9\.4/);
@@ -94,9 +97,12 @@ test('it refuses what it cannot do before it changes anything', () => {
     [['--allow', '10.0.0.0/8; reboot'], /--allow takes addresses/], [['--allow', '$(reboot)'], /--allow takes addresses/], [['--allow'], /--allow needs a value/], [['--max-rate', 'fast'], /takes a number/],
     [['--scope', 'world'], /local, project or user/], [['--now'], /unknown option --now/], [['--ref', 'nowhere'], /nowhere/],
   ]) {
-    const { status, stderr } = run(args);
-    assert.notEqual(status, 0, args.join(' '));
-    assert.match(stderr, says);
+    // In bash, which counts the lines, and in the sh of this system, which a reader has.
+    for (const env of [{}, { PATH: `${bin}${delimiter}${process.env.PATH}` }]) {
+      const { status, stderr } = run(args, env);
+      assert.notEqual(status, 0, args.join(' '));
+      assert.match(stderr, says);
+    }
   }
   // Only what every script needs, so that git, make, cc and cargo are missing.
   const bare = join(home, 'bare');
@@ -114,6 +120,12 @@ test('it refuses what it cannot do before it changes anything', () => {
   }
   assert.equal(stage('newer', { rust: '2.0.0' }).run([]).status, 0);
   assert.ok(!existsSync(join(home, '.local')));
+});
+
+test('no line of the install script is left out', { skip: bash ? false : 'no bash 4.1 or newer, which can trace into a file' }, () => {
+  const { lines: all, missed } = lines(trace, join(root, 'scripts/install.sh'));
+  assert.deepEqual(missed, []);
+  assert.ok(all > 50, `${all} lines are too few to be the script`);
 });
 
 test('each step of the tutorial answers what it says, as it is printed', () => {

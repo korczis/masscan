@@ -70,7 +70,8 @@ main() {
   rust=$(cargo --version | cut -d' ' -f2)
   recent "$rust" 1.90 || die "cargo is $rust, and 1.90 is needed: rustup update. Nothing was changed."
 
-  work=$(mktemp -d)
+  # Named, because mktemp on macOS does not look at TMPDIR by itself.
+  work=$(mktemp -d "${TMPDIR:-/tmp}/masscan.XXXXXX")
   trap 'rm -rf "$work"' EXIT
   trap 'exit 1' INT TERM
   say "fetching $repository at $ref"

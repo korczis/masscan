@@ -54,7 +54,7 @@ if (at > 0) {
     refused: Object.entries(operations).filter(([, o]) => o.refused).map(([id, o]) => `${id}: ${o.refused}`),
     options: { sent: Object.keys(options).length, understood: Object.values(options).filter((n) => n === Object.keys(surfaces).length).length,
       blocked: Object.entries(options).filter(([, n]) => typeof n === 'string').map(([name, why]) => `--${name}: ${why.replace('blocked: ', '')}`) },
-    webmcp: read('webmcp.json'), functions: read('functions.json'), examples: ran('examples'), lan: read('lan.json'), systemd: read('systemd.json'),
+    webmcp: read('webmcp.json'), functions: read('functions.json'), install: read('install.json'), examples: ran('examples'), lan: read('lan.json'), systemd: read('systemd.json'),
     'by-operation': operations, 'by-option': options,
   }, null, 2)}\n`);
 }
@@ -107,6 +107,7 @@ const demo = json('docs/generated/demo.json');
 const fenced = (language, body) => `\`\`\`${language}\n${body.trim()}\n\`\`\``;
 const effects = { read: ['reads the state of the server', 'runs'], process: ['runs masscan here and sends nothing', 'runs'], state: ['changes or deletes a job', 'asks first'], network: ['may transmit', 'asks first'] };
 const says = { you: (t) => `> **You:** ${t}`, claude: (t) => `> **Claude:** ${t}`, shell: (t) => fenced('sh', t), output: (t) => fenced('text', t), call: (t) => fenced('js', t), answer: (t) => fenced('json', t) };
+const duration = (ms) => `${number(Math.round(ms / 1000))} s`;
 const regions = {
   clients: (from) => table(['Client', 'File', 'Goes to', 'Note'], configs.map((c) => [c.client, `[${c.name}](${relative(dirname(from), `examples/clients/${c.name}`)})`, `\`${c.file}\``, c.about])),
   effects: () => table(['Effect', 'It', 'Claude Code', 'Tools'], Object.entries(effects).map(([effect, [what, then]]) => [`\`${effect}\``, what, then, matrix.operations.filter((o) => o.effect === effect).map((o) => `\`${o.mcp}\``).join(', ')])),
@@ -132,6 +133,7 @@ const regions = {
     ['Examples run as written', `${verified.examples} of ${examples.length}`, '`tests/surfaces/examples.test.mjs`'],
     [`Open ports that a real scan of ${verified.lan.network} found`, `${Math.min(verified.lan.found, verified.lan.expected)} of ${verified.lan.expected}, with ${number(verified.lan.probes)} probes`, '`tests/lan/lan.test.mjs`, against ordinary TCP connections'],
     ['As a systemd service, for the machine and for a user', `installed, started, stopped during a scan, killed, restarted and removed under systemd ${verified.systemd.systemd}; ready in ${number(verified.systemd['start-ms'])} ms, stopped in ${number(verified.systemd['stop-ms'])} ms${verified.systemd['scanned-for-real'] ? '; a real scan through it' : ''}`, '`tests/service/systemd.test.mjs`'],
+    ['The install command of every page, with a real build', `fetched, built, installed, used, registered with Claude Code and removed; ${duration(verified.install.ms)} on ${verified.install.cores} cores`, '`tests/service/install.test.mjs`'],
   ]),
   verified: () => `Measured on ${verified.date}. Answered with a refusal, the same on every surface: ${verified.refused.map((r) => `\`${r}\``).join(', ') || 'none'}.`,
   summary: () => `**${total} operations**, each on **${Object.keys(surfaces).length} surfaces**; **${count(reach['a typed option of an operation'])}** of masscan's **${matrix.options.length} options** are typed inputs, ${count(['operation'])} became operations, ${count(['managed'])} belong to the operator, and ${count(['refused', 'inert'])} are refused or have no effect in masscan itself, each with its reason.`,
@@ -149,6 +151,7 @@ const regions = {
     `- The first event of that stream arrived after ${bench.stream['first-event-ms']} ms.`,
     `- The service answers ${number(bench.service.ready.p50)} ms after it was started. It ends ${number(bench.service.stop.p50)} ms after SIGTERM, and ${number(bench.service['stop-during-a-scan'].p50)} ms when a scan has to write down its place first.`,
     `- \`--check-server-config\` takes ${number(bench.service.check.p50)} ms and \`--systemd-unit\` ${number(bench.service.unit.p50)} ms.`,
+    `- The install command takes ${duration(verified.install.ms)}, from \`curl\` to both programs in place: the median of ${verified.install.runs.length} builds from source on ${verified.install.cores} cores, ${verified.install.os}.`,
     `- masscand is ${(bench.size['masscand-bytes'] / 1e6).toFixed(1)} MB and held ${Math.round(bench.size['resident-bytes'] / 1e6)} MB of memory after the run; the page loads ${Math.round(bench.size['first-load-bytes'] / 1000)} KB.`,
     `- The full tool list is ${Math.round(bench.size['tools-list-bytes'] / 1000)} KB of JSON, which an agent pays for in its context.`,
   ].join('\n'),

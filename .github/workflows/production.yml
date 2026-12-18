@@ -1,5 +1,6 @@
 # Asks every day whether https://korczis.github.io/masscan/ still serves the trunk and still passes
-# the site audit. GitHub can turn Pages off, and a certificate or a dependency can fail, with no push.
+# the site audit, and whether the command it shows still installs on Linux and macOS. GitHub can turn
+# Pages off, and a certificate, a compiler or a dependency can fail, with no push.
 name: production
 
 on:
@@ -28,3 +29,19 @@ jobs:
       - name: Production serves the trunk and passed its tests
         run: node web/site/published.mjs origin/master
       - run: node web/site/audit.mjs https://korczis.github.io/masscan/
+
+  install:
+    name: Its install command installs, on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: yarn --cwd web install --frozen-lockfile --ignore-scripts
+      - run: INSTALL=https://korczis.github.io/masscan/ node --test --test-timeout=900000 tests/service/install.test.mjs

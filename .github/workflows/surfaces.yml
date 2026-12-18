@@ -6,10 +6,12 @@
 #   surfaces   every surface, the page, native WebMCP and the examples
 #   network    a real scan between two network namespaces, and the service under a real systemd;
 #              the only job that transmits, installs or starts anything
+#   install    the command every page shows: a real build from source, three times, then used and removed
 #   bench      what every operation costs on every surface, on a machine that does nothing else
 #   site       the public site, built from the results of this very run and used in a real Chrome
 #   deploy     master only, and only after all of them: the branch gh-pages
-#   verify     GitHub Pages serves this commit, and the same browser tests pass on it
+#   verify     GitHub Pages serves this commit, the same browser tests pass on it, and its install
+#              command installs
 name: surfaces
 
 on:
@@ -169,6 +171,27 @@ jobs:
           name: evidence-network
           path: evidence
 
+  # It needs nothing from `build`: a newcomer has neither the programs nor the packages of web/.
+  install:
+    name: The install command, for real
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: yarn --cwd web install --frozen-lockfile --ignore-scripts
+      - run: sh tests/suites.sh install
+        env:
+          INSTALL: 1
+          INSTALL_TIMES: 3
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence-install
+          path: evidence
+
   bench:
     name: What each operation costs on each surface
     needs: build
@@ -185,7 +208,7 @@ jobs:
 
   site:
     name: The public site, from these results
-    needs: [rust, surfaces, network, bench]
+    needs: [rust, surfaces, network, install, bench]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -283,3 +306,6 @@ jobs:
           cp -R web/public/data/. docs/generated/
           SITE=web/public node --test tests/web/site.test.mjs
           node web/site/audit.mjs "$SITE_URL"
+      - name: Its install command installs
+        if: ${{ !cancelled() }}
+        run: INSTALL="$SITE_URL" node --test --test-timeout=900000 tests/service/install.test.mjs

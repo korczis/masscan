@@ -779,7 +779,12 @@ test('this fork publishes its site, and each part it would need to stop is notic
   const read = (path) => readFileSync(path, 'utf8');
   for (const [file, from, to, lacks] of [
     ['.github/workflows/surfaces.yml', 'push:\n    branches: [master]', 'push:\n    branches: [other]', /push to master/],
-    ['.github/workflows/surfaces.yml', 'needs: [rust, surfaces, network, bench]', 'needs: [rust, surfaces, bench]', /waits for the real scan/],
+    ['.github/workflows/surfaces.yml', 'needs: [rust, surfaces, network, install, bench]', 'needs: [rust, surfaces, install, bench]', /waits for the real scan/],
+    ['.github/workflows/surfaces.yml', 'needs: [rust, surfaces, network, install, bench]', 'needs: [rust, surfaces, network, bench]', /the real installation/],
+    ['.github/workflows/surfaces.yml', 'sh tests/suites.sh install', 'true', /for real before it is published/],
+    ['.github/workflows/surfaces.yml', 'INSTALL: 1\n', 'OTHER: 1\n', /for real before it is published/],
+    ['.github/workflows/surfaces.yml', 'INSTALL="$SITE_URL" node', 'node', /verify installs/],
+    ['.github/workflows/production.yml', 'INSTALL=https://korczis.github.io/masscan/ node', 'node', /installs with the published command every day/],
     ['.github/workflows/surfaces.yml', 'sh web/site/deploy.sh web/public', 'true', /on the branch gh-pages/],
     ['.github/workflows/surfaces.yml', 'node web/site/audit.mjs web/public', 'true', /the audited one/],
     ['.github/workflows/surfaces.yml', 'node web/site/audit.mjs "$SITE_URL"', 'true', /tests and audits production/],
