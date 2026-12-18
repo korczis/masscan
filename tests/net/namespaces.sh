@@ -14,6 +14,8 @@ sudo ip link set scan0 up
 sudo ip -n other addr add 10.77.0.2/24 dev host0
 sudo ip -n other addr add fd77::2/64 dev host0 nodad
 sudo ip -n other link set host0 up
+# It is a host and no router: a probe for another address is not sent on, which would show it twice.
+sudo ip netns exec other sh -c 'echo 0 > /proc/sys/net/ipv4/ip_forward'
 keys=$(mktemp -d)
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=test-host.example' \
   -keyout "$keys/key.pem" -out "$keys/cert.pem" 2>/dev/null

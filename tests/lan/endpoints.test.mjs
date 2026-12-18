@@ -11,6 +11,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:net';
 import { networkInterfaces } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { root, save, serve } from '../web/harness.mjs';
@@ -98,7 +99,7 @@ async function scan(surface, input, kind) {
   return {
     ...answer, source, began, ended, log: events.filter((e) => e.type === 'log').map((e) => e.data.line).join('\n'),
     sent: during.filter((p) => (kind ? kind(p) : p.sport === source)),
-    back: during.filter((p) => p.dport === source),
+    back: during.filter((p) => p.dport === source), arp: during.filter((p) => p.kind === 'arp'),
     file: async (name) => {
       const kept = await open.surfaces.http(tool('jobs.artifact'), { job: answer.job.id, name });
       assert.ok(!kept.error, JSON.stringify(kept.error));
@@ -260,7 +261,8 @@ for (const surface of main) {
         try { await see(r); } catch (error) {
           // Enough to tell from the log alone whether the scan, the wire or the check was wrong.
           const line = (p) => `${Math.round(p.time - r.began)} ms ${p.kind} ${p.flags ?? ''} ${p.sport ?? ''}>${p.dport ?? ''} ${p.payload?.length ?? 0}`;
-          const some = [...r.sent, ...r.back].sort((a, b) => a.time - b.time).slice(0, 12).map(line);
+          const arp = r.arp.map((p) => `${Math.round(p.time - r.began)} ms ${p.asks ? 'asks' : 'answers'}${[p.src, p.dst].includes(host) ? ' the host' : ''}`);
+          const some = [...[...r.sent, ...r.back].sort((a, b) => a.time - b.time).slice(0, 12).map(line), `arp: ${arp.join(', ') || 'none'}`, `${r.records.length} records`];
           throw Object.assign(error, { context: `\n  on the wire: ${some.join('; ')}\n  said: ${r.log.slice(-600)}` });
         }
         (effects[name] ??= []).push(surface);
@@ -387,7 +389,7 @@ for (const surface of journeys) {
     await step(['jobs.artifact', 'results.convert', 'jobs.delete'], async () => {
       const { job } = await ask('scan.run', { ...base, 'output-format': 'binary', 'output-show': ['open', 'closed'] });
       const part = await ask('jobs.artifact', { job: job.id, name: 'scan.binary', offset: 0, limit: 9 });
-      assert.equal(Buffer.from(part.content, part.encoding).toString(), 'masscan/1');
+      assert.equal(Buffer.from(part.content, part.encoding.replace('_', '-')).toString(), 'masscan/1');
       const file = await ask('jobs.artifact', { job: job.id, name: 'scan.binary' });
       const text = async (input) => (await ask('results.convert', input)).content;
       const data = file.content;
@@ -397,7 +399,13 @@ for (const surface of journeys) {
       assert.match(await text({ data, 'output-format': 'list', 'output-show': ['open', 'closed'] }), /closed tcp 81/);
       assert.doesNotMatch(await text({ data, 'output-format': 'list', 'output-show': ['open', 'closed'], 'output-noshow': ['closed'] }), /closed/);
       assert.doesNotMatch(await text({ data, 'output-format': 'list', 'output-show-open': true }), /closed/);
-      assert.match(await text({ data, 'output-format': 'list', 'banner-types': ['http'] }), /open tcp 80/);
+      // A kept scan with banners: each of these leaves something of it out.
+      const kept = { data: readFileSync(join(root, 'tests/fixtures/lab.scan')).toString('base64'), 'output-format': 'list' };
+      const lines = async (input) => (await text({ ...kept, ...input })).split('\n').filter((l) => /^(open|banner) /.test(l)).map((l) => l.split(' '));
+      assert.deepEqual(unique((await lines({})).map((l) => l[0])).sort(), ['banner', 'open']);
+      assert.deepEqual(unique((await lines({ range: ['172.30.77.11'] })).map((l) => l[3])), ['172.30.77.11']);
+      assert.deepEqual(unique((await lines({ ports: '8080' })).map((l) => l[2])), ['8080']);
+      assert.deepEqual(unique((await lines({ 'banner-types': ['http'] })).map((l) => l[5])), ['http']);
       assert.equal((await ask('jobs.delete', { job: job.id })).deleted, job.id);
       assert.equal((await open.surfaces[surface](tool('jobs.get'), { job: job.id })).error.code, 'not_found');
     });
@@ -406,7 +414,7 @@ for (const surface of journeys) {
       const listed = await ask('targets.list', { range: ['10.0.0.0/28'], ports: '80', limit: 5, seed: 1 });
       assert.deepEqual([listed.targets.length, listed.truncated], [5, true]);
       const wide = { range: ['10.0.0.0/25', '10.0.0.128/25'] };
-      assert.match(JSON.stringify(await ask('targets.ranges', wide)), /10\.0\.0\.0-10\.0\.0\.255/);
+      assert.deepEqual((await ask('targets.ranges', wide)).ranges, ['10.0.0.0/24']);
       assert.match(JSON.stringify(await ask('targets.cidr', wide)), /10\.0\.0\.0\/24/);
       const [some, all] = [await ask('config.echo', { ...wide, ports: '80' }), await ask('config.echo', { ...wide, ports: '80', all: true })];
       assert.ok(/ports = 80/.test(some.text) && all.text.length > some.text.length);
