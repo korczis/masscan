@@ -1166,3 +1166,63 @@ async fn a_session_past_the_ones_that_may_run_is_refused_while_all_run() {
     ended(&e, &sessions[0]).await;
     call(&e, "capture.start", json!({"data": data, "handler": "idle"})).await;
 }
+
+/// A package the store kept from before that no longer passes its own fixtures (an earlier server
+/// judged it, or its file was changed) is refused when a capture would warm it, naming the step.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_kept_package_that_fails_its_fixtures_is_refused_at_warming() {
+    let dir = Dir::new();
+    let store = dir.0.join("store");
+    let mut stale = slow("stale", "w");
+    stale.insert("none.json".into(), br#"[{"kind": "never"}]"#.to_vec());
+    let package = extend::Package::from_files(stale).unwrap();
+    let mut kept = extend::Store::open(&store).unwrap();
+    let revision = kept.add(&package, &|_| false).unwrap();
+    kept.activate("stale", revision).unwrap();
+    drop(kept);
+    let runtime = Arc::new(masscand::capture::Runtime::new(&store).unwrap());
+    let input = json!({"handler": "stale"});
+    let fault = runtime
+        .start(input.as_object().unwrap(), file("packet-meta/mixed.pcap"), &policy(&[]))
+        .unwrap_err();
+    assert_eq!(fault.message, "stale@1 failed to warm");
+    assert!(fault.details[0].contains("never"), "the trial says what differed: {fault:?}");
+    assert!(runtime.list().is_empty(), "nothing started");
+}
+
+/// A fixture longer than one buffer is read in turns, and every packet of it reaches the handler.
+#[test]
+fn a_fixture_longer_than_a_buffer_is_batched_whole() {
+    let package = extend::Package::from_files(slow("long", "w")).unwrap();
+    let count = masscand::capture::BUFFER_FRAMES * 2 + 1;
+    let batches = masscand::capture::batcher(package.manifest(), &many(count)).unwrap();
+    // One record a batch, and every frame of mixed.pcap is a packet.
+    assert_eq!(batches.len(), count);
+}
+
+/// A handler is installed while a session of another one holds its own: only the revisions of the
+/// id being installed count as in use.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_handler_is_installed_beside_a_session_of_another() {
+    let (_dir, e) = runtime(|p| p.allow_handlers = true).await;
+    let start =
+        json!({"data": BASE64.encode(file("packet-meta/mixed.pcap")), "handler": "packet-meta"});
+    let session = call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+    ended(&e, &session).await;
+    let installed =
+        call(&e, "extensions.install", json!({"package": sent(&slow("beside", "w"))})).await;
+    assert_eq!((&installed["id"], &installed["active"]), (&json!("beside"), &json!(1)));
+    let view = call(&e, "capture.status", json!({"session": session})).await;
+    assert_eq!(view["rules"][0]["bound"]["handler"], "packet-meta", "the session keeps its own");
+}
+
+/// Every operation of the packet runtime is one of the contract, so a request reaches it.
+#[test]
+fn every_operation_of_the_runtime_is_one_of_the_contract() {
+    let contract = masscand::contract::Contract::get();
+    for op in masscand::capture::Op::ALL {
+        assert!(contract.operations.iter().any(|o| o.id == op.id()), "{}", op.id());
+        assert_eq!(masscand::capture::Op::of(op.id()), Some(op));
+    }
+    assert_eq!(masscand::capture::Op::of("scan.run"), None);
+}

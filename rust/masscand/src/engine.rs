@@ -251,6 +251,9 @@ impl Engine {
     ) -> Answer {
         let job = || self.store.get(input["job"].as_str().unwrap_or_default());
         let number = |name: &str| input.get(name).and_then(Value::as_u64).unwrap_or(0);
+        if let Some(capture) = capture::Op::of(&op.id) {
+            return self.capture(capture, input, sink).await;
+        }
         match op.id.as_str() {
             "scan.run" | "scan.start" | "scan.stream" => {
                 let job = self.start(&op.id, &input, self.filled(&input), caller).await?;
@@ -301,7 +304,6 @@ impl Engine {
                 jobs.truncate(limit);
                 Ok(json!({"jobs": jobs, "next": next}))
             }
-            id if capture::OPERATIONS.contains(&id) => self.capture(id, input, sink).await,
             "jobs.get" => Ok(job()?.view()),
             "jobs.results" => {
                 let (offset, limit) = (number("offset") as usize, number("limit") as usize);
@@ -899,32 +901,28 @@ impl Engine {
 
     /// The operations of the packet runtime. What compiles a handler or reads a capture runs on
     /// a blocking thread, never on the threads that serve requests.
-    async fn capture(self: &Arc<Self>, id: &str, input: Input, sink: Sink) -> Answer {
+    async fn capture(self: &Arc<Self>, op: capture::Op, input: Input, sink: Sink) -> Answer {
+        use capture::Op;
         let runtime = self.runtime()?;
         let number = |name: &str| input.get(name).and_then(Value::as_u64).unwrap_or(0);
         let session = || runtime.get(input["session"].as_str().unwrap_or_default());
-        let blocking = |work: Box<dyn FnOnce() -> Answer + Send>| async move {
-            tokio::task::spawn_blocking(work)
-                .await
-                .map_err(|e| Fault::new(Code::Internal, e.to_string()))?
-        };
         let policy = self.policy.clone();
-        match id {
-            "capture.plan" => runtime.plan(&input),
-            "capture.start" => {
+        match op {
+            Op::Plan => runtime.plan(&input),
+            Op::Start => {
                 let file = bytes_of(&input["data"])?;
                 let (runtime, input) = (runtime.clone(), input.clone());
                 blocking(Box::new(move || runtime.start(&input, file, &policy))).await
             }
-            "capture.list" => Ok(json!({"captures": runtime.list()})),
-            "capture.status" => Ok(session()?.view()),
-            "capture.stop" => {
+            Op::List => Ok(json!({"captures": runtime.list()})),
+            Op::Status => Ok(session()?.view()),
+            Op::Stop => {
                 let session = session()?;
                 session.stop();
                 session.wait(u64::MAX, Duration::from_secs(5)).await;
                 Ok(session.view())
             }
-            "stream.read" => {
+            Op::Read => {
                 let (session, cursor) = (session()?, number("cursor"));
                 session.wait(cursor, Duration::from_millis(number("wait-ms"))).await;
                 session.read_from(
@@ -934,7 +932,7 @@ impl Engine {
                     number("max-bytes") as usize,
                 )
             }
-            "stream.follow" => {
+            Op::Follow => {
                 capture::follow(
                     &*session()?,
                     number("cursor"),
@@ -943,12 +941,12 @@ impl Engine {
                 )
                 .await
             }
-            "bindings.upsert" => {
+            Op::Bind => {
                 let (runtime, input) = (runtime.clone(), input.clone());
                 blocking(Box::new(move || runtime.bind(&input, &policy))).await
             }
-            "extensions.list" => Ok(runtime.extensions()),
-            "extensions.validate" | "extensions.install" => {
+            Op::Extensions => Ok(runtime.extensions()),
+            Op::Validate | Op::Install => {
                 let data = input["package"].as_str().unwrap_or_default().to_owned();
                 let (files, sent) = runtime.files(policy.handlers.as_deref(), &data)?;
                 // Checking a sent package runs its code as installing it does: both are the
@@ -960,10 +958,10 @@ impl Engine {
                     ));
                 }
                 let _turn = self.trials.acquire().await;
-                let (runtime, id) = (runtime.clone(), id.to_owned());
+                let runtime = runtime.clone();
                 blocking(Box::new(move || {
                     let registry = extensions::Registry::new(vec![&*runtime as &dyn extensions::ExtensionKind]);
-                    if id == "extensions.install" {
+                    if op == Op::Install {
                         let active = registry.install(files, &policy)?;
                         return Ok(runtime.extension(&active.id));
                     }
@@ -973,15 +971,18 @@ impl Engine {
                 }))
                 .await
             }
-            "extensions.activate" => runtime
+            Op::Activate => runtime
                 .activate_revision(input["id"].as_str().unwrap_or_default(), number("revision")),
-            "extensions.rollback" => runtime.rollback(input["id"].as_str().unwrap_or_default()),
-            _ => Err(Fault::new(
-                Code::Internal,
-                format!("{id} is not an operation of the packet runtime"),
-            )),
+            Op::Rollback => runtime.rollback(input["id"].as_str().unwrap_or_default()),
         }
     }
+}
+
+/// Runs work of the packet runtime on a blocking thread. A panic there is answered as an internal
+/// fault of that one request; the server goes on.
+async fn blocking(work: Box<dyn FnOnce() -> Answer + Send>) -> Answer {
+    let done = tokio::task::spawn_blocking(work).await;
+    done.map_err(|e| Fault::new(Code::Internal, e.to_string()))?
 }
 
 async fn follow(job: &Job, mut after: u64, sink: Sink) -> Answer {
@@ -1067,4 +1068,17 @@ pub fn describe_operations(contract: &Contract) -> Vec<Value> {
         })
     };
     contract.operations.iter().map(describe).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_panic_on_a_blocking_thread_is_an_internal_fault_of_its_request() {
+        let fault = blocking(Box::new(|| panic!("a bug of the runtime"))).await.unwrap_err();
+        assert_eq!(fault.code, Code::Internal);
+        assert!(fault.message.contains("a bug of the runtime"), "{}", fault.message);
+        assert_eq!(blocking(Box::new(|| Ok(json!("done")))).await.unwrap(), json!("done"));
+    }
 }

@@ -26,22 +26,65 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 use tokio::sync::watch;
 
-/// The operations `Engine::capture` answers.
-pub const OPERATIONS: &[&str] = &[
-    "capture.plan",
-    "capture.start",
-    "capture.list",
-    "capture.status",
-    "capture.stop",
-    "stream.read",
-    "stream.follow",
-    "bindings.upsert",
-    "extensions.list",
-    "extensions.validate",
-    "extensions.install",
-    "extensions.activate",
-    "extensions.rollback",
-];
+/// An operation `Engine::capture` answers. Its id and the answer are one exhaustive match each,
+/// so no id is listed here that nothing answers, nor answered that is not listed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Op {
+    Plan,
+    Start,
+    List,
+    Status,
+    Stop,
+    Read,
+    Follow,
+    Bind,
+    Extensions,
+    Validate,
+    Install,
+    Activate,
+    Rollback,
+}
+
+impl Op {
+    pub const ALL: [Op; 13] = [
+        Op::Plan,
+        Op::Start,
+        Op::List,
+        Op::Status,
+        Op::Stop,
+        Op::Read,
+        Op::Follow,
+        Op::Bind,
+        Op::Extensions,
+        Op::Validate,
+        Op::Install,
+        Op::Activate,
+        Op::Rollback,
+    ];
+
+    pub fn id(self) -> &'static str {
+        match self {
+            Op::Plan => "capture.plan",
+            Op::Start => "capture.start",
+            Op::List => "capture.list",
+            Op::Status => "capture.status",
+            Op::Stop => "capture.stop",
+            Op::Read => "stream.read",
+            Op::Follow => "stream.follow",
+            Op::Bind => "bindings.upsert",
+            Op::Extensions => "extensions.list",
+            Op::Validate => "extensions.validate",
+            Op::Install => "extensions.install",
+            Op::Activate => "extensions.activate",
+            Op::Rollback => "extensions.rollback",
+        }
+    }
+
+    /// The operation of the packet runtime an id names, if it names one.
+    pub fn of(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|op| op.id() == id)
+    }
+}
 
 /// Sessions one server keeps, running or ended.
 pub const SESSIONS: usize = 16;
@@ -411,8 +454,8 @@ impl Runtime {
             shown.push(json!({"rule": rule_name, "handler": bound.id, "revision": bound.revision, "digest": bound.digest,
                               "input": input_kind.name(), "filter": own, "generation": 1, "payload": payload > 0}));
             let mut slot = Slot::new();
-            slot.activate(0, true, bound)
-                .map_err(|_| Fault::new(Code::Internal, "a new rule takes its first handler"))?;
+            // An empty slot has nothing to drain and nothing to conflict with.
+            slot.activate(0, true, bound).expect("a new slot takes its first generation");
             binds.push(Arc::new(Bind {
                 name: rule_name,
                 input: input_kind,
@@ -599,17 +642,17 @@ impl Session {
         event["time"] = json!(now_ms());
         let text = event.to_string();
         // One too long to keep is not dropped unseen: a short event in its place says what it was.
-        // Only what a handler says can be that long, so it has a rule and a generation.
-        let kept = journal.push(&text).or_else(|| {
+        // Only what a handler says can be that long, so it has a rule and a generation. The stand-in
+        // is always kept: its kind and rule are ids of at most 64 bytes, and a session's journal
+        // keeps any event of `EVENT_BYTES` (`Limits::of`).
+        if journal.push(&text).is_none() {
             let stand_in = json!({"kind": "masscan.refused", "severity": "warning", "seq": event["seq"], "time": event["time"],
                 "rule": event["rule"], "generation": event["generation"],
                 "fields": {"kind": event["kind"], "bytes": text.len(), "most": self.limits["event-bytes"],
                            "why": "an event longer than the session keeps"}});
-            journal.push(&stand_in.to_string())
-        });
-        if kept.is_some() {
-            self.next.send_replace(journal.next());
+            journal.push(&stand_in.to_string());
         }
+        self.next.send_replace(journal.next());
     }
 
     pub fn view(&self) -> Value {
@@ -675,10 +718,9 @@ impl Session {
             if self.stop.load(Ordering::Relaxed) {
                 break "stopped".to_owned();
             }
-            let Some(mut filling) = pool.take() else {
-                std::thread::sleep(Duration::from_millis(1));
-                continue;
-            };
+            // The pipeline reads a buffer and keeps no lease of it, so the one of the last turn is
+            // back in the pool before this one is taken.
+            let mut filling = pool.take().expect("a buffer is free at every turn");
             let end = match source.fill(filling.buffer()) {
                 Ok(end) => end,
                 Err(e) => break format!("the source failed: {e}"),
@@ -848,9 +890,8 @@ impl Session {
         let mut next = self.next.subscribe();
         let _ = tokio::time::timeout(wait, async {
             while *next.borrow_and_update() <= cursor && self.running() {
-                if next.changed().await.is_err() {
-                    return;
-                }
+                // Only a dropped sender fails this, and the session waited on holds it.
+                next.changed().await.expect("the session holds the sender it is waited on by");
             }
         })
         .await;
@@ -1161,5 +1202,187 @@ pub async fn follow(
                              "running": session.running()}),
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    //! The paths of a session that only a live source or a broken handler takes. A live source is
+    //! a recording here, which nothing sniffs, told to fail where the test needs it to.
+    use super::*;
+    use packet::pool::Buffer;
+
+    fn mixed() -> Vec<u8> {
+        let handlers = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../handlers");
+        std::fs::read(handlers.join("packet-meta/mixed.pcap")).expect("the fixture")
+    }
+
+    /// A live source as the capture helper is one: it gives what it read, then fails if told to.
+    struct Live {
+        recorded: Recorded,
+        failure: Option<String>,
+    }
+
+    impl Source for Live {
+        fn link(&self) -> u16 {
+            self.recorded.link()
+        }
+
+        fn fill(&mut self, into: &mut Buffer) -> Result<Fill, String> {
+            let fill = self.recorded.fill(into)?;
+            match (fill, &self.failure) {
+                (Fill::End(_), Some(failure)) => Err(failure.clone()),
+                (fill, _) => Ok(fill),
+            }
+        }
+
+        fn loss(&self) -> Loss {
+            self.recorded.loss()
+        }
+    }
+
+    fn live(failure: Option<&str>) -> Box<dyn Source + Send> {
+        let recorded = Recorded::open(std::io::Cursor::new(mixed()), 65_535).expect("a pcap");
+        Box::new(Live { recorded, failure: failure.map(str::to_owned) })
+    }
+
+    /// One rule that takes every packet.
+    fn pipeline() -> Pipeline {
+        let rule = Rule { name: "all".into(), input: Kind::Packet, filter: None, payload: 0 };
+        let settings =
+            Settings { source: 0, most_flows: FLOWS, idle: IDLE_NANOS, reassembly: REASSEMBLY };
+        Pipeline::new(None, vec![rule], settings).expect("one rule")
+    }
+
+    /// The records of `mixed.pcap` for that rule.
+    fn records() -> Vec<Record> {
+        let mut source = live(None);
+        assert_eq!(source.link(), 1, "mixed.pcap is Ethernet");
+        let (mut pipeline, pool) = (pipeline(), Pool::new(1, BUFFER_BYTES, BUFFER_FRAMES));
+        let mut filling = pool.take().expect("a buffer");
+        source.fill(filling.buffer()).expect("the fixture is read");
+        let mut records = pipeline.batch(&filling.share(), source.loss()).remove(0);
+        records.extend(pipeline.finish().remove(0));
+        records
+    }
+
+    fn bind(slot: Slot<Bound>) -> Arc<Bind> {
+        Arc::new(Bind {
+            name: "all".into(),
+            input: Kind::Packet,
+            filter: None,
+            payload: false,
+            slot: Mutex::new(slot),
+            dropped: AtomicU64::new(0),
+            faults: AtomicU64::new(0),
+            observations: AtomicU64::new(0),
+        })
+    }
+
+    fn session(binds: Vec<Arc<Bind>>) -> Arc<Session> {
+        Arc::new(Session {
+            id: "c0-test".into(),
+            source: "live".into(),
+            created: 0,
+            state: Mutex::new(State::Running),
+            journal: Mutex::new(Journal::new(JOURNAL_EVENTS, JOURNAL_BYTES, EVENT_BYTES)),
+            next: watch::channel(1).0,
+            binds,
+            counters: Mutex::new(Counters::default()),
+            loss: Mutex::new(Loss::default()),
+            plan: Value::Null,
+            limits: json!({"event-bytes": EVENT_BYTES}),
+            filter: None,
+            stop: Arc::new(AtomicBool::new(false)),
+            halt: AtomicBool::new(false),
+            link: 1,
+            queue: 1,
+            ending: Mutex::new(None),
+            threads: Mutex::new(Vec::new()),
+        })
+    }
+
+    #[test]
+    fn a_live_source_never_waits_for_the_handlers_and_counts_what_found_no_room() {
+        let session = session(vec![bind(Slot::new())]);
+        // Nobody takes from the queue: a replay would wait here for ever.
+        let (send, _held) = sync_channel::<Work>(0);
+        session.clone().read(live(None), pipeline(), send, false);
+        let records = lock(&session.counters).records;
+        assert!(records > 0);
+        assert_eq!(session.binds[0].dropped.load(Ordering::Relaxed), records);
+        assert_eq!(lock(&session.ending).as_deref(), Some("the capture ended"));
+        // Nor does it wait for handlers that are gone.
+        let session = self::session(vec![bind(Slot::new())]);
+        let (send, receive) = sync_channel::<Work>(QUEUE);
+        drop(receive);
+        session.clone().read(live(None), pipeline(), send, false);
+        assert_eq!(session.binds[0].dropped.load(Ordering::Relaxed), records);
+    }
+
+    #[test]
+    fn a_source_that_fails_ends_its_session_and_says_why() {
+        let session = session(vec![bind(Slot::new())]);
+        let (send, receive) = sync_channel::<Work>(QUEUE);
+        session.clone().read(live(Some("the interface went down")), pipeline(), send, false);
+        assert_eq!(
+            lock(&session.ending).as_deref(),
+            Some("the source failed: the interface went down")
+        );
+        assert!(session.stop.load(Ordering::Relaxed));
+        assert_eq!(receive.iter().count(), 0, "what the failed fill read is not handed on");
+    }
+
+    /// A handler that traps on every batch, compiled and configured as `prepare` does.
+    fn trapping(config: Value) -> Bound {
+        let code = "fn handle(records) { throw \"always\"; }";
+        let manifest = format!(
+            "schema: masscan.extension/v1\nkind: packet-handler\nid: trap\nversion: 1.0.0\n\
+             title: Traps\ndescription: A handler of the tests that always traps.\nruntime: rhai\n\
+             abi: 1\nentry: handler.rhai\nsha256: {}\ninput: packet\nlinks: [ethernet]\n\
+             prefilter: \"\"\nstate: none\nrights: []\nconfig:\n  type: object\n  \
+             additionalProperties: false\noutput:\n  type: object\nbudget:\n  fuel: 2000000000\n  \
+             memory-pages: 256\n  batch-records: 1\n  batch-bytes: 1048576\n  \
+             output-bytes: 262144\n  queue-batches: 16\nfixtures:\n  - pcap: none.pcap\n    \
+             expect: none.json\nbench: none.pcap\nproofs: [generation]\n",
+            extend::sha256(code.as_bytes())
+        );
+        let files = BTreeMap::from([
+            ("manifest.yaml".to_owned(), manifest.into_bytes()),
+            ("handler.rhai".to_owned(), code.as_bytes().to_vec()),
+            ("none.pcap".to_owned(), mixed()[..24].to_vec()),
+            ("none.json".to_owned(), b"[]".to_vec()),
+        ]);
+        let package = Package::from_files(files).expect("a package");
+        let compiled = Arc::new(Sandbox::new().compile(&package).expect("it compiles"));
+        let mut instance = compiled.instantiate(TICKS).expect("an instance");
+        instance.configure(None).expect("no settings are settings");
+        Bound {
+            id: "trap".into(),
+            revision: 1,
+            digest: package.digest().to_owned(),
+            compiled,
+            config: Some(config),
+            instance: Mutex::new(instance),
+        }
+    }
+
+    #[test]
+    fn a_generation_that_cannot_start_fresh_after_a_trap_faults_on_every_batch() {
+        // Settings its own schema refuses: no fresh instance takes them after the first trap.
+        let mut slot = Slot::new();
+        slot.activate(0, true, trapping(json!({"no-such-setting": 1}))).expect("a first one");
+        let stamp = slot.admit(None);
+        let bind = bind(slot);
+        let session = session(vec![bind.clone()]);
+        let records = records();
+        assert!(records.len() > 1);
+        session.run(&bind, stamp, &records, 0);
+        // One record a batch: the trapped instance stays, and refuses each batch after the first.
+        assert_eq!(bind.faults.load(Ordering::Relaxed), records.len() as u64);
+        let journal = lock(&session.journal);
+        let read = journal.read(1, usize::MAX, usize::MAX).expect("the journal");
+        assert_eq!(read.events.len(), records.len());
+        assert!(read.events.iter().all(|e| e.text.contains("\"masscan.fault\"")));
     }
 }
