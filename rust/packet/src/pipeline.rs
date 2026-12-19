@@ -230,7 +230,10 @@ impl Pipeline {
     /// A DNS message in a datagram to or from a DNS port. What is there and can not be read is said.
     fn dns(p: &Packet, data: &[u8], head: &mut Record, c: &mut Counters) -> Option<Record> {
         let port = dns::PORTS.iter().any(|d| *d == p.sport || *d == p.dport);
-        if p.proto != UDP || !port && p.problems == 0 {
+        // A broken datagram is said to a DNS rule only when it may be DNS: its ports say so, or it
+        // has none to read (a later fragment, a header cut short). Any other is not its business.
+        let unknown = p.sport == 0 && p.dport == 0;
+        if p.proto != UDP || !port && !(p.problems != 0 && unknown) {
             return None;
         }
         let parsed = (p.problems == 0).then(|| dns::parse(&data[p.payload.clone()])).flatten();

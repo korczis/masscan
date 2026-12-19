@@ -384,3 +384,19 @@ proptest::proptest! {
         proptest::prop_assert_eq!(ends, ends_by_scanning(&packets, most, 5));
     }
 }
+
+#[test]
+fn a_broken_datagram_of_another_port_is_no_dns_message() {
+    // Its ports are read, and are not DNS's: a DNS rule hears nothing of it.
+    let mut short = ether(0x0800, &ipv4(A, B, 17, &udp(9, 9, b"not dns at all")));
+    short.truncate(short.len() - 4);
+    // A fragment after the first has no ports to read, so it may still be DNS, and is said.
+    let mut later = ipv4(A, B, 17, &udp(1, 53, b"x"));
+    later[6] = 0x00;
+    later[7] = 0x10;
+    let mut p = Pipeline::new(None, vec![rule("dns", Kind::Dns, None)], SETTINGS).unwrap();
+    let got = run(&mut p, pcap(1, &[short, ether(0x0800, &later)]), &[]);
+    let errors: Vec<_> = got[0].iter().map(|r| body(r)["error"].clone()).collect();
+    assert_eq!(errors, ["the datagram is not whole"], "only the fragment is said");
+    assert_eq!(p.counters.dns_unparsed, 1);
+}
