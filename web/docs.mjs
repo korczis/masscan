@@ -39,7 +39,7 @@ function put(path, content) {
 
 /** What the tests of the editor photographed, for readers who have no server at hand. */
 const screens = { script: 'The editor with a script: its calls over time, its answer and what each call took', filter: 'The editor with a packet filter: the program as a graph, its instructions and the way of one packet' };
-const pictures = Object.keys(screens).flatMap((view) => ['light', 'dark'].map((mode) => `editor-${view}-${mode}.png`));
+const shots = Object.keys(screens).flatMap((view) => ['light', 'dark'].map((mode) => `editor-${view}-${mode}.png`));
 const matrix = json('docs/generated/matrix.json');
 const at = process.argv.indexOf('--evidence');
 if (at > 0) {
@@ -51,7 +51,7 @@ if (at > 0) {
   const before = existsSync(join(root, 'docs/generated/tests.json')) ? json('docs/generated/tests.json') : { site: { tests: [], coverage: [] } };
   const suites = Object.fromEntries(Object.keys(json('web/suites.json')).map((id) => [id, ready(id) ? read(`suite-${id}.json`) : before[id]]));
   for (const id of ['page', 'ide', 'site'].filter(ready)) suites[id].coverage = read(`coverage-${id}.json`);
-  for (const name of pictures) put(`docs/figures/${name}`, readFileSync(join(from, 'shots', name)));
+  for (const name of shots) put(`docs/figures/${name}`, readFileSync(join(from, 'shots', name)));
   const ran = (id) => suites[id].tests.filter((t) => t.state === 'passed').length;
   put('docs/generated/tests.json', `${JSON.stringify(suites, null, 1)}\n`);
   put('docs/generated/verified.json', `${JSON.stringify({
@@ -104,11 +104,11 @@ const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '--
 const count = (uses) => matrix.options.filter((o) => uses.includes(o.use)).length;
 const total = matrix.operations.length;
 const { site } = json('web/site/site-kit.json');
-const picture = (file, alt) => (from) => {
+const themed = (file, alt) => (from) => {
   const path = (mode) => relative(dirname(from), `docs/figures/${file(mode)}`);
   return `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="${path('dark')}">\n  <img alt="${alt}" src="${path('light')}">\n</picture>`;
 };
-const figure = (name) => picture((mode) => `${name}-${mode}.svg`, figures[name].alt);
+const figure = (name) => themed((mode) => `${name}-${mode}.svg`, figures[name].alt);
 const kinds = { sh: 'sh', py: 'python', mjs: 'js', rhai: 'rhai' };
 const examples = readdirSync(join(root, 'examples/surfaces')).filter((f) => /^\d/.test(f)).sort();
 const { load: yaml } = createRequire(import.meta.url)('js-yaml');
@@ -134,7 +134,7 @@ const regions = {
   wire: () => demo.wire.map(({ who, ...said }) => `${who === 'client' ? 'The client:' : 'The server:'}\n\n${fenced('json', JSON.stringify(said, null, 2))}`).join('\n\n'),
   features: () => table(['Feature', 'What it gives you'], features.map((f) => [`[${f.title}](${site}features/${f.id}/)`, f.about])),
   ...Object.fromEntries(Object.keys(figures).map((name) => [`figure ${name}`, figure(name)])),
-  ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, picture((mode) => `editor-${view}-${mode}.png`, alt)])),
+  ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, themed((mode) => `editor-${view}-${mode}.png`, alt)])),
   coverage: (from) => {
     const rows = Object.values(verified.endpoints.operations).map(({ parameters, surfaces: s }) => ({ parameters, least: Math.min(s.http, s.mcp, s.webmcp) }));
     const sum = (key) => rows.reduce((n, r) => n + r[key], 0);
