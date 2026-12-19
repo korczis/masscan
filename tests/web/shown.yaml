@@ -8,10 +8,10 @@
 - starts: 'masscan: '
   because: what the install script prints, shown under the command; compared with a staged run line by line
   by: tests/web/guide.test.mjs
-- starts: 'masscan --call scan stream 10.20.0.0/24 -p80,443 --rate 300 --allow 10.20.0.0/24'
+- starts: 'masscand scan stream 10.20.0.0/24 -p80,443 --rate 300 --allow 10.20.0.0/24'
   because: it transmits to a network the reader names and allows; this test has none it may scan, CI scans two network namespaces
   by: tests/lan/lan.test.mjs
-- starts: 'masscan --api --mcp --webmcp --masscan=/usr/libexec/masscan/masscan --systemd-unit=system'
+- starts: 'masscand --api --mcp --webmcp --masscan=/usr/libexec/masscan/masscan --systemd-unit=system'
   because: it writes a unit into /etc with sudo; CI installs, starts and removes it under a real systemd
   by: tests/service/systemd.test.mjs
 - starts: 'claude mcp add'
@@ -82,6 +82,3 @@
 - starts: 'cargo llvm-cov'
   because: the coverage of the server, which CI runs and refuses below 100 %
   by: .github/workflows/surfaces.yml
-- starts: 'bin/masscan --call scan stream 10.20.0.0/24 -p80,443 --rate 500 --server'
-  because: it transmits to the network the server above it allows; this test has none it may scan, CI scans two network namespaces
-  by: tests/lan/lan.test.mjs

@@ -179,7 +179,8 @@ test('every figure of the README is a picture a browser shows', async () => {
   const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.(?:svg|png))/g)].map(([, file]) => file);
   assert.ok(named.length > 0);
   for (const file of named) assert.ok(files.includes(file), `the README shows ${file}, which does not exist`);
-  const drawn = readFileSync(join(root, 'docs/figures', files.find((f) => f.endsWith('.svg'))), 'utf8');
+  // A chart of ECharts, which writes its font into attributes.
+  const drawn = readFileSync(join(root, 'docs/figures/latency-dark.svg'), 'utf8');
   assert.equal(await width(`data:image/svg+xml,${encodeURIComponent(drawn.replace("'Segoe UI'", '"Segoe UI"'))}`), 0);
   await close();
 });
