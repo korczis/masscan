@@ -121,3 +121,18 @@ flow table ends the quietest flow, found by an index of flows by their last pack
 looking at every flow. A DNS message describes at most 64 questions and 64 answers in at most
 16 KiB of JSON (names that point back at a long name would otherwise make a small datagram a
 large record); what is not described is counted in its `more`.
+
+## What it costs
+
+`node tests/bench/bench.mjs` replays the recording each first-party handler checks against, from
+`handlers/`, through `capture.start` until it is a sizeable capture, and builds one recording
+with 120,000 UDP flows in 198.18.0.0/15, more than a session's flow table holds. Nothing is
+captured from a network and nothing transmits. The bench job of CI fails when a figure is below
+its floor in `tests/bench/floors.json`: rates at about a tenth of what a laptop measured, and
+exact counts (the flows evicted, none dropped or faulted). The site draws the same figures.
+
+<!-- begin figure capture -->
+<!-- end figure capture -->
+
+<!-- begin captures -->
+<!-- end captures -->

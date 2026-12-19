@@ -254,6 +254,7 @@ step('records');
 // The packet runtime: each first-party handler over its own recording, and a flow table overrun.
 const handled = await serve('--handlers', join(root, 'handlers'));
 result.capture = await capture(handled.url, { quick });
+result['capture-floors'] = JSON.parse(readFileSync(join(root, 'tests/bench/floors.json'), 'utf8')).capture;
 await handled.stop();
 step('captures');
 

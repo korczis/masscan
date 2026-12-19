@@ -27,6 +27,7 @@ export function figures(matrix, bench) {
   const costs = Object.entries(bench.operations).sort((a, b) => b[1].http.p50 - a[1].http.p50);
   const called = ['http', 'mcp', 'webmcp', 'graphql'];
   const probed = [...new Set(bench.throughput.map((r) => r.operation))];
+  const captured = Object.entries(bench.capture);
   return {
     options: {
       height: 420, head: "Where each of masscan's options went", sub: `${matrix.options.length} options by group; every name the parser knows is one of them`,
@@ -70,6 +71,22 @@ export function figures(matrix, bench) {
           })),
         };
       },
+    },
+    capture: {
+      height: 340, head: 'Packets per second, by handler', sub: `Real recordings of handlers/ replayed through capture.start, median of ${captured[0][1].ms.n}; the mark is the floor a run must reach`,
+      alt: 'Bar chart: frames per second through the packet runtime for each first-party handler and for a flow table overrun, with the floor each must reach; the table has the numbers',
+      draw: (t, narrow) => ({
+        legend: legend(t, ['measured', 'floor']),
+        grid: { left: 0, right: narrow ? 24 : 80, top: 36, bottom: 10, ...inside },
+        xAxis: { type: 'log', ...axis(t) },
+        yAxis: names(t, captured.map(([name]) => name)),
+        series: [
+          { name: 'measured', type: 'bar', barMaxWidth: 18, itemStyle: { color: t.hue[0], borderRadius: [0, 4, 4, 0] },
+            label: { show: !narrow, position: 'right', color: t.ink, formatter: ({ value }) => number(value) }, data: captured.map(([, v]) => v['frames-per-second']) },
+          { name: 'floor', type: 'scatter', symbol: 'rect', symbolSize: [3, 22], itemStyle: { color: t.hue[1] },
+            data: captured.map(([name]) => bench['capture-floors']?.[name]?.['frames-per-second'] ?? null) },
+        ],
+      }),
     },
     operations: {
       height: 620, head: 'What each operation costs', sub: 'Median in milliseconds over loopback, on a logarithmic scale; the long ones start a masscan process',

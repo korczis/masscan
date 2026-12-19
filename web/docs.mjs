@@ -166,6 +166,9 @@ const regions = {
     ['an empty HTTP request', bench.floor.p50, bench.floor.p95, '', ''],
     ['`masscan --echo-cidr`, started by the benchmark', '', '', bench.bare.p50, bench.bare.p95],
   ]),
+  captures: () => table(['Handler over its recording', 'Frames', 'MB', 'Median', 'Frames per second', 'Floor', 'Flows', 'Evicted', 'Dropped'],
+    Object.entries(bench.capture).map(([name, v]) => [`${name === v.handler ? `\`${name}\`` : `${name}, \`${v.handler}\``}: ${v.note}`, number(v.frames), (v.bytes / 1e6).toFixed(1),
+      `${number(v.ms.p50)} ms`, number(v['frames-per-second']), number(bench['capture-floors'][name]['frames-per-second']), number(v.flows), number(v.evicted), number(v.dropped)])),
   costs: () => table(['Operation', 'HTTP p50', 'MCP p50', 'WebMCP p50', 'GraphQL p50', 'Runs'], Object.entries(bench.operations).map(([id, v]) => [`\`${id}\`${v.refused ? `, refused: \`${v.refused}\`` : ''}`, ...['http', 'mcp', 'webmcp', 'graphql'].map((s) => v[s].p50), v.http.n])),
   scans: () => [
     `- An offline scan of ${number(bench.scan.probes)} probes at ${number(bench.scan.rate)} per second takes ${number(bench.scan.masscan.p50)} ms in masscan and ${number(bench.scan.job.p50)} ms as a job.`,
