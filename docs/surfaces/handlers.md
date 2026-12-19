@@ -51,7 +51,7 @@ Every field below is read, and an unknown one is refused.
 | `entry` | the code's file name in the package |
 | `sha256` | of that file; a package whose code differs is refused |
 | `input` | `packet`, `flow`, `dns` or `http` |
-| `links` | link types it can work with: `ethernet`, `raw`, `sll`, `sll2`, `null` |
+| `links` | link types it can work with: `ethernet` (pcap 1), `raw` (101, 12, 14), `sll` (113), `sll2` (276), `null` (0, 108); a capture of another link type is refused for it |
 | `prefilter` | a filter expression that lets through all it needs, or empty |
 | `state` | `none`: every batch starts anew. `capture`: variables live as long as the generation. `flow`: as `capture`, and a flow stays with the generation that met it first |
 | `rights` | what it asks for: `payload` (the first bytes of a packet's payload) |

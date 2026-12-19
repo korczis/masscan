@@ -900,3 +900,52 @@ async fn a_damaged_recording_ends_its_capture_and_a_damaged_package_is_named() {
     assert_eq!(fault.code.name(), "invalid_input");
     assert!(fault.message.starts_with("handler.wasm: "), "{fault:?}");
 }
+
+/// The first frame of `mixed.pcap` (Ethernet, IPv4) as one pcap of another link type, with the
+/// header that link type puts before the IP packet.
+fn on_link(link: u32) -> Vec<u8> {
+    let mixed = file("packet-meta/mixed.pcap");
+    let length = u32::from_le_bytes(mixed[32..36].try_into().unwrap()) as usize;
+    let ip = &mixed[40 + 14..40 + length];
+    let head: Vec<u8> = match link {
+        0 | 108 => 2u32.to_le_bytes().to_vec(),
+        113 => [&[0u8; 14][..], &[8, 0]].concat(),
+        276 => [&[8u8, 0][..], &[0; 18]].concat(),
+        _ => Vec::new(),
+    };
+    let frame = [head, ip.to_vec()].concat();
+    let mut out = mixed[..20].to_vec();
+    out.extend(link.to_le_bytes());
+    out.extend(&mixed[24..32]);
+    out.extend((frame.len() as u32).to_le_bytes());
+    out.extend((frame.len() as u32).to_le_bytes());
+    out.extend(frame);
+    out
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn filters_find_the_ip_packet_behind_every_link_type_a_handler_reads() {
+    let (_dir, e) = runtime(|_| {}).await;
+    for link in [101, 12, 14, 0, 108, 113, 276] {
+        // A filter that names Ethernet fields keeps nothing where there is no Ethernet header.
+        for (filter, matched) in [("ip", 1), ("ip6", 0), ("ether host 02:00:00:00:00:01", 0)] {
+            let start = json!({"data": BASE64.encode(on_link(link)), "filter": filter,
+                               "rules": [{"name": "m", "handler": "packet-meta", "filter": filter}]});
+            let session =
+                call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+            let view = ended(&e, &session).await;
+            assert_eq!(view["counters"]["matched"], matched, "link {link}, {filter}: {view}");
+        }
+    }
+    // A frame shorter than its link's header keeps nothing either.
+    let mut short = on_link(113);
+    let cut = short.len() - 30;
+    short.truncate(cut);
+    short[32..40].copy_from_slice(&[10, 0, 0, 0, 10, 0, 0, 0]);
+    let start = json!({"data": BASE64.encode(&short), "filter": "ip", "handler": "packet-meta"});
+    let session = call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+    assert_eq!(ended(&e, &session).await["counters"]["matched"], 0);
+    let start = json!({"data": BASE64.encode(on_link(147)), "handler": "packet-meta"});
+    let fault = refused(&e, "capture.start", start).await;
+    assert_eq!(fault.details, ["link type 147 is not read"], "{fault:?}");
+}

@@ -275,15 +275,13 @@ pub fn batcher(manifest: &extend::Manifest, pcap: &[u8]) -> Result<Vec<Vec<u8>>,
     Ok(batches)
 }
 
-/// Where the network header starts in a frame of each link type `packet` reads.
+/// Where the network header starts in a frame of each link type `packet` reads, but Ethernet.
+const NETWORK: [(u16, usize); 7] =
+    [(0, 4), (12, 0), (14, 0), (101, 0), (108, 4), (113, 16), (276, 20)];
+
+/// Where the network header starts in a frame of `link`.
 fn network(link: u16) -> Option<usize> {
-    match link {
-        12 | 14 | 101 => Some(0),
-        0 | 108 => Some(4),
-        113 => Some(16),
-        276 => Some(20),
-        _ => None,
-    }
+    NETWORK.iter().find(|(number, _)| *number == link).map(|(_, at)| *at)
 }
 
 /// A filter as the runtime runs it. The expression is compiled by this server's own compiler,
@@ -1090,11 +1088,13 @@ fn field<'a>(
 
 /// Refuses a handler that does not read the link type of the capture.
 fn reads(manifest: &extend::manifest::Manifest, handler: &str, link: u16) -> Result<(), Fault> {
-    if manifest.links.iter().any(|l| *l as u16 == link) {
-        return Ok(());
-    }
+    // A manifest names a link type as packet::decode::LINKS does; several numbers share a name.
     let names: Vec<String> =
         manifest.links.iter().map(|l| format!("{l:?}").to_lowercase()).collect();
+    let name = packet::decode::LINKS.iter().find(|(number, _)| *number == link).map(|(_, n)| *n);
+    if name.is_some_and(|name| names.iter().any(|n| n == name)) {
+        return Ok(());
+    }
     Err(Fault::invalid(format!(
         "{handler} reads {}, and the capture's link type is {link}",
         names.join(", ")
