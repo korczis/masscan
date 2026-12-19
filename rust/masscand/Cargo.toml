@@ -31,6 +31,7 @@ ureq = { version = "3", default-features = false }
 # A real WebSocket client for the tests of the sockets; the server's own crate, no other.
 tokio-tungstenite = { version = "0.29", default-features = false, features = ["handshake"] }
 futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }
+proptest = "1.11"
 
 # Whether masscan's file carries the right to send raw packets.
 [target.'cfg(target_os = "linux")'.dependencies]
