@@ -31,6 +31,11 @@ gates:
     always: true
     runs: make handlers
     summary: every shipped handler package's recording and expectation is what handlers/fixtures.mjs writes from the bytes it put in
+  - id: guests
+    job: guests
+    always: true
+    runs: make guests
+    summary: the committed WebAssembly guests (the Rhai runtime and packet-meta) are byte for byte what their source builds, and name no path of the machine that built them
   - id: docs
     job: surfaces
     always: true

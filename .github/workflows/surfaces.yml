@@ -85,6 +85,15 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: make proofs
 
+  guests:
+    name: The WebAssembly guests, built again from their source
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup target add wasm32-unknown-unknown
+      - run: make guests
+
   rust:
     name: The server, every line
     runs-on: ubuntu-latest
@@ -253,7 +262,7 @@ jobs:
 
   deploy:
     name: GitHub Pages
-    needs: [current, proofs, site]
+    needs: [current, proofs, guests, site]
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10

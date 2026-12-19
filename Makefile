@@ -141,7 +141,7 @@ LAKE ?= lake
 NODE ?= node
 
 
-.PHONY: proofs handlers packet
+.PHONY: proofs handlers packet guests
 proofs:
 	cd proofs && $(LAKE) build
 	mkdir -p rust/target
@@ -151,6 +151,11 @@ proofs:
 
 handlers:
 	$(NODE) handlers/fixtures.mjs --check
+
+# The Rhai guest and the packet-meta handler, built again from their source: the committed bytes
+# must be that build, or a reader cannot tell what code the server runs.
+guests:
+	sh rust/guest/build.sh --check
 
 packet:
 	CARGO_PROFILE_DEV_OPT_LEVEL=0 $(CARGO) llvm-cov --manifest-path rust/Cargo.toml --locked -p masscan-packet -p masscan-extend -p masscan-capture --fail-uncovered-lines 0

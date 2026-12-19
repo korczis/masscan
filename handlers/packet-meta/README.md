@@ -10,3 +10,5 @@ were TCP, UDP, ICMP (of IPv4 or IPv6) or something else. A record that is not a 
 `handler.rs` is its source, in Rust without any dependency. `rust/guest/build.sh` builds it into
 `handler.wasm` with the flags of the Rhai guest; `node handlers/fixtures.mjs` then writes the
 `sha256` line of the manifest.
+`make guests` (CI job `guests`, a need of every deploy) builds both again and fails when a
+committed byte differs, so the `.wasm` here is what `handler.rs` says.
