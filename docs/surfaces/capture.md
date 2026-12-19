@@ -53,6 +53,9 @@ at most 100,000 events and 64 MiB a session, and one event at most 64 KiB).
   that leaves, or a window that ends, never stops the session; only `capture.stop` does. A stop
   also abandons what was read and not handled yet, and counts each such record in the rule's
   `dropped`, so a slow handler never holds it up; the session ends with the reason `stopped`.
+- An event longer than the session keeps (`event-bytes`) is replaced by a short
+  `masscan.refused` event with the same `seq`, rule and generation, which names the kind and size
+  of what was refused; the stream's `refused` counts it.
 
 ## Handlers while the capture runs
 
@@ -67,7 +70,16 @@ is dropped only when no work and no flow names it (proof *retire*).
 
 A replacement asks for its rights as a first handler does, and it runs with the payload bytes the
 rule was started with: one that would need others is refused, and a capture for it is started
-instead.
+instead. The same holds for what the capture fixed when it started: a replacement must read the
+recording's link type (its manifest's `links`) and let as many batches wait as the session's
+queue holds (`queue-batches`; the queue is as long as the least patient handler of the session
+allows, at most 64). Asking again for the handler that runs, with the same settings, changes
+nothing and answers `steps: ["unchanged"]` whatever generation it names, so a retried request is
+safe; it still needs the rights the handler asks for.
+
+`extensions.validate` runs a package's code on its fixtures, so a sent package needs
+`--allow-handlers` there as it does for `extensions.install`; two checks run at once and more
+wait their turn.
 
 ## In the server's page
 

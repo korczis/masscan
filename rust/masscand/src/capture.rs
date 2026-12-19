@@ -138,6 +138,10 @@ pub struct Session {
     stop: Arc<AtomicBool>,
     /// The operator stopped the session: what was read and not handled yet is abandoned.
     halt: AtomicBool,
+    /// The link type of what the source reads; every handler of the session reads it.
+    link: u16,
+    /// Pieces of work that may wait for the handlers; no handler of the session allows fewer.
+    queue: usize,
     /// Why the source ended, for the handler thread to say once it handled what was queued.
     ending: Mutex<Option<String>>,
     threads: Mutex<Vec<JoinHandle<()>>>,
@@ -338,9 +342,9 @@ impl Limits {
     }
 
     /// Every bound a session keeps, and what of the session's budget is left once they are set aside.
-    fn json(&self, held: u64) -> Value {
+    fn json(&self, held: u64, queue: usize) -> Value {
         json!({"retention": {"events": self.events, "bytes": self.bytes}, "event-bytes": self.event,
-            "queue-batches": QUEUE, "buffers": BUFFERS, "buffer-bytes": BUFFER_BYTES, "flows": FLOWS,
+            "queue-batches": queue, "buffers": BUFFERS, "buffer-bytes": BUFFER_BYTES, "flows": FLOWS,
             "reassembly-bytes": REASSEMBLY, "retained-bytes": RETAINED, "unreserved-bytes": RETAINED.saturating_sub(held)})
     }
 
@@ -372,9 +376,14 @@ impl Runtime {
         let held = caller.hold(&limits.parts())?;
         let filter = input.get("filter").and_then(Value::as_str).map(str::to_owned);
         let outer = filter.as_deref().map(matcher).transpose()?;
+        let source = Recorded::open(std::io::Cursor::new(file), 65_535)
+            .map_err(|e| Fault::invalid("the capture cannot be read").with(vec![e]))?;
+        let link = source.link();
         let mut binds = Vec::new();
         let mut rules = Vec::new();
         let mut shown = Vec::new();
+        // The session's queue is as long as its most patient handler allows, and no longer.
+        let mut queue = QUEUE;
         for (i, rule) in asked(input)?.iter().enumerate() {
             let field = |name: &str| field(input, rule, i, name);
             let name = field("handler")
@@ -382,6 +391,8 @@ impl Runtime {
                 .ok_or_else(|| Fault::invalid("a rule names its handler"))?;
             let (bound, _) = self.prepare(name, field("config"))?;
             let manifest = bound.compiled.manifest();
+            reads(manifest, &bound.id, link)?;
+            queue = queue.min(manifest.budget.queue_batches as usize);
             let input_kind = kind(manifest.input);
             let own = rule.get("filter").and_then(Value::as_str).map(str::to_owned);
             let rights = caller.grant(manifest.rights())?;
@@ -416,9 +427,7 @@ impl Runtime {
         let settings =
             Settings { source: 0, most_flows: FLOWS, idle: IDLE_NANOS, reassembly: REASSEMBLY };
         let pipeline = Pipeline::new(outer, rules, settings).map_err(Fault::invalid)?;
-        let source = Recorded::open(std::io::Cursor::new(file), 65_535)
-            .map_err(|e| Fault::invalid("the capture cannot be read").with(vec![e]))?;
-        let limits_shown = limits.json(held);
+        let limits_shown = limits.json(held, queue);
         let (next, _) = watch::channel(1);
         let session = Arc::new(Session {
             id: session_id(),
@@ -434,6 +443,8 @@ impl Runtime {
             filter,
             stop: Arc::new(AtomicBool::new(false)),
             halt: AtomicBool::new(false),
+            link,
+            queue,
             ending: Mutex::new(None),
             threads: Mutex::new(Vec::new()),
         });
@@ -453,7 +464,7 @@ impl Runtime {
             sessions.insert(session.id.clone(), session.clone());
         }
         session.say(json!({"kind": "masscan.session", "severity": "info", "fields": {"state": "running", "source": "replay"}}));
-        let (send, receive) = sync_channel::<Work>(QUEUE);
+        let (send, receive) = sync_channel::<Work>(queue);
         let reading = session.clone();
         let reader = std::thread::Builder::new()
             .name(format!("read {}", session.id))
@@ -494,6 +505,26 @@ impl Runtime {
             .ok_or_else(|| Fault::new(Code::NotFound, format!("no rule {rule}")))?;
         let expected = input["expected-generation"].as_u64().unwrap_or(0);
         let handler = input["handler"].as_str().unwrap_or_default();
+        // Asking again for what already runs (the same package, digest and settings) changes
+        // nothing and says so, whatever generation it names: a retried request is safe. It still
+        // needs the rights the handler asks for, as a new request would.
+        let same = self.package(handler).ok().and_then(|(id, _, package)| {
+            let settings = package.manifest().settings(input.get("config")).ok()?;
+            let slot = lock(&bind.slot);
+            let current = slot.get(slot.active())?;
+            let runs = current.id == id
+                && current.digest == package.digest()
+                && current.config.as_ref() == Some(&settings);
+            let shown = json!({"handler": current.id, "revision": current.revision, "digest": current.digest});
+            runs.then_some((slot.active(), shown, current.compiled.manifest().rights()))
+        });
+        if let Some((generation, shown, rights)) = same {
+            caller.grant(rights)?;
+            return Ok(
+                json!({"session": session.id, "rule": rule, "generation": generation, "previous": generation,
+                             "steps": ["unchanged"], "retired": [], "bound": shown}),
+            );
+        }
         let prepared = self.prepare(handler, input.get("config"));
         let (bound, mut steps) = match prepared {
             Ok(done) => done,
@@ -509,6 +540,15 @@ impl Runtime {
             return Err(Fault::invalid(format!(
                 "{rule} takes {}, and {handler} another input",
                 bind.input.name()
+            )));
+        }
+        // The source and the queue were fixed when the capture started: a replacement reads that
+        // link and lets that much work wait, or it is refused.
+        reads(manifest, handler, session.link)?;
+        if (manifest.budget.queue_batches as usize) < session.queue {
+            return Err(Fault::invalid(format!(
+                "{rule} queues {} batches, and {handler} lets at most {} wait; start a capture for it",
+                session.queue, manifest.budget.queue_batches
             )));
         }
         // A replacement asks for its rights as a first handler does, and the payload bytes the
@@ -556,7 +596,17 @@ impl Session {
         let mut journal = lock(&self.journal);
         event["seq"] = json!(journal.next());
         event["time"] = json!(now_ms());
-        if journal.push(&event.to_string()).is_some() {
+        let text = event.to_string();
+        // One too long to keep is not dropped unseen: a short event in its place says what it was.
+        // Only what a handler says can be that long, so it has a rule and a generation.
+        let kept = journal.push(&text).or_else(|| {
+            let stand_in = json!({"kind": "masscan.refused", "severity": "warning", "seq": event["seq"], "time": event["time"],
+                "rule": event["rule"], "generation": event["generation"],
+                "fields": {"kind": event["kind"], "bytes": text.len(), "most": self.limits["event-bytes"],
+                           "why": "an event longer than the session keeps"}});
+            journal.push(&stand_in.to_string())
+        });
+        if kept.is_some() {
             self.next.send_replace(journal.next());
         }
     }
@@ -984,6 +1034,7 @@ impl Runtime {
         let outer = filter.as_deref().map(matcher).transpose()?;
         let mut rules = Vec::new();
         let mut shown = Vec::new();
+        let mut queue = QUEUE;
         for (i, rule) in asked(input)?.iter().enumerate() {
             let field = |name: &str| field(input, rule, i, name);
             let name = field("handler")
@@ -992,6 +1043,7 @@ impl Runtime {
             let (id, revision, package) = self.package(name)?;
             let manifest = package.manifest();
             manifest.settings(field("config")).map_err(Fault::invalid)?;
+            queue = queue.min(manifest.budget.queue_batches as usize);
             let own = rule.get("filter").and_then(Value::as_str).map(str::to_owned);
             let rule_name = rule_name(rule, &id, i);
             let input_kind = kind(manifest.input);
@@ -1009,7 +1061,7 @@ impl Runtime {
             Settings { source: 0, most_flows: FLOWS, idle: IDLE_NANOS, reassembly: REASSEMBLY };
         let pipeline = Pipeline::new(outer, rules, settings).map_err(Fault::invalid)?;
         Ok(
-            json!({"filter": filter, "rules": shown, "plan": pipeline.plan.json(), "limits": limits.json(0)}),
+            json!({"filter": filter, "rules": shown, "plan": pipeline.plan.json(), "limits": limits.json(0, queue)}),
         )
     }
 }
@@ -1034,6 +1086,19 @@ fn field<'a>(
     name: &str,
 ) -> Option<&'a Value> {
     rule.get(name).or_else(|| (i == 0 && rule.is_null()).then(|| input.get(name)).flatten())
+}
+
+/// Refuses a handler that does not read the link type of the capture.
+fn reads(manifest: &extend::manifest::Manifest, handler: &str, link: u16) -> Result<(), Fault> {
+    if manifest.links.iter().any(|l| *l as u16 == link) {
+        return Ok(());
+    }
+    let names: Vec<String> =
+        manifest.links.iter().map(|l| format!("{l:?}").to_lowercase()).collect();
+    Err(Fault::invalid(format!(
+        "{handler} reads {}, and the capture's link type is {link}",
+        names.join(", ")
+    )))
 }
 
 fn rule_name(rule: &Value, handler: &str, i: usize) -> String {

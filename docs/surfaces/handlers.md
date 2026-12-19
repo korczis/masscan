@@ -57,7 +57,7 @@ Every field below is read, and an unknown one is refused.
 | `rights` | what it asks for: `payload` (the first bytes of a packet's payload) |
 | `config` | JSON Schema of its settings, with defaults |
 | `output` | JSON Schema of the `fields` of one observation |
-| `budget` | `fuel` per batch, `memory-pages` of 64 KiB, `batch-records`, `batch-bytes`, `output-bytes`, `queue-batches`, each with a ceiling of the server |
+| `budget` | `fuel` per batch, `memory-pages` of 64 KiB, `batch-records`, `batch-bytes`, `output-bytes`, `queue-batches` (the capture's queue is as long as its least patient handler allows), each with a ceiling of the server |
 | `fixtures` | list of `pcap`, `expect`, and optional `config` |
 | `bench` | the fixture the benchmark repeats |
 | `proofs` | ids of `proofs/Packet/Audit.lean` that its behaviour rests on |

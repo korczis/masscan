@@ -1,5 +1,5 @@
 {
-  "fingerprint": "f75b79bf772d6a350595bc7c659d8adda2a4060112370a956ee069fbb3ad470b",
+  "fingerprint": "be2c5ae0566ce02ed8652b00eeb5a96af326dd4e0136883ee4d36279b14d0b22",
   "options": [
     {
       "name": "range",
@@ -3130,7 +3130,7 @@
     {
       "id": "bindings.upsert",
       "title": "Replace a rule's handler",
-      "summary": "Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. A failure changes nothing.",
+      "summary": "Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. It must read the capture's link type and let its queue wait. Asking again for the handler and settings that run changes nothing and answers steps [unchanged]. A failure changes nothing.",
       "effect": "state",
       "mode": "sync",
       "http": "POST /api/v1/captures/{session}/rules/{rule}",
@@ -3158,7 +3158,7 @@
     {
       "id": "extensions.validate",
       "title": "Check a handler package",
-      "summary": "Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept.",
+      "summary": "Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept. Needs --allow-handlers for a sent package, since its code runs; two checks run at once and more wait.",
       "effect": "read",
       "mode": "sync",
       "http": "POST /api/v1/extensions/validate",

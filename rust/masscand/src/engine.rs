@@ -22,8 +22,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
-use tokio::sync::Semaphore;
 use tokio::sync::mpsc::{Receiver, Sender};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::time::{Instant, sleep, sleep_until};
 
 /// Where the events of a streaming operation go.
@@ -34,6 +34,10 @@ type Input = Map<String, Value>;
 /// Time a cancelled masscan gets to write down where it stopped.
 const GRACE: Duration = Duration::from_secs(3);
 const ASKS: usize = 4;
+/// Packages checked or installed at once; more wait their turn. Each runs its fixtures.
+const TRIALS: usize = 2;
+/// Streams (server-sent events) held open at once, over every surface that streams.
+pub const STREAMS: usize = 64;
 const ASK_SECONDS: u64 = 60;
 const ASK_BYTES: u64 = 16 << 20;
 
@@ -76,6 +80,10 @@ pub struct Engine {
     checks: BTreeMap<String, Checks>,
     queue: Queue,
     turns: Semaphore,
+    /// Turns for running a package's fixtures (extensions.validate, extensions.install).
+    trials: Semaphore,
+    /// Turns for holding a stream open; see [`Engine::open_stream`].
+    pub streams: Arc<Semaphore>,
     pub scripts: Arc<Semaphore>,
     /// Capture sessions and installed handlers, or why there are none.
     pub runtime: Result<Arc<capture::Runtime>, Fault>,
@@ -120,6 +128,8 @@ impl Engine {
             checks,
             queue: Queue::default(),
             turns: Semaphore::new(ASKS),
+            trials: Semaphore::new(TRIALS),
+            streams: Arc::new(Semaphore::new(STREAMS)),
             scripts: Arc::new(Semaphore::new(script::TURNS)),
             runtime,
         })
@@ -136,6 +146,17 @@ impl Engine {
                 Err(Fault::new(Code::PrerequisiteMissing, gone))
             }
         }
+    }
+
+    /// A turn to hold a stream open, given back when the stream ends or its reader leaves. When
+    /// as many are open as may be, the next is refused before its call starts.
+    pub fn open_stream(&self) -> Result<OwnedSemaphorePermit, Fault> {
+        self.streams.clone().try_acquire_owned().map_err(|_| {
+            Fault::new(
+                Code::PrerequisiteMissing,
+                format!("{STREAMS} streams are open, as many as may be; close one and try again"),
+            )
+        })
     }
 
     /// A short masscan run that prints and ends. Few run at once, however many callers ask.
@@ -930,12 +951,15 @@ impl Engine {
             "extensions.validate" | "extensions.install" => {
                 let data = input["package"].as_str().unwrap_or_default().to_owned();
                 let (files, sent) = runtime.files(policy.handlers.as_deref(), &data)?;
-                if id == "extensions.install" && sent && !policy.allow_handlers {
+                // Checking a sent package runs its code as installing it does: both are the
+                // operator's to allow, and only a few run at once.
+                if sent && !policy.allow_handlers {
                     return Err(Fault::new(
                         Code::ScopeDenied,
                         "the operator has not enabled sent handlers (--allow-handlers)",
                     ));
                 }
+                let _turn = self.trials.acquire().await;
                 let (runtime, id) = (runtime.clone(), id.to_owned());
                 blocking(Box::new(move || {
                     let registry = extensions::Registry::new(vec![&*runtime as &dyn extensions::ExtensionKind]);

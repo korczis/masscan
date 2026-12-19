@@ -204,7 +204,7 @@ fn stream_read(input: Map);
 /// Optional: cursor, seconds
 fn stream_follow(input: Map);
 
-/// Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. A failure changes nothing.
+/// Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. It must read the capture's link type and let its queue wait. Asking again for the handler and settings that run changes nothing and answers steps [unchanged]. A failure changes nothing.
 ///
 /// Required: session, rule, handler, expected-generation
 ///
@@ -214,7 +214,7 @@ fn bindings_upsert(input: Map);
 /// Every handler package this server has, with its revisions, the active one and its manifest.
 fn extensions_list(input: Map);
 
-/// Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept.
+/// Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept. Needs --allow-handlers for a sent package, since its code runs; two checks run at once and more wait.
 ///
 /// Required: package
 fn extensions_validate(input: Map);

@@ -468,6 +468,126 @@ async fn stop_abandons_what_a_slow_handler_has_not_handled_and_counts_it() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn an_event_too_long_to_keep_is_replaced_by_one_that_says_so() {
+    let (_dir, e) = runtime(|p| p.allow_handlers = true).await;
+    let mut big = slow("big", "said");
+    // The guest bounds what a handler says to 64 KiB, the same as an event: what passes it whole
+    // and is then made too long by the envelope (rule, generation, seq, time) is the case.
+    let code = "fn handle(records) { let s = \"\"; for i in 0..65440 { s += \"y\"; } [#{ kind: \"huge\", record: 0, fields: #{ s: s } }] }";
+    let manifest = String::from_utf8(big["manifest.yaml"].clone()).unwrap();
+    let old = manifest.lines().find(|l| l.starts_with("sha256:")).unwrap().to_owned();
+    let manifest = manifest
+        .replace(&old, &format!("sha256: {}", extend::sha256(code.as_bytes())))
+        .replace("output-bytes: 262144", "output-bytes: 1048576");
+    big.insert("manifest.yaml".into(), manifest.into_bytes());
+    big.insert("handler.rhai".into(), code.as_bytes().to_vec());
+    call(&e, "extensions.install", json!({"package": sent(&big)})).await;
+    let start = json!({"data": BASE64.encode(many(1)), "handler": "big"});
+    let session = call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+    let view = ended(&e, &session).await;
+    let all = events(&e, &session, 100).await;
+    let kinds: Vec<&Value> = all.iter().map(|x| &x["kind"]).collect();
+    assert_eq!(view["stream"]["refused"], 1, "{kinds:?}");
+    let stand_in = all.iter().find(|x| x["kind"] == "masscan.refused").unwrap();
+    assert_eq!(
+        (
+            &stand_in["rule"],
+            &stand_in["generation"],
+            &stand_in["fields"]["kind"],
+            &stand_in["fields"]["most"]
+        ),
+        (&json!("big-1"), &json!(1), &json!("huge"), &json!(65536)),
+        "{stand_in}"
+    );
+    assert!(stand_in["fields"]["bytes"].as_u64().unwrap() > 65_536);
+    assert!(all.iter().all(|x| x["kind"] != "huge"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn asking_again_for_the_handler_that_runs_changes_nothing() {
+    let (_dir, e) = runtime(|_| {}).await;
+    let start =
+        json!({"data": BASE64.encode(many(30_000)), "handler": "talkers", "config": {"ports": 3}});
+    let session = call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+    let rule = "talkers-1";
+    // A retry after a lost answer: the same handler and settings, even with a generation since gone.
+    for expected in [1, 0, 7] {
+        let again = json!({"session": session, "rule": rule, "handler": "talkers", "config": {"ports": 3}, "expected-generation": expected});
+        let same = call(&e, "bindings.upsert", again).await;
+        assert_eq!(
+            (&same["generation"], &same["previous"], &same["steps"], &same["retired"]),
+            (&json!(1), &json!(1), &json!(["unchanged"]), &json!([])),
+            "{same}"
+        );
+        assert_eq!(same["bound"]["handler"], "talkers");
+    }
+    // Other settings are another handler: a new generation, from the generation that runs.
+    let other = json!({"session": session, "rule": rule, "handler": "talkers", "config": {"ports": 4}, "expected-generation": 1});
+    let changed = call(&e, "bindings.upsert", other).await;
+    assert_eq!((&changed["generation"], &changed["previous"]), (&json!(2), &json!(1)), "{changed}");
+    let reloads: Vec<Value> = events(&e, &session, 1000)
+        .await
+        .into_iter()
+        .filter(|x| x["kind"] == "masscan.reload")
+        .collect();
+    assert_eq!(reloads.len(), 1, "nothing that changed nothing is said as a reload: {reloads:?}");
+    call(&e, "capture.stop", json!({"session": session})).await;
+}
+
+/// `slow` with one line of its manifest changed.
+fn slow_with(id: &str, from: &str, to: &str) -> BTreeMap<String, Vec<u8>> {
+    let mut files = slow(id, "w");
+    let manifest = String::from_utf8(files["manifest.yaml"].clone()).unwrap();
+    assert!(manifest.contains(from), "{from}");
+    files.insert("manifest.yaml".into(), manifest.replace(from, to).into_bytes());
+    files
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_handler_reads_the_capture_s_link_and_lets_its_queue_wait() {
+    let (_dir, e) = runtime(|p| p.allow_handlers = true).await;
+    call(
+        &e,
+        "extensions.install",
+        json!({"package": sent(&slow_with("rawonly", "links: [ethernet]", "links: [raw]"))}),
+    )
+    .await;
+    call(
+        &e,
+        "extensions.install",
+        json!({"package": sent(&slow_with("impatient", "queue-batches: 16", "queue-batches: 2"))}),
+    )
+    .await;
+    let data = BASE64.encode(file("packet-meta/mixed.pcap"));
+    let fault = refused(&e, "capture.start", json!({"data": data, "handler": "rawonly"})).await;
+    assert_eq!(fault.message, "rawonly reads raw, and the capture's link type is 1");
+    // The queue is as long as the least patient handler allows, and the plan says so too.
+    let plan = call(&e, "capture.plan", json!({"handler": "impatient"})).await;
+    assert_eq!(plan["limits"]["queue-batches"], 2);
+    let started = call(
+        &e,
+        "capture.start",
+        json!({"data": BASE64.encode(many(20_000)), "handler": "talkers"}),
+    )
+    .await;
+    assert_eq!(started["limits"]["queue-batches"], 16);
+    let session = started["session"].as_str().unwrap();
+    let rule = started["rules"][0]["rule"].clone();
+    for (handler, says) in [
+        (
+            "impatient",
+            "talkers-1 queues 16 batches, and impatient lets at most 2 wait; start a capture for it",
+        ),
+        ("rawonly", "rawonly reads raw, and the capture's link type is 1"),
+    ] {
+        let other =
+            json!({"session": session, "rule": rule, "handler": handler, "expected-generation": 1});
+        assert_eq!(refused(&e, "bindings.upsert", other).await.message, says);
+    }
+    call(&e, "capture.stop", json!({"session": session})).await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn a_reader_that_resumes_behind_what_it_holds_is_told_which_events_are_repeats() {
     let (_dir, e) = runtime(|_| {}).await;
     let start = json!({"data": BASE64.encode(file("dns-observer/lookups.pcap")), "handler": "dns-observer"});
@@ -568,6 +688,11 @@ async fn a_right_comes_only_from_the_operator() {
     let (_dir, e) = runtime(|_| {}).await;
     assert_eq!(
         refused(&e, "extensions.install", json!({"package": sent(&files)})).await.code.name(),
+        "scope_denied"
+    );
+    // Checking it would run its code too.
+    assert_eq!(
+        refused(&e, "extensions.validate", json!({"package": sent(&files)})).await.code.name(),
         "scope_denied"
     );
     assert_eq!(call(&e, "extensions.install", json!({"package": "null"})).await["active"], 1);

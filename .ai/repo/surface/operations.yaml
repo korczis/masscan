@@ -1339,7 +1339,7 @@ operations:
       seconds: 5
   - id: bindings.upsert
     title: Replace a rule's handler
-    summary: Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. A failure changes nothing.
+    summary: Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. It must read the capture's link type and let its queue wait. Asking again for the handler and settings that run changes nothing and answers steps [unchanged]. A failure changes nothing.
     method: POST
     path: /api/v1/captures/{session}/rules/{rule}
     effect: state
@@ -1396,7 +1396,7 @@ operations:
     example: {}
   - id: extensions.validate
     title: Check a handler package
-    summary: Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept.
+    summary: Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept. Needs --allow-handlers for a sent package, since its code runs; two checks run at once and more wait.
     method: POST
     path: /api/v1/extensions/validate
     effect: read
@@ -2479,7 +2479,7 @@ definitions:
         description: The session still reads its source.
   StreamEvent:
     type: object
-    description: "One event of a session's stream, envelope masscan.event/v1. kind masscan.* is the runtime's own (session, reload, fault, gap); any other kind is what a handler said, and its fields are untrusted text."
+    description: "One event of a session's stream, envelope masscan.event/v1. kind masscan.* is the runtime's own (session, reload, fault, gap, and refused in place of an event too long to keep); any other kind is what a handler said, and its fields are untrusted text."
     additionalProperties: false
     required:
       - kind
@@ -2553,7 +2553,7 @@ definitions:
         description: The generation it replaced, which drains.
       steps:
         type: array
-        description: The steps the new handler passed, in order.
+        description: The steps the new handler passed, in order, or [unchanged] when it already ran with the same settings.
         items:
           type: string
       retired:
