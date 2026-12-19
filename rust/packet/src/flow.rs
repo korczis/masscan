@@ -7,11 +7,11 @@ use crate::decode::{FIN, Packet, RST, SYN, TCP, UDP};
 use crate::http::{Exchange, Message};
 use crate::stream::{Piece, Side};
 use serde_json::{Value, json};
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 
 /// What makes two packets one flow. VLANs are in it, so that two networks with the same addresses
 /// do not meet; so is the source, when a server reads several.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Key {
     pub source: u32,
     pub vlan: [u16; 2],
@@ -106,6 +106,9 @@ pub struct Said {
 #[derive(Debug)]
 pub struct Table {
     flows: HashMap<Key, Flow>,
+    /// Every flow by the time of its last packet, then its number: the quietest first. Eviction
+    /// and expiry read it from the front, so neither looks at a flow that stays.
+    quiet: BTreeSet<(u64, u64, Key)>,
     most: usize,
     /// Nanoseconds without a packet after which a flow is over.
     pub idle: u64,
@@ -127,7 +130,17 @@ impl Flow {
 impl Table {
     /// A table of at most `most` flows, and at least one.
     pub fn new(most: usize, idle: u64, room: Account, streams: u64) -> Self {
-        Self { flows: HashMap::new(), most: most.max(1), idle, next: 1, room, streams, evicted: 0 }
+        let quiet = BTreeSet::new();
+        Self {
+            flows: HashMap::new(),
+            quiet,
+            most: most.max(1),
+            idle,
+            next: 1,
+            room,
+            streams,
+            evicted: 0,
+        }
     }
 
     /// Flows begun so far.
@@ -181,7 +194,11 @@ impl Table {
         let new = flow.packets == [0, 0];
         flow.packets[side] += 1;
         flow.bytes[side] += u64::from(p.payload_wire);
+        if !new {
+            self.quiet.remove(&(flow.last.1, flow.number, key));
+        }
         flow.last = (number, time);
+        self.quiet.insert((time, flow.number, key));
         let fresh = rules & !flow.rules;
         flow.rules |= rules;
         if new || fresh != 0 {
@@ -238,6 +255,7 @@ impl Table {
     /// Ends a flow and says so.
     fn close(&mut self, key: Key, why: Why, epoch: u64, out: &mut Vec<Said>) {
         let Some(mut flow) = self.flows.remove(&key) else { return };
+        self.quiet.remove(&(flow.last.1, flow.number, key));
         let templates =
             [false, true].map(|r| flow.said(flow.rules, r, epoch, What::Start(Value::Null)));
         if let Some(tcp) = flow.tcp.as_mut() {
@@ -259,8 +277,7 @@ impl Table {
 
     /// Makes room for one more flow: the one that was quiet longest goes.
     fn evict(&mut self, out: &mut Vec<Said>, epoch: u64) {
-        let oldest = self.flows.values().min_by_key(|f| (f.last.1, f.number)).map(|f| f.key);
-        let key = oldest.expect("a table is full only when it holds a flow");
+        let &(_, _, key) = self.quiet.first().expect("a table is full only when it holds a flow");
         self.evicted += 1;
         self.close(key, Why::Evicted, epoch, out);
     }
@@ -268,10 +285,10 @@ impl Table {
     /// Ends every flow that had no packet for `idle` before `now`, in the order they began.
     pub fn expire(&mut self, now: u64, epoch: u64, out: &mut Vec<Said>) {
         let mut quiet: Vec<(u64, Key)> = self
-            .flows
-            .values()
-            .filter(|f| now.saturating_sub(f.last.1) > self.idle)
-            .map(|f| (f.number, f.key))
+            .quiet
+            .iter()
+            .take_while(|(last, ..)| now.saturating_sub(*last) > self.idle)
+            .map(|&(_, number, key)| (number, key))
             .collect();
         quiet.sort_unstable_by_key(|(number, _)| *number);
         for (_, key) in quiet {

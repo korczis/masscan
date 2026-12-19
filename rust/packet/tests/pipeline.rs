@@ -317,3 +317,70 @@ fn flows_open_at_the_end_close_in_the_order_they_began() {
         got[0].iter().filter(|r| body(r)["event"] == "end").map(|r| r.sport).collect();
     assert_eq!(ends, [7, 3, 5]);
 }
+
+/// What a table of `most` flows and `idle` seconds must say, computed the plain way: every flow
+/// looked at for each decision. The table keeps an index instead; both must end the same flows,
+/// in the same order, for the same reason.
+fn ends_by_scanning(packets: &[(u16, u32)], most: usize, idle: u32) -> Vec<(u16, String)> {
+    // A flow open in the model: its port, number and the time of its last packet.
+    let mut open: Vec<(u16, u64, u32)> = Vec::new();
+    let mut ends: Vec<(u16, String)> = Vec::new();
+    let mut next = 1;
+    let expire = |open: &mut Vec<(u16, u64, u32)>, ends: &mut Vec<(u16, String)>, now: u32| {
+        let mut quiet: Vec<_> =
+            open.iter().filter(|f| now.saturating_sub(f.2) > idle).copied().collect();
+        quiet.sort_by_key(|f| f.1);
+        for f in quiet {
+            open.retain(|g| g.0 != f.0);
+            ends.push((f.0, "idle".into()));
+        }
+    };
+    for (at, &(port, time)) in packets.iter().enumerate() {
+        if !open.iter().any(|f| f.0 == port) && open.len() >= most {
+            expire(&mut open, &mut ends, time);
+            if open.len() >= most {
+                let oldest = *open.iter().min_by_key(|f| (f.2, f.1)).unwrap();
+                open.retain(|g| g.0 != oldest.0);
+                ends.push((oldest.0, "evicted".into()));
+            }
+        }
+        match open.iter_mut().find(|f| f.0 == port) {
+            Some(f) => f.2 = time,
+            None => {
+                open.push((port, next, time));
+                next += 1;
+            }
+        }
+        // `run` reads 4 frames a batch, and the end of each batch ends the flows that went quiet.
+        if at % 4 == 3 || at + 1 == packets.len() {
+            expire(&mut open, &mut ends, time);
+        }
+    }
+    open.sort_by_key(|f| f.1);
+    ends.extend(open.iter().map(|f| (f.0, "end-of-capture".to_owned())));
+    ends
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::prelude::ProptestConfig::with_cases(200))]
+    #[test]
+    fn the_quiet_index_ends_the_flows_a_scan_would(
+        steps in proptest::collection::vec((1u16..7, 0u32..4), 1..40),
+        most in 1usize..5,
+    ) {
+        let mut time = 0;
+        let packets: Vec<(u16, u32)> = steps.iter().map(|&(port, dt)| { time += dt; (port, time) }).collect();
+        let frames: Vec<_> = packets
+            .iter()
+            .map(|&(port, at)| (at, ether(0x0800, &ipv4(A, B, 17, &udp(port, port, b"")))))
+            .collect();
+        let mut p = Pipeline::new(None, vec![rule("flows", Kind::Flow, None)], Settings { most_flows: most, idle: 5_000_000_000, ..SETTINGS }).unwrap();
+        let got = run(&mut p, pcap_timed(1, &frames), &[]);
+        let ends: Vec<_> = got[0]
+            .iter()
+            .filter(|r| body(r)["event"] == "end")
+            .map(|r| (r.sport, body(r)["why"].as_str().unwrap().to_owned()))
+            .collect();
+        proptest::prop_assert_eq!(ends, ends_by_scanning(&packets, most, 5));
+    }
+}
