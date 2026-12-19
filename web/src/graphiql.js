@@ -21,7 +21,9 @@ async function* answers(body, signal) {
   ws.addEventListener('message', ({ data }) => {
     const message = JSON.parse(data);
     if (message.type === 'connection_ack') ws.send(JSON.stringify({ type: 'subscribe', id: '1', payload: body }));
-    else hear(message);
+    // The protocol's keep-alive: a ping is answered at once, a pong is nothing to show.
+    else if (message.type === 'ping') ws.send(JSON.stringify({ type: 'pong' }));
+    else if (message.type !== 'pong') hear(message);
   });
   ws.addEventListener('close', ({ code, reason }) => hear({ type: 'closed', code, reason, opened }));
   signal.addEventListener('abort', () => ws.close());

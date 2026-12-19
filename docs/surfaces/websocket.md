@@ -36,6 +36,10 @@ The server answers each call with its id:
 | `{"type":"error","id":"1","error":{"code":"…","message":"…","retry":…,"details":[…]}}` | the refusal, with the code an HTTP answer carries in its body |
 | `{"type":"stopped","id":"1"}` | the stop was carried out |
 
+Each call ends once: with `done`, `error` or `stopped`, and nothing of it comes after. A stop that
+meets a call already ending gets no reply; the call's own end is its answer. What a stopped call
+had queued is dropped, not written.
+
 An id in use is refused with `conflict`, a seventeenth call with `prerequisite_missing`, and a
 stream past the server's bound of open streams the same way as over HTTP. Closing the connection
 stops every call it carries, as closing a request does: a scan started over it is cancelled, a job

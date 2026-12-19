@@ -23,6 +23,7 @@ use futures_util::StreamExt;
 use serde_json::{Value, json};
 use std::collections::HashMap;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tokio::sync::mpsc::{Sender, channel};
 use tokio::task::JoinHandle;
 
@@ -37,8 +38,16 @@ pub const CALLS: usize = 16;
 /// Messages of the calls waiting to be written to one connection.
 const QUEUE: usize = 64;
 
+/// One call a connection runs, and whether its client stopped it.
+struct Running {
+    task: JoinHandle<()>,
+    stopped: Arc<AtomicBool>,
+}
 /// The calls a connection runs, by the id its client gave each.
-type Calls = HashMap<String, JoinHandle<()>>;
+type Calls = HashMap<String, Running>;
+/// A message a call says, with the mark of the call: once its client stopped it, what it had
+/// queued is not written, so nothing of a call comes after its client was told it stopped.
+type Said = (Arc<AtomicBool>, Value);
 /// What a message asks for: the replies to write, or the close that ends the connection.
 type Step = Result<Vec<Value>, (u16, String)>;
 
@@ -46,9 +55,9 @@ type Step = Result<Vec<Value>, (u16, String)>;
 /// until either side closes. Every call still running when it ends is stopped.
 async fn serve(
     mut socket: WebSocket,
-    mut read: impl FnMut(Value, &Sender<Value>, &mut Calls) -> Step,
+    mut read: impl FnMut(Value, &Sender<Said>, &mut Calls) -> Step,
 ) {
-    let (out, mut said) = channel::<Value>(QUEUE);
+    let (out, mut said) = channel::<Said>(QUEUE);
     let mut calls = Calls::new();
     let ended = loop {
         tokio::select! {
@@ -62,7 +71,7 @@ async fn serve(
                 let Ok(message) = serde_json::from_str::<Value>(&text) else {
                     break Some((4400, "a message is one JSON object".to_owned()));
                 };
-                calls.retain(|_, call| !call.is_finished());
+                calls.retain(|_, call| !call.task.is_finished());
                 match read(message, &out, &mut calls) {
                     Err(close) => break Some(close),
                     Ok(replies) => {
@@ -73,11 +82,15 @@ async fn serve(
                 }
             }
             // A connection that went is seen by the next read.
-            Some(next) = said.recv() => write(&mut socket, &next).await,
+            Some((stopped, next)) = said.recv() => {
+                if !stopped.load(Ordering::Acquire) {
+                    write(&mut socket, &next).await;
+                }
+            }
         }
     };
     for call in calls.values() {
-        call.abort();
+        call.task.abort();
     }
     if let Some((code, why)) = ended {
         let _ = socket.send(Message::Close(Some(CloseFrame { code, reason: why.into() }))).await;
@@ -86,6 +99,18 @@ async fn serve(
 
 async fn write(socket: &mut WebSocket, message: &Value) {
     let _ = socket.send(Message::Text(message.to_string().into())).await;
+}
+
+/// Stops a call: nothing it queued is written after this, and its task ends.
+fn stop(call: &Running) {
+    call.stopped.store(true, Ordering::Release);
+    call.task.abort();
+}
+
+/// Starts a call's task, marked so that a stop silences what it queued.
+fn start(calls: &mut Calls, id: String, task: impl FnOnce(Arc<AtomicBool>) -> JoinHandle<()>) {
+    let stopped = Arc::new(AtomicBool::new(false));
+    calls.insert(id, Running { task: task(stopped.clone()), stopped });
 }
 
 /// The refusal of one call, as the client reads it.
@@ -104,7 +129,7 @@ pub async fn operations(socket: WebSocket, engine: Arc<Engine>, caller: &'static
         };
         match message["type"].as_str() {
             Some("stop") => Ok(calls.remove(&id).map_or_else(Vec::new, |call| {
-                call.abort();
+                stop(&call);
                 vec![json!({"type": "stopped", "id": id})]
             })),
             Some("call") if calls.contains_key(&id) => Ok(vec![refused(
@@ -124,11 +149,12 @@ pub async fn operations(socket: WebSocket, engine: Arc<Engine>, caller: &'static
                     let operation = message["operation"].as_str().unwrap_or_default().to_owned();
                     let input = message.get("input").cloned().unwrap_or_else(|| json!({}));
                     let (engine, out, named) = (engine.clone(), out.clone(), id.clone());
-                    let running = tokio::spawn(async move {
-                        let _turn = permit;
-                        call(engine, operation, input, caller, &named, &out).await;
+                    start(calls, id, |stopped| {
+                        tokio::spawn(async move {
+                            let _turn = permit;
+                            call(engine, operation, input, caller, &named, &out, &stopped).await;
+                        })
                     });
-                    calls.insert(id, running);
                     Ok(Vec::new())
                 }
             },
@@ -145,7 +171,8 @@ async fn call(
     input: Value,
     caller: &'static str,
     id: &str,
-    out: &Sender<Value>,
+    out: &Sender<Said>,
+    stopped: &Arc<AtomicBool>,
 ) {
     let (sink, events) = channel(QUEUE);
     let answer = async move { engine.call(&operation, input, caller, Some(sink)).await };
@@ -157,7 +184,7 @@ async fn call(
             Told::End(Err(f)) => refused(id, &f),
         };
         // A connection that ended has stopped this call already.
-        let _ = out.send(message).await;
+        let _ = out.send((stopped.clone(), message)).await;
     }
 }
 
@@ -197,20 +224,21 @@ pub async fn graphql(socket: WebSocket, engine: Arc<Engine>, graph: Schema) {
                 };
                 let mut answers = graph.execute_stream(asked.data(engine.clone()));
                 let (out, named) = (out.clone(), id.clone());
-                let running = tokio::spawn(async move {
-                    let _turn = permit;
-                    while let Some(answer) = answers.next().await {
-                        let _ =
-                            out.send(json!({"type": "next", "id": named, "payload": answer})).await;
-                    }
-                    let _ = out.send(json!({"type": "complete", "id": named})).await;
+                start(calls, id, |stopped| {
+                    tokio::spawn(async move {
+                        let _turn = permit;
+                        while let Some(answer) = answers.next().await {
+                            let next = json!({"type": "next", "id": named, "payload": answer});
+                            let _ = out.send((stopped.clone(), next)).await;
+                        }
+                        let _ = out.send((stopped, json!({"type": "complete", "id": named}))).await;
+                    })
                 });
-                calls.insert(id, running);
                 Ok(Vec::new())
             }
             (Some("complete"), Some(id)) => {
                 if let Some(call) = calls.remove(&id) {
-                    call.abort();
+                    stop(&call);
                 }
                 Ok(Vec::new())
             }

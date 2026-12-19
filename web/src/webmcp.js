@@ -119,6 +119,8 @@ function opened() {
 /** One call over the socket: its events, then its answer or its refusal. Aborting `signal` stops it. */
 async function once(operation, input, signal, onEvent) {
   const ws = await opened();
+  // Stopped while the connection opened: nothing was asked, so there is nothing to stop.
+  signal.throwIfAborted();
   const id = String(calls += 1);
   return new Promise((done, failed) => {
     const stop = () => { listening.delete(id); ws.send(JSON.stringify({ type: 'stop', id })); failed(signal.reason); };

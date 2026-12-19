@@ -8,6 +8,7 @@ use common::{Server, TOKEN, policy, real, with_token};
 use futures_util::{SinkExt, StreamExt};
 use masscand::engine::STREAMS;
 use serde_json::{Value, json};
+use std::collections::HashMap;
 use tokio::net::TcpStream;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 use tokio_tungstenite::tungstenite::protocol::CloseFrame;
@@ -354,5 +355,49 @@ async fn graphql_transport_ws_closes_as_its_protocol_says() {
         let mut socket = init(&s).await;
         send(&mut socket, wrong).await;
         assert_eq!(u16::from(closed(&mut socket).await.code), 4400);
+    }
+}
+
+/// A stop and the end of its call race; whichever wins, the client hears of each call once, and
+/// of a stopped call nothing after `stopped`, even when its events were already on their way.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_stopped_call_says_nothing_after_stopped_and_every_call_ends_once() {
+    let s = Server::offline().await;
+    // A finished job: following it gives every event at once, a queue's worth on its way.
+    let job = s.call("scan.run", offline(0)).await.json()["job"]["id"].as_str().unwrap().to_owned();
+    let mut socket = ops(&s).await;
+    let mut said: HashMap<String, Vec<String>> = HashMap::new();
+    let hear = |message: &Value, said: &mut HashMap<String, Vec<String>>| {
+        let id = message["id"].as_str().unwrap().to_owned();
+        said.entry(id).or_default().push(message["type"].as_str().unwrap().to_owned());
+    };
+    for n in 0..40 {
+        // A stop as the first event comes: the rest of them are queued behind it.
+        let id = format!("j{n}");
+        send(
+            &mut socket,
+            json!({"type": "call", "id": id, "operation": "jobs.stream", "input": {"job": job}}),
+        )
+        .await;
+        let first = next(&mut socket).await;
+        hear(&first, &mut said);
+        send(&mut socket, json!({"type": "stop", "id": id})).await;
+        // A stop as a quick call ends: either may come first.
+        let quick = format!("s{n}");
+        send(&mut socket, json!({"type": "call", "id": quick, "operation": "system.status"})).await;
+        send(&mut socket, json!({"type": "stop", "id": quick})).await;
+    }
+    send(&mut socket, json!({"type": "ping"})).await;
+    loop {
+        let message = next(&mut socket).await;
+        if message["type"] == "pong" {
+            break;
+        }
+        hear(&message, &mut said);
+    }
+    for (id, kinds) in &said {
+        let ends: Vec<_> = kinds.iter().filter(|k| *k != "event").collect();
+        assert_eq!(ends.len(), 1, "{id} ends once: {kinds:?}");
+        assert!(kinds.last().unwrap() != "event", "{id}: nothing after its end: {kinds:?}");
     }
 }

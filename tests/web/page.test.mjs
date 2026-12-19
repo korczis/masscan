@@ -226,6 +226,25 @@ test('a job is followed over the WebSocket; a connection that goes is taken up w
   await refused.close();
 });
 
+test('a follow stopped while its connection opens asks the server nothing', async () => {
+  const { page, close } = await open(chrome, server.url);
+  await ready(page);
+  const asked = [];
+  await page.routeWebSocket('**/web/v1/ws', (ws) => ws.onMessage((message) => asked.push(JSON.parse(message))));
+  const ended = await page.evaluate(async () => {
+    const { call } = await import('/webmcp.js');
+    const tool = { route: { id: 'jobs.stream', mode: 'stream' }, inputSchema: { properties: { job: {}, after: {} } } };
+    const stop = new AbortController();
+    const asking = call(tool, { job: '20261218120000-0123456789ab' }, { signal: stop.signal });
+    stop.abort();
+    const late = new Promise((go) => { setTimeout(() => go('still waiting'), 3000); });
+    return Promise.race([asking.then(() => 'answered', (error) => error.name), late]);
+  });
+  assert.equal(ended, 'AbortError');
+  assert.deepEqual(asked, []);
+  await close();
+});
+
 test('a stream over HTTP that breaks goes on where it broke too, for an agent\'s tool', async () => {
   const { page, close } = await open(chrome, server.url);
   await ready(page);
@@ -639,13 +658,17 @@ test('GraphiQL knows the schema, asks it, and follows and stops a subscription',
   await answer.getByText('expected').first().waitFor();
   // A subscription goes over a WebSocket (graphql-transport-ws). The server's refusal of it is
   // shown as GraphQL errors; a connection that goes, as an error that names its code.
+  // The server's keep-alive is answered: a ping gets a pong, a pong is nothing to show.
+  let pongs = 0;
   await page.routeWebSocket('**/graphql', (ws) => ws.onMessage((text) => {
     const message = JSON.parse(text);
-    if (message.type === 'connection_init') ws.send(JSON.stringify({ type: 'connection_ack' }));
+    if (message.type === 'connection_init') ['connection_ack', 'ping', 'pong'].forEach((type) => ws.send(JSON.stringify({ type })));
+    else if (message.type === 'pong') pongs += 1;
     else ws.send(JSON.stringify({ type: 'error', id: message.id, payload: [{ message: '64 streams are open, as many as may be' }] }));
   }));
   await run('subscription Busy { jobsStream(job: "20261218120000-0123456789ab") { event { seq } } }');
   await answer.getByText('64 streams are open').first().waitFor();
+  assert.equal(pongs, 1);
   // It goes once it was open (the init came), so the page knows HTTP has nothing to add.
   await page.routeWebSocket('**/graphql', (ws) => ws.onMessage(() => ws.close({ code: 4500, reason: 'gone' })));
   await run('subscription Lost { jobsStream(job: "20261218120000-0123456789ab") { event { seq } } }');
