@@ -16,5 +16,5 @@
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="60" font-weight="800" fill="#ffffff"><tspan x="72" y="250">Run it as a service</tspan></text>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="28" fill="#cbd5e1"><tspan x="72" y="330">One process serves what you choose, on one address, until it</tspan><tspan x="72" y="370">is told to stop. It stays in the foreground, so a terminal,</tspan><tspan x="72" y="410">systemd or a container can watch it. It starts…</tspan></text>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="72" y="574" font-size="26" font-weight="600" fill="#93c5fd">korczis.github.io/masscan/docs/service/</text>
-<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1128" y="574" text-anchor="end" font-size="24" fill="#94a3b8">commit eec0bd7</text>
+<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1128" y="574" text-anchor="end" font-size="24" fill="#94a3b8">commit 7dad5c5</text>
 </svg>

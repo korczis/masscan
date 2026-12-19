@@ -16,5 +16,5 @@
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="60" font-weight="800" fill="#ffffff"><tspan x="72" y="216">A code to act on, and words to</tspan><tspan x="72" y="286">read.</tspan></text>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="28" fill="#cbd5e1"><tspan x="72" y="366">Every surface reports a refusal or a failure in the same way,</tspan><tspan x="72" y="406">with a code, a message, whether to try again, and the details.</tspan></text>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="72" y="574" font-size="26" font-weight="600" fill="#93c5fd">korczis.github.io/masscan/features/errors/</text>
-<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1128" y="574" text-anchor="end" font-size="24" fill="#94a3b8">commit eec0bd7</text>
+<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1128" y="574" text-anchor="end" font-size="24" fill="#94a3b8">commit 7dad5c5</text>
 </svg>

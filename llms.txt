@@ -16,7 +16,7 @@
 
 ## Coverage
 
-- [Coverage](https://korczis.github.io/masscan/coverage/): 4,829 of 4,829 lines of the fork's own code were run by a test (100 %).
+- [Coverage](https://korczis.github.io/masscan/coverage/): 4,832 of 4,832 lines of the fork's own code were run by a test (100 %).
 
 ## Machine-readable
 
@@ -309,11 +309,12 @@
 
 ## Test results
 
-- [Test results](https://korczis.github.io/masscan/tests/): 243 of 243 tests passed, 0 failed and 0 were skipped, on 2026-12-18.
+- [Test results](https://korczis.github.io/masscan/tests/): 253 of 253 tests passed, 0 failed and 0 were skipped, on 2026-12-19.
 - [The results themselves](https://korczis.github.io/masscan/tests/evidence/): What this site says of tests and coverage is what the tools said: a failed or skipped test stays one, and a line counts once.
 - [The examples](https://korczis.github.io/masscan/tests/examples/): Each example of the documentation runs as it is printed.
 - [Public functions of the C code](https://korczis.github.io/masscan/tests/functions/): Each public function is reached by masscan's command line, and so by every surface, or is listed with the reason it is not.
 - [The first hour](https://korczis.github.io/masscan/tests/guide/): The install script installs, connects and removes what it says and refuses the rest, each step of the tutorial answers as printed, and every command, call and answer of…
+- [The install command, for real](https://korczis.github.io/masscan/tests/install/): The command every page shows fetches the script, builds both programs from source and installs them; they run, the server registered with Claude Code offers its tools…
 - [A real network](https://korczis.github.io/masscan/tests/lan/): A real scan finds the open ports that ordinary TCP connections find, and no other.
 - [The web page and native WebMCP](https://korczis.github.io/masscan/tests/page/): The server's page works in a real Chrome, by mouse, keyboard and phone, and registers every tool with the browser itself.
 - [One answer on every surface](https://korczis.github.io/masscan/tests/parity/): Every operation and every option, sent through HTTP, the official MCP client, native WebMCP, GraphQL and the command line, gives one answer.

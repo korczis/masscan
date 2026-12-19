@@ -110,7 +110,7 @@ through the page like a click of its user.</p></div><div class="not-format my-4 
 <span class="hljs-comment">// agent, in a Chrome that has WebMCP; `agent` is what runs inside the page.</span>
 <span class="hljs-keyword">import</span> { chromium } <span class="hljs-keyword">from</span> <span class="hljs-string">&#x27;playwright-core&#x27;</span>;
 
-<span class="hljs-keyword">const</span> url = process.<span class="hljs-property">env</span>.<span class="hljs-property">MASSCAND_URL</span> ?? <span class="hljs-string">&#x27;http://127.0.0.1:8080&#x27;</span>;
+<span class="hljs-keyword">const</span> url = process.<span class="hljs-property">env</span>.<span class="hljs-property">MASSCAND_URL</span> ?? <span class="hljs-string">&#x27;http://127.0.0.1:8642&#x27;</span>;
 <span class="hljs-keyword">const</span> scan = { <span class="hljs-attr">range</span>: [<span class="hljs-string">&#x27;10.0.0.0/30&#x27;</span>], <span class="hljs-attr">ports</span>: <span class="hljs-string">&#x27;80,443&#x27;</span>, <span class="hljs-attr">offline</span>: <span class="hljs-literal">true</span>, <span class="hljs-attr">wait</span>: <span class="hljs-number">1</span>, ...<span class="hljs-title class_">JSON</span>.<span class="hljs-title function_">parse</span>(process.<span class="hljs-property">env</span>.<span class="hljs-property">SCAN</span> ?? <span class="hljs-string">&#x27;{}&#x27;</span>) };
 
 <span class="hljs-keyword">async</span> <span class="hljs-keyword">function</span> <span class="hljs-title function_">agent</span>(<span class="hljs-params">input</span>) {
@@ -195,7 +195,7 @@ through the page like a click of its user.</p></div><div class="not-format my-4 
     </div>
     <hr class="my-8 border-default">
     <div class="flex flex-col gap-4 text-base text-body sm:flex-row sm:items-center sm:justify-between">
-      <p>AGPL-3.0. Built from <a href="https://github.com/korczis/masscan/commit/eec0bd72ea210d8190ae7689950f5cacb85fd71b" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">eec0bd7</a> on 2026-12-18.</p>
+      <p>AGPL-3.0. Built from <a href="https://github.com/korczis/masscan/commit/7dad5c57c6acb7ae895e7461a46c6ef95cd9edf7" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">7dad5c5</a> on 2026-12-19.</p>
       <p>A fork of <a href="https://github.com/robertdavidgraham/masscan" class="font-medium text-fg-brand underline underline-offset-2 hover:no-underline">masscan</a>.</p>
     </div>
   </div>
