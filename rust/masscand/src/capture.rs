@@ -16,7 +16,7 @@ use packet::pipeline::{Counters, Matcher, Pipeline, Rule, Settings};
 use packet::plan::Kind;
 use packet::pool::Pool;
 use packet::proved;
-use packet::source::{Fill, Recorded, Source};
+use packet::source::{Fill, Loss, Recorded, Source};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -132,6 +132,8 @@ pub struct Session {
     next: watch::Sender<u64>,
     binds: Vec<Arc<Bind>>,
     counters: Mutex<Counters>,
+    /// What the source last said it lost; `None` where it cannot know, never 0 in its place.
+    loss: Mutex<Loss>,
     plan: Value,
     limits: Value,
     filter: Option<String>,
@@ -436,6 +438,7 @@ impl Runtime {
             next,
             binds,
             counters: Mutex::new(Counters::default()),
+            loss: Mutex::new(Loss::default()),
             plan: pipeline.plan.json(),
             limits: limits_shown,
             filter,
@@ -629,8 +632,11 @@ impl Session {
                    "bound": handler, "dropped": b.dropped.load(Ordering::Relaxed), "faults": b.faults.load(Ordering::Relaxed),
                    "observations": b.observations.load(Ordering::Relaxed)})
         }).collect();
+        let loss = *lock(&self.loss);
+        let loss =
+            json!({"received": loss.received, "kernel": loss.kernel, "interface": loss.interface});
         let mut view = json!({"session": self.id, "source": self.source, "created": self.created, "filter": self.filter,
-            "rules": rules, "counters": *lock(&self.counters), "plan": self.plan, "limits": self.limits,
+            "rules": rules, "counters": *lock(&self.counters), "loss": loss, "plan": self.plan, "limits": self.limits,
             "stream": stream});
         view.as_object_mut()
             .expect("an object")
@@ -677,8 +683,10 @@ impl Session {
                 Ok(end) => end,
                 Err(e) => break format!("the source failed: {e}"),
             };
-            let records = pipeline.batch(&filling.share(), source.loss());
+            let loss = source.loss();
+            let records = pipeline.batch(&filling.share(), loss);
             *lock(&self.counters) = pipeline.counters;
+            *lock(&self.loss) = loss;
             hand(records, pipeline.counters.epoch);
             if let Fill::End(why) = end {
                 hand(pipeline.finish(), pipeline.counters.epoch);
@@ -705,35 +713,41 @@ impl Session {
                 bind.dropped.fetch_add(work.records.len() as u64, Ordering::Relaxed);
                 continue;
             }
-            // Records by the generation they were admitted under, in order.
-            let mut groups: Vec<(Stamp, Vec<Record>)> = Vec::new();
-            {
-                let mut slot = lock(&bind.slot);
-                // Only a handler that keeps state per flow pins a flow to its generation; the
-                // manifest allows that state only on flow input, which sees every flow end.
-                let pinned = slot
-                    .get(slot.active())
-                    .is_some_and(|b| b.compiled.manifest().state == extend::manifest::State::Flow);
-                for record in work.records {
-                    let stamp = slot.admit(pinned.then_some(record.flow));
-                    match groups.last_mut() {
-                        Some((s, records)) if s.generation == stamp.generation => {
-                            slot.done(stamp);
-                            records.push(record);
+            // One handler batch at a time is admitted (the admission boundary), as many records as
+            // the active generation takes in one call: a replacement waits for that batch, never
+            // for the rest of a buffer.
+            let mut rest = work.records.into_iter().peekable();
+            while rest.peek().is_some() {
+                // Records by the generation they were admitted under, in order.
+                let mut groups: Vec<(Stamp, Vec<Record>)> = Vec::new();
+                {
+                    let mut slot = lock(&bind.slot);
+                    // Only a handler that keeps state per flow pins a flow to its generation; the
+                    // manifest allows that state only on flow input, which sees every flow end.
+                    let (pinned, size) = slot.get(slot.active()).map_or((false, usize::MAX), |b| {
+                        let m = b.compiled.manifest();
+                        (m.state == extend::manifest::State::Flow, m.budget.batch_records as usize)
+                    });
+                    for record in rest.by_ref().take(size.max(1)) {
+                        let stamp = slot.admit(pinned.then_some(record.flow));
+                        match groups.last_mut() {
+                            Some((s, records)) if s.generation == stamp.generation => {
+                                slot.done(stamp);
+                                records.push(record);
+                            }
+                            _ => groups.push((stamp, vec![record])),
                         }
-                        _ => groups.push((stamp, vec![record])),
                     }
                 }
-            }
-            for (stamp, records) in groups {
-                self.run(bind, stamp, &records, work.epoch);
-                let mut slot = lock(&bind.slot);
-                slot.done(stamp);
-                for record in records
-                    .iter()
-                    .filter(|r| r.kind == batch::FLOW && r.body.starts_with(b"{\"event\":\"end\""))
-                {
-                    slot.unpin(record.flow);
+                for (stamp, records) in groups {
+                    self.run(bind, stamp, &records, work.epoch);
+                    let mut slot = lock(&bind.slot);
+                    slot.done(stamp);
+                    for record in records.iter().filter(|r| {
+                        r.kind == batch::FLOW && r.body.starts_with(b"{\"event\":\"end\"")
+                    }) {
+                        slot.unpin(record.flow);
+                    }
                 }
             }
         }

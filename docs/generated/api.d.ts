@@ -1391,6 +1391,15 @@ export interface components {
             rules: Record<string, never>[];
             /** @description What each stage did; every packet not passed on is counted once. */
             counters: Record<string, never>;
+            /** @description What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream. */
+            loss: {
+                /** @description Packets the system received for this capture. */
+                received: number | null;
+                /** @description Dropped by the system because nobody read them in time. */
+                kernel: number | null;
+                /** @description Dropped by the interface or its driver. */
+                interface: number | null;
+            };
             /** @description The stages and edges it runs. */
             plan?: Record<string, never>;
             /** @description Every bound it keeps. */

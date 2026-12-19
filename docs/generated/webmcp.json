@@ -1,5 +1,5 @@
 {
-  "fingerprint": "be2c5ae0566ce02ed8652b00eeb5a96af326dd4e0136883ee4d36279b14d0b22",
+  "fingerprint": "9bc49bd9946db2c22221081ca3827dfb1640117585c09caeb69d535e067510ad",
   "tools": [
     {
       "name": "masscan_scan_run",
@@ -14889,6 +14889,7 @@
                 "state",
                 "rules",
                 "counters",
+                "loss",
                 "stream"
               ],
               "properties": {
@@ -14938,6 +14939,39 @@
                   "type": "object",
                   "description": "What each stage did; every packet not passed on is counted once."
                 },
+                "loss": {
+                  "type": "object",
+                  "description": "What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream.",
+                  "additionalProperties": false,
+                  "required": [
+                    "received",
+                    "kernel",
+                    "interface"
+                  ],
+                  "properties": {
+                    "received": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Packets the system received for this capture."
+                    },
+                    "kernel": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Dropped by the system because nobody read them in time."
+                    },
+                    "interface": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Dropped by the interface or its driver."
+                    }
+                  }
+                },
                 "plan": {
                   "type": "object",
                   "description": "The stages and edges it runs."
@@ -14971,7 +15005,7 @@
         "mode": "sync",
         "cli": "masscand capture list",
         "graphql": {
-          "query": "query CaptureList { captureList { captures { session state reason source created filter rules counters plan limits stream } } }",
+          "query": "query CaptureList { captureList { captures { session state reason source created filter rules counters loss { received kernel interface } plan limits stream } } }",
           "wrapped": false
         }
       }
@@ -15007,6 +15041,7 @@
           "state",
           "rules",
           "counters",
+          "loss",
           "stream"
         ],
         "properties": {
@@ -15056,6 +15091,39 @@
             "type": "object",
             "description": "What each stage did; every packet not passed on is counted once."
           },
+          "loss": {
+            "type": "object",
+            "description": "What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream.",
+            "additionalProperties": false,
+            "required": [
+              "received",
+              "kernel",
+              "interface"
+            ],
+            "properties": {
+              "received": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Packets the system received for this capture."
+              },
+              "kernel": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Dropped by the system because nobody read them in time."
+              },
+              "interface": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Dropped by the interface or its driver."
+              }
+            }
+          },
           "plan": {
             "type": "object",
             "description": "The stages and edges it runs."
@@ -15086,7 +15154,7 @@
         "mode": "sync",
         "cli": "masscand capture status",
         "graphql": {
-          "query": "query CaptureStatus($session: String!) { captureStatus(session: $session) { session state reason source created filter rules counters plan limits stream } }",
+          "query": "query CaptureStatus($session: String!) { captureStatus(session: $session) { session state reason source created filter rules counters loss { received kernel interface } plan limits stream } }",
           "wrapped": false
         }
       }
@@ -15122,6 +15190,7 @@
           "state",
           "rules",
           "counters",
+          "loss",
           "stream"
         ],
         "properties": {
@@ -15171,6 +15240,39 @@
             "type": "object",
             "description": "What each stage did; every packet not passed on is counted once."
           },
+          "loss": {
+            "type": "object",
+            "description": "What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream.",
+            "additionalProperties": false,
+            "required": [
+              "received",
+              "kernel",
+              "interface"
+            ],
+            "properties": {
+              "received": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Packets the system received for this capture."
+              },
+              "kernel": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Dropped by the system because nobody read them in time."
+              },
+              "interface": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Dropped by the interface or its driver."
+              }
+            }
+          },
           "plan": {
             "type": "object",
             "description": "The stages and edges it runs."
@@ -15201,7 +15303,7 @@
         "mode": "sync",
         "cli": "masscand capture stop",
         "graphql": {
-          "query": "mutation CaptureStop($session: String!) { captureStop(session: $session) { session state reason source created filter rules counters plan limits stream } }",
+          "query": "mutation CaptureStop($session: String!) { captureStop(session: $session) { session state reason source created filter rules counters loss { received kernel interface } plan limits stream } }",
           "wrapped": false
         }
       }

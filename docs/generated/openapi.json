@@ -14283,6 +14283,7 @@
           "state",
           "rules",
           "counters",
+          "loss",
           "stream"
         ],
         "properties": {
@@ -14329,6 +14330,39 @@
           "counters": {
             "type": "object",
             "description": "What each stage did; every packet not passed on is counted once."
+          },
+          "loss": {
+            "type": "object",
+            "description": "What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream.",
+            "additionalProperties": false,
+            "required": [
+              "received",
+              "kernel",
+              "interface"
+            ],
+            "properties": {
+              "received": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Packets the system received for this capture."
+              },
+              "kernel": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Dropped by the system because nobody read them in time."
+              },
+              "interface": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Dropped by the interface or its driver."
+              }
+            }
           },
           "plan": {
             "type": "object",

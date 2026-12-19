@@ -149,6 +149,12 @@ async fn a_replay_goes_from_upload_through_the_handler_to_the_stream() {
     );
     let counters = &view["counters"];
     assert_eq!(counters["frames"], counters["matched"], "every frame was DNS");
+    // A recording cannot know what a kernel or an interface dropped: that is said as null, never 0.
+    assert_eq!(
+        view["loss"],
+        json!({"received": null, "kernel": null, "interface": null}),
+        "{view}"
+    );
     assert_eq!(call(&e, "capture.list", json!({})).await["captures"].as_array().unwrap().len(), 1);
     // A cursor past the end is refused; one at the end answers nothing at once.
     let end = view["stream"]["next"].as_u64().unwrap();
@@ -322,6 +328,12 @@ async fn a_handler_is_replaced_while_the_capture_runs_at_one_boundary() {
     assert!(
         boundary > 0 && spoken[boundary..].iter().all(|(g, _)| *g == 2),
         "no record of generation 1 after the boundary"
+    );
+    // The boundary is one handler batch (one record here), not the buffer the record came in: the
+    // old generation did not go on through the rest of a buffer of 1024 frames.
+    assert!(
+        boundary < masscand::capture::BUFFER_FRAMES,
+        "generation 1 handled {boundary} records, a whole buffer, after it was replaced"
     );
     let words: Vec<bool> = all
         .iter()

@@ -765,6 +765,10 @@ type CaptureSession {
 	"""
 	counters: JSON!
 	"""
+	What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream.
+	"""
+	loss: CaptureSessionLoss!
+	"""
 	The stages and edges it runs.
 	"""
 	plan: JSON
@@ -776,6 +780,24 @@ type CaptureSession {
 	The first event held, the next one, and what the journal holds.
 	"""
 	stream: JSON!
+}
+
+"""
+What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream.
+"""
+type CaptureSessionLoss {
+	"""
+	Packets the system received for this capture.
+	"""
+	received: Long
+	"""
+	Dropped by the system because nobody read them in time.
+	"""
+	kernel: Long
+	"""
+	Dropped by the interface or its driver.
+	"""
+	interface: Long
 }
 
 enum CaptureSessionState {

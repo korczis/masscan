@@ -21,6 +21,7 @@ before(async () => {
   [server, chrome] = await Promise.all([serve('--handlers', join(root, 'handlers'), '--allow-handlers', damaged), browser()]);
   await api('/api/v1/extensions', 'POST', { package: hostile('1.0.0') });
   await api('/api/v1/extensions', 'POST', { package: slow });
+  await api('/api/v1/extensions', 'POST', { package: slowToo });
 });
 afterEach(closeAll);
 after(async () => { await chrome?.close(); await server?.stop(); });
@@ -79,6 +80,8 @@ const hostile = (version) => rhai('hostile', [
   '    said', '}', ''].join('\n'), { version });
 /** Takes one packet at a time and works on each, so a replay through it runs long enough to act on. */
 const slow = rhai('slow', 'fn handle(records) { let n = 0; for i in 0..200000 { n += i; } [] }\n', { batch: 1, queue: 1 });
+/** The same work under another name: a generation that replaces slow and still runs long. */
+const slowToo = rhai('slow-too', 'fn handle(records) { let n = 0; for i in 1..200001 { n += i; } [] }\n', { batch: 1, queue: 1 });
 
 
 test('a capture is planned as a graph, started, and read once it ended', async () => {
@@ -101,10 +104,25 @@ test('a capture is planned as a graph, started, and read once it ended', async (
   const counted = await page.locator('#counters > div').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.querySelector('dt').textContent, e.querySelector('dd').textContent])));
   assert.equal(counted.frames, '6');
   assert.equal(counted['dns unparsed'], '0');
+  // A recording cannot know what a kernel dropped: the page says unknown, not 0.
+  const lost = await page.locator('#loss > div').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.querySelector('dt').textContent, e.querySelector('dd').textContent])));
+  assert.deepEqual(lost, { 'received by the system': 'unknown', 'dropped by the kernel': 'unknown', 'dropped by the interface': 'unknown' });
   await shot(page, 'capture-ended');
   // The list leads back to it.
   await page.getByRole('link', { name: 'Captures', exact: true }).click();
   await page.getByRole('region', { name: 'Captures' }).getByRole('link').first().waitFor();
+  // A live source says what the system lost, which a recording cannot. No interface is named for a
+  // live capture here, so the server's answer is changed on its way to show how numbers read.
+  const status = /\/web\/v1\/captures\/c[^/?]+$/;
+  await page.route(status, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), loss: { received: 1234567, kernel: 12, interface: null } } });
+  });
+  await page.getByRole('region', { name: 'Captures' }).getByRole('link').first().click();
+  await page.locator('#loss dd', { hasText: '1,234,567' }).waitFor();
+  const told = await page.locator('#loss > div').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.querySelector('dt').textContent, e.querySelector('dd').textContent])));
+  assert.deepEqual(told, { 'received by the system': '1,234,567', 'dropped by the kernel': '12', 'dropped by the interface': 'unknown' });
+  await page.unroute(status);
   assert.deepEqual(faults, []);
 });
 
@@ -115,12 +133,12 @@ test('a running rule gets another handler as a new generation; a stale choice is
   await page.getByRole('link', { name: 'slow r1', exact: true }).waitFor();
   // Another caller replaces it first: the page still offers generation 1, and is told.
   const { rules: [{ rule }] } = await api(`/api/v1/captures/${session}`);
-  await api(`/api/v1/captures/${session}/rules/${rule}`, 'POST', { handler: 'always-fails', 'expected-generation': 1 });
+  await api(`/api/v1/captures/${session}/rules/${rule}`, 'POST', { handler: 'slow-too', 'expected-generation': 1 });
   const choice = page.getByLabel(/^Handler for /);
   await choice.selectOption('null');
   await page.getByRole('button', { name: 'Replace', exact: true }).click();
   await page.getByRole('alert').filter({ hasText: 'conflict' }).waitFor();
-  await page.getByRole('link', { name: 'always-fails r1', exact: true }).waitFor();
+  await page.getByRole('link', { name: 'slow-too r1', exact: true }).waitFor();
   await page.getByLabel(/^Handler for /).selectOption('null');
   await page.getByRole('button', { name: 'Replace', exact: true }).click();
   await page.getByRole('status').filter({ hasText: /runs generation 3/ }).waitFor();

@@ -111,6 +111,11 @@ export const capture = {
         h('dl', { className: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5', id: 'counters', ariaLabel: 'Counters' },
           Object.entries(s.counters).map(([name, value]) => h('div', { className: 'rounded-base border border-default p-3' },
             h('dt', { className: 'text-sm text-body' }, name.replace(/_/g, ' ')), h('dd', { className: 'text-lg font-semibold text-heading tabular-nums' }, value.toLocaleString('en-US'))))),
+        // What the source lost names no packet: what it cannot know reads 'unknown', never 0.
+        h('dl', { className: 'mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3', id: 'loss', ariaLabel: 'What the source lost' },
+          Object.entries(s.loss).map(([name, value]) => h('div', { className: 'rounded-base border border-default p-3' },
+            h('dt', { className: 'text-sm text-body' }, name === 'received' ? 'received by the system' : `dropped by the ${name}`),
+            h('dd', { className: 'text-lg font-semibold text-heading tabular-nums' }, value === null ? 'unknown' : value.toLocaleString('en-US'))))),
         h('div', { className: 'mt-4 flex flex-wrap gap-3' },
           running ? ui.button('Stop the capture', () => attempt(notice, async () => { await ask('capture.stop', { session: id }); await draw(); }), 'danger') : null,
           running ? ui.button(paused ? 'Go on reading' : 'Pause reading', () => { paused = !paused; if (!paused) resume?.(); drawEvents(); draw(); }) : null,

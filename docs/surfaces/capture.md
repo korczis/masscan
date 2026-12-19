@@ -38,6 +38,12 @@ Every event has the envelope `masscan.event/v1` (`StreamEvent` in the contract):
 - `record`, its place in the batch the handler was given, and `packet`, the capture's own number of
   that packet, which does not depend on how the capture was cut into batches.
 
+A session's view carries `loss`: the packets its source says the system received, and those the
+kernel and the interface dropped, as the source last said them. Such a loss names no packet and no
+flow, so it never becomes a gap in a stream; each rise starts a new epoch instead. What a source
+cannot know is `null`, never 0: a recording knows nothing of the kernel that wrote it, and libpcap
+on some systems counts nothing. The page shows `null` as *unknown*.
+
 The journal keeps at most `retention.events` events and `retention.bytes` bytes (the server allows
 at most 100,000 events and 64 MiB a session, and one event at most 64 KiB).
 
@@ -62,9 +68,11 @@ at most 100,000 events and 64 MiB a session, and one event at most 64 KiB).
 `bindings.upsert` prepares a handler away from the capture (validate, compile, instantiate, run it
 on its own fixtures) and makes it the rule's next generation only if the caller saw the generation
 that is active (`expected-generation`); a stale one is a conflict, and a failed preparation leaves
-the running generation as it was (proof *reload*). Work is admitted under the generation active
-when the handler thread takes it from the queue, and runs on that generation's instance (proof
-*generation*). A handler that keeps state per flow (`state: flow`, only on flow input) keeps a
+the running generation as it was (proof *reload*). Work is admitted one handler batch at a time
+(as many records as the active generation's `batch-records`), under the generation active when the
+handler thread takes that batch, and runs on that generation's instance (proof *generation*). A
+replacement therefore waits for at most one batch of the old handler, never for the rest of a
+buffer. A handler that keeps state per flow (`state: flow`, only on flow input) keeps a
 flow on the generation that met it first until the flow ends (proof *pinning*); an old generation
 is dropped only when no work and no flow names it (proof *retire*). A session's view shows, per
 rule, the generations that drain and how many flows are pinned.
@@ -89,7 +97,7 @@ wait their turn.
 - `#/captures` lists the sessions and starts one from a recording; **Plan** draws the stages and
   the rules they feed as a graph (Cytoscape.js laid out by ELK, with the same stages as a list
   for a screen reader).
-- `#/captures/<session>` shows the counters, each rule with its generation, handler, dropped and
+- `#/captures/<session>` shows the counters, what the source lost (or *unknown*), each rule with its generation, handler, dropped and
   faults, and the events as they come (`stream.read`, by cursor). Reading can be paused and
   resumed; what is shown exports as NDJSON. The page keeps the newest 500 events and says how
   many left it, and how many the server's retention dropped before they were read. While the
