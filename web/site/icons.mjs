@@ -23,13 +23,17 @@ const paths = {
   save: 'M12 4v11m-4-4 4 4 4-4M5 19h14',
   check: 'm5 12.500 4.500 4.500L19 7.500',
   cross: 'm6 6 12 12M18 6 6 18',
+  copy: 'M9 8V4h11v12h-4M4 8h12v12H4V8Z',
+  less: 'M5 12h14',
+  more: 'M12 5v14m-7-7h14',
+  info: 'M12 11v5m0-8h.01M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
   terminal: 'M4 5h16v14H4V5Zm3.500 4 3 3-3 3M13 15h4',
   book: 'M12 6.500C10 5 7 4.500 4 5v13c3-.500 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.500-6 0-8 1.500Zm0 0v13',
 };
 export const names = Object.keys(paths);
 
 /** An icon that says nothing by itself: the words are beside it. */
-export function icon(name, size = 'size-5') {
+export function icon(name, size = 'size-5', attributes = '') {
   if (!paths[name]) throw new Error(`no icon ${name}`);
-  return `<svg class="${size} shrink-0" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${paths[name]}"/></svg>`;
+  return `<svg class="${size} shrink-0" aria-hidden="true"${attributes && ` ${attributes}`} fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${paths[name]}"/></svg>`;
 }
