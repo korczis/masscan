@@ -1,0 +1,33 @@
+# The wiki follows the README and the documents: web/wiki.mjs writes it, this publishes it.
+name: wiki
+on:
+  push:
+    branches: [master]
+    paths: [README.md, 'docs/**', web/wiki.mjs, .github/workflows/wiki.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: wiki
+jobs:
+  publish:
+    name: The wiki, from the documents
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Write and publish
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          wiki="https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.wiki.git"
+          git clone --quiet --depth 1 "$wiki" "$RUNNER_TEMP/wiki" || { echo '::error::the wiki has no first page yet; GitHub makes its repository when somebody saves one'; exit 1; }
+          node web/wiki.mjs "$RUNNER_TEMP/wiki"
+          cd "$RUNNER_TEMP/wiki"
+          git add --all
+          git diff --cached --quiet && { echo 'nothing changed'; exit 0; }
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit --quiet --message "docs: the documents of ${GITHUB_SHA:0:7}"
+          git push --quiet origin HEAD

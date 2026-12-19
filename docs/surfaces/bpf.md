@@ -12,13 +12,17 @@ fork applies it with libpcap, and the server can write, check and explain the fi
 `bpf.derive` takes the same options as a scan and answers with the filter that lets its answers through:
 
 ```sh
-masscan --call bpf derive 10.20.0.0/24 -p80,443 --adapter-port 61000
+masscand bpf derive 10.20.0.0/24 -p80,443 --adapter-port 61000
 ```
 
-Give the `expression` to the scan as the option `bpf`:
+Start a server that may scan your network, and give the `expression` to the scan as the option `bpf`:
 
 ```sh
-masscan --call scan run 10.20.0.0/24 -p80,443 --adapter-port 61000 --server http://127.0.0.1:8080 \
+masscand --api --mcp --webmcp --allow 10.20.0.0/24
+```
+
+```sh
+masscand scan run 10.20.0.0/24 -p80,443 --adapter-port 61000 --server http://127.0.0.1:8642 \
   --bpf 'arp or icmp or icmp6 or (((tcp src port 80 or tcp src port 443) and (dst port 61000)) and (src net 10.20.0.0/24))'
 ```
 
@@ -37,7 +41,7 @@ for every scan.
 
 | Operation | Answers |
 |---|---|
-| `bpf.compile` | the program: each instruction in words, where it goes on, and the part of the expression it came from; also as bytecode for `iptables -m bpf` |
+| `bpf.compile` | the program: each instruction in words, where it goes on, and the part of the expression it came from, which the two verdicts at the end do not have; also as bytecode for `iptables -m bpf` |
 | `bpf.run` | which packets of a pcap file pass, how many steps each took, and with `trace` the way of one packet, register by register |
 | `bpf.derive` | the filter that fits a scan |
 | `bpf.language` | every word an expression can use, for an editor or an agent |
@@ -45,7 +49,7 @@ for every scan.
 None of them opens an adapter or captures anything. A mistake is refused with its place:
 
 ```sh
-curl -sS http://127.0.0.1:8080/api/v1/bpf/compile -H 'content-type: application/json' \
+curl -sS http://127.0.0.1:8642/api/v1/bpf/compile -H 'content-type: application/json' \
   -d '{"expression": "tcp prot 80"}'      # 1:5: this does not continue the filter
 ```
 

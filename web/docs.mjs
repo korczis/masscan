@@ -17,10 +17,12 @@ import { GridComponent, LegendComponent, TitleComponent } from 'echarts/componen
 import { init, use } from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import openapiTS, { astToString } from 'openapi-typescript';
+import { absent, measured } from './evidence.mjs';
 import { gaps, naming, operations as existing } from './existence.mjs';
 import { clients, usual } from './site/clients.mjs';
 import { document, plain } from './site/parts.mjs';
 import { figures as drawn, number, reach, surfaces, themes, ways } from './figures.mjs';
+import { banner, layout, map, terminal } from './pictures.mjs';
 
 use([BarChart, LineChart, ScatterChart, GridComponent, LegendComponent, TitleComponent, SVGRenderer]);
 
@@ -38,7 +40,7 @@ function put(path, content) {
 
 /** What the tests of the editor photographed, for readers who have no server at hand. */
 const screens = { script: 'The editor with a script: its calls over time, its answer and what each call took', filter: 'The editor with a packet filter: the program as a graph, its instructions and the way of one packet' };
-const pictures = Object.keys(screens).flatMap((view) => ['light', 'dark'].map((mode) => `editor-${view}-${mode}.png`));
+const shots = Object.keys(screens).flatMap((view) => ['light', 'dark'].map((mode) => `editor-${view}-${mode}.png`));
 const matrix = json('docs/generated/matrix.json');
 const at = process.argv.indexOf('--evidence');
 if (at > 0) {
@@ -50,7 +52,7 @@ if (at > 0) {
   const before = existsSync(join(root, 'docs/generated/tests.json')) ? json('docs/generated/tests.json') : { site: { tests: [], coverage: [] } };
   const suites = Object.fromEntries(Object.keys(json('web/suites.json')).map((id) => [id, ready(id) ? read(`suite-${id}.json`) : before[id]]));
   for (const id of ['page', 'ide', 'site'].filter(ready)) suites[id].coverage = read(`coverage-${id}.json`);
-  for (const name of pictures) put(`docs/figures/${name}`, readFileSync(join(from, 'shots', name)));
+  for (const name of shots) put(`docs/figures/${name}`, readFileSync(join(from, 'shots', name)));
   const ran = (id) => suites[id].tests.filter((t) => t.state === 'passed').length;
   put('docs/generated/tests.json', `${JSON.stringify(suites, null, 1)}\n`);
   put('docs/generated/verified.json', `${JSON.stringify({
@@ -60,7 +62,7 @@ if (at > 0) {
     refused: Object.entries(operations).filter(([, o]) => o.refused).map(([id, o]) => `${id}: ${o.refused}`),
     options: { sent: Object.keys(options).length, understood: Object.values(options).filter((n) => n === Object.keys(surfaces).length).length,
       blocked: Object.entries(options).filter(([, n]) => typeof n === 'string').map(([name, why]) => `--${name}: ${why.replace('blocked: ', '')}`) },
-    webmcp: read('webmcp.json'), functions: read('functions.json'), install: read('install.json'), endpoints: read('endpoints.json'), examples: ran('examples'), lan: read('lan.json'), systemd: read('systemd.json'),
+    ...Object.fromEntries(measured.map((name) => [name, read(`${name}.json`)])), examples: ran('examples'),
     'by-operation': operations, 'by-option': options,
   }, null, 2)}\n`);
 }
@@ -69,6 +71,12 @@ put('docs/generated/api.d.ts', `// Generated from openapi.json by web/docs.mjs. 
 const verified = json('docs/generated/verified.json');
 const bench = json('docs/generated/benchmarks.json');
 const tests = json('docs/generated/tests.json');
+// Nothing below can be drawn without them, so this ends here and says which to get.
+const missing = absent(verified, tests, Object.keys(json('web/suites.json')));
+if (missing.length) {
+  missing.forEach((what) => console.error(`docs: docs/generated/${what}: run it, or commit the documents CI made, with --evidence`));
+  process.exit(1);
+}
 const faults = [];
 if (verified.contract !== matrix.fingerprint) faults.push('docs/generated/verified.json belongs to another contract: run the suites and --evidence');
 
@@ -76,7 +84,7 @@ if (verified.contract !== matrix.fingerprint) faults.push('docs/generated/verifi
 
 // Single quotes inside: ECharts writes this into an attribute in double quotes, and an SVG has to be XML.
 const font = "system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
-const figures = drawn(matrix, bench);
+const figures = drawn(matrix, bench, tests, json('web/suites.json'));
 for (const [name, { height, head, sub, draw }] of Object.entries(figures)) {
   for (const [mode, t] of Object.entries(themes)) {
     const chart = init(null, null, { renderer: 'svg', ssr: true, width: 880, height: height + 80 });
@@ -86,22 +94,95 @@ for (const [name, { height, head, sub, draw }] of Object.entries(figures)) {
     const words = { text: head, subtext: sub, left: 16, top: 12, textStyle: { color: t.ink, fontSize: 17, fontWeight: 600 }, subtextStyle: { color: t.soft, fontSize: 12.5 } };
     chart.setOption({ ...option, title: [words, ...down(option.title)], legend: down(option.legend), grid: down(option.grid) });
     // ECharts numbers its classes by how many charts it drew before; the file must not depend on it.
-    put(`docs/figures/${name}-${mode}.svg`, `${chart.renderToSVGString().replace(/zr\d+-/g, 'c-')}\n`);
+    const classes = new Map();
+    const own = (_, n) => `c-${classes.has(n) ? classes.get(n) : classes.set(n, classes.size).get(n)}`;
+    const ground = `<rect width="880" height="${height + 80}" x="0" y="0" fill="${t.surface}"></rect>`;
+    const card = `<rect width="879" height="${height + 79}" x=".5" y=".5" rx="12" fill="${t.surface}" stroke="${t.line}"></rect>`;
+    const svg = chart.renderToSVGString().replace(/zr\d+-cls-(\d+)/g, own).replace(/zr\d+-/g, 'c-');
+    if (!svg.includes(ground)) faults.push(`docs/figures/${name}-${mode}.svg: no background to round`);
+    put(`docs/figures/${name}-${mode}.svg`, `${svg.replace(ground, card)}\n`);
     chart.dispose();
   }
 }
+
+// Pictures: what the site plays live, for a page that runs no script ---------------------------------
+
+const demo = json('docs/generated/demo.json');
+const { site } = json('web/site/site-kit.json');
+const reached = Object.entries(surfaces).map(([key, name]) => [key, name, matrix.operations.filter((o) => o[key]).length]);
+const limits = matrix.switches.filter((w) => /^(allow|max-)/.test(w.name) && w.schema.type !== 'boolean').map((w) => `--${w.name}`);
+// The cipher that orders the probes, read from masscan's C source like the site does.
+globalThis.SBOX = [...text('src/crypto-blackrock.c').match(/sbox\[256\] = \{([\s\S]*?)\};/)[1].matchAll(/0x([0-9a-f]{2})/g)].map(([, byte]) => parseInt(byte, 16));
+globalThis.ROUNDS = Number(text('src/main.c').match(/blackrock_rounds = (\d+);/)[1]);
+const { shuffle } = await import('./site/client/order.mjs');
+const head = {
+  name: 'masscan', line: 'the Internet-scale port scanner, with a server in front',
+  lines: ['The port scanner, with a server in front.', 'Anyone may ask. Only you decide what is scanned.'],
+};
+const facts = [`${matrix.operations.length} operations`, `${reached.length} surfaces`, `${matrix.options.length} options accounted for`, `${number(Object.values(tests).reduce((n, s) => n + s.tests.length, 0))} tests`];
+const icon = text('web/src/icon.svg').replace(/^<svg[^>]*>|<\/svg>\s*$/g, '');
+const agents = [...new Set(clients(usual, matrix.operations).map((c) => c.client.split(/,| (?:for|permissions)/)[0]))];
+const wiring = {
+  nodes: [
+    { id: 'agents', kind: 'caller', lines: ['Agents', ...pairs(agents)] },
+    { id: 'browser', kind: 'caller', lines: ['A browser', 'you, or its own agent'] },
+    { id: 'programs', kind: 'caller', lines: ['Programs', 'curl, Python, Node'] },
+    { id: 'terminal', kind: 'caller', lines: ['A terminal', 'you, or a script'] },
+    ...['mcp', 'webmcp', 'http', 'graphql', 'cli'].map((key) => reached.find(([k]) => k === key)).map(([id, name, n]) => ({ id, kind: 'surface', lines: [name, `${n} operations`] })),
+    { id: 'masscand', kind: 'engine', lines: ['masscand', 'one policy, no privilege', ...pairs(limits)] },
+    { id: 'masscan', kind: 'sends', lines: ['masscan', 'alone sends packets'] },
+    { id: 'refused', kind: 'refused', lines: ['Refused', 'and told why'] },
+    { id: 'network', kind: 'sends', lines: ['A network', 'you named'] },
+  ],
+  edges: [['agents', 'mcp'], ['browser', 'webmcp'], ['browser', 'http'], ['programs', 'http'], ['programs', 'graphql'], ['terminal', 'cli'],
+    ...Object.keys(surfaces).map((key) => [key, 'masscand']), ['masscand', 'masscan'], ['masscand', 'refused'], ['masscan', 'network']].map(([from, to]) => ({ from, to })),
+};
+/** Names two to a line, so that a card stays narrow. */
+function pairs(names) { return names.flatMap((n, i) => (i % 2 ? [] : [names.slice(i, i + 2).join(', ')])); }
+const placed = await layout(wiring);
+const sign = { head: 'Many ways in, one way out', sub: `${matrix.operations.length} operations on ${reached.length} surfaces, judged by limits only the operator sets`,
+  alt: `Diagram: agents, browsers, programs and terminals reach masscand over ${reached.map(([, name]) => name).join(', ')}. It checks ${limits.join(', ')}, then refuses and says why, or hands a plan to masscan, which alone sends packets` };
+const modes = (draw) => ({ dark: draw('dark'), light: draw('light') });
+const pictures = {
+  banner: { to: 'order/', alt: `${head.name}: ${head.line}. Behind it a field of probes in the order masscan sends them`, files: modes((mode) => banner({ order: shuffle(42 * 13, 1), icon, words: head, facts }, mode)) },
+  // A terminal is dark wherever it stands; a phone gets larger letters on fewer columns.
+  terminal: { to: 'claude/', alt: `${demo.title}. ${demo.about}`, files: { wide: terminal(demo), narrow: terminal(demo, { size: 26, shown: 20 }) } },
+  map: { to: 'graph/', alt: sign.alt, files: modes((mode) => map(sign, placed, mode)) },
+};
+const when = { dark: '(prefers-color-scheme: dark)', narrow: '(max-width: 600px)' };
+for (const [name, { files }] of Object.entries(pictures)) for (const [kind, svg] of Object.entries(files)) put(`docs/figures/${name}-${kind}.svg`, svg);
+const picture = (name) => (from) => {
+  const { to, alt, files } = pictures[name];
+  const path = (kind) => relative(dirname(from), `docs/figures/${name}-${kind}.svg`);
+  const [other] = Object.keys(files).filter((kind) => when[kind]);
+  const [usually] = Object.keys(files).filter((kind) => !when[kind]);
+  return `<p align="center">\n<a href="${site}${to}">\n<picture>\n  <source media="${when[other]}" srcset="${path(other)}">\n  <img alt="${alt}" src="${path(usually)}" width="100%">\n</picture>\n</a>\n</p>`;
+};
+// Pages of the site worth opening, each with the library its own source imports.
+const libraries = { alpinejs: 'Alpine.js', p5: 'p5.js', cytoscape: 'Cytoscape.js', 'elkjs/lib/elk-api.js': 'ELK', 'echarts/core': 'Apache ECharts', 'highlight.js/lib/core': 'highlight.js', flowbite: 'Flowbite', 'flowbite-typography': 'Flowbite Typography' };
+const live = [
+  ['order/', 'Play the order of probes', 'client/probes.mjs'],
+  ['graph/', 'Walk the contract', 'client/graph.mjs'],
+  ['compose/', 'Compose a request', 'client/compose.mjs'],
+  ['claude/', 'Replay the session', 'client/app.mjs'],
+  ['tests/', 'Read the evidence', 'client/charts.mjs'],
+  ['docs/', 'Read the documents', 'site.css'],
+].map(([route, name, by]) => {
+  const uses = Object.entries(libraries).filter(([id]) => new RegExp(`(?:from |@plugin )["']${id}(?:/plugin)?["']`).test(text(`web/site/${by}`))).map(([, library]) => library);
+  if (!uses.length) faults.push(`web/site/${by} imports no library the README could name`);
+  return { route, name, uses, card: `${site}og/${route.slice(0, -1)}.png` };
+});
 
 // Regions ------------------------------------------------------------------------------------------
 
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
 const count = (uses) => matrix.options.filter((o) => uses.includes(o.use)).length;
 const total = matrix.operations.length;
-const { site } = json('web/site/site-kit.json');
-const picture = (file, alt) => (from) => {
+const themed = (file, alt) => (from) => {
   const path = (mode) => relative(dirname(from), `docs/figures/${file(mode)}`);
-  return `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="${path('dark')}">\n  <img alt="${alt}" src="${path('light')}">\n</picture>`;
+  return `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="${path('dark')}">\n  <img alt="${alt}" src="${path('light')}" width="100%">\n</picture>`;
 };
-const figure = (name) => picture((mode) => `${name}-${mode}.svg`, figures[name].alt);
+const figure = (name) => themed((mode) => `${name}-${mode}.svg`, figures[name].alt);
 const kinds = { sh: 'sh', py: 'python', mjs: 'js', rhai: 'rhai' };
 const examples = readdirSync(join(root, 'examples/surfaces')).filter((f) => /^\d/.test(f)).sort();
 const { load: yaml } = createRequire(import.meta.url)('js-yaml');
@@ -109,7 +190,6 @@ const features = yaml(text('web/site/features.yaml'));
 const configs = clients(usual, matrix.operations);
 for (const c of configs) put(`examples/clients/${c.name}`, c.text);
 const prompts = yaml(text('web/site/prompts.yaml'));
-const demo = json('docs/generated/demo.json');
 const fenced = (language, body) => `\`\`\`${language}\n${body.trim()}\n\`\`\``;
 const effects = { read: ['reads the state of the server', 'runs'], process: ['runs masscan here and sends nothing', 'runs'], state: ['changes or deletes a job', 'asks first'], network: ['may transmit', 'asks first'] };
 const says = { you: (t) => `> **You:** ${t}`, claude: (t) => `> **Claude:** ${t}`, shell: (t) => fenced('sh', t), output: (t) => fenced('text', t), call: (t) => fenced('js', t), answer: (t) => fenced('json', t) };
@@ -118,6 +198,17 @@ const scripts = readdirSync(join(root, 'examples/scripts')).filter((f) => f.ends
   return { file, title, about: about.join(' ') };
 });
 const duration = (ms) => `${number(Math.round(ms / 1000))} s`;
+// Nobody is quoted who was not asked. These are names of tests, and a witness that failed, was skipped
+// or was renamed stops the build.
+const witnesses = [
+  ['lan', 'nothing outside the scope is scanned, whoever asks'],
+  ['lan', 'a scan finds the ports that accept a connection, and no other'],
+  ['systemd', 'it is active when it answers, under an account without any right'],
+  ['systemd', 'a killed service comes back, and its scan is gone and marked'],
+  ['install', 'the same command with --uninstall takes it all back'],
+  ['types', 'the compiler refuses a wrong type, an unknown option and an answer that does not exist'],
+];
+for (const [suite, name] of witnesses) if (!tests[suite].tests.some((t) => t.name === name && t.state === 'passed')) faults.push(`README.md: ${suite} has no passed test "${name}"`);
 const regions = {
   scripts: (file) => table(['Script', 'What it does'], scripts.map((s) => [`[${s.title}](${relative(dirname(file), `examples/scripts/${s.file}`)})`, s.about])),
   clients: (from) => table(['Client', 'File', 'Goes to', 'Note'], configs.map((c) => [c.client, `[${c.name}](${relative(dirname(from), `examples/clients/${c.name}`)})`, `\`${c.file}\``, c.about])),
@@ -125,12 +216,14 @@ const regions = {
   session: () => demo.scenes.map((s) => `### ${s.title}\n\n${s.about}\n\n${s.steps.map((x) => says[x.who](x.text)).join('\n\n')}`).join('\n\n'),
   prompts: () => prompts.map((p) => `**${p.title}** ${p.about}\n\n${fenced('text', p.text)}`).join('\n\n'),
   wire: () => demo.wire.map(({ who, ...said }) => `${who === 'client' ? 'The client:' : 'The server:'}\n\n${fenced('json', JSON.stringify(said, null, 2))}`).join('\n\n'),
+  testimony: () => witnesses.map(([suite, name]) => `> *"${name[0].toUpperCase()}${name.slice(1)}."*<br>\n> [${json('web/suites.json')[suite].name}](${site}tests/${suite}/), passed in CI`).join('\n\n'),
+  'use cases': () => table(['You want to know', 'What the agent does', 'It calls', 'Packets'], prompts.map((p) => [`**${p.title}**`, p.about, p.uses.map((id) => `[\`${id}\`](${site}operations/${id}/)`).join(' '), p.sends ? 'only after your yes' : 'none'])),
   features: () => table(['Feature', 'What it gives you'], features.map((f) => [`[${f.title}](${site}features/${f.id}/)`, f.about])),
   ...Object.fromEntries(Object.keys(figures).map((name) => [`figure ${name}`, figure(name)])),
-  ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, picture((mode) => `editor-${view}-${mode}.png`, alt)])),
+  ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, themed((mode) => `editor-${view}-${mode}.png`, alt)])),
+  ...Object.fromEntries(Object.keys(pictures).map((name) => [`picture ${name}`, picture(name)])),
+  live: () => `<table>\n${live.flatMap((_, i) => (i % 3 ? [] : [`<tr>\n${live.slice(i, i + 3).map((l) => `<td width="33%" valign="top"><a href="${site}${l.route}"><img src="${l.card}" alt="${l.name}" width="100%"><br><b>${l.name}</b></a><br><sub>${l.uses.join(', ')}</sub></td>`).join('\n')}\n</tr>`])).join('\n')}\n</table>`,
   coverage: (from) => {
-    // The results of the endpoints suite come only from a CI run with its network: say so, rather than fail on them.
-    if (!verified.endpoints) throw new Error(`${from}: docs/generated/verified.json has no results of the endpoints suite; commit the documents of a CI run (its artifact "documents"), or run node web/docs.mjs --evidence with them`);
     const rows = Object.values(verified.endpoints.operations).map(({ parameters, surfaces: s }) => ({ parameters, least: Math.min(s.http, s.mcp, s.webmcp) }));
     const sum = (key) => rows.reduce((n, r) => n + r[key], 0);
     const effects = Object.entries(verified.endpoints.effects);

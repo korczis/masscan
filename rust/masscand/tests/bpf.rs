@@ -9,6 +9,7 @@ use masscand::bpf::lang::{Link, words};
 use masscand::bpf::machine::{Insn, LONGEST, Step, bytecode, check, read, run};
 use masscand::bpf::{answers, compile, over};
 use serde_json::{Map, Value, json};
+use std::collections::BTreeSet;
 
 /// Numbers that look random and are the same in every run.
 struct Dice(u64);
@@ -573,6 +574,23 @@ async fn filters_over_the_api() {
     );
     assert_eq!((&first["from"], &first["to"]), (&json!(0), &json!(15)), "where it came from");
     assert_eq!(last.unwrap()["op"], "ret");
+    // Each instruction names the words it came from; only the verdict at the end belongs to them all.
+    let filter = "tcp and (src port 80 or src portrange 8000-8003)";
+    let long = s.call("bpf.compile", json!({"expression": filter})).await.json();
+    let (mut words, mut verdicts) = (BTreeSet::new(), 0);
+    for instruction in long["instructions"].as_array().unwrap() {
+        match (instruction["from"].as_u64(), instruction["to"].as_u64()) {
+            (Some(from), Some(to)) => {
+                words.insert(&filter[from as usize..to as usize]);
+            }
+            _ => {
+                assert_eq!(instruction["op"], "ret", "{instruction}");
+                verdicts += 1;
+            }
+        }
+    }
+    assert_eq!(words, BTreeSet::from(["tcp", "src port 80", "src portrange 8000-8003"]));
+    assert_eq!(verdicts, 2);
     let again = s.call("bpf.compile", json!({"bytecode": code})).await.json();
     assert_eq!(&again["bytecode"], code);
     let refused = s.call("bpf.compile", json!({"expression": "tcp prot 80"})).await;

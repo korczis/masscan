@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, test } from 'node:test';
-import { cargo, counted } from '../../web/evidence.mjs';
+import { absent, cargo, counted, measured } from '../../web/evidence.mjs';
 import { figures, themes, ways } from '../../web/figures.mjs';
 import { root } from './harness.mjs';
 
@@ -49,6 +49,16 @@ test('what cargo printed becomes the tests of each file, with their states', () 
     coverage: [{ file: 'rust/masscand/src/http.rs', lines: 6, covered: 4 }],
   });
   assert.deepEqual(read, cargo(readFileSync(log, 'utf8'), JSON.parse(readFileSync(coverage, 'utf8'))));
+});
+
+test('results nobody has taken over yet are named', () => {
+  const all = Object.fromEntries(measured.map((name) => [name, {}]));
+  assert.deepEqual(absent(all, { rust: {}, ide: {} }, ['rust', 'ide']), []);
+  const { endpoints, ...rest } = all;
+  assert.ok(endpoints);
+  assert.deepEqual(absent(rest, { rust: {} }, ['rust', 'ide']), [
+    'verified.json has no results of "endpoints"', 'tests.json has no results of the suite "ide"',
+  ]);
 });
 
 test('a failed test and a skipped one stay what they are', () => {

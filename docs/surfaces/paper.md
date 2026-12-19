@@ -54,7 +54,7 @@ the C source and fails the build for a name the contract does not have.
 <!-- begin figure options -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../figures/options-dark.svg">
-  <img alt="Bar chart: how the 149 options of masscan are reached, by group" src="../figures/options-light.svg">
+  <img alt="Bar chart: how the 149 options of masscan are reached, by group" src="../figures/options-light.svg" width="100%">
 </picture>
 <!-- end figure options -->
 
@@ -153,7 +153,7 @@ Measured on 2026-12-18: INTEL(R) XEON(R) PLATINUM 8573C, 4 cores, 16 GiB, Linux 
 <!-- begin figure latency -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../figures/latency-dark.svg">
-  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="../figures/latency-light.svg">
+  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="../figures/latency-light.svg" width="100%">
 </picture>
 <!-- end figure latency -->
 

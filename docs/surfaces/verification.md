@@ -44,7 +44,7 @@ Measured on 2026-12-18. Answered with a refusal, the same on every surface: `sca
 <!-- begin figure options -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../figures/options-dark.svg">
-  <img alt="Bar chart: how the 149 options of masscan are reached, by group" src="../figures/options-light.svg">
+  <img alt="Bar chart: how the 149 options of masscan are reached, by group" src="../figures/options-light.svg" width="100%">
 </picture>
 <!-- end figure options -->
 
@@ -175,7 +175,7 @@ server's own start, so the two times stand side by side and neither is subtracte
 <!-- begin figure latency -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../figures/latency-dark.svg">
-  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="../figures/latency-light.svg">
+  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="../figures/latency-light.svg" width="100%">
 </picture>
 <!-- end figure latency -->
 
@@ -199,7 +199,7 @@ sends a request.
 <!-- begin figure throughput -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../figures/throughput-dark.svg">
-  <img alt="Two line charts: requests per second by number of clients, for an answer of the server and for one of masscan" src="../figures/throughput-light.svg">
+  <img alt="Two line charts: requests per second by number of clients, for an answer of the server and for one of masscan" src="../figures/throughput-light.svg" width="100%">
 </picture>
 <!-- end figure throughput -->
 
@@ -224,7 +224,7 @@ Its figure is the time of the refusal.
 <!-- begin figure operations -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../figures/operations-dark.svg">
-  <img alt="Dot chart: median time of every operation over HTTP, MCP, WebMCP and GraphQL; the table has the numbers" src="../figures/operations-light.svg">
+  <img alt="Dot chart: median time of every operation over HTTP, MCP, WebMCP and GraphQL; the table has the numbers" src="../figures/operations-light.svg" width="100%">
 </picture>
 <!-- end figure operations -->
 

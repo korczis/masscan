@@ -174,16 +174,13 @@ test('every figure of the README is a picture a browser shows', async () => {
     return image.decode().then(() => image.naturalWidth, () => 0);
   }, src);
   const files = readdirSync(join(root, 'docs/figures'));
-  // A chart is drawn 880 wide; a screenshot of the editor keeps the width it was taken at.
-  for (const file of files) {
-    const drawn = await width(`${base}figures/${file}`);
-    if (file.endsWith('.svg')) assert.equal(drawn, 880, file);
-    else assert.ok(drawn >= 880, `${file} is ${drawn} wide`);
-  }
-  const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.svg)/g)].map(([, file]) => file);
+  // What is drawn has the width of a README, and what is photographed that of the window.
+  for (const file of files) assert.equal(await width(`${base}figures/${file}`), file.endsWith('.png') ? 1280 : 880, file);
+  const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.(?:svg|png))/g)].map(([, file]) => file);
   assert.ok(named.length > 0);
   for (const file of named) assert.ok(files.includes(file), `the README shows ${file}, which does not exist`);
-  const drawn = readFileSync(join(root, 'docs/figures', files[0]), 'utf8');
+  // A chart of ECharts, which writes its font into attributes.
+  const drawn = readFileSync(join(root, 'docs/figures/latency-dark.svg'), 'utf8');
   assert.equal(await width(`data:image/svg+xml,${encodeURIComponent(drawn.replace("'Segoe UI'", '"Segoe UI"'))}`), 0);
   await close();
 });

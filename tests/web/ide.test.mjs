@@ -121,6 +121,9 @@ test('a filter becomes a program, a graph and a verdict on packets', async () =>
   assert.equal(await page.evaluate(() => Number(document.querySelector('.ide-graph').dataset.nodes)), await rows.count(), 'the graph and its text version agree');
   await rows.first().getByRole('button').click();
   await page.locator('.cm-marked').first().waitFor();
+  // A verdict belongs to the whole filter: its row is chosen, and no words are marked.
+  await rows.last().getByRole('button').click();
+  await page.waitForFunction(() => document.querySelector('[aria-label=Program] tbody tr:last-child').classList.contains('bg-brand-softer') && !document.querySelector('.cm-marked'));
 
   await page.getByRole('button', { name: 'Try', exact: true }).click();
   await compiled(page, /of 2 packets pass/);

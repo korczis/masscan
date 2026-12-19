@@ -19,8 +19,29 @@ const names = (t, data) => ({ type: 'category', inverse: true, data, axisLine: {
 const legend = (t, data) => ({ data, left: 0, top: 0, icon: 'roundRect', itemWidth: 12, itemHeight: 12, itemGap: 14, textStyle: { color: t.ink, fontSize: 12.5 } });
 const inside = { outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' };
 
-/** Each figure: its height, its words, and `draw(theme, narrow)` giving ECharts options. */
-export function figures(matrix, bench) {
+/** What stands behind it: the tests of each suite, and how much of its code they ran. */
+function proof(tests, suites) {
+  const rows = Object.entries(tests).map(([id, { tests: run, coverage = [] }]) => {
+    const lines = coverage.reduce((n, f) => n + f.lines, 0);
+    return { name: suites[id]?.name ?? id, passed: run.filter((x) => x.state === 'passed').length, all: run.length, lines, covered: coverage.reduce((n, f) => n + f.covered, 0) };
+  }).sort((a, b) => b.all - a.all);
+  const all = rows.reduce((n, r) => n + r.all, 0);
+  return {
+    height: 40 + rows.length * 30, head: `${number(all)} tests, by suite`, sub: 'Results of the last run in CI, and the lines of code the suites that count them ran',
+    alt: `Bar chart: the tests of each suite, ${number(all)} in all, and the lines of code they ran`,
+    draw: (t) => ({
+      grid: { left: 0, right: 220, top: 4, bottom: 10, ...inside },
+      xAxis: { type: 'value', ...axis(t), axisLabel: { show: false }, splitLine: { show: false } },
+      yAxis: names(t, rows.map((r) => r.name)),
+      series: [{ type: 'bar', barMaxWidth: 16, itemStyle: { color: t.hue[2], borderRadius: [0, 4, 4, 0] }, data: rows.map((r) => r.passed),
+        label: { show: true, position: 'right', color: t.ink, fontSize: 12, formatter: ({ dataIndex: i }) => { const r = rows[i]; return `${r.passed} of ${r.all} passed${r.lines ? `, ${number(r.covered)} of ${number(r.lines)} lines` : ''}`; } } }],
+    }),
+  };
+}
+
+/** Each figure: its height, its words, and `draw(theme, narrow)` giving ECharts options. The results of
+ *  the tests are optional, because only the README shows them. */
+export function figures(matrix, bench, tests, suites) {
   const groups = [...new Set(matrix.options.map((o) => o.group))];
   const asked = bench.surfaces['targets.cidr'];
   const shown = Object.keys(ways);
@@ -29,6 +50,7 @@ export function figures(matrix, bench) {
   const probed = [...new Set(bench.throughput.map((r) => r.operation))];
   const captured = Object.entries(bench.capture);
   return {
+    ...(tests ? { proof: proof(tests, suites) } : {}),
     options: {
       height: 420, head: "Where each of masscan's options went", sub: `${matrix.options.length} options by group; every name the parser knows is one of them`,
       alt: `Bar chart: how the ${matrix.options.length} options of masscan are reached, by group`,

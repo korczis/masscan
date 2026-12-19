@@ -346,7 +346,7 @@
     - '`bpf.run` walks one packet through a filter, instruction by instruction. The compiler is compared with libpcap over a list of filters and packets in a test.'
   points:
     - [Derived, from the ports and protocols of the scan]
-    - [Explained, every instruction leads back to the words it came from]
+    - [Explained, every test in the program leads back to the words it came from]
     - [Applied, by masscan itself through libpcap]
   flow: |
     flowchart LR
