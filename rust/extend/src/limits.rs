@@ -16,7 +16,7 @@ pub const CEILING: Budget = Budget {
 /// Bytes of one file of a package.
 pub const FILE_BYTES: u64 = 8 << 20;
 /// Bytes of all files of a package together.
-pub const PACKAGE_BYTES: u64 = 32 << 20;
+pub const PACKAGE_BYTES: u64 = 16 << 20;
 /// Files of a package.
 pub const FILES: usize = 64;
 /// Bytes of a WebAssembly module. Compiling takes time in proportion, so this also bounds that.

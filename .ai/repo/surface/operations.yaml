@@ -1226,7 +1226,7 @@ operations:
       session: c1766140000000-0123456789ab
   - id: capture.stop
     title: Stop a capture
-    summary: Stops reading the source; what was read is still handled. A reader that leaves never stops a session; this does.
+    summary: Stops reading the source and abandons what was read and not handled yet, counting each such record as dropped, so a slow handler never holds a stop up. A reader that leaves never stops a session; this does.
     method: POST
     path: /api/v1/captures/{session}/stop
     effect: state
@@ -1412,7 +1412,7 @@ operations:
       package: dns-observer
   - id: extensions.install
     title: Install a handler package
-    summary: Checks a package as extensions.validate does and keeps it as the next revision of its id, without making it active. Needs --allow-handlers.
+    summary: Checks a package as extensions.validate does, keeps it as the next revision of its id and makes it the one new rules get; rules that run keep theirs until bindings.upsert replaces it. Needs --allow-handlers for a sent package.
     method: POST
     path: /api/v1/extensions
     effect: state
@@ -2330,7 +2330,7 @@ definitions:
   PackageData:
     type: string
     minLength: 1
-    maxLength: 44739244
+    maxLength: 22369624
     description: The id of a package in the operator's folder, or base64 of a package as extend::package::pack writes it.
   CapturePlan:
     type: object

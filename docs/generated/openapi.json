@@ -12300,7 +12300,7 @@
       "post": {
         "operationId": "capture.stop",
         "summary": "Stop a capture",
-        "description": "Stops reading the source; what was read is still handled. A reader that leaves never stops a session; this does.",
+        "description": "Stops reading the source and abandons what was read and not handled yet, counting each such record as dropped, so a slow handler never holds a stop up. A reader that leaves never stops a session; this does.",
         "tags": [
           "capture"
         ],
@@ -12732,7 +12732,7 @@
       "post": {
         "operationId": "extensions.install",
         "summary": "Install a handler package",
-        "description": "Checks a package as extensions.validate does and keeps it as the next revision of its id, without making it active. Needs --allow-handlers.",
+        "description": "Checks a package as extensions.validate does, keeps it as the next revision of its id and makes it the one new rules get; rules that run keep theirs until bindings.upsert replaces it. Needs --allow-handlers for a sent package.",
         "tags": [
           "extensions"
         ],
@@ -14188,7 +14188,7 @@
       "PackageData": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 44739244,
+        "maxLength": 22369624,
         "description": "The id of a package in the operator's folder, or base64 of a package as extend::package::pack writes it."
       },
       "CapturePlan": {

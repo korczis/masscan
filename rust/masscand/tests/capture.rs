@@ -437,6 +437,37 @@ async fn stop_ends_a_running_capture_and_answers_once_it_ended() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn stop_abandons_what_a_slow_handler_has_not_handled_and_counts_it() {
+    let (_dir, e) = runtime(|p| p.allow_handlers = true).await;
+    call(&e, "extensions.install", json!({"package": sent(&slow("crawl", "step"))})).await;
+    let start = json!({"data": BASE64.encode(many(3000)), "handler": "crawl"});
+    let session = call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+    // The source is read long before the handler is done with it.
+    for _ in 0..200 {
+        if call(&e, "capture.status", json!({"session": session})).await["counters"]["frames"]
+            == 3000
+        {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    let asked = std::time::Instant::now();
+    let stopped = call(&e, "capture.stop", json!({"session": session})).await;
+    assert_eq!(stopped["state"], "ended", "{stopped}");
+    assert_eq!(stopped["reason"], "stopped", "said even though the source had ended before it");
+    assert!(asked.elapsed() < Duration::from_secs(4), "{:?}", asked.elapsed());
+    let rule = &stopped["rules"][0];
+    let (dropped, said) =
+        (rule["dropped"].as_u64().unwrap(), rule["observations"].as_u64().unwrap());
+    assert!(dropped > 0, "what was not handled is counted: {rule}");
+    assert_eq!(
+        dropped + said,
+        3000,
+        "each record is handled or counted dropped, never both: {rule}"
+    );
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn a_reader_that_resumes_behind_what_it_holds_is_told_which_events_are_repeats() {
     let (_dir, e) = runtime(|_| {}).await;
     let start = json!({"data": BASE64.encode(file("dns-observer/lookups.pcap")), "handler": "dns-observer"});

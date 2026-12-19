@@ -1688,7 +1688,7 @@ type Mutation {
 		retention: RetentionInput
 	): CaptureStarted!
 	"""
-	Stop a capture. Stops reading the source; what was read is still handled. A reader that leaves never stops a session; this does.
+	Stop a capture. Stops reading the source and abandons what was read and not handled yet, counting each such record as dropped, so a slow handler never holds a stop up. A reader that leaves never stops a session; this does.
 	"""
 	captureStop(
 		"""
@@ -1722,7 +1722,7 @@ type Mutation {
 		expectedGeneration: Long!
 	): Binding!
 	"""
-	Install a handler package. Checks a package as extensions.validate does and keeps it as the next revision of its id, without making it active. Needs --allow-handlers.
+	Install a handler package. Checks a package as extensions.validate does, keeps it as the next revision of its id and makes it the one new rules get; rules that run keep theirs until bindings.upsert replaces it. Needs --allow-handlers for a sent package.
 	"""
 	extensionsInstall(
 		"""

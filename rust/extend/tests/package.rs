@@ -93,7 +93,7 @@ fn names_sizes_and_the_whole_are_bounded() {
     for n in 0..5 {
         whole.insert(format!("part{n}"), vec![0; 7 << 20]);
     }
-    assert_eq!(refused(whole), "package: a package has at most 33554432 bytes");
+    assert_eq!(refused(whole), "package: a package has at most 16777216 bytes");
 }
 
 #[test]

@@ -50,7 +50,9 @@ at most 100,000 events and 64 MiB a session, and one event at most 64 KiB).
 - A reader that resumes behind what it already holds passes `held`, the cursor an earlier answer
   gave it: each event before it comes with `duplicate: true` (proof *cursor*).
 - `stream.follow` streams events for at most `seconds`, then answers where it stopped. A reader
-  that leaves, or a window that ends, never stops the session; only `capture.stop` does.
+  that leaves, or a window that ends, never stops the session; only `capture.stop` does. A stop
+  also abandons what was read and not handled yet, and counts each such record in the rule's
+  `dropped`, so a slow handler never holds it up; the session ends with the reason `stopped`.
 
 ## Handlers while the capture runs
 

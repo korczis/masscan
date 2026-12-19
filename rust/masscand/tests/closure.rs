@@ -360,3 +360,15 @@ fn a_contract_that_contradicts_itself_is_refused() {
     let bare = "    schema: {type: integer}\n";
     assert!(switch("zz", bare).contains("switch zz takes a value, or it is true or false"));
 }
+
+/// A package as large as a package may be still fits, in base64, in the body HTTP takes.
+#[test]
+fn the_largest_package_fits_in_one_request() {
+    let most = Contract::get().definitions["PackageData"]["maxLength"].as_u64().unwrap();
+    assert_eq!(
+        most,
+        extend::limits::PACKAGE_BYTES.div_ceil(3) * 4,
+        "base64 of the largest package"
+    );
+    assert!(most + 1024 < 32 << 20, "with room for the rest of the request");
+}

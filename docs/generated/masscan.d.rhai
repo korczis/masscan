@@ -185,7 +185,7 @@ fn capture_list(input: Map);
 /// Required: session
 fn capture_status(input: Map);
 
-/// Stops reading the source; what was read is still handled. A reader that leaves never stops a session; this does.
+/// Stops reading the source and abandons what was read and not handled yet, counting each such record as dropped, so a slow handler never holds a stop up. A reader that leaves never stops a session; this does.
 ///
 /// Required: session
 fn capture_stop(input: Map);
@@ -219,7 +219,7 @@ fn extensions_list(input: Map);
 /// Required: package
 fn extensions_validate(input: Map);
 
-/// Checks a package as extensions.validate does and keeps it as the next revision of its id, without making it active. Needs --allow-handlers.
+/// Checks a package as extensions.validate does, keeps it as the next revision of its id and makes it the one new rules get; rules that run keep theirs until bindings.upsert replaces it. Needs --allow-handlers for a sent package.
 ///
 /// Required: package
 fn extensions_install(input: Map);

@@ -136,6 +136,8 @@ pub struct Session {
     limits: Value,
     filter: Option<String>,
     stop: Arc<AtomicBool>,
+    /// The operator stopped the session: what was read and not handled yet is abandoned.
+    halt: AtomicBool,
     /// Why the source ended, for the handler thread to say once it handled what was queued.
     ending: Mutex<Option<String>>,
     threads: Mutex<Vec<JoinHandle<()>>>,
@@ -431,6 +433,7 @@ impl Runtime {
             limits: limits_shown,
             filter,
             stop: Arc::new(AtomicBool::new(false)),
+            halt: AtomicBool::new(false),
             ending: Mutex::new(None),
             threads: Mutex::new(Vec::new()),
         });
@@ -649,6 +652,10 @@ impl Session {
     fn handle(self: Arc<Self>, receive: Receiver<Work>) {
         for work in receive {
             let bind = &self.binds[work.rule];
+            if self.halt.load(Ordering::Relaxed) {
+                bind.dropped.fetch_add(work.records.len() as u64, Ordering::Relaxed);
+                continue;
+            }
             // Records by the generation they were admitted under, in order.
             let mut groups: Vec<(Stamp, Vec<Record>)> = Vec::new();
             {
@@ -681,7 +688,11 @@ impl Session {
                 }
             }
         }
-        let why = lock(&self.ending).clone().unwrap_or_else(|| "stopped".into());
+        // A stop says so even when the source had ended: what was read was not all handled.
+        let why = lock(&self.ending)
+            .clone()
+            .filter(|_| !self.halt.load(Ordering::Relaxed))
+            .unwrap_or_else(|| "stopped".into());
         self.say(json!({"kind": "masscan.session", "severity": "info", "fields": {"state": "ended", "reason": why}}));
         *lock(&self.state) = State::Ended(why);
         // Wakes every waiter, so that a stop answers as soon as the session ended, not at its bound.
@@ -701,6 +712,11 @@ impl Session {
         );
         bind.dropped.fetch_add(too_big as u64, Ordering::Relaxed);
         for batch in batches {
+            if self.halt.load(Ordering::Relaxed) {
+                let count = u32::from_le_bytes(batch[4..8].try_into().expect("a batch header"));
+                bind.dropped.fetch_add(u64::from(count), Ordering::Relaxed);
+                continue;
+            }
             let numbers = numbers(&batch);
             match instance.handle(&batch) {
                 Ok(said) => {
@@ -725,8 +741,10 @@ impl Session {
         }
     }
 
-    /// Stops the source; what was read is still handled. Detaching a reader never does this.
+    /// Stops the source and abandons what was read and not handled yet, each record of it counted
+    /// as dropped, so that a slow handler cannot hold a stop up. Detaching a reader never does this.
     pub fn stop(&self) {
+        self.halt.store(true, Ordering::Relaxed);
         self.stop.store(true, Ordering::Relaxed);
     }
 

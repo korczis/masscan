@@ -1,5 +1,5 @@
 {
-  "fingerprint": "68ae3ad8ec4d520313ff5b3985c8c74a3c9a791b9d979eb7e281a60bd2dbc998",
+  "fingerprint": "f75b79bf772d6a350595bc7c659d8adda2a4060112370a956ee069fbb3ad470b",
   "options": [
     {
       "name": "range",
@@ -3088,7 +3088,7 @@
     {
       "id": "capture.stop",
       "title": "Stop a capture",
-      "summary": "Stops reading the source; what was read is still handled. A reader that leaves never stops a session; this does.",
+      "summary": "Stops reading the source and abandons what was read and not handled yet, counting each such record as dropped, so a slow handler never holds a stop up. A reader that leaves never stops a session; this does.",
       "effect": "state",
       "mode": "sync",
       "http": "POST /api/v1/captures/{session}/stop",
@@ -3172,7 +3172,7 @@
     {
       "id": "extensions.install",
       "title": "Install a handler package",
-      "summary": "Checks a package as extensions.validate does and keeps it as the next revision of its id, without making it active. Needs --allow-handlers.",
+      "summary": "Checks a package as extensions.validate does, keeps it as the next revision of its id and makes it the one new rules get; rules that run keep theirs until bindings.upsert replaces it. Needs --allow-handlers for a sent package.",
       "effect": "state",
       "mode": "sync",
       "http": "POST /api/v1/extensions",
