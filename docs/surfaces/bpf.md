@@ -37,7 +37,7 @@ for every scan.
 
 | Operation | Answers |
 |---|---|
-| `bpf.compile` | the program: each instruction in words, where it goes on, and the part of the expression it came from; also as bytecode for `iptables -m bpf` |
+| `bpf.compile` | the program: each instruction in words, where it goes on, and the part of the expression it came from, which the two verdicts at the end do not have; also as bytecode for `iptables -m bpf` |
 | `bpf.run` | which packets of a pcap file pass, how many steps each took, and with `trace` the way of one packet, register by register |
 | `bpf.derive` | the filter that fits a scan |
 | `bpf.language` | every word an expression can use, for an editor or an agent |
