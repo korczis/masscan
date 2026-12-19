@@ -235,7 +235,13 @@ fn an_address_in_use_is_an_error_and_never_another_address() {
     let (code, why) = refusal(&other, &["--mcp", "--listen", address]);
     assert_eq!(code, 5, "{why}");
     assert!(why.contains(&format!("--listen {address}")), "{why}");
-    assert!(why.contains("give --listen another port, or port 0 for any free one"), "{why}");
+    // It offers an address that works as it is printed.
+    let (_, free) = why.split_once("this one is free: --listen ").expect(&why);
+    let free = free.split(['"', '\\', ' ']).next().unwrap();
+    assert_ne!(free, address);
+    let mut offered = Service::new(&other, &["--mcp", "--listen", free]);
+    assert_eq!(offered.url, format!("http://{free}"));
+    offered.stop("-TERM");
     // The same state directory is the other thing only one service can have; it says who does.
     let (code, why) = refusal(&dir, &["--api", "--listen", "127.0.0.1:0"]);
     assert!(code == 5 && why.contains(&first.url), "{why}");

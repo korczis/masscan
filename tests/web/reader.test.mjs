@@ -151,7 +151,7 @@ test('a page shows commands as an installed masscan takes them, with nothing lef
 test('the port is taken: the server says so and what to do, and that works', async () => {
   const refused = run('masscan --api --mcp --webmcp');
   assert.equal(refused.status, 5, refused.stdout + refused.stderr);
-  assert.match(refused.stdout + refused.stderr, /give --listen another port, or port 0 for any free one/);
+  assert.match(refused.stdout + refused.stderr, /this one is free: --listen 127\.0\.0\.1:\d+/);
   server = await serve('masscan --api --mcp --webmcp --listen 127.0.0.1:0');
   ({ address } = server);
   assert.notEqual(address, usual);
