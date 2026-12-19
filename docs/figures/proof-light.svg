@@ -1,5 +1,5 @@
 <svg width="880" height="510" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 880 510">
-<rect width="880" height="510" x="0" y="0" fill="#ffffff"></rect>
+<rect width="879" height="509" x=".5" y=".5" rx="12" fill="#ffffff" stroke="#e2e2e2"></rect>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12.5px;font-family:system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;" xml:space="preserve" transform="translate(217.125 88.4615)" fill="#191919">Server, contract and protocols</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12.5px;font-family:system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;" xml:space="preserve" transform="translate(217.125 121.3846)" fill="#191919">This site</text>
 <text dominant-baseline="central" text-anchor="end" style="font-size:12.5px;font-family:system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;" xml:space="preserve" transform="translate(217.125 154.3077)" fill="#191919">One answer on every surface</text>

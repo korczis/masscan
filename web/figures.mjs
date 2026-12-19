@@ -19,46 +19,6 @@ const names = (t, data) => ({ type: 'category', inverse: true, data, axisLine: {
 const legend = (t, data) => ({ data, left: 0, top: 0, icon: 'roundRect', itemWidth: 12, itemHeight: 12, itemGap: 14, textStyle: { color: t.ink, fontSize: 12.5 } });
 const inside = { outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' };
 
-/** How a request reaches the network: every surface, the one server, the limits it checks, masscan. */
-function path(matrix) {
-  const served = Object.entries(surfaces).map(([key, name]) => [name, matrix.operations.filter((o) => o[key]).length]);
-  const limits = matrix.switches.filter((w) => /^(allow|max-)/.test(w.name) && w.schema.type !== 'boolean').map((w) => `--${w.name}`);
-  const total = matrix.operations.length;
-  return {
-    height: 340, head: 'One server in front of masscan', sub: `${total} operations on ${served.length} surfaces, judged by limits only the operator sets; masscan alone sends packets`,
-    alt: `Diagram: ${served.map(([n]) => n).join(', ')} reach masscand, which checks ${limits.join(', ')} and hands a plan to masscan, which alone sends packets`,
-    // Exact shapes rather than a graph series, whose boxes ECharts stretches. Only the README shows it,
-    // at one width, so there is no narrow form.
-    draw: (t) => {
-      const box = (x, y, w, h, color, lines) => [
-        { type: 'rect', shape: { x, y, width: w, height: h, r: 8 }, style: { fill: t.surface, stroke: color, lineWidth: 2 } },
-        ...lines.map(([text, { bold, soft } = {}], i) => ({ type: 'text', x: x + w / 2, y: y + h / 2 + (i - (lines.length - 1) / 2) * 18, style: { text, fill: soft ? t.soft : t.ink, fontSize: bold ? 14 : 12.5, fontWeight: bold ? 600 : 400, align: 'center', verticalAlign: 'middle' } })),
-      ];
-      const arrow = (points, color) => {
-        const [[x0, y0], [x1, y1]] = points.slice(-2);
-        const a = Math.atan2(y1 - y0, x1 - x0);
-        const back = (d) => [x1 - 9 * Math.cos(a + d), y1 - 9 * Math.sin(a + d)];
-        return [{ type: 'polyline', shape: { points }, style: { fill: null, stroke: color, lineWidth: 2 } }, { type: 'polygon', shape: { points: [[x1, y1], back(0.4), back(-0.4)] }, style: { fill: color } }];
-      };
-      const tall = 52, gap = (320 - tall) / (served.length - 1);
-      const middle = [['masscand', { bold: true }], ['types, a plan, one policy', { soft: true }], ...limits.map((l) => [l])];
-      return {
-        graphic: { elements: [
-          ...served.flatMap(([name, n], i) => [...box(16, i * gap, 170, tall, t.hue[0], [[name, { bold: true }], [`${n} operations`, { soft: true }]]), ...arrow([[188, i * gap + tall / 2], [298, i * gap + tall / 2]], t.hue[0])]),
-          ...box(300, 0, 210, 320, t.hue[2], middle),
-          ...arrow([[512, 75], [668, 75]], t.hue[2]),
-          { type: 'text', x: 590, y: 64, style: { text: 'a checked plan', fill: t.soft, fontSize: 12, align: 'center', verticalAlign: 'bottom' } },
-          ...arrow([[668, 115], [512, 115]], t.rest),
-          { type: 'text', x: 590, y: 130, style: { text: 'records, progress', fill: t.soft, fontSize: 12, align: 'center', verticalAlign: 'top' } },
-          ...box(670, 30, 194, 130, t.hue[1], [['masscan', { bold: true }], ['the only one that sends', { soft: true }], ['packets, on its own', { soft: true }], ['TCP/IP stack', { soft: true }]]),
-          ...arrow([[767, 162], [767, 238]], t.hue[1]),
-          ...box(670, 240, 194, 80, t.rest, [['a network you named', { bold: true }], ['with --allow, or nothing', { soft: true }]]),
-        ] },
-      };
-    },
-  };
-}
-
 /** What stands behind it: the tests of each suite, and how much of its code they ran. */
 function proof(tests, suites) {
   const rows = Object.entries(tests).map(([id, { tests: run, coverage = [] }]) => {
@@ -89,7 +49,6 @@ export function figures(matrix, bench, tests, suites) {
   const called = ['http', 'mcp', 'webmcp', 'graphql'];
   const probed = [...new Set(bench.throughput.map((r) => r.operation))];
   return {
-    path: path(matrix),
     ...(tests ? { proof: proof(tests, suites) } : {}),
     options: {
       height: 420, head: "Where each of masscan's options went", sub: `${matrix.options.length} options by group; every name the parser knows is one of them`,

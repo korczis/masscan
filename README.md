@@ -1,35 +1,71 @@
+<!-- begin picture banner -->
+<p align="center">
+<a href="https://korczis.github.io/masscan/order/">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/banner-dark.svg">
+  <img alt="masscan: the Internet-scale port scanner, with a server in front. Behind it a field of probes in the order masscan sends them" src="docs/figures/banner-light.svg" width="100%">
+</picture>
+</a>
+</p>
+<!-- end picture banner -->
+
 <div align="center">
-
-# masscan, with a server in front
-
-**The Internet-scale port scanner, as a typed service for programs, agents and browsers.<br>
-Nothing is sent to a network its operator has not named.**
 
 [![unittests](https://github.com/korczis/masscan/actions/workflows/unittests.yml/badge.svg?branch=master)](https://github.com/korczis/masscan/actions/workflows/unittests.yml/?branch=master)
 [![surfaces](https://github.com/korczis/masscan/actions/workflows/surfaces.yml/badge.svg?branch=master)](https://github.com/korczis/masscan/actions/workflows/surfaces.yml/?branch=master)
 [![production](https://github.com/korczis/masscan/actions/workflows/production.yml/badge.svg)](https://github.com/korczis/masscan/actions/workflows/production.yml)
 [![site](https://img.shields.io/website?url=https%3A%2F%2Fkorczis.github.io%2Fmasscan%2F&label=site)](https://korczis.github.io/masscan/)
+<br>
+[![OpenAPI 3.1](https://img.shields.io/badge/API-OpenAPI%203.1-1c64f2?logo=openapiinitiative&logoColor=white)](https://korczis.github.io/masscan/swagger/)
+[![GraphQL](https://img.shields.io/badge/API-GraphQL-e10098?logo=graphql&logoColor=white)](https://korczis.github.io/masscan/graphiql/)
+[![MCP and WebMCP](https://img.shields.io/badge/agents-MCP%20%2B%20WebMCP-6250d6?logo=modelcontextprotocol&logoColor=white)](docs/surfaces/agents.md)
+[![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL%20v3-6b7280)](LICENSE)
+[![Supervised by Majordomus](https://img.shields.io/badge/supervised%20by-Majordomus-5b8cff)](https://majordomus.dev)
 
 [**Website**](https://korczis.github.io/masscan/) ·
 [**Tutorial**](https://korczis.github.io/masscan/tutorial/) ·
 [**In Claude Code**](https://korczis.github.io/masscan/claude/) ·
 [**Plan a scan**](https://korczis.github.io/masscan/plan/) ·
-[**Documents**](docs/surfaces/README.md)
+[**Documents**](docs/surfaces/README.md) ·
+[**Wiki**](https://github.com/korczis/masscan/wiki)
+
+[Install](#install-it) · [Why](#why-it-exists) · [Use cases](#what-people-ask-it) ·
+[How it works](#how-it-works) · [Live](#see-it-live) · [Build on it](#build-on-it) ·
+[Proof](#proof) · [Limits](#limits)
 
 </div>
 
-<!-- begin figure path -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/path-dark.svg">
-  <img alt="Diagram: HTTP, MCP, WebMCP, GraphQL, Command line reach masscand, which checks --allow, --max-rate, --max-packets, --max-duration, --max-jobs, --max-output and hands a plan to masscan, which alone sends packets" src="docs/figures/path-light.svg">
-</picture>
-<!-- end figure path -->
+# masscan, with a server in front
+
+**Your agent may ask for any scan. You decide which one leaves the machine.**
+
+[masscan](https://github.com/robertdavidgraham/masscan) can scan the whole Internet in under five
+minutes, at ten million packets a second, and it does what its command line says. This fork puts a typed
+server in front of it, for programs, agents and browsers, and leaves how masscan scans unchanged.
+Nothing is sent to a network its operator has not named.
 
 <!-- begin summary -->
 **29 operations**, each on **5 surfaces**; **88** of masscan's **149 options** are typed inputs, 17 became operations, 18 belong to the operator, and 26 are refused or have no effect in masscan itself, each with its reason.
 <!-- end summary -->
 
+<!-- begin picture terminal -->
+<p align="center">
+<a href="https://korczis.github.io/masscan/claude/">
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/terminal-narrow.svg">
+  <img alt="Claude Code and masscan, from the installation to a refusal. An example. Its commands, calls and answers come from the real programs; the sentences of the person and of Claude are written. Nothing was transmitted." src="docs/figures/terminal-wide.svg" width="100%">
+</picture>
+</a>
+</p>
+<!-- end picture terminal -->
+
+<div align="center"><sub>Commands, calls and answers are recorded from the real programs; the sentences of
+the person and of Claude are written. Nothing was transmitted.
+<a href="https://korczis.github.io/masscan/claude/">Replay it at your own pace</a>.</sub></div>
+
 ## Install it
+
+*One command. It needs no root.*
 
 ```sh
 curl -fsSL https://korczis.github.io/masscan/install.sh | sh -s -- --claude --allow 10.20.0.0/24
@@ -40,7 +76,13 @@ and connects Claude Code to them, allowed to scan the one network you name. Leav
 only the programs. It needs a C compiler and Rust. [More ways to install](docs/surfaces/install.md), and
 the configuration of [other clients](examples/clients/README.md).
 
+> [!IMPORTANT]
+> Scan only networks you are authorised to scan. The server enforces the scope you give it. It cannot know
+> whether you had the right to give it.
+
 ## The first minute
+
+*Ask first. Asking costs nothing.*
 
 Start the server, then open <http://127.0.0.1:8642>:
 
@@ -64,11 +106,21 @@ curl -sS http://127.0.0.1:8642/api/v1/scans/plan -H 'content-type: application/j
 The answer says how many probes it takes, how long at least, and whether the server would admit it. To
 run it, send the same body to `/api/v1/scans/stream`, or ask your agent.
 
-## Why a fork
+## Why it exists
 
-masscan does what its command line says, for whoever may start it. A program or an agent has to build
-that line from text, guess from text what went wrong, and hold the right to send raw packets. This fork
-puts a typed server in front, and leaves how masscan scans unchanged.
+*A tool that obeys everyone is not a tool for agents.*
+
+**One of the fastest port scanners there is has one interface: a line of text.** Whoever may start it may scan
+anything. A program has to build that line from strings, and guess from text what went wrong. An agent has
+to do the same, and hold the right to send raw packets while it does.
+
+That is not an integration. That is trust without a limit.
+
+So the fork separates the one who asks from the one who decides:
+
+- **The caller asks**, in types, over whichever surface it speaks. It holds no right to send anything.
+- **The operator decides**, once, when the server starts: which network, how fast, how much.
+- **masscan sends.** Nothing else does.
 
 | | masscan | This fork |
 |---|---|---|
@@ -78,20 +130,43 @@ puts a typed server in front, and leaves how masscan scans unchanged.
 | **A long scan** | a process in a terminal | a job with events, cancelling and resuming |
 | **Who sends packets** | masscan | masscan, and nothing else |
 
-Every option of masscan has its place, and the build fails when one has none:
+[The fork](docs/surfaces/fork.md) has the reasons and the whole comparison, and the
+[paper](docs/surfaces/paper.md) says what it costs.
 
-<!-- begin figure options -->
+## What people ask it
+
+*You ask a question. You get a plan before you get a packet.*
+
+<!-- begin use cases -->
+| You want to know | What the agent does | It calls | Packets |
+|---|---|---|---|
+| **Set it up for me** | For an agent that does not have the tools yet. It installs, registers and checks them. | [`system.status`](https://korczis.github.io/masscan/operations/system.status/) [`scan.plan`](https://korczis.github.io/masscan/operations/scan.plan/) | none |
+| **What answers on my network?** | A plan first, then a small scan, then a table. | [`system.status`](https://korczis.github.io/masscan/operations/system.status/) [`scan.plan`](https://korczis.github.io/masscan/operations/scan.plan/) [`scan.stream`](https://korczis.github.io/masscan/operations/scan.stream/) [`jobs.results`](https://korczis.github.io/masscan/operations/jobs.results/) | only after your yes |
+| **What changed since last time?** | Two jobs compared, without sending anything. | [`jobs.list`](https://korczis.github.io/masscan/operations/jobs.list/) [`jobs.results`](https://korczis.github.io/masscan/operations/jobs.results/) | none |
+| **How long would it take?** | Plans at several rates, without sending anything. | [`scan.plan`](https://korczis.github.io/masscan/operations/scan.plan/) [`targets.cidr`](https://korczis.github.io/masscan/operations/targets.cidr/) | none |
+| **Continue where it stopped** | Finds an interrupted job and resumes it. | [`jobs.list`](https://korczis.github.io/masscan/operations/jobs.list/) [`jobs.get`](https://korczis.github.io/masscan/operations/jobs.get/) [`scan.resume`](https://korczis.github.io/masscan/operations/scan.resume/) [`jobs.stream`](https://korczis.github.io/masscan/operations/jobs.stream/) | only after your yes |
+| **Explain this configuration** | Reads an old masscan configuration and says what it does. | [`config.parse`](https://korczis.github.io/masscan/operations/config.parse/) [`scan.plan`](https://korczis.github.io/masscan/operations/scan.plan/) | none |
+| **Standing rules for the agent** | Put this into CLAUDE.md or AGENTS.md of the project. | [`system.status`](https://korczis.github.io/masscan/operations/system.status/) [`scan.plan`](https://korczis.github.io/masscan/operations/scan.plan/) | none |
+<!-- end use cases -->
+
+Each is a prompt to copy, whole, in [Use it from an agent](docs/surfaces/agents.md).
+
+## How it works
+
+*No caller can widen what the operator allowed. On any surface.*
+
+<!-- begin picture map -->
+<p align="center">
+<a href="https://korczis.github.io/masscan/graph/">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/options-dark.svg">
-  <img alt="Bar chart: how the 149 options of masscan are reached, by group" src="docs/figures/options-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/map-dark.svg">
+  <img alt="Diagram: agents, browsers, programs and terminals reach masscand over HTTP, MCP, WebMCP, GraphQL, Command line. It checks --allow, --max-rate, --max-packets, --max-duration, --max-jobs, --max-output, then refuses and says why, or hands a plan to masscan, which alone sends packets" src="docs/figures/map-light.svg" width="100%">
 </picture>
-<!-- end figure options -->
+</a>
+</p>
+<!-- end picture map -->
 
-[The fork](docs/surfaces/fork.md) has the reasons and the whole comparison.
-
-## What happens to a request
-
-No caller can widen what the operator allowed, on any surface:
+The same, as it happens in time:
 
 ```mermaid
 sequenceDiagram
@@ -109,11 +184,20 @@ sequenceDiagram
   end
 ```
 
-The caller is a program, an agent or a browser. masscand has no privilege, and it starts masscan with
-arguments, never through a shell.
+masscand has no privilege, and it starts masscan with arguments, never through a shell.
+[operate.md](docs/surfaces/operate.md) has tokens, limits and the rights masscan needs, and
+[service.md](docs/surfaces/service.md) keeps it running with systemd.
 
-Scan only networks you are authorised to scan. [operate.md](docs/surfaces/operate.md) has tokens, limits
-and the rights masscan needs, and [service.md](docs/surfaces/service.md) keeps it running with systemd.
+### Every option has its place
+
+The build fails when one has none:
+
+<!-- begin figure options -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/options-dark.svg">
+  <img alt="Bar chart: how the 149 options of masscan are reached, by group" src="docs/figures/options-light.svg" width="100%">
+</picture>
+<!-- end figure options -->
 
 ## What is in it
 
@@ -177,10 +261,31 @@ and the rights masscan needs, and [service.md](docs/surfaces/service.md) keeps i
 [Options](docs/generated/options.md) · [Switches](docs/generated/switches.md) ·
 [OpenAPI](docs/generated/openapi.json) · [Jobs, events and errors](docs/surfaces/jobs.md)
 
+## See it live
+
+*GitHub runs no script in a README. The website does.*
+
+Everything that moves on this page is a picture drawn from data. These are the originals, to drag, filter
+and replay:
+
+<!-- begin live -->
+<table>
+<tr>
+<td width="33%" valign="top"><a href="https://korczis.github.io/masscan/order/"><img src="https://korczis.github.io/masscan/og/order.png" alt="Play the order of probes" width="100%"><br><b>Play the order of probes</b></a><br><sub>p5.js</sub></td>
+<td width="33%" valign="top"><a href="https://korczis.github.io/masscan/graph/"><img src="https://korczis.github.io/masscan/og/graph.png" alt="Walk the contract" width="100%"><br><b>Walk the contract</b></a><br><sub>Cytoscape.js, ELK</sub></td>
+<td width="33%" valign="top"><a href="https://korczis.github.io/masscan/compose/"><img src="https://korczis.github.io/masscan/og/compose.png" alt="Compose a request" width="100%"><br><b>Compose a request</b></a><br><sub>highlight.js</sub></td>
+</tr>
+<tr>
+<td width="33%" valign="top"><a href="https://korczis.github.io/masscan/claude/"><img src="https://korczis.github.io/masscan/og/claude.png" alt="Replay the session" width="100%"><br><b>Replay the session</b></a><br><sub>Alpine.js</sub></td>
+<td width="33%" valign="top"><a href="https://korczis.github.io/masscan/tests/"><img src="https://korczis.github.io/masscan/og/tests.png" alt="Read the evidence" width="100%"><br><b>Read the evidence</b></a><br><sub>Apache ECharts</sub></td>
+<td width="33%" valign="top"><a href="https://korczis.github.io/masscan/docs/"><img src="https://korczis.github.io/masscan/og/docs.png" alt="Read the documents" width="100%"><br><b>Read the documents</b></a><br><sub>Flowbite, Flowbite Typography</sub></td>
+</tr>
+</table>
+<!-- end live -->
+
 ## Build on it
 
-Seven examples, from one request to a streamed scan. Each is a file in
-[`examples/surfaces/`](examples/surfaces/README.md), and a test runs it as it stands.
+*Seven examples, from one request to a streamed scan. A test runs each as it stands.*
 
 | | Example | How it waits |
 |---|---|---|
@@ -192,10 +297,73 @@ Seven examples, from one request to a streamed scan. Each is a file in
 | 6 | [An MCP client](examples/surfaces/06-mcp.mjs) | a tool call with live progress |
 | 7 | [WebMCP](examples/surfaces/07-webmcp.mjs) | the browser's agent calls the open page |
 
+A job in Python, whole:
+
+<details>
+<summary><b>examples/surfaces/03-job.py</b></summary>
+
+<!-- begin example 03-job.py -->
+```python
+"""3. Asynchronous: start a job, look at it until it is finished, page through its records."""
+
+import json
+import os
+import time
+import urllib.request
+
+URL = os.environ.get("MASSCAND_URL", "http://127.0.0.1:8642")
+SCAN = {"range": ["10.0.0.0/30"], "ports": "80,443", "offline": True, "wait": 1}
+SCAN.update(json.loads(os.environ.get("SCAN", "{}")))
+
+
+def ask(method, path, body=None):
+    request = urllib.request.Request(URL + path, method=method)
+    request.add_header("authorization", "Bearer " + os.environ.get("MASSCAND_TOKEN", ""))
+    data = None
+    if body is not None:
+        request.add_header("content-type", "application/json")
+        data = json.dumps(body).encode()
+    with urllib.request.urlopen(request, data) as response:
+        return json.load(response)
+
+
+# The key makes a retry safe: the same request answers the same job and never scans twice.
+job = ask("POST", "/api/v1/scans", {**SCAN, "idempotency-key": f"example-{os.getpid()}"})
+patience = time.monotonic() + float(os.environ.get("PATIENCE", "600"))
+while job["finished"] is None:
+    if time.monotonic() > patience:
+        raise SystemExit(f"{job['id']} is still {job['state']}; it goes on, look again later")
+    time.sleep(0.5)
+    job = ask("GET", f"/api/v1/jobs/{job['id']}")
+print(job["state"], job["progress"]["sent"], "probes")
+
+offset = 0
+while offset is not None:
+    page = ask("GET", f"/api/v1/jobs/{job['id']}/results?offset={offset}&limit=1000")
+    for record in page["records"]:
+        print(record["ip"], f"{record['proto']}/{record['port']}", record["kind"])
+    offset = page["next"]
+```
+<!-- end example 03-job.py -->
+
+</details>
+
 [Integrate it](docs/surfaces/integrate.md) explains all seven, and [Use it from an
 agent](docs/surfaces/agents.md) has the clients, the prompts and what goes over the wire.
 
+### The tools around it
+
+| You work in | It gives you |
+|---|---|
+| **A browser** | a form for every operation, live progress and charts, [Swagger UI](https://korczis.github.io/masscan/swagger/) and [GraphiQL](https://korczis.github.io/masscan/graphiql/), served by masscand itself |
+| **An editor** | [types for TypeScript](docs/generated/api.d.ts), an [OpenAPI document](docs/generated/openapi.json) and a [GraphQL schema](docs/generated/schema.graphql) to generate a client from, and a [schema](docs/generated/server-config.schema.json) for the settings file |
+| **An agent** | [a configuration for each client](examples/clients/README.md), and tools that say whether they read, send or delete |
+| **A terminal** | every operation as a command, with or without a server |
+| **A server room** | one process in the foreground, and [a systemd unit it writes itself](docs/surfaces/service.md) |
+
 ## Proof
+
+*The worker does not decide that it is done. The tests do.*
 
 Every change runs these, a real scan of a network of its own among them, and the website is built from
 their results or not at all:
@@ -203,14 +371,14 @@ their results or not at all:
 <!-- begin figure proof -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/proof-dark.svg">
-  <img alt="Bar chart: the tests of each suite, 253 in all, and the lines of code they ran" src="docs/figures/proof-light.svg">
+  <img alt="Bar chart: the tests of each suite, 253 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
 </picture>
 <!-- end figure proof -->
 
 <!-- begin figure latency -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/latency-dark.svg">
-  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="docs/figures/latency-light.svg">
+  <img alt="Bar chart: median time of one operation on each surface; the table has the numbers" src="docs/figures/latency-light.svg" width="100%">
 </picture>
 <!-- end figure latency -->
 
@@ -236,7 +404,33 @@ Measured on 2026-12-18: INTEL(R) XEON(R) PLATINUM 8573C, 4 cores, 16 GiB, Linux 
 
 [What is tested](docs/surfaces/verification.md) says with which denominator, and what is not tested.
 
+### Testimonials
+
+No customer is quoted here, because none was asked. These witnesses cannot be flattered:
+
+<!-- begin testimony -->
+> *"Nothing outside the scope is scanned, whoever asks."*<br>
+> [A real network](https://korczis.github.io/masscan/tests/lan/), passed in CI
+
+> *"A scan finds the ports that accept a connection, and no other."*<br>
+> [A real network](https://korczis.github.io/masscan/tests/lan/), passed in CI
+
+> *"It is active when it answers, under an account without any right."*<br>
+> [A real systemd service](https://korczis.github.io/masscan/tests/systemd/), passed in CI
+
+> *"A killed service comes back, and its scan is gone and marked."*<br>
+> [A real systemd service](https://korczis.github.io/masscan/tests/systemd/), passed in CI
+
+> *"The same command with --uninstall takes it all back."*<br>
+> [The install command, for real](https://korczis.github.io/masscan/tests/install/), passed in CI
+
+> *"The compiler refuses a wrong type, an unknown option and an answer that does not exist."*<br>
+> [Types for a client](https://korczis.github.io/masscan/tests/types/), passed in CI
+<!-- end testimony -->
+
 ## Limits
+
+*What it does not do, before you find out yourself.*
 
 - The tool list is large for an agent's context; let the client load tools on demand if it can.
 - One token, no user accounts, no TLS of its own.
@@ -251,10 +445,20 @@ make -j4 && make surfaces      # the second needs Rust; masscan alone still need
 bin/masscand --api --mcp --webmcp   # then open http://127.0.0.1:8642
 ```
 
-## AI agents
+## Where to read on
 
-This repository is supervised by Majordomus. An agent starts at [AGENTS.md](AGENTS.md). `make hooks` turns
-on the checks of every commit and push, and [What is
+| You are | Start with |
+|---|---|
+| **New here** | [the tutorial](https://korczis.github.io/masscan/tutorial/), then [install](docs/surfaces/install.md) |
+| **Connecting an agent** | [agents](docs/surfaces/agents.md) |
+| **Writing a program** | [integrate](docs/surfaces/integrate.md), then [jobs, events and errors](docs/surfaces/jobs.md) |
+| **Running it for others** | [operate](docs/surfaces/operate.md), then [service](docs/surfaces/service.md) |
+| **Judging it** | [the fork](docs/surfaces/fork.md), [the paper](docs/surfaces/paper.md) and [what is tested](docs/surfaces/verification.md) |
+| **Looking for masscan itself** | [its manual](docs/masscan.md), by Robert Graham |
+| **An AI agent working on this repository** | [AGENTS.md](AGENTS.md) |
+
+This repository is supervised by [Majordomus](https://majordomus.dev). `make hooks` turns on the checks of
+every commit and push, and [What is
 tested](docs/surfaces/verification.md#the-public-site-is-enforced) lists what enforces the public site.
 
 ## Credits and licence
@@ -262,3 +466,8 @@ tested](docs/surfaces/verification.md#the-public-site-is-enforced) lists what en
 The scanner is [masscan](https://github.com/robertdavidgraham/masscan) by Robert Graham, and
 [its manual](docs/masscan.md) is here. This fork is under the same licence, the [GNU Affero General Public
 License, version 3](LICENSE).
+
+---
+
+<div align="center"><b>Not everything that can be scanned may be scanned. The difference is written in
+<code>--allow</code>.</b></div>
