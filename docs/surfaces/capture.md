@@ -103,4 +103,8 @@ connection.
 ## Limits
 
 At most 16 sessions; each sets aside its queue, buffers and journal from 1 GiB before it starts
-(proof *budget*); 65,536 flows a session, 64 MiB of reassembly, flows idle for 120 s end.
+(proof *budget*); 65,536 flows a session, 64 MiB of reassembly, flows idle for 120 s end. A full
+flow table ends the quietest flow, found by an index of flows by their last packet, never by
+looking at every flow. A DNS message describes at most 64 questions and 64 answers in at most
+16 KiB of JSON (names that point back at a long name would otherwise make a small datagram a
+large record); what is not described is counted in its `more`.

@@ -10,6 +10,10 @@ use std::net::{Ipv4Addr, Ipv6Addr};
 pub const PORTS: [u16; 2] = [53, 5353];
 /// Most questions and answers that are described; the rest is counted.
 const MOST: u16 = 64;
+/// Most bytes of JSON the questions and answers of one message are described in. Names that point
+/// back at a long name make a small datagram describe as much larger text; what does not fit is
+/// counted with the rest.
+pub const JSON_BYTES: usize = 16 << 10;
 
 /// Reads a name at `at`: its text, and where the next field starts.
 fn name(all: Bytes<'_>, mut at: usize) -> Option<(String, usize)> {
@@ -92,22 +96,39 @@ pub fn parse(datagram: &[u8]) -> Option<Value> {
     let [asked, answered] = [4, 6].map(|at| all.half(at));
     let (asked, answered) = (asked?, answered?);
     let (mut at, mut questions, mut answers) = (12, Vec::new(), Vec::new());
+    let mut spent = 0;
+    // Keeps what fits in JSON_BYTES; once one does not, nothing after it is described.
+    let mut fits = |item: Value, into: &mut Vec<Value>| {
+        spent += item.to_string().len();
+        let room = spent <= JSON_BYTES;
+        if room {
+            into.push(item);
+        }
+        room
+    };
     all.get(0, at)?;
+    let mut whole = true;
     for _ in 0..asked.min(MOST) {
         let (name, next) = name(all, at)?;
         let (kind, class) = (kind(all.half(next)?), class(all.half(next + 2)?));
-        questions.push(json!({"name": name, "type": kind, "class": class}));
         at = next + 4;
+        whole = fits(json!({"name": name, "type": kind, "class": class}), &mut questions);
+        if !whole {
+            break;
+        }
     }
     // Answers stand after all questions, so they are only found if every question was read.
-    for _ in 0..if asked > MOST { 0 } else { answered.min(MOST) } {
+    for _ in 0..if asked > MOST || !whole { 0 } else { answered.min(MOST) } {
         let (name, next) = name(all, at)?;
         let (number, size) = (all.half(next)?, usize::from(all.half(next + 8)?));
-        answers.push(json!({
+        let answer = json!({
             "name": name, "type": kind(number), "class": class(all.half(next + 2)?),
             "ttl": all.word(next + 4)?, "data": data(all, number, next + 10, size)?,
-        }));
+        });
         at = next + 10 + size;
+        if !fits(answer, &mut answers) {
+            break;
+        }
     }
     let code = match flags & 0xf {
         0 => "NOERROR".into(),

@@ -165,3 +165,72 @@ fn more_than_sixty_four_are_counted_not_described() {
     let v = parse(&m).unwrap();
     assert_eq!((v["answers"].as_array().unwrap().len(), v["more"].clone()), (64, json!(2)));
 }
+
+#[test]
+fn names_that_point_back_at_a_long_one_are_described_only_as_far_as_the_budget() {
+    // One name of four labels of 63 bytes that each read as four characters, then 63 questions
+    // that are two bytes each and point back at it: a datagram of 1.3 KB describes as 66 KB.
+    let mut long = Vec::new();
+    for _ in 0..4 {
+        long.push(63);
+        long.extend([1u8; 63]);
+    }
+    long.push(0);
+    let mut m = head(9, 0x0100, 64, 1);
+    for i in 0..64 {
+        m.extend(if i == 0 { long.clone() } else { vec![0xc0, 12] });
+        m.extend([0, 1, 0, 1]);
+    }
+    answer(&mut m, &[0xc0, 12], 1, &[192, 0, 2, 1]);
+    let parsed = parse(&m).unwrap();
+    let described = parsed["questions"].as_array().unwrap().len();
+    assert!((1..64).contains(&described), "{described}");
+    assert!(
+        parsed.to_string().len() <= packet::dns::JSON_BYTES + 512,
+        "{}",
+        parsed.to_string().len()
+    );
+    assert_eq!(
+        parsed["answers"],
+        json!([]),
+        "answers stand after questions that were not all read"
+    );
+    assert_eq!(parsed["more"], 64 - described + 1, "what is not described is counted");
+    // The same message with short names is described whole.
+    let mut short = head(9, 0x0100, 2, 1);
+    for _ in 0..2 {
+        short.extend(labels("www.example.com"));
+        short.extend([0, 1, 0, 1]);
+    }
+    answer(&mut short, &[0xc0, 12], 1, &[192, 0, 2, 1]);
+    let whole = parse(&short).unwrap();
+    assert_eq!(
+        (
+            whole["questions"].as_array().unwrap().len(),
+            whole["answers"].as_array().unwrap().len(),
+            &whole["more"]
+        ),
+        (2, 1, &json!(0))
+    );
+}
+
+#[test]
+fn answers_are_described_only_as_far_as_the_budget() {
+    let mut long = Vec::new();
+    for _ in 0..4 {
+        long.push(63);
+        long.extend([1u8; 63]);
+    }
+    long.push(0);
+    let mut m = head(10, 0x8180, 1, 64);
+    m.extend(&long);
+    m.extend([0, 1, 0, 1]);
+    for _ in 0..64 {
+        answer(&mut m, &[0xc0, 12], 5, &[0xc0, 12]);
+    }
+    let parsed = parse(&m).unwrap();
+    let described = parsed["answers"].as_array().unwrap().len();
+    assert!((1..64).contains(&described), "{described}");
+    assert_eq!(parsed["questions"].as_array().unwrap().len(), 1);
+    assert_eq!(parsed["more"], 64 - described);
+}
