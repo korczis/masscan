@@ -1,58 +1,1072 @@
 {
-  "contract": "ad9f3f5e8400f40d62627d6ad28d2d6cc1a92efaa005efa09822e3a0bbf7a11c",
-  "date": "2026-12-18",
+  "contract": "a010ea6eea0d3cb57b3131b2f9828dca87ca2da86924a88190ae87205f4db90c",
+  "date": "2026-12-19",
   "operations": {
-    "http": 29,
-    "mcp": 29,
-    "webmcp": 29,
-    "graphql": 29,
-    "cli": 29
+    "http": 38,
+    "mcp": 38,
+    "webmcp": 38,
+    "graphql": 38,
+    "cli": 38
   },
   "refused": [
     "scan.resume: conflict",
     "system.adapter_check: scope_denied"
   ],
   "options": {
-    "sent": 88,
-    "understood": 88,
+    "sent": 84,
+    "understood": 84,
     "blocked": []
   },
   "webmcp": {
     "browser": "159.0.8154.58",
-    "registered": 29,
-    "contract": 29
+    "registered": 38,
+    "contract": 38
   },
   "functions": {
-    "public": 367,
-    "reached": 339,
+    "public": 368,
+    "reached": 340,
     "listed": 29
   },
   "install": {
-    "ms": 87864,
+    "ms": 139166,
     "runs": [
-      99534,
-      87864,
-      86545
+      155126,
+      138894,
+      139166
     ],
     "cores": 4,
     "os": "Linux x64"
   },
-  "examples": 6,
+  "endpoints": {
+    "operations": {
+      "scan.run": {
+        "parameters": 86,
+        "surfaces": {
+          "http": 86,
+          "mcp": 86,
+          "webmcp": 86,
+          "stdio": 15,
+          "graphql": 15,
+          "cli": 15
+        }
+      },
+      "scan.start": {
+        "parameters": 87,
+        "surfaces": {
+          "http": 87,
+          "mcp": 87,
+          "webmcp": 87,
+          "stdio": 11,
+          "graphql": 11,
+          "cli": 11
+        }
+      },
+      "scan.stream": {
+        "parameters": 86,
+        "surfaces": {
+          "http": 86,
+          "mcp": 86,
+          "webmcp": 86,
+          "stdio": 9,
+          "graphql": 9,
+          "cli": 9
+        }
+      },
+      "scan.plan": {
+        "parameters": 84,
+        "surfaces": {
+          "http": 84,
+          "mcp": 84,
+          "webmcp": 84,
+          "stdio": 7,
+          "graphql": 7,
+          "cli": 7
+        }
+      },
+      "scan.resume": {
+        "parameters": 1,
+        "surfaces": {
+          "http": 1,
+          "mcp": 1,
+          "webmcp": 1,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "targets.list": {
+        "parameters": 85,
+        "surfaces": {
+          "http": 85,
+          "mcp": 85,
+          "webmcp": 85,
+          "stdio": 4,
+          "graphql": 4,
+          "cli": 4
+        }
+      },
+      "targets.ranges": {
+        "parameters": 84,
+        "surfaces": {
+          "http": 84,
+          "mcp": 84,
+          "webmcp": 84,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "targets.cidr": {
+        "parameters": 84,
+        "surfaces": {
+          "http": 84,
+          "mcp": 84,
+          "webmcp": 84,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "config.echo": {
+        "parameters": 85,
+        "surfaces": {
+          "http": 85,
+          "mcp": 85,
+          "webmcp": 85,
+          "stdio": 3,
+          "graphql": 3,
+          "cli": 3
+        }
+      },
+      "config.parse": {
+        "parameters": 1,
+        "surfaces": {
+          "http": 1,
+          "mcp": 1,
+          "webmcp": 1,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "results.convert": {
+        "parameters": 12,
+        "surfaces": {
+          "http": 12,
+          "mcp": 12,
+          "webmcp": 12,
+          "stdio": 12,
+          "graphql": 12,
+          "cli": 12
+        }
+      },
+      "jobs.list": {
+        "parameters": 3,
+        "surfaces": {
+          "http": 3,
+          "mcp": 3,
+          "webmcp": 3,
+          "stdio": 3,
+          "graphql": 3,
+          "cli": 3
+        }
+      },
+      "jobs.get": {
+        "parameters": 1,
+        "surfaces": {
+          "http": 1,
+          "mcp": 1,
+          "webmcp": 1,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "jobs.delete": {
+        "parameters": 1,
+        "surfaces": {
+          "http": 1,
+          "mcp": 1,
+          "webmcp": 1,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "jobs.results": {
+        "parameters": 5,
+        "surfaces": {
+          "http": 5,
+          "mcp": 5,
+          "webmcp": 5,
+          "stdio": 5,
+          "graphql": 5,
+          "cli": 5
+        }
+      },
+      "jobs.events": {
+        "parameters": 4,
+        "surfaces": {
+          "http": 4,
+          "mcp": 4,
+          "webmcp": 4,
+          "stdio": 4,
+          "graphql": 4,
+          "cli": 4
+        }
+      },
+      "jobs.stream": {
+        "parameters": 2,
+        "surfaces": {
+          "http": 2,
+          "mcp": 2,
+          "webmcp": 2,
+          "stdio": 2,
+          "graphql": 2,
+          "cli": 2
+        }
+      },
+      "jobs.artifact": {
+        "parameters": 4,
+        "surfaces": {
+          "http": 4,
+          "mcp": 4,
+          "webmcp": 4,
+          "stdio": 4,
+          "graphql": 4,
+          "cli": 4
+        }
+      },
+      "jobs.cancel": {
+        "parameters": 1,
+        "surfaces": {
+          "http": 1,
+          "mcp": 1,
+          "webmcp": 1,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "system.status": {
+        "parameters": 0,
+        "surfaces": {
+          "http": 0,
+          "mcp": 0,
+          "webmcp": 0,
+          "stdio": 0,
+          "graphql": 0,
+          "cli": 0
+        }
+      },
+      "system.adapters": {
+        "parameters": 0,
+        "surfaces": {
+          "http": 0,
+          "mcp": 0,
+          "webmcp": 0,
+          "stdio": 0,
+          "graphql": 0,
+          "cli": 0
+        }
+      },
+      "system.adapter_check": {
+        "parameters": 1,
+        "surfaces": {
+          "http": 1,
+          "mcp": 1,
+          "webmcp": 1,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "system.version": {
+        "parameters": 0,
+        "surfaces": {
+          "http": 0,
+          "mcp": 0,
+          "webmcp": 0,
+          "stdio": 0,
+          "graphql": 0,
+          "cli": 0
+        }
+      },
+      "system.selftest": {
+        "parameters": 0,
+        "surfaces": {
+          "http": 0,
+          "mcp": 0,
+          "webmcp": 0,
+          "stdio": 0,
+          "graphql": 0,
+          "cli": 0
+        }
+      },
+      "system.benchmark": {
+        "parameters": 0,
+        "surfaces": {
+          "http": 0,
+          "mcp": 0,
+          "webmcp": 0,
+          "stdio": 0,
+          "graphql": 0,
+          "cli": 0
+        }
+      },
+      "system.help": {
+        "parameters": 1,
+        "surfaces": {
+          "http": 1,
+          "mcp": 1,
+          "webmcp": 1,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "system.capture_parse": {
+        "parameters": 1,
+        "surfaces": {
+          "http": 1,
+          "mcp": 1,
+          "webmcp": 1,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "bpf.compile": {
+        "parameters": 3,
+        "surfaces": {
+          "http": 3,
+          "mcp": 3,
+          "webmcp": 3,
+          "stdio": 3,
+          "graphql": 3,
+          "cli": 3
+        }
+      },
+      "bpf.run": {
+        "parameters": 5,
+        "surfaces": {
+          "http": 5,
+          "mcp": 5,
+          "webmcp": 5,
+          "stdio": 5,
+          "graphql": 5,
+          "cli": 5
+        }
+      },
+      "bpf.derive": {
+        "parameters": 84,
+        "surfaces": {
+          "http": 84,
+          "mcp": 84,
+          "webmcp": 84,
+          "stdio": 8,
+          "graphql": 8,
+          "cli": 8
+        }
+      },
+      "bpf.language": {
+        "parameters": 0,
+        "surfaces": {
+          "http": 0,
+          "mcp": 0,
+          "webmcp": 0,
+          "stdio": 0,
+          "graphql": 0,
+          "cli": 0
+        }
+      },
+      "script.run": {
+        "parameters": 3,
+        "surfaces": {
+          "http": 3,
+          "mcp": 3,
+          "webmcp": 3,
+          "stdio": 3,
+          "graphql": 3,
+          "cli": 3
+        }
+      },
+      "script.stream": {
+        "parameters": 3,
+        "surfaces": {
+          "http": 3,
+          "mcp": 3,
+          "webmcp": 3,
+          "stdio": 3,
+          "graphql": 3,
+          "cli": 3
+        }
+      },
+      "script.check": {
+        "parameters": 1,
+        "surfaces": {
+          "http": 1,
+          "mcp": 1,
+          "webmcp": 1,
+          "stdio": 1,
+          "graphql": 1,
+          "cli": 1
+        }
+      },
+      "script.functions": {
+        "parameters": 0,
+        "surfaces": {
+          "http": 0,
+          "mcp": 0,
+          "webmcp": 0,
+          "stdio": 0,
+          "graphql": 0,
+          "cli": 0
+        }
+      },
+      "script.library": {
+        "parameters": 0,
+        "surfaces": {
+          "http": 0,
+          "mcp": 0,
+          "webmcp": 0,
+          "stdio": 0,
+          "graphql": 0,
+          "cli": 0
+        }
+      },
+      "contract.options": {
+        "parameters": 2,
+        "surfaces": {
+          "http": 2,
+          "mcp": 2,
+          "webmcp": 2,
+          "stdio": 2,
+          "graphql": 2,
+          "cli": 2
+        }
+      },
+      "contract.operations": {
+        "parameters": 0,
+        "surfaces": {
+          "http": 0,
+          "mcp": 0,
+          "webmcp": 0,
+          "stdio": 0,
+          "graphql": 0,
+          "cli": 0
+        }
+      }
+    },
+    "effects": {
+      "range": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "ports": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "tcp-ports": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "udp-ports": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "oprotos": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "top-ports": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "exclude": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "exclude-ports": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "includefile": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "excludefile": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "scan-types": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "ping": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "arpscan": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "vuln": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "heartbleed": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "ticketbleed": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "rate": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "wait": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "retries": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "seed": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "shard": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "resume-index": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "resume-count": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "infinite": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "blackrock-rounds": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "offline": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "output-format": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "output-show": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "output-noshow": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "output-show-open": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "stylesheet": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "no-stylesheet": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "webxml": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "rotate": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "rotate-offset": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "rotate-size": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "redis": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "redis-pwd": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "banners": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "nobanners": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "rawudp": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "banner-types": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "capture": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "nocapture": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "connection-timeout": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "hello": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "hello-string": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "hello-file": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "hello-timeout": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "http-method": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "http-url": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "http-version": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "http-host": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "http-user-agent": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "http-header": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "http-field-remove": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "http-cookie": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "http-payload": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "ttl": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "badsum": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "tcp-mss": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "tcp-wscale": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "tcp-tsecho": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "tcp-sackok": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "noreset": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "bpf": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "adapter": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "adapter-ip": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "adapter-port": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "adapter-mac": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "vlan": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "router-mac": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "router-mac-ipv4": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "router-mac-ipv6": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "router-ip": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "nmap-payloads": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "pcap-payloads": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "pcap-filename": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "script": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "verbosity": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "packet-trace": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "debug-tcp": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ]
+      },
+      "pfring": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ],
+        "only": "accepted: it needs a PF_RING card"
+      },
+      "sendq": {
+        "surfaces": [
+          "http",
+          "mcp",
+          "webmcp"
+        ],
+        "only": "accepted: it is for Windows"
+      }
+    }
+  },
   "lan": {
     "network": "two network namespaces of one Linux machine",
     "probes": 120,
-    "found": 2,
-    "expected": 2,
-    "date": "2026-12-18"
+    "found": 4,
+    "expected": 4,
+    "date": "2026-12-19"
   },
   "systemd": {
     "systemd": 259,
-    "start-ms": 311,
+    "start-ms": 306,
     "scanned-for-real": true,
-    "stop-ms": 1996,
+    "stop-ms": 2001,
     "user": true,
-    "date": "2026-12-18"
+    "date": "2026-12-19"
   },
+  "examples": 6,
   "by-operation": {
     "scan.run": {
       "surfaces": [
@@ -65,16 +1079,16 @@
       "refused": null,
       "answer": {
         "job": {
-          "id": "20261218232101-e8a2daddfd00",
+          "id": "20261219064813-1c73dcbd796b",
           "operation": "scan.run",
           "state": "succeeded",
           "partial": false,
           "reason": null,
           "label": null,
           "caller": "http",
-          "created": 1797636061880,
-          "started": 1797636061882,
-          "finished": 1797636064745,
+          "created": 1797662893922,
+          "started": 1797662893925,
+          "finished": 1797662896797,
           "records": 0,
           "progress": {
             "percent": 100,
@@ -118,14 +1132,14 @@
       ],
       "refused": null,
       "answer": {
-        "id": "20261218232116-8f188c55639d",
+        "id": "20261219064828-28f71c52ece8",
         "operation": "scan.start",
         "state": "queued",
         "partial": false,
         "reason": null,
         "label": null,
         "caller": "http",
-        "created": 1797636076263,
+        "created": 1797662908358,
         "started": null,
         "finished": null,
         "records": 0,
@@ -169,16 +1183,16 @@
       "refused": null,
       "answer": {
         "job": {
-          "id": "20261218232116-67f416b4e079",
+          "id": "20261219064828-45e12c583726",
           "operation": "scan.stream",
           "state": "succeeded",
           "partial": false,
           "reason": null,
           "label": null,
           "caller": "http",
-          "created": 1797636076296,
-          "started": 1797636081998,
-          "finished": 1797636084862,
+          "created": 1797662908397,
+          "started": 1797662914104,
+          "finished": 1797662916971,
           "records": 0,
           "progress": {
             "percent": 100,
@@ -333,7 +1347,7 @@
       ],
       "refused": null,
       "answer": {
-        "text": "seed = 18232238858158044165\nrate = 100       \nshard = 1/1\nnocapture = servername\n\n\n# TARGET SELECTION (IP, PORTS, EXCLUDES)\nports = 80\nrange = 10.0.0.0/30\n"
+        "text": "seed = 1656275960124447412\nrate = 100       \nshard = 1/1\nnocapture = servername\n\n\n# TARGET SELECTION (IP, PORTS, EXCLUDES)\nports = 80\nrange = 10.0.0.0/30\n"
       },
       "cut": false
     },
@@ -388,16 +1402,16 @@
       "answer": {
         "jobs": [
           {
-            "id": "20261218232147-8265f9fdcfe2",
+            "id": "20261219064900-c29dfedc0994",
             "operation": "scan.run",
             "state": "succeeded",
             "partial": false,
             "reason": null,
             "label": null,
             "caller": "http",
-            "created": 1797636107868,
-            "started": 1797636107870,
-            "finished": 1797636110733,
+            "created": 1797662940025,
+            "started": 1797662940027,
+            "finished": 1797662942894,
             "records": 0,
             "progress": {
               "percent": 100,
@@ -429,16 +1443,16 @@
             "resumable": false
           },
           {
-            "id": "20261218232144-8586d8ad446a",
+            "id": "20261219064857-6a50e42f9b19",
             "operation": "scan.run",
             "state": "succeeded",
             "partial": false,
             "reason": null,
             "label": null,
             "caller": "http",
-            "created": 1797636104998,
-            "started": 1797636105000,
-            "finished": 1797636107862,
+            "created": 1797662937150,
+            "started": 1797662937152,
+            "finished": 1797662940019,
             "records": 0,
             "progress": {
               "percent": 100,
@@ -470,16 +1484,16 @@
             "resumable": false
           },
           {
-            "id": "20261218232142-b14bc1f72c93",
+            "id": "20261219064854-3a3ea5ba3b2d",
             "operation": "scan.run",
             "state": "succeeded",
             "partial": false,
             "reason": null,
             "label": null,
             "caller": "http",
-            "created": 1797636102124,
-            "started": 1797636102125,
-            "finished": 1797636104989,
+            "created": 1797662934270,
+            "started": 1797662934272,
+            "finished": 1797662937139,
             "records": 0,
             "progress": {
               "percent": 100,
@@ -525,16 +1539,16 @@
       ],
       "refused": null,
       "answer": {
-        "id": "20261218232150-9083d521fd67",
+        "id": "20261219064903-9efd3d045f05",
         "operation": "scan.run",
         "state": "succeeded",
         "partial": false,
         "reason": null,
         "label": null,
         "caller": "http",
-        "created": 1797636110905,
-        "started": 1797636110906,
-        "finished": 1797636113769,
+        "created": 1797662943111,
+        "started": 1797662943113,
+        "finished": 1797662945979,
         "records": 0,
         "progress": {
           "percent": 100,
@@ -596,7 +1610,7 @@
         "events": [
           {
             "seq": 1,
-            "time": 1797636139627,
+            "time": 1797662971900,
             "type": "state",
             "data": {
               "state": "queued",
@@ -606,7 +1620,7 @@
           },
           {
             "seq": 2,
-            "time": 1797636139628,
+            "time": 1797662971902,
             "type": "state",
             "data": {
               "state": "running",
@@ -616,10 +1630,10 @@
           },
           {
             "seq": 3,
-            "time": 1797636139640,
+            "time": 1797662971917,
             "type": "log",
             "data": {
-              "line": "Starting masscan 1.3.9-integration (http://bit.ly/14GZzcT) at 2026-12-18 23:22:19 GMT"
+              "line": "Starting masscan 1.3.9-integration (http://bit.ly/14GZzcT) at 2026-12-19 06:49:31 GMT"
             }
           }
         ],
@@ -640,16 +1654,16 @@
       "refused": null,
       "answer": {
         "job": {
-          "id": "20261218232233-18a3e713c376",
+          "id": "20261219064946-4b6f75aaed08",
           "operation": "scan.run",
           "state": "succeeded",
           "partial": false,
           "reason": null,
           "label": null,
           "caller": "http",
-          "created": 1797636153992,
-          "started": 1797636153993,
-          "finished": 1797636156857,
+          "created": 1797662986295,
+          "started": 1797662986297,
+          "finished": 1797662989165,
           "records": 0,
           "progress": {
             "percent": 100,
@@ -713,16 +1727,16 @@
       ],
       "refused": null,
       "answer": {
-        "id": "20261218232302-0261a3258838",
+        "id": "20261219065015-b2c6598eccc3",
         "operation": "scan.run",
         "state": "succeeded",
         "partial": false,
         "reason": null,
         "label": null,
         "caller": "http",
-        "created": 1797636182720,
-        "started": 1797636182721,
-        "finished": 1797636185585,
+        "created": 1797663015082,
+        "started": 1797663015084,
+        "finished": 1797663017952,
         "records": 0,
         "progress": {
           "percent": 100,
@@ -765,7 +1779,7 @@
       ],
       "refused": null,
       "answer": {
-        "deleted": "20261218232317-d75f61a53dfb"
+        "deleted": "20261219065029-37b632652d8f"
       },
       "cut": false
     },
@@ -807,10 +1821,10 @@
             "mcp",
             "webmcp"
           ],
-          "address": "http://127.0.0.1:38817",
+          "address": "http://127.0.0.1:35107",
           "stopping": false,
           "transport": "http",
-          "contract": "ad9f3f5e8400f40d62627d6ad28d2d6cc1a92efaa005efa09822e3a0bbf7a11c"
+          "contract": "a010ea6eea0d3cb57b3131b2f9828dca87ca2da86924a88190ae87205f4db90c"
         },
         "worker": {
           "available": true,
@@ -855,7 +1869,7 @@
       "answer": {
         "version": "1.3.9-integration",
         "details": {
-          "Compiled on": "Dec 18 2026 23:16:38",
+          "Compiled on": "Dec 19 2026 06:14:49",
           "Compiler": "gcc 15.2.0",
           "OS": "Linux",
           "CPU": "x86 (64 bits)",
@@ -889,7 +1903,7 @@
       ],
       "refused": null,
       "answer": {
-        "text": "=== benchmarking (64-bits) ===\n\n-- blackrock-1 -- \nrounds = 14\niterations/second = 7.905-million\n\n-- blackrock-2 -- \nrounds = 14\niterations/second = 10.213-million\n\n-- smack-1 -- \nbits/second = 4370.676-million\nclocks/byte = 0.000\nclockrate = 0.000-GHz\n"
+        "text": "=== benchmarking (64-bits) ===\n\n-- blackrock-1 -- \nrounds = 14\niterations/second = 6.218-million\n\n-- blackrock-2 -- \nrounds = 14\niterations/second = 7.989-million\n\n-- smack-1 -- \nbits/second = 3426.061-million\nclocks/byte = 0.000\nclockrate = 0.000-GHz\n"
       },
       "cut": false
     },
@@ -921,6 +1935,516 @@
         "text": "capture.pcap: No such file or directory\ncapture.pcap: can't open capture file\n"
       },
       "cut": false
+    },
+    "bpf.compile": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "link": "ethernet",
+        "instructions": [
+          {
+            "pc": 0,
+            "op": "ldh",
+            "arg": "[12]",
+            "text": "(000) ldh      [12]",
+            "next": [
+              1
+            ],
+            "code": 40,
+            "jt": 0,
+            "jf": 0,
+            "k": 12,
+            "from": 0,
+            "to": 15
+          },
+          {
+            "pc": 1,
+            "op": "jeq",
+            "arg": "#0x86dd",
+            "text": "(001) jeq      #0x86dd          jt 2\tjf 6",
+            "next": [
+              2,
+              6
+            ],
+            "code": 21,
+            "jt": 0,
+            "jf": 4,
+            "k": 34525,
+            "from": 0,
+            "to": 15
+          },
+          {
+            "pc": 2,
+            "op": "ldb",
+            "arg": "[20]",
+            "text": "(002) ldb      [20]",
+            "next": [
+              3
+            ],
+            "code": 48,
+            "jt": 0,
+            "jf": 0,
+            "k": 20,
+            "from": 0,
+            "to": 15
+          }
+        ],
+        "bytecode": "19,40 0 0 12,21 0 4 34525,48 0 0 20,21 0 14 6,40 0 0 54,21 12 12 80,21 0 11 2048,48 0 0 23,21 0 9 6,40 0 0 20,69 7 0 8191,177 0 0 14,72 0 0 14,21 0 4 80,32 0 0 26,84 0 0 4294967292,21 0 1 167772160,6 0 0 262144,6 0 0 0"
+      },
+      "cut": true
+    },
+    "bpf.run": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "link": "ethernet",
+        "instructions": [
+          {
+            "pc": 0,
+            "op": "ldh",
+            "arg": "[12]",
+            "text": "(000) ldh      [12]",
+            "next": [
+              1
+            ],
+            "code": 40,
+            "jt": 0,
+            "jf": 0,
+            "k": 12,
+            "from": 0,
+            "to": 15
+          },
+          {
+            "pc": 1,
+            "op": "jeq",
+            "arg": "#0x86dd",
+            "text": "(001) jeq      #0x86dd          jt 2\tjf 6",
+            "next": [
+              2,
+              6
+            ],
+            "code": 21,
+            "jt": 0,
+            "jf": 4,
+            "k": 34525,
+            "from": 0,
+            "to": 15
+          },
+          {
+            "pc": 2,
+            "op": "ldb",
+            "arg": "[20]",
+            "text": "(002) ldb      [20]",
+            "next": [
+              3
+            ],
+            "code": 48,
+            "jt": 0,
+            "jf": 0,
+            "k": 20,
+            "from": 0,
+            "to": 15
+          }
+        ],
+        "bytecode": "16,40 0 0 12,21 0 4 34525,48 0 0 20,21 0 11 6,40 0 0 54,21 8 9 80,21 0 8 2048,48 0 0 23,21 0 6 6,40 0 0 20,69 4 0 8191,177 0 0 14,72 0 0 14,21 0 1 80,6 0 0 262144,6 0 0 0",
+        "packets": 2,
+        "matched": 1,
+        "steps": 22,
+        "truncated": false,
+        "results": [
+          {
+            "index": 0,
+            "matched": true,
+            "length": 54,
+            "steps": 11,
+            "summary": "tcp 10.0.0.1:80 > 10.0.0.9:61000 SA"
+          },
+          {
+            "index": 1,
+            "matched": false,
+            "length": 54,
+            "steps": 11,
+            "summary": "tcp 10.0.0.2:443 > 10.0.0.9:61000 RA"
+          }
+        ],
+        "trace": [
+          {
+            "pc": 0,
+            "a": 2048,
+            "x": 0
+          },
+          {
+            "pc": 1,
+            "a": 2048,
+            "x": 0
+          },
+          {
+            "pc": 6,
+            "a": 2048,
+            "x": 0
+          }
+        ]
+      },
+      "cut": true
+    },
+    "bpf.derive": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "expression": "arp or icmp or icmp6 or (((tcp src port 80 or tcp src port 443) and (dst port 61000)) and (src net 10.0.0.0/30))",
+        "notes": [
+          "ARP and ICMP always pass: masscan finds its router with the one, and routers report errors with the other"
+        ],
+        "program": {
+          "link": "ethernet",
+          "instructions": [
+            {
+              "pc": 0,
+              "op": "ldh",
+              "arg": "[12]",
+              "text": "(000) ldh      [12]",
+              "next": [
+                1
+              ],
+              "code": 40,
+              "jt": 0,
+              "jf": 0,
+              "k": 12,
+              "from": 0,
+              "to": 3
+            },
+            {
+              "pc": 1,
+              "op": "jeq",
+              "arg": "#0x806",
+              "text": "(001) jeq      #0x806           jt 29\tjf 2",
+              "next": [
+                29,
+                2
+              ],
+              "code": 21,
+              "jt": 27,
+              "jf": 0,
+              "k": 2054,
+              "from": 0,
+              "to": 3
+            },
+            {
+              "pc": 2,
+              "op": "jeq",
+              "arg": "#0x800",
+              "text": "(002) jeq      #0x800           jt 3\tjf 5",
+              "next": [
+                3,
+                5
+              ],
+              "code": 21,
+              "jt": 0,
+              "jf": 2,
+              "k": 2048,
+              "from": 7,
+              "to": 11
+            }
+          ],
+          "bytecode": "31,40 0 0 12,21 27 0 2054,21 0 2 2048,48 0 0 23,21 24 9 1,21 0 24 34525,48 0 0 20,21 21 0 58,21 0 2 44,48 0 0 54,21 18 19 58,21 0 18 6,40 0 0 54,21 8 6 80,21 0 15 6,40 0 0 20,69 13 0 8191,177 0 0 14,72 0 0 14,21 4 1 80,21 1 9 443,21 2 8 443,40 0 0 56,21 6 6 61000,72 0 0 16,21 0 4 61000,32 0 0 26,84 0 0 4294967292,21 0 1 167772160,6 0 0 262144,6 0 0 0"
+        }
+      },
+      "cut": true
+    },
+    "bpf.language": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "words": [
+          {
+            "name": "and",
+            "kind": "keyword",
+            "value": null
+          },
+          {
+            "name": "or",
+            "kind": "keyword",
+            "value": null
+          },
+          {
+            "name": "not",
+            "kind": "keyword",
+            "value": null
+          }
+        ]
+      },
+      "cut": true
+    },
+    "script.run": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "state": "succeeded",
+        "value": false,
+        "error": null,
+        "output": [
+          "4 probes"
+        ],
+        "truncated": false,
+        "calls": [
+          {
+            "operation": "scan.plan",
+            "ok": true,
+            "error": null,
+            "ms": 2.132713
+          }
+        ],
+        "ms": 2.1896780000000002
+      },
+      "cut": false
+    },
+    "script.stream": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "state": "succeeded",
+        "value": null,
+        "error": null,
+        "output": [
+          "2.56",
+          "0.256"
+        ],
+        "truncated": false,
+        "calls": [
+          {
+            "operation": "scan.plan",
+            "ok": true,
+            "error": null,
+            "ms": 2.0433399999999997
+          },
+          {
+            "operation": "scan.plan",
+            "ok": true,
+            "error": null,
+            "ms": 1.9051820000000002
+          }
+        ],
+        "ms": 4.059258
+      },
+      "cut": false
+    },
+    "script.check": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "valid": true,
+        "findings": [
+          {
+            "severity": "warning",
+            "message": "scan_plan takes no rnage",
+            "line": 1,
+            "column": 14
+          }
+        ],
+        "operations": [
+          {
+            "id": "scan.plan",
+            "effect": "process"
+          }
+        ]
+      },
+      "cut": false
+    },
+    "script.functions": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "functions": [
+          {
+            "name": "scan_run",
+            "operation": "scan.run",
+            "effect": "network",
+            "signature": "scan_run(#{ ... })",
+            "description": "Runs one scan and answers with its records. Closing the request cancels the scan.",
+            "inputs": [
+              {
+                "name": "deadline-seconds",
+                "type": "integer",
+                "description": "Stop after this many seconds; never past the server's own limit.",
+                "required": false
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "description": "A note kept with the job.",
+                "required": false
+              },
+              {
+                "name": "range",
+                "type": "array",
+                "description": "Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.",
+                "required": false
+              }
+            ]
+          },
+          {
+            "name": "scan_start",
+            "operation": "scan.start",
+            "effect": "network",
+            "signature": "scan_start(#{ ... })",
+            "description": "Queues a scan and answers at once with its job. The job outlives the request.",
+            "inputs": [
+              {
+                "name": "deadline-seconds",
+                "type": "integer",
+                "description": "Stop after this many seconds; never past the server's own limit.",
+                "required": false
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "description": "A note kept with the job.",
+                "required": false
+              },
+              {
+                "name": "idempotency-key",
+                "type": "string",
+                "description": "The same key with the same input answers the same job; with another input it is a conflict. Secrets are not compared.",
+                "required": false
+              }
+            ]
+          },
+          {
+            "name": "scan_stream",
+            "operation": "scan.stream",
+            "effect": "network",
+            "signature": "scan_stream(#{ ... })",
+            "description": "Runs one scan and streams its events while it runs. Closing the stream cancels the scan.",
+            "inputs": [
+              {
+                "name": "deadline-seconds",
+                "type": "integer",
+                "description": "Stop after this many seconds; never past the server's own limit.",
+                "required": false
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "description": "A note kept with the job.",
+                "required": false
+              },
+              {
+                "name": "range",
+                "type": "array",
+                "description": "Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.",
+                "required": false
+              }
+            ]
+          }
+        ]
+      },
+      "cut": true
+    },
+    "script.library": {
+      "surfaces": [
+        "http",
+        "mcp",
+        "webmcp",
+        "graphql",
+        "cli"
+      ],
+      "refused": null,
+      "answer": {
+        "scripts": [
+          {
+            "name": "compare-rates",
+            "title": "Compare rates",
+            "summary": "Plans the same scan at several rates and says how long each would take. Nothing is sent.",
+            "params": {
+              "range": [
+                "10.0.0.0/24"
+              ],
+              "ports": "1-1024",
+              "rates": [
+                100,
+                1000,
+                10000
+              ]
+            },
+            "source": "// Compare rates\n// Plans the same scan at several rates and says how long each would take. Nothing is sent.\n// params: {\"range\": [\"10.0.0.0/24\"], \"ports\": \"1-1024\", \"rates\": [100, 1000, 10000]}\n\nlet compared = [];\nfor rate in params.rates {\n    let plan = scan_plan(#{ range: params.range, ports: params.ports, rate: rate });\n    print(`${rate} pps: ${plan.probes} probes in ${plan.seconds} s`);\n    compared.push(#{ rate: rate, seconds: plan.seconds, admitted: plan.admitted });\n}\ncompared\n"
+          },
+          {
+            "name": "two-steps",
+            "title": "Scan in two steps",
+            "summary": "Looks for open ports first, then asks only the hosts that answered for their banners.",
+            "params": {
+              "range": [
+                "10.0.0.0/30"
+              ],
+              "ports": "80,443",
+              "offline": true
+            },
+            "source": "// Scan in two steps\n// Looks for open ports first, then asks only the hosts that answered for their banners.\n// params: {\"range\": [\"10.0.0.0/30\"], \"ports\": \"80,443\", \"offline\": true}\n\nlet first = scan_run(#{\n    range: params.range, ports: params.ports, offline: params.offline, wait: 0, label: \"ports\",\n});\nlet open = first.records.filter(|r| r.status == \"open\");\nprint(`${open.len()} open ports`);\n\nif open.is_empty() {\n    return #{ hosts: [], banners: [] };\n}\n\nlet hosts = [];\nfor record in open {\n    if !(record.ip in hosts) { hosts.push(record.ip); }\n}\nlet second = scan_run(#{\n    range: hos ..."
+          },
+          {
+            "name": "follow-a-job",
+            "title": "Follow a job",
+            "summary": "Starts a scan that goes on by itself, reads its events until it ends, then its records.",
+            "params": {
+              "range": [
+                "10.0.0.0/30"
+              ],
+              "ports": "80",
+              "offline": true
+            },
+            "source": "// Follow a job\n// Starts a scan that goes on by itself, reads its events until it ends, then its records.\n// params: {\"range\": [\"10.0.0.0/30\"], \"ports\": \"80\", \"offline\": true}\n\nlet job = scan_start(#{ range: params.range, ports: params.ports, offline: params.offline, wait: 0 });\nlet after = 0;\nloop {\n    let page = jobs_events(#{ job: job.id, after: after, wait_ms: 1000 });\n    for event in page.events {\n        print(`${event.seq} ${event.type}`);\n    }\n    after = page.cursor;\n    if page.finished { break; }\n}\nlet records = jobs_results(#{ job: job.id });\n#{ state: jobs_get(#{ job: job.id } ..."
+          }
+        ]
+      },
+      "cut": true
     },
     "contract.options": {
       "surfaces": [
@@ -978,7 +2502,7 @@
             "graphql": "mutation scanRun",
             "cli": "masscand scan run",
             "resource": null,
-            "options": 88,
+            "options": 84,
             "available": true,
             "blocked": null,
             "offline-only": true
@@ -995,7 +2519,7 @@
             "graphql": "mutation scanStart",
             "cli": "masscand scan start",
             "resource": null,
-            "options": 88,
+            "options": 84,
             "available": true,
             "blocked": null,
             "offline-only": true
@@ -1012,13 +2536,13 @@
             "graphql": "subscription scanStream",
             "cli": "masscand scan stream",
             "resource": null,
-            "options": 88,
+            "options": 84,
             "available": true,
             "blocked": null,
             "offline-only": true
           }
         ],
-        "fingerprint": "ad9f3f5e8400f40d62627d6ad28d2d6cc1a92efaa005efa09822e3a0bbf7a11c"
+        "fingerprint": "a010ea6eea0d3cb57b3131b2f9828dca87ca2da86924a88190ae87205f4db90c"
       },
       "cut": true
     }
@@ -1054,7 +2578,6 @@
     "output-show": 5,
     "output-noshow": 5,
     "output-show-open": 5,
-    "reason": 5,
     "stylesheet": 5,
     "no-stylesheet": 5,
     "webxml": 5,
@@ -1085,8 +2608,6 @@
     "http-payload": 5,
     "ttl": 5,
     "badsum": 5,
-    "data-length": 5,
-    "min-packet": 5,
     "tcp-mss": 5,
     "tcp-wscale": 5,
     "tcp-tsecho": 5,
@@ -1105,7 +2626,6 @@
     "pfring": 5,
     "sendq": 5,
     "nmap-payloads": 5,
-    "nmap-service-probes": 5,
     "pcap-payloads": 5,
     "pcap-filename": 5,
     "script": 5,

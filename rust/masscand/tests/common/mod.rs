@@ -83,13 +83,22 @@ pub fn policy(allow: &[&str]) -> Policy {
         max_output: 1 << 20,
         keep_jobs: 50,
         allow_scripts: false,
+        allow_handlers: false,
+        handlers: None,
+        handler_rights: 0,
         token: None,
     }
 }
 
 pub async fn engine(dir: &Dir, masscan: PathBuf, policy: Policy) -> Arc<Engine> {
     let store = Store::open(&dir.0.join("state"), policy.keep_jobs).unwrap();
-    let setup = Setup { masscan, required: true, policy, job_defaults: Default::default() };
+    let setup = Setup {
+        state: dir.0.join("state"),
+        masscan,
+        required: true,
+        policy,
+        job_defaults: Default::default(),
+    };
     Engine::new(setup, store).await
 }
 

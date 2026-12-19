@@ -227,3 +227,80 @@ async fn over_standard_streams_requests_run_side_by_side_and_can_be_cancelled() 
     write.shutdown().await.unwrap();
     tokio::time::timeout(Duration::from_secs(5), serving).await.unwrap().unwrap().unwrap();
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn streams_are_held_open_only_so_many_at_once_and_refused_before_their_call() {
+    let s = Server::offline().await;
+    let held: Vec<_> =
+        (0..masscand::engine::STREAMS).map(|_| s.engine.open_stream().unwrap()).collect();
+    let scan = json!({"range": ["10.0.0.0/30"], "ports": "80", "offline": true, "rate": 1000});
+    let json = ("Content-Type", "application/json");
+    let events = ("Accept", "text/event-stream");
+    let api = s.raw("POST", "/api/v1/scans/stream", &[json, events], &scan.to_string()).await;
+    assert_eq!(api.status, 503, "{api:?}");
+    assert!(api.body.contains("64 streams are open"), "{}", api.body);
+    // A request with a progress token is answered as a stream; it is refused as one.
+    let params =
+        json!({"name": "masscan_scan_stream", "arguments": scan, "_meta": {"progressToken": 1}});
+    let mcp = s.mcp(&[], &legacy("tools/call", params)).await;
+    assert_eq!(mcp.status, 503, "{mcp:?}");
+    let query = json!({"query": "subscription { systemStatus { ready } }"});
+    let graph = s.raw("POST", "/graphql", &[json, events], &query.to_string()).await;
+    assert_eq!(graph.status, 503, "{graph:?}");
+    assert!(s.engine.store.list().is_empty(), "no refused stream started its call");
+    drop(held);
+    let api = s.raw("POST", "/api/v1/scans/stream", &[json, events], &scan.to_string()).await;
+    assert_eq!(api.status, 200, "a turn given back is taken again: {api:?}");
+    assert_eq!(s.engine.streams.available_permits(), masscand::engine::STREAMS, "and given back");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_standard_streams_connection_has_at_most_so_many_requests_under_way() {
+    let dir = Dir::new();
+    let engine = engine(&dir, real(), policy(&[])).await;
+    let scan = json!({"range": ["10.0.0.0/30"], "ports": "80", "offline": true, "wait": 60});
+    let job = engine.call("scan.start", scan, "test", None).await.unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let (ours, theirs) = duplex(1 << 20);
+    let (input, output) = split(theirs);
+    let serving = tokio::spawn(stdio(engine.clone(), input, output));
+    let (read, mut write) = split(ours);
+    let mut lines = BufReader::new(read).lines();
+    let follow = |id: usize| json!({"jsonrpc": "2.0", "id": id, "method": "tools/call", "params": {"name": "masscan_jobs_stream", "arguments": {"job": job}}});
+    let mut asked = String::new();
+    for id in 0..=masscand::mcp::IN_FLIGHT {
+        asked.push_str(&format!("{}\n", follow(id)));
+    }
+    write.write_all(asked.as_bytes()).await.unwrap();
+    let over = loop {
+        let line = tokio::time::timeout(Duration::from_secs(30), lines.next_line()).await;
+        let m: Value =
+            serde_json::from_str(&line.expect("an answer within 30 s").unwrap().unwrap()).unwrap();
+        if m["error"]["code"] == -32000 {
+            break m;
+        }
+    };
+    assert_eq!(over["id"], masscand::mcp::IN_FLIGHT, "the one past the bound is refused");
+    assert!(over["error"]["message"].as_str().unwrap().contains("64 requests are under way"));
+    engine.call("jobs.cancel", json!({"job": job}), "test", None).await.unwrap();
+    // Once they ended, a request is taken again.
+    let mut answered = 0;
+    while answered < masscand::mcp::IN_FLIGHT {
+        let line = tokio::time::timeout(Duration::from_secs(30), lines.next_line()).await;
+        let m: Value = serde_json::from_str(&line.unwrap().unwrap().unwrap()).unwrap();
+        answered += usize::from(m.get("result").is_some() || m.get("error").is_some());
+    }
+    write.write_all(format!("{}\n", follow(999)).as_bytes()).await.unwrap();
+    loop {
+        let line = tokio::time::timeout(Duration::from_secs(30), lines.next_line()).await;
+        let m: Value = serde_json::from_str(&line.unwrap().unwrap().unwrap()).unwrap();
+        if m["id"] == 999 {
+            assert!(m.get("result").is_some(), "{m}");
+            break;
+        }
+    }
+    write.shutdown().await.unwrap();
+    tokio::time::timeout(Duration::from_secs(10), serving).await.unwrap().unwrap().unwrap();
+}

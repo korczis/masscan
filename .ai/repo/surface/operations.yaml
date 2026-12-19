@@ -697,6 +697,773 @@ operations:
           description: What masscan made of it.
     example:
       data: 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
+  - id: bpf.compile
+    title: Compile a filter
+    summary: Turns a filter expression as tcpdump takes it, or bytecode, into a program, with each instruction in words and the part of the expression it came from.
+    method: POST
+    path: /api/v1/bpf/compile
+    effect: read
+    mode: sync
+    input:
+      expression:
+        ref: Expression
+      bytecode:
+        ref: Bytecode
+      link:
+        ref: Link
+    output:
+      ref: Program
+    example:
+      expression: tcp src port 80 and src net 10.0.0.0/30
+  - id: bpf.run
+    title: Try a filter on a capture
+    summary: Runs a filter over a pcap file and says which packets it lets through; trace follows one packet through the program. Nothing is captured.
+    method: POST
+    path: /api/v1/bpf/run
+    effect: read
+    mode: sync
+    input:
+      expression:
+        ref: Expression
+      bytecode:
+        ref: Bytecode
+      data:
+        type: string
+        contentEncoding: base64
+        maxLength: 16777216
+        description: Base64 of a pcap file of Ethernet or raw IP packets.
+      limit:
+        type: integer
+        minimum: 0
+        maximum: 10000
+        default: 100
+        description: Most packets to describe; all of them are counted.
+      trace:
+        type: integer
+        minimum: 0
+        description: Number of the packet to follow, from 0.
+    required:
+      - data
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - link
+        - instructions
+        - bytecode
+        - packets
+        - matched
+        - steps
+        - truncated
+        - results
+        - trace
+      properties:
+        link:
+          ref: Link
+        instructions:
+          type: array
+          description: The program that ran.
+          items:
+            ref: Instruction
+        bytecode:
+          ref: Bytecode
+        packets:
+          type: integer
+          description: Packets in the capture.
+        matched:
+          type: integer
+          description: Packets the filter lets through.
+        steps:
+          type: integer
+          description: Instructions executed over all packets.
+        truncated:
+          type: boolean
+          description: The capture has more packets than results.
+        results:
+          type: array
+          description: The packets in their order.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - index
+              - matched
+              - length
+              - steps
+              - summary
+            properties:
+              index:
+                type: integer
+                description: Number of the packet, from 0.
+              matched:
+                type: boolean
+                description: Whether it passes.
+              length:
+                type: integer
+                description: Its length on the wire.
+              steps:
+                type: integer
+                description: Instructions it took.
+              summary:
+                type: string
+                description: Who sent it to whom.
+        trace:
+          type: array
+          description: The way of the packet asked for, step by step.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - pc
+              - a
+              - x
+            properties:
+              pc:
+                type: integer
+                description: The instruction.
+              a:
+                type: integer
+                description: The accumulator after it.
+              x:
+                type: integer
+                description: The index register after it.
+    example:
+      expression: tcp src port 80
+      data: 1MOyoQIABAAAAAAAAAAAAP//AAABAAAAx0slawAAAAA2AAAANgAAAAICAgICAgQEBAQEBAgARQAAKAABAABABgAACgAAAQoAAAkAUO5IAAAAAAAAAABQEgQAAAAAAMdLJWsAAAAANgAAADYAAAACAgICAgIEBAQEBAQIAEUAACgAAQAAQAYAAAoAAAIKAAAJAbvuSAAAAAAAAAAAUBQEAAAAAAA=
+      trace: 0
+  - id: bpf.derive
+    title: The filter that fits a scan
+    summary: Writes the filter that lets through the answers to a scan, to be given to it as the option bpf. It may pass too much, never too little.
+    method: POST
+    path: /api/v1/bpf/derive
+    effect: process
+    mode: sync
+    accepts: scan
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - expression
+        - notes
+        - program
+      properties:
+        expression:
+          ref: Expression
+        notes:
+          type: array
+          description: What else passes, and why.
+          items:
+            type: string
+        program:
+          ref: Program
+    example:
+      range:
+        - 10.0.0.0/30
+      ports: 80,443
+      adapter-port:
+        - '61000'
+  - id: bpf.language
+    title: The words of a filter
+    summary: Every word a filter expression can use, with the number it stands for, and the words of tcpdump this compiler refuses.
+    method: GET
+    path: /api/v1/bpf/language
+    effect: read
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - words
+      properties:
+        words:
+          type: array
+          description: By kind.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - name
+              - kind
+              - value
+            properties:
+              name:
+                type: string
+                description: The word.
+              kind:
+                type: string
+                enum:
+                  - keyword
+                  - protocol
+                  - number
+                  - left-out
+                description: A left-out word is refused, not ignored.
+              value:
+                type:
+                  - integer
+                  - 'null'
+                description: The protocol number, or the number the word stands for.
+    example: {}
+  - id: script.run
+    title: Run a script
+    summary: Runs a Rhai script whose functions are these operations, and answers with its value, what it printed and what it called. Closing the request ends it.
+    method: POST
+    path: /api/v1/scripts/run
+    effect: network
+    mode: sync
+    input:
+      source:
+        ref: Source
+      params:
+        ref: Params
+      deadline-seconds:
+        ref: Deadline
+    required:
+      - source
+    output:
+      ref: Ran
+    example:
+      source: "let plan = scan_plan(#{ range: params.range, ports: \"80\" });\nprint(`${plan.probes} probes`);\nplan.admitted"
+      params:
+        range:
+          - 10.0.0.0/30
+  - id: script.stream
+    title: Run a script and stream
+    summary: Runs a Rhai script and streams what it prints and calls while it runs. Closing the stream ends it.
+    method: POST
+    path: /api/v1/scripts/stream
+    effect: network
+    mode: stream
+    input:
+      source:
+        ref: Source
+      params:
+        ref: Params
+      deadline-seconds:
+        ref: Deadline
+    required:
+      - source
+    output:
+      ref: Ran
+    example:
+      source: "for rate in [100, 1000] {\n  print(scan_plan(#{ range: [\"10.0.0.0/24\"], ports: \"80\", rate: rate }).seconds);\n}"
+  - id: script.check
+    title: Check a script
+    summary: Says what is wrong with a Rhai script and which operations it names, without running it.
+    method: POST
+    path: /api/v1/scripts/check
+    effect: read
+    mode: sync
+    input:
+      source:
+        ref: Source
+    required:
+      - source
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - valid
+        - findings
+        - operations
+      properties:
+        valid:
+          type: boolean
+          description: Whether it parses. A warning does not make it invalid.
+        findings:
+          type: array
+          description: What to look at.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - severity
+              - message
+              - line
+              - column
+            properties:
+              severity:
+                type: string
+                enum:
+                  - error
+                  - warning
+                description: An error keeps the script from running.
+              message:
+                type: string
+                description: What is wrong.
+              line:
+                type: integer
+                description: From 1.
+              column:
+                type: integer
+                description: From 1.
+        operations:
+          type: array
+          description: The operations it names.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - id
+              - effect
+            properties:
+              id:
+                type: string
+                description: The operation.
+              effect:
+                type: string
+                enum:
+                  - read
+                  - process
+                  - state
+                  - network
+                description: The most it may do.
+    example:
+      source: "scan_plan(#{ rnage: [\"10.0.0.0/30\"] })"
+  - id: script.functions
+    title: "A script's functions"
+    summary: Every function a script can call, with the operation behind it and what it takes.
+    method: GET
+    path: /api/v1/scripts/functions
+    effect: read
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - functions
+      properties:
+        functions:
+          type: array
+          description: The operations first, in the order of the contract.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - name
+              - operation
+              - effect
+              - signature
+              - description
+              - inputs
+            properties:
+              name:
+                type: string
+                description: Its name in a script.
+              operation:
+                type:
+                  - string
+                  - 'null'
+                description: The operation it carries out; null for one of the language.
+              effect:
+                type: string
+                enum:
+                  - read
+                  - process
+                  - state
+                  - network
+                description: The most it may do.
+              signature:
+                type: string
+                description: How it is called.
+              description:
+                type: string
+                description: What it does.
+              inputs:
+                type: array
+                description: Keys of the map it takes; a dash may be written as an underscore.
+                items:
+                  type: object
+                  additionalProperties: false
+                  required:
+                    - name
+                    - type
+                    - description
+                    - required
+                  properties:
+                    name:
+                      type: string
+                      description: The key.
+                    type:
+                      type: string
+                      description: JSON type of its value.
+                    description:
+                      type: string
+                      description: What it means.
+                    required:
+                      type: boolean
+                      description: Whether a call needs it.
+    example: {}
+  - id: script.library
+    title: "The server's scripts"
+    summary: The scripts that come with the server, ready to run or to change.
+    method: GET
+    path: /api/v1/scripts/library
+    effect: read
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - scripts
+      properties:
+        scripts:
+          type: array
+          description: From simple to longer.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - name
+              - title
+              - summary
+              - params
+              - source
+            properties:
+              name:
+                type: string
+                description: Its file name without the ending.
+              title:
+                type: string
+                description: What it does.
+              summary:
+                type: string
+                description: How it goes about it.
+              params:
+                ref: Params
+              source:
+                ref: Source
+    example: {}
+  - id: capture.plan
+    title: Plan a capture
+    summary: Resolves handlers to revisions and filters to programs, and shows the graph of stages and the limits a capture would run with. Nothing is read or started.
+    method: POST
+    path: /api/v1/captures/plan
+    effect: read
+    mode: sync
+    input:
+      filter:
+        ref: Expression
+      handler:
+        ref: HandlerName
+      config:
+        ref: HandlerConfig
+      rules:
+        ref: CaptureRules
+      retention:
+        ref: Retention
+    output:
+      ref: CapturePlan
+    example:
+      filter: udp port 53
+      handler: dns-observer
+  - id: capture.start
+    title: Start a capture
+    summary: Reads an uploaded pcap through the operator's filter, each rule's filter and its handler, and keeps what the handlers say as a stream. Answers at once; the session goes on without the caller.
+    method: POST
+    path: /api/v1/captures
+    effect: state
+    mode: sync
+    input:
+      data:
+        type: string
+        contentEncoding: base64
+        maxLength: 16777216
+        description: Base64 of a pcap file. pcapng is refused; convert it with editcap -F pcap.
+      filter:
+        ref: Expression
+      handler:
+        ref: HandlerName
+      config:
+        ref: HandlerConfig
+      rules:
+        ref: CaptureRules
+      retention:
+        ref: Retention
+    required:
+      - data
+    output:
+      ref: CaptureStarted
+    example:
+      data: 1MOyoQIABAAAAAAAAAAAAP//AAABAAAAAPFTZQAAAABLAAAASwAAAAIAAAAAAgIAAAAAAQgARQAAPQABQABAEU48wAACCsYzZDXVhAA1ACng3hI0AQAAAQAAAAAAAAN3d3cHZXhhbXBsZQNjb20AAAEAAQHxU2UAAAAAWwAAAFsAAAACAAAAAAICAAAAAAEIAEUAAE0AAUAAQBFOLMYzZDXAAAIKADXVhAA5CbsSNIGAAAEAAQAAAAADd3d3B2V4YW1wbGUDY29tAAABAAHADAABAAEAAAA8AATAAAIHAvFTZQAAAABPAAAATwAAAAIAAAAAAgIAAAAAAQgARQAAQQABQABAEU44wAACCsYzZDXVhQA1AC3uERI1AQAAAQAAAAAAAAdtaXNzaW5nB2V4YW1wbGUDY29tAAAcAAED8VNlAAAAAE8AAABPAAAAAgAAAAACAgAAAAABCABFAABBAAFAAEARTjjGM2Q1wAACCgA11YUALW2OEjWBgwABAAAAAAAAB21pc3NpbmcHZXhhbXBsZQNjb20AABwAAQ==
+      filter: udp port 53
+      rules:
+        - name: names
+          handler: dns-observer
+  - id: capture.list
+    title: List captures
+    summary: Every session this server keeps, running or ended, newest last.
+    method: GET
+    path: /api/v1/captures
+    effect: read
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - captures
+      properties:
+        captures:
+          type: array
+          description: Oldest first.
+          items:
+            ref: CaptureSession
+    example: {}
+  - id: capture.status
+    title: Show a capture
+    summary: One session with its plan, what each stage did, each rule's generation, what was dropped and where its stream stands.
+    method: GET
+    path: /api/v1/captures/{session}
+    effect: read
+    mode: sync
+    input:
+      session:
+        ref: SessionId
+    required:
+      - session
+    output:
+      ref: CaptureSession
+    example:
+      session: c1766140000000-0123456789ab
+  - id: capture.stop
+    title: Stop a capture
+    summary: Stops reading the source and abandons what was read and not handled yet, counting each such record as dropped, so a slow handler never holds a stop up. A reader that leaves never stops a session; this does.
+    method: POST
+    path: /api/v1/captures/{session}/stop
+    effect: state
+    mode: sync
+    input:
+      session:
+        ref: SessionId
+    required:
+      - session
+    output:
+      ref: CaptureSession
+    example:
+      session: c1766140000000-0123456789ab
+  - id: stream.read
+    title: Read a capture's stream
+    summary: The events of a session from a cursor on, bounded by count and bytes; with wait-ms the answer is held until there is one. Events the journal no longer holds are a gap of exact size.
+    method: GET
+    path: /api/v1/captures/{session}/events
+    effect: read
+    mode: sync
+    input:
+      session:
+        ref: SessionId
+      cursor:
+        type: integer
+        minimum: 0
+        default: 1
+        description: The next event not yet read; 1 is the first.
+      limit:
+        type: integer
+        minimum: 1
+        maximum: 1000
+        default: 200
+        description: Most events to answer.
+      max-bytes:
+        type: integer
+        minimum: 1
+        maximum: 4194304
+        default: 1048576
+        description: Most bytes of events to answer; the first event always comes.
+      wait-ms:
+        type: integer
+        minimum: 0
+        maximum: 30000
+        default: 0
+        description: Longest time to hold the answer.
+      held:
+        type: integer
+        minimum: 0
+        default: 0
+        description: The cursor an earlier answer gave this reader, when it resumes behind it; the events before it come marked duplicate. 0 holds nothing.
+    required:
+      - session
+    output:
+      ref: StreamPage
+    example:
+      session: c1766140000000-0123456789ab
+      cursor: 1
+      wait-ms: 1000
+  - id: stream.follow
+    title: Follow a capture's stream
+    summary: Streams a session's events from a cursor for at most a window of time, then answers where it stopped. Closing the stream detaches the reader; the session goes on.
+    method: POST
+    path: /api/v1/captures/{session}/follow
+    effect: read
+    mode: stream
+    input:
+      session:
+        ref: SessionId
+      cursor:
+        type: integer
+        minimum: 0
+        default: 1
+        description: The next event not yet read; 1 is the first.
+      seconds:
+        type: integer
+        minimum: 1
+        maximum: 300
+        default: 30
+        description: Longest time to follow.
+    required:
+      - session
+    output:
+      type: object
+      description: Where the follow window stopped; the session goes on until capture.stop.
+      additionalProperties: false
+      required:
+        - session
+        - cursor
+        - events
+        - gap
+        - running
+      properties:
+        session:
+          ref: SessionId
+        cursor:
+          type: integer
+          description: Pass as cursor next time.
+        events:
+          type: integer
+          description: Events streamed.
+        gap:
+          type: integer
+          description: Events between the cursor asked for and the first one streamed that the journal no longer held.
+        running:
+          type: boolean
+          description: The session still reads its source.
+    example:
+      session: c1766140000000-0123456789ab
+      seconds: 5
+  - id: bindings.upsert
+    title: Replace a rule's handler
+    summary: Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. It must read the capture's link type and let its queue wait. Asking again for the handler and settings that run changes nothing and answers steps [unchanged]. A failure changes nothing.
+    method: POST
+    path: /api/v1/captures/{session}/rules/{rule}
+    effect: state
+    mode: sync
+    input:
+      session:
+        ref: SessionId
+      rule:
+        ref: RuleName
+      handler:
+        ref: HandlerName
+      config:
+        ref: HandlerConfig
+      expected-generation:
+        type: integer
+        minimum: 0
+        description: The generation the caller saw active. Another one active now is a conflict.
+    required:
+      - session
+      - rule
+      - handler
+      - expected-generation
+    output:
+      ref: Binding
+    example:
+      session: c1766140000000-0123456789ab
+      rule: names
+      handler: dns-observer
+      expected-generation: 1
+  - id: extensions.list
+    title: List handlers
+    summary: Every handler package this server has, with its revisions, the active one and its manifest.
+    method: GET
+    path: /api/v1/extensions
+    effect: read
+    mode: sync
+    output:
+      type: object
+      additionalProperties: false
+      required:
+        - extensions
+        - refused
+      properties:
+        extensions:
+          type: array
+          description: By id.
+          items:
+            ref: Extension
+        refused:
+          type: array
+          description: Packages in the operator's folder that were not taken, each with its file, line and reason.
+          items:
+            type: string
+    example: {}
+  - id: extensions.validate
+    title: Check a handler package
+    summary: Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept. Needs --allow-handlers for a sent package, since its code runs; two checks run at once and more wait.
+    method: POST
+    path: /api/v1/extensions/validate
+    effect: read
+    mode: sync
+    input:
+      package:
+        ref: PackageData
+    required:
+      - package
+    output:
+      ref: Validation
+    example:
+      package: dns-observer
+  - id: extensions.install
+    title: Install a handler package
+    summary: Checks a package as extensions.validate does, keeps it as the next revision of its id and makes it the one new rules get; rules that run keep theirs until bindings.upsert replaces it. Needs --allow-handlers for a sent package.
+    method: POST
+    path: /api/v1/extensions
+    effect: state
+    mode: sync
+    input:
+      package:
+        ref: PackageData
+    required:
+      - package
+    output:
+      ref: Extension
+    example:
+      package: dns-observer
+  - id: extensions.activate
+    title: Activate a handler revision
+    summary: Makes a kept revision the one new rules get. Rules that run keep theirs until bindings.upsert replaces it.
+    method: POST
+    path: /api/v1/extensions/{id}/activate
+    effect: state
+    mode: sync
+    input:
+      id:
+        ref: HandlerId
+      revision:
+        type: integer
+        minimum: 1
+        description: The revision to activate.
+    required:
+      - id
+      - revision
+    output:
+      ref: Extension
+    example:
+      id: dns-observer
+      revision: 1
+  - id: extensions.rollback
+    title: Roll a handler back
+    summary: Activates the revision that was active before the current one, as a new activation. Nothing a handler already said is undone.
+    method: POST
+    path: /api/v1/extensions/{id}/rollback
+    effect: state
+    mode: sync
+    input:
+      id:
+        ref: HandlerId
+    required:
+      - id
+    output:
+      ref: Extension
+    example:
+      id: dns-observer
   - id: contract.options
     title: Describe the options
     summary: "Every name masscan's command line knows, and how it is reached here."
@@ -1034,7 +1801,7 @@ definitions:
         description: Untrusted text sent by the scanned host.
   Event:
     type: object
-    description: One step of a job.
+    description: One step of a job or of a script.
     additionalProperties: false
     required:
       - seq
@@ -1044,7 +1811,7 @@ definitions:
     properties:
       seq:
         type: integer
-        description: Its number; a job counts from 1.
+        description: Its number; each job and each script counts from 1.
       time:
         type: integer
         description: Unix milliseconds.
@@ -1056,7 +1823,9 @@ definitions:
           - record
           - log
           - missed
-        description: What happened; missed says that older events are gone.
+          - print
+          - call
+        description: What happened; missed says that older events are gone, print and call come from a script.
       data:
         type: object
         description: What the type calls for, such as a record or the progress.
@@ -1159,6 +1928,9 @@ definitions:
           - max-jobs
           - max-output
           - allow-scripts
+          - allow-handlers
+          - handlers
+          - handler-rights
           - token
           - fingerprint
         properties:
@@ -1185,6 +1957,17 @@ definitions:
           allow-scripts:
             type: boolean
             description: Whether a caller may send a Lua script.
+          allow-handlers:
+            type: boolean
+            description: Whether a caller may send a handler package; the operator's own install either way.
+          handlers:
+            type: boolean
+            description: Whether the operator named a folder of handler packages, installed at start.
+          handler-rights:
+            type: array
+            description: The rights a handler may have if its manifest asks for them (extend::rights).
+            items:
+              type: string
           token:
             type: boolean
             description: A bearer token is required.
@@ -1311,3 +2094,544 @@ definitions:
             description: Each part of it, such as each wrong field.
             items:
               type: string
+  Expression:
+    type: string
+    minLength: 1
+    maxLength: 65536
+    description: A filter as tcpdump takes it, such as tcp src port 80.
+  Bytecode:
+    type: string
+    minLength: 1
+    maxLength: 131072
+    description: The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it.
+  Link:
+    type: string
+    enum:
+      - ethernet
+      - raw
+    default: ethernet
+    description: What the packets start with; raw is an IP header.
+  Program:
+    type: object
+    description: A filter as a kernel loads it.
+    additionalProperties: false
+    required:
+      - link
+      - instructions
+      - bytecode
+    properties:
+      link:
+        ref: Link
+      instructions:
+        type: array
+        description: In the order of the program.
+        items:
+          ref: Instruction
+      bytecode:
+        ref: Bytecode
+  Instruction:
+    type: object
+    description: One instruction of a filter.
+    additionalProperties: false
+    required:
+      - pc
+      - op
+      - arg
+      - text
+      - next
+      - code
+      - jt
+      - jf
+      - k
+    properties:
+      pc:
+        type: integer
+        description: Its number, from 0.
+      op:
+        type: string
+        description: Its name.
+      arg:
+        type: string
+        description: What it works on.
+      text:
+        type: string
+        description: The line as tcpdump -d writes it.
+      next:
+        type: array
+        description: Where the program may go on; of two the first is for yes.
+        items:
+          type: integer
+      code:
+        type: integer
+        description: Its code.
+      jt:
+        type: integer
+        description: Instructions to skip if it holds.
+      jf:
+        type: integer
+        description: Instructions to skip if not.
+      k:
+        type: integer
+        description: Its constant.
+      from:
+        type: integer
+        description: First character of the part of the expression it came from, from 0.
+      to:
+        type: integer
+        description: The character after that part.
+  Source:
+    type: string
+    minLength: 1
+    maxLength: 262144
+    description: The script, in Rhai.
+  Params:
+    type: object
+    description: What the script finds in its constant params.
+  Ran:
+    type: object
+    description: A script that ended.
+    additionalProperties: false
+    required:
+      - state
+      - value
+      - error
+      - output
+      - truncated
+      - calls
+      - ms
+    properties:
+      state:
+        type: string
+        enum:
+          - succeeded
+          - failed
+          - interrupted
+        description: How it ended; interrupted means that its deadline passed.
+      value:
+        description: The value of its last expression, any JSON.
+      error:
+        type:
+          - object
+          - 'null'
+        description: Why it did not succeed.
+        additionalProperties: false
+        required:
+          - message
+          - code
+          - line
+          - column
+        properties:
+          message:
+            type: string
+            description: What went wrong.
+          code:
+            type:
+              - string
+              - 'null'
+            description: "The refusal's code when an operation refused."
+          line:
+            type:
+              - integer
+              - 'null'
+            description: From 1.
+          column:
+            type:
+              - integer
+              - 'null'
+            description: From 1.
+      output:
+        type: array
+        description: The lines it printed.
+        items:
+          type: string
+      truncated:
+        type: boolean
+        description: It printed more than is kept.
+      calls:
+        type: array
+        description: The operations it carried out, in order.
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - operation
+            - ok
+            - error
+            - ms
+          properties:
+            operation:
+              type: string
+              description: The operation.
+            ok:
+              type: boolean
+              description: Whether it was carried out.
+            error:
+              type:
+                - string
+                - 'null'
+              description: The code of its refusal.
+            ms:
+              type: number
+              description: Milliseconds it took.
+      ms:
+        type: number
+        description: Milliseconds the script took.
+  SessionId:
+    type: string
+    pattern: ^c[0-9]{13}-[0-9a-f]{12}$
+    description: A capture session's id.
+  HandlerId:
+    type: string
+    pattern: ^[a-z][a-z0-9-]{0,62}$
+    description: A handler package's id, as its manifest says.
+  HandlerName:
+    type: string
+    pattern: ^[a-z][a-z0-9-]{0,62}(@[1-9][0-9]{0,8})?$
+    description: A handler's id, which stands for its active revision, or id@revision.
+  HandlerConfig:
+    type: object
+    description: Settings for the handler; its manifest's config schema judges them.
+  RuleName:
+    type: string
+    pattern: ^[a-z][a-z0-9-]{0,62}$
+    description: A rule's name within its session.
+  CaptureRules:
+    type: array
+    minItems: 1
+    maxItems: 64
+    description: Rules, each with its own filter and handler; instead of handler and config.
+    items:
+      type: object
+      additionalProperties: false
+      required:
+        - handler
+      properties:
+        name:
+          ref: RuleName
+        handler:
+          ref: HandlerName
+        filter:
+          ref: Expression
+        config:
+          ref: HandlerConfig
+  Retention:
+    type: object
+    additionalProperties: false
+    description: What the session's stream keeps at most; less than the server allows is taken, more is cut to it.
+    properties:
+      events:
+        type: integer
+        minimum: 1
+        description: Events kept.
+      bytes:
+        type: integer
+        minimum: 1
+        description: Bytes of events kept.
+  PackageData:
+    type: string
+    minLength: 1
+    maxLength: 22369624
+    description: The id of a package in the operator's folder, or base64 of a package as extend::package::pack writes it.
+  CapturePlan:
+    type: object
+    description: "What a capture would run: the operator's filter, each rule's handler and input, and the typed graph of stages that serves them."
+    additionalProperties: false
+    required:
+      - filter
+      - rules
+      - plan
+      - limits
+    properties:
+      filter:
+        type:
+          - string
+          - "null"
+        description: The operator's filter, applied before every rule's own.
+      rules:
+        type: array
+        description: Each rule as it would run.
+        items:
+          type: object
+      plan:
+        type: object
+        description: The stages and the edges between them; only what the handlers need.
+      limits:
+        type: object
+        description: Every bound the session would keep.
+  CaptureStarted:
+    type: object
+    additionalProperties: false
+    description: A session that started, with what a reader needs to follow it. Nothing here changes while it runs.
+    required:
+      - session
+      - source
+      - filter
+      - rules
+      - plan
+      - limits
+      - stream
+    properties:
+      session:
+        ref: SessionId
+      source:
+        type: string
+        description: Where its packets come from.
+      filter:
+        type:
+          - string
+          - "null"
+        description: The operator's filter, applied before every rule's own.
+      rules:
+        type: array
+        description: Each rule with the handler revision, digest and generation it started with.
+        items:
+          type: object
+      plan:
+        type: object
+        description: The stages and edges it runs.
+      limits:
+        type: object
+        description: Every bound it keeps.
+      stream:
+        type: object
+        description: How to read it - the first cursor, the operations that read it and what its journal keeps.
+  CaptureSession:
+    type: object
+    description: One capture session.
+    required:
+      - session
+      - state
+      - rules
+      - counters
+      - loss
+      - stream
+    properties:
+      session:
+        ref: SessionId
+      state:
+        type: string
+        enum:
+          - running
+          - ended
+        description: Whether it still reads its source.
+      reason:
+        type:
+          - string
+          - "null"
+        description: Why it ended.
+      source:
+        type: string
+        description: Where its packets come from.
+      created:
+        type: integer
+        description: Unix milliseconds.
+      filter:
+        type:
+          - string
+          - "null"
+        description: The operator's filter.
+      rules:
+        type: array
+        description: Each rule with its active generation, what drains, and what it dropped.
+        items:
+          type: object
+      counters:
+        type: object
+        description: What each stage did; every packet not passed on is counted once.
+      loss:
+        type: object
+        description: "What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream."
+        additionalProperties: false
+        required:
+          - received
+          - kernel
+          - interface
+        properties:
+          received:
+            type:
+              - integer
+              - "null"
+            description: Packets the system received for this capture.
+          kernel:
+            type:
+              - integer
+              - "null"
+            description: Dropped by the system because nobody read them in time.
+          interface:
+            type:
+              - integer
+              - "null"
+            description: Dropped by the interface or its driver.
+      plan:
+        type: object
+        description: The stages and edges it runs.
+      limits:
+        type: object
+        description: Every bound it keeps.
+      stream:
+        type: object
+        description: The first event held, the next one, and what the journal holds.
+  StreamPage:
+    type: object
+    description: "One read of a session's stream: events from the cursor on, where to go on, and what the journal no longer holds."
+    additionalProperties: false
+    required:
+      - session
+      - events
+      - cursor
+      - gap
+      - more
+      - running
+    properties:
+      session:
+        ref: SessionId
+      events:
+        type: array
+        description: Oldest first. Fields that came from a handler are untrusted text.
+        items:
+          ref: StreamEvent
+      cursor:
+        type: integer
+        description: Pass as cursor next time.
+      gap:
+        type: integer
+        description: Events after the cursor asked for that the journal no longer holds.
+      more:
+        type: boolean
+        description: Events after these are there already.
+      running:
+        type: boolean
+        description: The session still reads its source.
+  StreamEvent:
+    type: object
+    description: "One event of a session's stream, envelope masscan.event/v1. kind masscan.* is the runtime's own (session, reload, fault, gap, and refused in place of an event too long to keep); any other kind is what a handler said, and its fields are untrusted text."
+    additionalProperties: false
+    required:
+      - kind
+      - severity
+      - fields
+    properties:
+      seq:
+        type: integer
+        minimum: 1
+        description: Its place in the journal; a reader that sees one twice after a reconnect knows it is a repeat.
+      time:
+        type: integer
+        description: Milliseconds since 1970 when the journal kept it.
+      kind:
+        type: string
+        description: "What happened; masscan.* is the runtime's own, anything else a handler's word."
+      severity:
+        type: string
+        enum: [info, notice, warning, alert]
+        description: "How much it matters, as the handler or the runtime judged it."
+      rule:
+        type: string
+        description: The rule whose handler said it.
+      generation:
+        type: integer
+        description: The handler generation the work was admitted under.
+      epoch:
+        type: integer
+        description: The capture's loss epoch when it was said; it grows each time the source reported loss it cannot attribute.
+      record:
+        type:
+          - integer
+          - "null"
+        description: The record within the batch the handler was given.
+      packet:
+        type:
+          - integer
+          - "null"
+        description: The capture's number of that record's packet (for a message, its last packet), the same however the capture was cut into batches.
+      fields:
+        type: object
+        description: "What was said, as fields; a handler's are untrusted text, bounded by the event's size."
+      untrusted:
+        type: boolean
+        description: Present and true on what a handler said.
+      duplicate:
+        type: boolean
+        description: Present and true on an event the reader said it already holds (stream.read held).
+  Binding:
+    type: object
+    description: "A rule of a running session and the handler generations it holds."
+    additionalProperties: false
+    required:
+      - session
+      - rule
+      - generation
+      - previous
+      - steps
+      - retired
+      - bound
+    properties:
+      session:
+        ref: SessionId
+      rule:
+        ref: RuleName
+      generation:
+        type: integer
+        description: The generation now active.
+      previous:
+        type: integer
+        description: The generation it replaced, which drains.
+      steps:
+        type: array
+        description: The steps the new handler passed, in order, or [unchanged] when it already ran with the same settings.
+        items:
+          type: string
+      retired:
+        type: array
+        description: Generations no work names any more, gone now.
+        items:
+          type: integer
+      bound:
+        type: object
+        description: The handler, its revision and digest.
+  Extension:
+    type: object
+    description: One handler package with its revisions.
+    required:
+      - id
+      - active
+      - revisions
+    properties:
+      id:
+        ref: HandlerId
+      active:
+        type:
+          - integer
+          - "null"
+        description: The revision new rules get.
+      revisions:
+        type: array
+        description: Each kept revision with its digest and manifest.
+        items:
+          type: object
+      activations:
+        type: array
+        description: The revision of every activation, oldest first.
+        items:
+          type: integer
+  Validation:
+    type: object
+    description: "What a handler package's trial said: whether it passed, each fixture's outcome and the steps it went through."
+    additionalProperties: false
+    required:
+      - id
+      - digest
+      - passed
+      - trial
+    properties:
+      id:
+        ref: HandlerId
+      digest:
+        type: string
+        description: SHA-256 of the package's code.
+      passed:
+        type: boolean
+        description: It compiled and its fixtures said what they expect.
+      trial:
+        type: object
+        description: Each fixture's outcome.

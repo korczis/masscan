@@ -640,13 +640,16 @@ udp_payload_fixup(struct TemplatePacket *tmpl, unsigned port, unsigned seqno)
                     &xsum2,
                     &set_cookie);
 
-    /* Copy over the payloads */
-    memcpy( tmpl->ipv4.packet + tmpl->ipv4.offset_app,
-            px2,
-            length2);
-    memcpy( tmpl->ipv6.packet + tmpl->ipv6.offset_app,
-            px2,
-            length2);
+    /* Copy over the payloads. Most ports have none, and memcpy() takes no
+     * null pointer, not even for zero bytes. */
+    if (length2) {
+        memcpy( tmpl->ipv4.packet + tmpl->ipv4.offset_app,
+                px2,
+                length2);
+        memcpy( tmpl->ipv6.packet + tmpl->ipv6.offset_app,
+                px2,
+                length2);
+    }
 
     /* Change the cookie values */
     if (set_cookie) {
@@ -662,6 +665,31 @@ udp_payload_fixup(struct TemplatePacket *tmpl, unsigned port, unsigned seqno)
 
     tmpl->ipv4.length = tmpl->ipv4.offset_app + length2;
     tmpl->ipv6.length = tmpl->ipv6.offset_app + length2;
+}
+
+/***************************************************************************
+ * For "--badsum": makes the checksum of the transport header wrong. A host
+ * drops such a packet, so an answer comes from something in between that
+ * doesn't look at checksums, like a firewall.
+ ***************************************************************************/
+static void
+spoil_checksum(enum TemplateProtocol proto, unsigned char *transport)
+{
+    unsigned char *sum;
+
+    switch (proto) {
+    case Proto_TCP:             sum = transport + 16; break;
+    case Proto_UDP:             sum = transport + 6; break;
+    case Proto_SCTP:            sum = transport + 8; break;
+    case Proto_ICMP_ping:
+    case Proto_ICMP_timestamp:  sum = transport + 2; break;
+    default:                    return;
+    }
+    sum[0] ^= 0x55;
+
+    /* For UDP, zero would mean that there is no checksum to be wrong */
+    if (sum[0] == 0 && sum[1] == 0)
+        sum[1] = 1;
 }
 
 void
@@ -710,7 +738,11 @@ template_set_target_ipv6(
     } else if (port_them == Templ_VulnCheck) {
         tmpl = &tmplset->pkts[Proto_VulnCheck];
         port_them &= 0xFFFF;
+    } else if (Templ_Oproto_first <= port_them && port_them <= Templ_Oproto_last) {
+        tmpl = &tmplset->pkts[Proto_Oproto];
+        port_them -= Templ_Oproto_first;
     } else {
+        *r_length = 0;
         return;
     }
 
@@ -753,6 +785,8 @@ template_set_target_ipv6(
     payload_length = tmpl->ipv6.length - tmpl->ipv6.offset_ip - 40;
     px[offset_ip+4] = (unsigned char)(payload_length>>8);
     px[offset_ip+5] = (unsigned char)(payload_length>>0);
+    if (tmpl->proto == Proto_Oproto)
+        px[offset_ip+6] = (unsigned char)port_them;
     px[offset_ip+ 8] = (unsigned char)((ip_me.hi >> 56ULL) & 0xFF);
     px[offset_ip+ 9] = (unsigned char)((ip_me.hi >> 48ULL) & 0xFF);
     px[offset_ip+10] = (unsigned char)((ip_me.hi >> 40ULL) & 0xFF);
@@ -871,6 +905,9 @@ template_set_target_ipv6(
     case Proto_Count:
         break;
     }
+
+    if (tmplset->is_badsum)
+        spoil_checksum(tmpl->proto, px + offset_tcp);
 }
 
 
@@ -932,10 +969,14 @@ template_set_target_ipv4(
         px[26] = (unsigned char)((ip_them >>  8) & 0xFF);
         px[27] = (unsigned char)((ip_them >>  0) & 0xFF);
         return;
-    } else if (port_them == Templ_VulnCheck) {
+    } else if (Templ_VulnCheck <= port_them && port_them < Templ_VulnCheck + 65536) {
         tmpl = &tmplset->pkts[Proto_VulnCheck];
         port_them &= 0xFFFF;
+    } else if (Templ_Oproto_first <= port_them && port_them <= Templ_Oproto_last) {
+        tmpl = &tmplset->pkts[Proto_Oproto];
+        port_them -= Templ_Oproto_first;
     } else {
+        *r_length = 0;
         return;
     }
 
@@ -987,6 +1028,10 @@ template_set_target_ipv4(
     px[offset_ip+18] = (unsigned char)((ip_them >>  8) & 0xFF);
     px[offset_ip+19] = (unsigned char)((ip_them >>  0) & 0xFF);
 
+
+    /* For a scan of IP protocols, the "port" is the protocol */
+    if (tmpl->proto == Proto_Oproto)
+        px[offset_ip+9] = (unsigned char)port_them;
 
     px[offset_ip+10] = (unsigned char)(0);
     px[offset_ip+11] = (unsigned char)(0);
@@ -1100,6 +1145,9 @@ template_set_target_ipv4(
     case Proto_Count:
         break;
     }
+
+    if (tmplset->is_badsum)
+        spoil_checksum(tmpl->proto, px + offset_tcp);
 }
 
 #if defined(WIN32) || defined(_WIN32)
@@ -1433,6 +1481,13 @@ template_packet_init(
                    sizeof(default_udp_template)-1,
                    data_link);
     templset->pkts[Proto_Oproto].payloads = oproto_payloads;
+    templset->pkts[Proto_Oproto].proto = Proto_Oproto;
+    {
+        /* The eight bytes of the UDP header say nothing in another protocol */
+        struct TemplatePacket *oproto = &templset->pkts[Proto_Oproto];
+        memset(oproto->ipv4.packet + oproto->ipv4.offset_tcp, 0, 8);
+        memset(oproto->ipv6.packet + oproto->ipv6.offset_tcp, 0, 8);
+    }
     templset->count++;
     
 
@@ -1577,6 +1632,71 @@ template_selftest(void)
             );
     failures += tmplset->pkts[Proto_TCP].ipv4.offset_ip != 4;
     failures += tmplset->pkts[Proto_TCP].ipv6.offset_ip != 4;
+
+    /* A scan of IP protocols sends a short packet of that protocol */
+    {
+        unsigned char px[2048];
+        size_t length;
+        ipv6address ip6 = {0, 1};
+
+        template_set_target_ipv4(tmplset, 1, Templ_Oproto_first + 47, 2, 3, 4, px, sizeof(px), &length);
+        failures += length != 4 + 20 + 8;
+        failures += px[4 + 9] != 47;
+        failures += ip_header_checksum(px, 4, (unsigned)length) != 0xFFFF;
+        template_set_target_ipv6(tmplset, ip6, Templ_Oproto_first + 47, ip6, 3, 4, px, sizeof(px), &length);
+        failures += length != 4 + 40 + 8;
+        failures += px[4 + 6] != 47;
+        template_set_target_ipv4(tmplset, 1, Templ_Oproto_last + 1, 2, 3, 4, px, sizeof(px), &length);
+        failures += length != 0;
+    }
+
+    /* A vulnerability check sends its own packet to the port it looks at */
+    {
+        unsigned char px[2048];
+        size_t length;
+
+        memset(tmplset, 0, sizeof(tmplset[0]));
+        tmplset->vulncheck = vulncheck_lookup("ntp-monlist");
+        template_packet_init(
+                tmplset,
+                macaddress_from_bytes("\x00\x11\x22\x33\x44\x55"),
+                macaddress_from_bytes("\x66\x55\x44\x33\x22\x11"),
+                macaddress_from_bytes("\x66\x55\x44\x33\x22\x11"),
+                0, 0,
+                PCAP_DLT_NULL,
+                0,
+                &templ_opts
+                );
+        template_set_target_ipv4(tmplset, 1, Templ_VulnCheck + 123, 2, 3, 4, px, sizeof(px), &length);
+        if (length != 4 + 20 + 8 + 48)
+            failures++;
+        else {
+            failures += px[4 + 20 + 2] != 0 || px[4 + 20 + 3] != 123;
+            failures += px[4 + 20 + 8 + 3] != 0x2a; /* the request for the list */
+        }
+    }
+
+    /* A wrong checksum differs from the right one, and in nothing else */
+    {
+        unsigned char right[2048];
+        unsigned char wrong[2048];
+        size_t length;
+        size_t i;
+        unsigned differ = 0;
+        static const unsigned ports[] = {80, Templ_UDP + 80, Templ_ICMP_echo};
+
+        for (i=0; i<sizeof(ports)/sizeof(ports[0]); i++) {
+            size_t j;
+            tmplset->is_badsum = 0;
+            template_set_target_ipv4(tmplset, 1, ports[i], 2, 3, 4, right, sizeof(right), &length);
+            tmplset->is_badsum = 1;
+            template_set_target_ipv4(tmplset, 1, ports[i], 2, 3, 4, wrong, sizeof(wrong), &length);
+            for (j=0; j<length; j++)
+                differ += right[j] != wrong[j];
+        }
+        tmplset->is_badsum = 0;
+        failures += differ != sizeof(ports)/sizeof(ports[0]);
+    }
 
     /* A capture can come from another platform than this one */
     {

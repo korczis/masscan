@@ -1,0 +1,12 @@
+name = "packet"
+defaultTargets = ["Packet", "emit"]
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "Packet"
+
+[[lean_exe]]
+name = "emit"
+root = "Emit"

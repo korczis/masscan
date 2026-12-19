@@ -1,0 +1,48 @@
+[
+  {
+    "kind": "http-request",
+    "severity": "info",
+    "record": 0,
+    "fields": {
+      "method": "POST",
+      "target": "/form",
+      "host": "www.example.com"
+    }
+  },
+  {
+    "kind": "http-response",
+    "severity": "info",
+    "record": 1,
+    "fields": {
+      "status": 200,
+      "length": 5
+    }
+  },
+  {
+    "kind": "http-request",
+    "severity": "info",
+    "record": 2,
+    "fields": {
+      "method": "GET",
+      "target": "/b",
+      "host": "example.com"
+    }
+  },
+  {
+    "kind": "http-response",
+    "severity": "info",
+    "record": 3,
+    "fields": {
+      "status": 404,
+      "length": 6
+    }
+  },
+  {
+    "kind": "http-incomplete",
+    "severity": "notice",
+    "record": 3,
+    "fields": {
+      "missing": 4
+    }
+  }
+]

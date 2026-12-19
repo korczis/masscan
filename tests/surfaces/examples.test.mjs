@@ -30,7 +30,7 @@ const says = {
   '04-events.mjs': [/^1 state \{"state":"queued"/, /"state":"succeeded"/],
   '05-stream.mjs': [/^100 %$/m, /^succeeded 0 records$/m],
   '06-mcp.mjs': [/^\d+ tools$/m, /^\d+ probes, admitted$/m, /^progress \d+ state$/m, /^succeeded$/m],
-  '07-webmcp.mjs': [/tool: 'masscan_scan_stream', state: 'succeeded'/],
+  '07-webmcp.mjs': [/tool: 'masscan_scan_stream', events: [1-9]\d*, state: 'succeeded'/],
 };
 
 test('every example has an expectation', () => assert.deepEqual(Object.keys(says).sort(), files));
@@ -61,15 +61,16 @@ test('a command copied from a page hands the shell one value, whatever the value
   const commands = tools.flatMap((tool) => {
     const input = Object.fromEntries(Object.entries(tool.inputSchema.properties ?? {}).map(([name, { type }]) => [name, type === 'array' ? [typed] : typed]));
     const { url, body } = request(tool, input);
-    const value = { HTTP: body ?? `http://127.0.0.1:1${url}`, 'Command line': JSON.stringify(input) };
+    const value = { HTTP: body ? JSON.stringify(JSON.parse(body), null, 2) : `http://127.0.0.1:1${url}`, 'Command line': JSON.stringify(input, null, 2) };
     return examples(tool, input, 'http://127.0.0.1:1').filter(([, language]) => language === 'sh').map(([name, , text]) => [text, value[name]]);
   });
   const empty = join(server.dir, 'shell');
   mkdirSync(empty);
-  // In place of each program, the shell prints the last argument it would have handed over.
-  const stand = ['curl', 'masscan', 'masscand'].map((name) => `${name}() { for last; do :; done; printf '%s\\n' "$last"; }`);
+  // In place of each program, the shell prints the last argument it would have handed over. A value
+  // has lines, so a zero ends it.
+  const stand = ['curl', 'masscan', 'masscand'].map((name) => `${name}() { for last; do :; done; printf '%s\\0' "$last"; }`);
   const { stdout } = await run('sh', ['-c', [...stand, ...commands.map(([text]) => text)].join('\n')], { cwd: empty, timeout: 60_000 });
-  assert.deepEqual(stdout.trimEnd().split('\n'), commands.map(([, value]) => value));
+  assert.deepEqual(stdout.split('\0').slice(0, -1), commands.map(([, value]) => value));
   assert.equal(commands.length, tools.length * 2);
   assert.deepEqual(readdirSync(empty), [], 'a value ran as a command');
 });

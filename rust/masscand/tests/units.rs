@@ -6,7 +6,7 @@ use common::Dir;
 use masscand::contract::{Contract, scalar};
 use masscand::jobs::{Queue, Store, stamp};
 use masscand::masscan::{
-    complaints, count_ports, decode_port, needs_privilege, progress, record, target,
+    complaints, count_ports, decode_port, needs_privilege, part, progress, record, target,
 };
 use masscand::policy::Span;
 use serde_json::{Map, Value, json};
@@ -74,6 +74,25 @@ fn ports_are_decoded_as_masscan_numbers_them() {
     assert_eq!(count_ports("80,U:53,S:1-10,O:1,I:8,,"), (14, Some(("tcp", 80))));
     assert_eq!(count_ports("U:53"), (1, Some(("udp", 53))));
     assert_eq!(count_ports(""), (0, None));
+}
+
+#[test]
+fn a_part_of_a_scan_is_counted_as_masscan_walks_it() {
+    for (index, count, shard, adapters, places) in [
+        (0, 0, "1/1", 1, 20),
+        (0, 6, "", 1, 6),
+        (5, 0, "1/1", 1, 15),
+        (18, 6, "1/1", 1, 2),
+        (0, 0, "2/3", 1, 7),
+        (0, 0, "3/3", 1, 6),
+        (5, 0, "21/21", 1, 0),
+        (0, 0, "1/1", 3, 20),
+        (0, 0, "2/2", 2, 10),
+    ] {
+        let found = part(20, index, count, shard, adapters);
+        assert_eq!(found, places, "{index} {count} {shard} {adapters}");
+    }
+    assert_eq!(part(u128::MAX, 1, 0, "1/1", 1), u128::MAX - 1);
 }
 
 #[test]

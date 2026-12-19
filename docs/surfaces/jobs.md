@@ -3,7 +3,7 @@
 title: "Jobs, events and errors"
 description: "A scan is a job, whichever way it was asked for. What differs is who waits."
 features: [jobs, results, errors]
-operations: [scan.run, scan.start, scan.stream, scan.resume, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel]
+operations: [scan.run, scan.start, scan.stream, scan.resume, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel, script.stream]
 ---
 
 # Jobs, events and errors
@@ -37,7 +37,18 @@ none. Every other end has a `reason` and `partial: true`; the records found unti
 ## Events
 
 Each event has a sequence number. Pass the last one you saw as `after` and you get the rest, also
-after a lost connection.
+after a lost connection. Where the rest starts, and how many events it says you `missed`, is decided
+by the same proved core as a capture's stream (`proved::resume`, claim *cursor* in
+[proofs/linkage.json](../../proofs/linkage.json)); the property tests in
+`rust/masscand/tests/ws_properties.rs` break a stream at any points and read it back as one.
+Over server-sent events each frame carries that number as its `id`. A client that reconnects with
+`Last-Event-ID` (EventSource does so by itself) gets the events after it, as if it had passed `after`;
+an `after` in the address wins over the header. The web page does the same when a job's stream
+breaks before its end: it opens it again up to three times, half a second, one and two seconds
+apart, and says so only when the stream still ends too soon. A stream that starts a scan
+(`scan.stream`, `script.stream`) is never opened twice, since that would start it again.
+Over a [WebSocket](websocket.md) the page follows a job the same way: when the connection goes, it
+calls `jobs.stream` again with `after` set to the last event it showed.
 
 | Type | Carries |
 |---|---|
@@ -47,8 +58,13 @@ after a lost connection.
 | `log` | a line masscan printed |
 | `missed` | how many events retention had already dropped |
 
+A script's stream (`script.stream`) has two types of its own: `print`, a line the script printed, and
+`call`, an operation it carried out with its time. [scripting.md](scripting.md) has the rest.
+
 - `jobs.events` answers a page. With `wait-ms` it waits until there is news.
 - `jobs.stream` sends them as server-sent events until the job ends. Closing it leaves the job alone.
+  The web page's job view follows it: the bar and the probe count move with each `progress`, and
+  a new `state` or `record` draws the job again while it runs.
 
 A job keeps its last 10 000 events in memory. Its records are complete on disk: read them with
 `jobs.results` page by page (`offset`, `limit`, `next`), or take the file with `jobs.artifact`.

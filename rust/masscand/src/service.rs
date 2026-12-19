@@ -152,7 +152,7 @@ impl Settings {
         let check = jsonschema::validator_for(&schema).expect("the contract's schemas compile");
         let whole = Value::Object(held.clone());
         let faults = check.iter_errors(&whole).take(20).map(|e| {
-            let at = e.instance_path.to_string();
+            let at = e.instance_path().to_string();
             format!("{}: {}", at.trim_start_matches('/'), e.masked())
         });
         let faults: Vec<String> = faults.collect();
@@ -204,9 +204,8 @@ impl Settings {
     /// A number the contract gives a default to, so there always is one.
     fn number<T: DeserializeOwned>(&self, name: &str) -> Result<T, Fault> {
         let value = self.held(name).0.pop().unwrap_or_default();
-        let said = text(&value);
-        serde_json::from_value(value)
-            .map_err(|_| Fault::invalid(format!("--{name}: {said} is not a number it can use")))
+        let wrong = format!("--{name}: {} is not a number it can use", text(&value));
+        serde_json::from_value(value).or(Err(Fault::invalid(wrong)))
     }
 
     fn path(&self, name: &str) -> Result<Option<PathBuf>, Fault> {
@@ -321,6 +320,17 @@ impl Settings {
             max_output: self.number("max-output")?,
             keep_jobs: self.number("keep-jobs")?,
             allow_scripts: self.on("allow-scripts"),
+            allow_handlers: self.on("allow-handlers"),
+            handlers: self.path("handlers")?,
+            handler_rights: match self.one("handler-rights") {
+                Some(rights) => extend::rights::bits(
+                    &rights.split(',').filter(|r| !r.is_empty()).collect::<Vec<_>>(),
+                )
+                // The switch's pattern admits only the rights extend knows; a test holds the two
+                // together.
+                .expect("--handler-rights names only known rights"),
+                None => 0,
+            },
             token: self.token()?.map(|t| sha256(t.as_bytes())),
         })
     }
@@ -347,12 +357,18 @@ impl Settings {
         let policy = self.policy()?;
         let store = Store::open(&self.state_dir()?, policy.keep_jobs)?;
         let setup = Setup {
+            state: self.state_dir()?,
             masscan: self.masscan()?,
             required: self.one("masscan").is_some(),
             policy,
             job_defaults: self.job_defaults.clone(),
         };
-        Ok(Engine::new(setup, store).await)
+        let engine = Engine::new(setup, store).await;
+        // A broken package in the operator's folder stops the start, naming its file and line.
+        if let Err(fault) = &engine.runtime {
+            return Err(fault.clone());
+        }
+        Ok(engine)
     }
 
     /// What would be in effect, for `--check-server-config`. It opens no address and no state.
@@ -440,7 +456,10 @@ impl Settings {
                 executable.display()
             ));
         }
-        let used = [Some(&executable), config.as_ref(), masscan.as_ref(), Some(&state)];
+        // The operator's handler packages are read at start, so the walls must let the account read them.
+        let handlers = self.path("handlers")?;
+        let used =
+            [Some(&executable), config.as_ref(), masscan.as_ref(), Some(&state), handlers.as_ref()];
         let tmp = used.into_iter().flatten().any(|p| lies_in(p, &["/tmp", "/var/tmp"]));
         let homes = ["/home", "/root", "/run/user", "/Users"]; // what ProtectHome= covers
         let homely: Vec<_> = used.into_iter().flatten().filter(|p| lies_in(p, &homes)).collect();

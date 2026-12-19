@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::{Server, real, root};
+use common::{Server, policy, real, root};
 use masscand::contract::{Contract, OPERATIONS, OPTIONS, SWITCHES, Use, closure};
 use masscand::{graphql, http, mcp};
 use serde_json::{Value, json};
@@ -267,8 +267,18 @@ fn two_shapes_under_one_graphql_name_are_refused() {
 /// An answer is checked against its operation's schema, so an operation nobody handles fails here.
 #[tokio::test(flavor = "multi_thread")]
 async fn every_operation_has_a_handler_that_keeps_its_contract() {
-    let s = Server::offline().await;
+    // The operator's own handler packages, so that an example may name one.
+    let mut operator = policy(&[]);
+    operator.handlers = Some(root().join("handlers"));
+    let s = Server::start(real(), operator).await;
     let start = json!({"range": ["10.0.0.0/30"], "ports": "80", "offline": true, "wait": 0, "output-format": "binary"});
+    let capture = Contract::get()
+        .operations
+        .iter()
+        .find(|o| o.id == "capture.start")
+        .unwrap()
+        .example
+        .clone();
     let mut seen = 0;
     for op in &Contract::get().operations {
         let mut input = op.example.clone();
@@ -280,6 +290,11 @@ async fn every_operation_has_a_handler_that_keeps_its_contract() {
             s.until(&job, "succeeded").await;
             input["job"] = json!(job);
         }
+        if op.required.iter().any(|r| r == "session") {
+            let started =
+                s.engine.call("capture.start", capture.clone(), "test", None).await.unwrap();
+            input["session"] = started["session"].clone();
+        }
         if op.id == "jobs.artifact" {
             input["name"] = json!("scan.binary");
         }
@@ -287,6 +302,8 @@ async fn every_operation_has_a_handler_that_keeps_its_contract() {
         match (op.id.as_str(), answer) {
             ("scan.resume", Err(f)) => assert_eq!(f.code.name(), "conflict", "{f:?}"),
             ("system.adapter_check", Err(f)) => assert_eq!(f.code.name(), "scope_denied", "{f:?}"),
+            // A package installed once has nothing to go back to.
+            ("extensions.rollback", Err(f)) => assert_eq!(f.code.name(), "conflict", "{f:?}"),
             (id, answer) => drop(answer.unwrap_or_else(|f| panic!("{id}: {f:?}"))),
         }
         seen += 1;
@@ -342,4 +359,16 @@ fn a_contract_that_contradicts_itself_is_refused() {
     assert!(switch("zz", &zero).contains("the default of switch zz is not one of its values"));
     let bare = "    schema: {type: integer}\n";
     assert!(switch("zz", bare).contains("switch zz takes a value, or it is true or false"));
+}
+
+/// A package as large as a package may be still fits, in base64, in the body HTTP takes.
+#[test]
+fn the_largest_package_fits_in_one_request() {
+    let most = Contract::get().definitions["PackageData"]["maxLength"].as_u64().unwrap();
+    assert_eq!(
+        most,
+        extend::limits::PACKAGE_BYTES.div_ceil(3) * 4,
+        "base64 of the largest package"
+    );
+    assert!(most + 1024 < 32 << 20, "with room for the rest of the request");
 }

@@ -1,6 +1,7 @@
 //! The one place an operation is carried out. HTTP, MCP, WebMCP and the command line all call
 //! `Engine::call`; it validates the input, admits it, runs it, and validates the answer.
 
+use crate::bpf::{self, lang::Link};
 use crate::contract::{Contract, Mode, Operation, sha256, text};
 use crate::fault::{Code, Fault};
 use crate::jobs::{
@@ -8,6 +9,8 @@ use crate::jobs::{
 };
 use crate::masscan::{self, Masscan, Running, Said};
 use crate::policy::{Policy, Span};
+use crate::script;
+use crate::{capture, extensions};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use futures_util::stream::{Stream, unfold};
 use jsonschema::Validator;
@@ -19,8 +22,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::Duration;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
-use tokio::sync::Semaphore;
 use tokio::sync::mpsc::{Receiver, Sender};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio::time::{Instant, sleep, sleep_until};
 
 /// Where the events of a streaming operation go.
@@ -31,6 +34,10 @@ type Input = Map<String, Value>;
 /// Time a cancelled masscan gets to write down where it stopped.
 const GRACE: Duration = Duration::from_secs(3);
 const ASKS: usize = 4;
+/// Packages checked or installed at once; more wait their turn. Each runs its fixtures.
+const TRIALS: usize = 2;
+/// Streams (server-sent events) held open at once, over every surface that streams.
+pub const STREAMS: usize = 64;
 const ASK_SECONDS: u64 = 60;
 const ASK_BYTES: u64 = 16 << 20;
 
@@ -41,6 +48,8 @@ struct Checks {
 
 /// What the operator's settings make of an engine.
 pub struct Setup {
+    /// Where the server keeps its state; installed handlers are under `extensions/`.
+    pub state: PathBuf,
     pub masscan: PathBuf,
     /// The operator named that masscan, so the server is not ready without it.
     pub required: bool,
@@ -71,6 +80,13 @@ pub struct Engine {
     checks: BTreeMap<String, Checks>,
     queue: Queue,
     turns: Semaphore,
+    /// Turns for running a package's fixtures (extensions.validate, extensions.install).
+    trials: Semaphore,
+    /// Turns for holding a stream open; see [`Engine::open_stream`].
+    pub streams: Arc<Semaphore>,
+    pub scripts: Arc<Semaphore>,
+    /// Capture sessions and installed handlers, or why there are none.
+    pub runtime: Result<Arc<capture::Runtime>, Fault>,
 }
 
 /// A planned scan: its directory, the arguments masscan gets, and what it will do.
@@ -83,7 +99,13 @@ struct Planned {
 
 impl Engine {
     pub async fn new(setup: Setup, store: Store) -> Arc<Self> {
-        let Setup { masscan, required, policy, job_defaults } = setup;
+        let Setup { state, masscan, required, policy, job_defaults } = setup;
+        let runtime = capture::Runtime::new(&state.join("extensions")).and_then(|runtime| {
+            if let Some(folder) = &policy.handlers {
+                runtime.load(folder, &policy)?;
+            }
+            Ok(Arc::new(runtime))
+        });
         let contract = Contract::get();
         let compile = |schema: &Value| {
             jsonschema::validator_for(schema).expect("the contract's schemas compile")
@@ -106,6 +128,10 @@ impl Engine {
             checks,
             queue: Queue::default(),
             turns: Semaphore::new(ASKS),
+            trials: Semaphore::new(TRIALS),
+            streams: Arc::new(Semaphore::new(STREAMS)),
+            scripts: Arc::new(Semaphore::new(script::TURNS)),
+            runtime,
         })
     }
 
@@ -120,6 +146,17 @@ impl Engine {
                 Err(Fault::new(Code::PrerequisiteMissing, gone))
             }
         }
+    }
+
+    /// A turn to hold a stream open, given back when the stream ends or its reader leaves. When
+    /// as many are open as may be, the next is refused before its call starts.
+    pub fn open_stream(&self) -> Result<OwnedSemaphorePermit, Fault> {
+        self.streams.clone().try_acquire_owned().map_err(|_| {
+            Fault::new(
+                Code::PrerequisiteMissing,
+                format!("{STREAMS} streams are open, as many as may be; close one and try again"),
+            )
+        })
     }
 
     /// A short masscan run that prints and ends. Few run at once, however many callers ask.
@@ -214,6 +251,9 @@ impl Engine {
     ) -> Answer {
         let job = || self.store.get(input["job"].as_str().unwrap_or_default());
         let number = |name: &str| input.get(name).and_then(Value::as_u64).unwrap_or(0);
+        if let Some(capture) = capture::Op::of(&op.id) {
+            return self.capture(capture, input, sink).await;
+        }
         match op.id.as_str() {
             "scan.run" | "scan.start" | "scan.stream" => {
                 let job = self.start(&op.id, &input, self.filled(&input), caller).await?;
@@ -335,7 +375,7 @@ impl Engine {
                 args.extend(["--debug".into(), "if".into()]);
                 let ws = self.store.workspace()?;
                 let said = self.ask(&args, &ws.dir, ASK_BYTES, ASK_SECONDS).await?;
-                Ok(json!({"text": said.text() + &said.err}))
+                Ok(json!({"text": said.text() + said.err.as_str()}))
             }
             "system.version" => {
                 let text = self.simple(&["--version"], &[1]).await?;
@@ -349,7 +389,7 @@ impl Engine {
             "system.selftest" => {
                 let ws = self.store.workspace()?;
                 let said = self.ask(&["--selftest".into()], &ws.dir, ASK_BYTES, 600).await?;
-                Ok(json!({"passed": said.code == Some(0), "text": said.text() + &said.err}))
+                Ok(json!({"passed": said.code == Some(0), "text": said.text() + said.err.as_str()}))
             }
             "system.benchmark" => Ok(json!({"text": self.simple(&["--benchmark"], &[1]).await?})),
             "system.help" => {
@@ -365,11 +405,25 @@ impl Engine {
                 private_file(&ws.dir.join("capture.pcap"), &bytes_of(&input["data"])?)?;
                 let args = ["--banner1".into(), "capture.pcap".into()];
                 let said = self.ask(&args, &ws.dir, ASK_BYTES, ASK_SECONDS).await?;
-                let text = said.text() + &said.err;
+                let text = said.text() + said.err.as_str();
                 Ok(
                     json!({"parsed": said.code == Some(1) && !text.contains("can't open"), "text": text}),
                 )
             }
+            "bpf.compile" => {
+                let link =
+                    Link::named(input.get("link").and_then(Value::as_str).unwrap_or_default());
+                Ok(bpf::program(&bpf::given(&input, link)?, link))
+            }
+            "bpf.run" => bpf::over(&input, &bytes_of(&input["data"])?),
+            "bpf.language" => Ok(bpf::language()),
+            "bpf.derive" => self.answers(&input).await,
+            "script.run" | "script.stream" => script::run(self, &input, caller, sink).await,
+            "script.check" => {
+                Ok(script::check(self.contract, input["source"].as_str().unwrap_or_default()))
+            }
+            "script.functions" => Ok(json!({"functions": script::functions(self.contract)})),
+            "script.library" => Ok(json!({"scripts": script::library()})),
             "contract.options" => {
                 let name = input.get("name").and_then(Value::as_str);
                 let options =
@@ -436,7 +490,7 @@ impl Engine {
         let said = self.ask(&args, &ws.dir, ASK_BYTES, 300).await?;
         match said.code {
             // Some print to standard output, some to standard error.
-            Some(code) if good.contains(&code) => Ok(said.text() + &said.err),
+            Some(code) if good.contains(&code) => Ok(said.text() + said.err.as_str()),
             code => Err(Fault::new(
                 Code::Failed,
                 format!("masscan {} ended with {code:?}", args.join(" ")),
@@ -505,8 +559,13 @@ impl Engine {
         let spans = ranges.iter().map(|r| Span::parse(r));
         let addresses = spans.filter_map(Result::ok).fold(0u128, |n, s| n.saturating_add(s.size()));
         let (count, first) = masscan::count_ports(&ports);
-        let tries = one("retries").parse::<u128>().unwrap_or(0) + 1;
-        let probes = addresses.saturating_mul(count).saturating_mul(tries);
+        let number = |key: &str| one(key).parse::<u128>().unwrap_or(0);
+        let keys = echo.lines().filter_map(|l| l.split_once('=')).map(|(k, _)| k.trim());
+        let adapters = keys.filter(|k| k.starts_with("adapter[")).count().max(1) as u128;
+        let whole = addresses.saturating_mul(count);
+        let (index, most) = (number("resume-index"), number("resume-count"));
+        let places = masscan::part(whole, index, most, &one("shard"), adapters);
+        let probes = places.saturating_mul(number("retries") + 1);
         let rate: f64 = one("rate").parse().unwrap_or(0.0);
         let transmits = one("offline") != "true";
         let refusal = self.refuses(input, &ranges, probes, rate, transmits);
@@ -559,6 +618,21 @@ impl Engine {
             ));
         }
         self.policy.admit(ranges).err()
+    }
+
+    /// The filter for what a scan gets back, from what masscan makes of the scan.
+    async fn answers(&self, input: &Input) -> Answer {
+        let plan = self.plan(input, false).await?.plan;
+        let blocks = self.describe(input, "--echo-cidr").await?.text();
+        let blocks: Vec<String> = blocks.split_whitespace().map(str::to_owned).collect();
+        let own = input.get("adapter-port").and_then(Value::as_array);
+        let own: Vec<String> = own.into_iter().flatten().map(text).collect();
+        let (expression, notes) = match input.get("vlan") {
+            Some(_) => bpf::tagged(),
+            None => bpf::answers(&blocks, &text(&plan["ports"]), &own),
+        };
+        let program = bpf::program(&bpf::compile(&expression, Link::Ethernet)?, Link::Ethernet);
+        Ok(json!({"expression": expression, "notes": notes, "program": program}))
     }
 
     async fn targets(&self, input: &Input, limit: usize) -> Answer {
@@ -820,6 +894,97 @@ fn managed(input: &Input) -> Result<String, Fault> {
 }
 
 /// Sends a job's events on until it ends, then answers with its summary.
+impl Engine {
+    fn runtime(&self) -> Result<Arc<capture::Runtime>, Fault> {
+        self.runtime.clone()
+    }
+
+    /// The operations of the packet runtime. What compiles a handler or reads a capture runs on
+    /// a blocking thread, never on the threads that serve requests.
+    async fn capture(self: &Arc<Self>, op: capture::Op, input: Input, sink: Sink) -> Answer {
+        use capture::Op;
+        let runtime = self.runtime()?;
+        let number = |name: &str| input.get(name).and_then(Value::as_u64).unwrap_or(0);
+        let session = || runtime.get(input["session"].as_str().unwrap_or_default());
+        let policy = self.policy.clone();
+        match op {
+            Op::Plan => runtime.plan(&input),
+            Op::Start => {
+                let file = bytes_of(&input["data"])?;
+                let (runtime, input) = (runtime.clone(), input.clone());
+                blocking(Box::new(move || runtime.start(&input, file, &policy))).await
+            }
+            Op::List => Ok(json!({"captures": runtime.list()})),
+            Op::Status => Ok(session()?.view()),
+            Op::Stop => {
+                let session = session()?;
+                session.stop();
+                session.wait(u64::MAX, Duration::from_secs(5)).await;
+                Ok(session.view())
+            }
+            Op::Read => {
+                let (session, cursor) = (session()?, number("cursor"));
+                session.wait(cursor, Duration::from_millis(number("wait-ms"))).await;
+                session.read_from(
+                    cursor,
+                    number("held"),
+                    number("limit") as usize,
+                    number("max-bytes") as usize,
+                )
+            }
+            Op::Follow => {
+                capture::follow(
+                    &*session()?,
+                    number("cursor"),
+                    Duration::from_secs(number("seconds")),
+                    sink,
+                )
+                .await
+            }
+            Op::Bind => {
+                let (runtime, input) = (runtime.clone(), input.clone());
+                blocking(Box::new(move || runtime.bind(&input, &policy))).await
+            }
+            Op::Extensions => Ok(runtime.extensions()),
+            Op::Validate | Op::Install => {
+                let data = input["package"].as_str().unwrap_or_default().to_owned();
+                let (files, sent) = runtime.files(policy.handlers.as_deref(), &data)?;
+                // Checking a sent package runs its code as installing it does: both are the
+                // operator's to allow, and only a few run at once.
+                if sent && !policy.allow_handlers {
+                    return Err(Fault::new(
+                        Code::ScopeDenied,
+                        "the operator has not enabled sent handlers (--allow-handlers)",
+                    ));
+                }
+                let _turn = self.trials.acquire().await;
+                let runtime = runtime.clone();
+                blocking(Box::new(move || {
+                    let registry = extensions::Registry::new(vec![&*runtime as &dyn extensions::ExtensionKind]);
+                    if op == Op::Install {
+                        let active = registry.install(files, &policy)?;
+                        return Ok(runtime.extension(&active.id));
+                    }
+                    let checked = registry.validate(files)?;
+                    Ok(json!({"id": checked.package.manifest().id, "digest": checked.package.digest(),
+                              "passed": checked.passed, "trial": checked.report}))
+                }))
+                .await
+            }
+            Op::Activate => runtime
+                .activate_revision(input["id"].as_str().unwrap_or_default(), number("revision")),
+            Op::Rollback => runtime.rollback(input["id"].as_str().unwrap_or_default()),
+        }
+    }
+}
+
+/// Runs work of the packet runtime on a blocking thread. A panic there is answered as an internal
+/// fault of that one request; the server goes on.
+async fn blocking(work: Box<dyn FnOnce() -> Answer + Send>) -> Answer {
+    let done = tokio::task::spawn_blocking(work).await;
+    done.map_err(|e| Fault::new(Code::Internal, e.to_string()))?
+}
+
 async fn follow(job: &Job, mut after: u64, sink: Sink) -> Answer {
     loop {
         job.wait(after).await;
@@ -842,7 +1007,7 @@ async fn follow(job: &Job, mut after: u64, sink: Sink) -> Answer {
 }
 
 fn complaint(e: &jsonschema::ValidationError<'_>) -> String {
-    let at = e.instance_path.to_string();
+    let at = e.instance_path().to_string();
     format!("{}: {e}", if at.is_empty() { "input" } else { at.trim_start_matches('/') })
 }
 
@@ -903,4 +1068,17 @@ pub fn describe_operations(contract: &Contract) -> Vec<Value> {
         })
     };
     contract.operations.iter().map(describe).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_panic_on_a_blocking_thread_is_an_internal_fault_of_its_request() {
+        let fault = blocking(Box::new(|| panic!("a bug of the runtime"))).await.unwrap_err();
+        assert_eq!(fault.code, Code::Internal);
+        assert!(fault.message.contains("a bug of the runtime"), "{}", fault.message);
+        assert_eq!(blocking(Box::new(|| Ok(json!("done")))).await.unwrap(), json!("done"));
+    }
 }

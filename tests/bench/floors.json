@@ -1,0 +1,11 @@
+{
+  "about": "What tests/bench/capture.mjs must measure, or the bench job fails. Rates are about a tenth of what a laptop measured on 2026-12-19, so a slower runner passes and a regression of ten times does not; the counts are exact consequences of the recordings and the flow table's room (65536).",
+  "capture": {
+    "null": { "frames-per-second": 200000, "at-most-dropped": 0, "at-most-faults": 0 },
+    "packet-meta": { "frames-per-second": 50000, "at-most-dropped": 0, "at-most-faults": 0 },
+    "talkers": { "frames-per-second": 15000, "at-most-dropped": 0, "at-most-faults": 0 },
+    "dns-observer": { "frames-per-second": 3000, "at-most-dropped": 0, "at-most-faults": 0 },
+    "http-observer": { "frames-per-second": 40000, "at-most-dropped": 0, "at-most-faults": 0 },
+    "flow eviction": { "frames-per-second": 40000, "flows": 120000, "evicted": 54464, "at-most-evicted": 54464, "at-most-dropped": 0 }
+  }
+}

@@ -36,6 +36,9 @@ The file's own schema is [server-config.schema.json](server-config.schema.json).
 | `--max-output BYTES` | Most bytes one job may write. | `268435456` | no |
 | `--keep-jobs N` | Finished jobs kept; the oldest are removed. | `200` | no |
 | `--allow-scripts` | Accept Lua scripts. They run as the server's user. | - | no |
+| `--handlers PATH` | A folder of handler packages, each in a folder of its own, installed at start. One that is broken stops the start and names its file and line. | - | no |
+| `--allow-handlers` | Accept handler packages sent by extensions.install. They run in the sandbox and can only answer with observations. | - | no |
+| `--handler-rights RIGHTS` | Rights every handler may have if its manifest asks: payload lets it see packet bytes past the headers. | - | no |
 | `--token-file PATH` | File with the bearer token every request must carry. | - | no |
 | `--public-host NAME` | Further Host names to answer to, behind a proxy. A name alone, without scheme and port. | - | yes |
 | `--state-dir PATH` | Where jobs are kept. Default: $XDG_STATE_HOME/masscand, or ~/.local/state/masscand. | - | no |

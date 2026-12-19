@@ -33,6 +33,7 @@ static int is_pcap_file = 0;
 #endif
 
 #elif defined(__GNUC__)
+#include <poll.h>
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -383,6 +384,15 @@ int rawsock_recv_packet(
                 is_tx_done = 1;
                 is_rx_done = 1;
             }
+#if defined(__linux__)
+            else if (adapter->poll_fd >= 0) {
+                struct pollfd ready = {adapter->poll_fd, POLLIN, 0};
+
+                /* An interface that went away says so at once, every time */
+                if (poll(&ready, 1, 100) > 0 && !(ready.revents & POLLIN))
+                    pixie_usleep(1000);
+            }
+#endif
             return 1;
         }
 
@@ -588,6 +598,31 @@ is_pfring_dna(const char *name)
 
 
 /***************************************************************************
+ * Applies the filter given with "--bpf", so that the kernel hands over only
+ * the packets it matches. On a busy link that is most of the receive work.
+ * @return
+ *  0 on success, -1 if libpcap refused the expression or the program
+ ***************************************************************************/
+static int
+rawsock_set_filter(struct Adapter *adapter, const char *adapter_name, const char *bpf_filter)
+{
+    struct pcap_filter_program program = {0, 0};
+    int err;
+
+    err = PCAP.compile(adapter->pcap, &program, bpf_filter, 1, PCAP_FILTER_NETMASK_UNKNOWN);
+    if (err == 0) {
+        err = PCAP.setfilter(adapter->pcap, &program);
+        PCAP.freecode(&program);
+    }
+    if (err) {
+        LOG(0, "[-] FAIL: if(%s): --bpf: %s\n", adapter_name, PCAP.geterr(adapter->pcap));
+        return -1;
+    }
+    LOG(1, "[+] if(%s): filter: %s\n", adapter_name, bpf_filter);
+    return 0;
+}
+
+/***************************************************************************
  ***************************************************************************/
 struct Adapter *
 rawsock_init_adapter(const char *adapter_name,
@@ -602,11 +637,8 @@ rawsock_init_adapter(const char *adapter_name,
     struct Adapter *adapter;
     char errbuf[PCAP_ERRBUF_SIZE] = "pcap";
 
-    /* BPF filter not supported on some platforms, so ignore this compiler
-     * warning when unused */
-    UNUSEDPARM(bpf_filter);
-
     adapter = CALLOC(1, sizeof(*adapter));
+    adapter->poll_fd = -1;
     adapter->is_packet_trace = is_packet_trace;
     adapter->pt_start = 1.0 * pixie_gettime() / 1000000.0;
 
@@ -686,6 +718,10 @@ rawsock_init_adapter(const char *adapter_name,
                     adapter_name, err);
         } else
             LOG(2, "pfring:'%s': direction success\n", adapter_name);
+
+        /* A filter that is not applied must not look as if it were */
+        if (bpf_filter && bpf_filter[0])
+            LOG(0, "[-] pfring:'%s': --bpf is not applied, it needs libpcap\n", adapter_name);
 
         /*
          * Activate
@@ -769,6 +805,19 @@ rawsock_init_adapter(const char *adapter_name,
                 goto pcap_error;
             }
 
+#if defined(__linux__)
+            /* In immediate mode, libpcap keeps a slot of 64 KB for every
+             * packet on an interface with offloading. Its default of 2 MB
+             * holds 32 packets, and what comes while they wait is lost.
+             * This holds about 500. Where memory is short, libpcap takes
+             * less by itself. */
+            err = PCAP.set_buffer_size(adapter->pcap, 32 * 1024 * 1024);
+            if (err) {
+                PCAP.perror(adapter->pcap, "if: set_buffer_size");
+                goto pcap_error;
+            }
+#endif
+
             /* If errors happen, they aren't likely to happen above, but will
              * happen where when they are applied */
             err = PCAP.activate(adapter->pcap);
@@ -811,6 +860,22 @@ rawsock_init_adapter(const char *adapter_name,
                 break;
         }
 
+#if defined(__linux__)
+        /* On Linux, libpcap's read timeout does not end a read: it waits on
+         * until a packet comes. The receive thread has timers to look after,
+         * which is what sends a "hello" and closes a connection, so on a
+         * quiet network none of that would happen. Wait for packets here. */
+        if (PCAP.setnonblock(adapter->pcap, 1, errbuf) == 0) {
+            adapter->poll_fd = PCAP.get_selectable_fd(adapter->pcap);
+            if (adapter->poll_fd < 0)
+                PCAP.setnonblock(adapter->pcap, 0, errbuf);
+        }
+#endif
+
+        if (bpf_filter && bpf_filter[0]) {
+            if (rawsock_set_filter(adapter, adapter_name, bpf_filter) != 0)
+                goto pcap_error;
+        }
     }
 
     /*----------------------------------------------------------------

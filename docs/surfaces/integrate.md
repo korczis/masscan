@@ -3,7 +3,7 @@
 title: "Integrate"
 description: "Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:"
 features: [http-api, mcp, webmcp, graphql]
-operations: [scan.start, scan.plan, jobs.list, system.status]
+operations: [scan.start, scan.plan, jobs.list, system.status, script.check]
 ---
 
 # Integrate
@@ -247,8 +247,9 @@ async function agent(input) {
     tool = (await document.modelContext.getTools()).find(({ name }) => name === 'masscan_scan_stream');
   }
   const answer = await document.modelContext.executeTool(tool, input, { signal: AbortSignal.timeout(60_000) });
-  const { job, error } = JSON.parse(answer);
-  return { tool: tool.name, state: job?.state ?? error.code };
+  // A streaming tool answers what it saw on the way (`events`, `missed`) and the end (`result`).
+  const { events, result, error } = JSON.parse(answer);
+  return { tool: tool.name, events: events?.length, state: result?.job?.state ?? error.code };
 }
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-features=WebMCP'] });
@@ -350,6 +351,11 @@ subscription {
 A refusal is an entry under `errors` with the same `code`, `retry` and `details` as over HTTP, in its
 `extensions`. `GET /schema.graphql` is the schema, and `/graphiql` an editor that knows it.
 
+## Scripts
+
+A client that would ask, look at the answer and ask again can send the steps as one
+[script](scripting.md). `script.check` first says what is wrong and which operations it names.
+
 ## Typed clients
 
 Everything is typed at the source, so a client can be generated and need not be written:
@@ -358,6 +364,8 @@ Everything is typed at the source, so a client can be generated and need not be 
 npx openapi-typescript http://127.0.0.1:8642/openapi.json -o masscan.d.ts
 curl -s http://127.0.0.1:8642/schema.graphql > masscan.graphql
 ```
+
+[`masscan.d.rhai`](../generated/masscan.d.rhai) is the same for scripts.
 
 The server shows its own OpenAPI document in Swagger UI at `/swagger`, where *Try it out* sends real
 requests under the same policy as everything else.

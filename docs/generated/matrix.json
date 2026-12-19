@@ -1,5 +1,5 @@
 {
-  "fingerprint": "ad9f3f5e8400f40d62627d6ad28d2d6cc1a92efaa005efa09822e3a0bbf7a11c",
+  "fingerprint": "9bc49bd9946db2c22221081ca3827dfb1640117585c09caeb69d535e067510ad",
   "options": [
     {
       "name": "range",
@@ -607,14 +607,8 @@
     {
       "name": "reason",
       "group": "output",
-      "use": "input",
-      "encode": "switch",
-      "summary": "Keep the reason a port was judged open or closed.",
-      "schema": {
-        "type": "boolean"
-      },
-      "example": true,
-      "convert": true,
+      "use": "inert",
+      "reason": "Always reported.",
       "credential": false
     },
     {
@@ -838,7 +832,6 @@
         "type": "boolean"
       },
       "example": true,
-      "convert": true,
       "credential": false
     },
     {
@@ -1290,15 +1283,8 @@
     {
       "name": "data-length",
       "group": "packet",
-      "use": "input",
-      "encode": "value",
-      "summary": "Random bytes appended to each packet.",
-      "schema": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 1459
-      },
-      "example": 8,
+      "use": "inert",
+      "reason": "Stored and never read; no bytes are appended.",
       "credential": false
     },
     {
@@ -1307,15 +1293,8 @@
         "min-pkt"
       ],
       "group": "packet",
-      "use": "input",
-      "encode": "value",
-      "summary": "Smallest frame to send.",
-      "schema": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 1514
-      },
-      "example": 60,
+      "use": "inert",
+      "reason": "Stored and never read; the network pads short frames.",
       "credential": false
     },
     {
@@ -1413,7 +1392,7 @@
       "group": "packet",
       "use": "input",
       "encode": "value",
-      "summary": "BPF filter for PF_RING.",
+      "summary": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
       "schema": {
         "type": "string",
         "pattern": "^[!-~]([ -~]*[!-~])?$",
@@ -1700,14 +1679,8 @@
         "nmap-service-probe"
       ],
       "group": "payload",
-      "use": "content",
-      "encode": "value",
-      "summary": "The content of an nmap-service-probes file.",
-      "schema": {
-        "type": "string",
-        "maxLength": 8388608
-      },
-      "example": "Probe TCP NULL q||\n",
+      "use": "inert",
+      "reason": "Read and never used for a scan.",
       "credential": false
     },
     {
@@ -2468,6 +2441,41 @@
       "summary": "Accept Lua scripts. They run as the server's user."
     },
     {
+      "name": "handlers",
+      "role": "setting",
+      "value": "PATH",
+      "schema": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "A folder of handler packages, each in a folder of its own, installed at start. One that is broken stops the start and names its file and line."
+    },
+    {
+      "name": "allow-handlers",
+      "role": "setting",
+      "value": null,
+      "schema": {
+        "type": "boolean"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Accept handler packages sent by extensions.install. They run in the sandbox and can only answer with observations."
+    },
+    {
+      "name": "handler-rights",
+      "role": "setting",
+      "value": "RIGHTS",
+      "schema": {
+        "type": "string",
+        "pattern": "^(payload)?$"
+      },
+      "default": null,
+      "repeat": false,
+      "summary": "Rights every handler may have if its manifest asks: payload lets it see packet bytes past the headers."
+    },
+    {
       "name": "token-file",
       "role": "setting",
       "value": "PATH",
@@ -2529,7 +2537,7 @@
       "graphql": "mutation scanRun",
       "cli": "masscand scan run",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "scan.start",
@@ -2543,7 +2551,7 @@
       "graphql": "mutation scanStart",
       "cli": "masscand scan start",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "scan.stream",
@@ -2557,7 +2565,7 @@
       "graphql": "subscription scanStream",
       "cli": "masscand scan stream",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "scan.plan",
@@ -2571,7 +2579,7 @@
       "graphql": "query scanPlan",
       "cli": "masscand scan plan",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "scan.resume",
@@ -2599,7 +2607,7 @@
       "graphql": "query targetsList",
       "cli": "masscand targets list",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "targets.ranges",
@@ -2613,7 +2621,7 @@
       "graphql": "query targetsRanges",
       "cli": "masscand targets ranges",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "targets.cidr",
@@ -2627,7 +2635,7 @@
       "graphql": "query targetsCidr",
       "cli": "masscand targets cidr",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "config.echo",
@@ -2641,7 +2649,7 @@
       "graphql": "query configEcho",
       "cli": "masscand config echo",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "config.parse",
@@ -2669,7 +2677,7 @@
       "graphql": "query resultsConvert",
       "cli": "masscand results convert",
       "resource": null,
-      "options": 12
+      "options": 10
     },
     {
       "id": "jobs.list",
@@ -2892,6 +2900,314 @@
       "webmcp": "masscan_system_capture_parse",
       "graphql": "query systemCaptureParse",
       "cli": "masscand system capture-parse",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "bpf.compile",
+      "title": "Compile a filter",
+      "summary": "Turns a filter expression as tcpdump takes it, or bytecode, into a program, with each instruction in words and the part of the expression it came from.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "POST /api/v1/bpf/compile",
+      "mcp": "masscan_bpf_compile",
+      "webmcp": "masscan_bpf_compile",
+      "graphql": "query bpfCompile",
+      "cli": "masscand bpf compile",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "bpf.run",
+      "title": "Try a filter on a capture",
+      "summary": "Runs a filter over a pcap file and says which packets it lets through; trace follows one packet through the program. Nothing is captured.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "POST /api/v1/bpf/run",
+      "mcp": "masscan_bpf_run",
+      "webmcp": "masscan_bpf_run",
+      "graphql": "query bpfRun",
+      "cli": "masscand bpf run",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "bpf.derive",
+      "title": "The filter that fits a scan",
+      "summary": "Writes the filter that lets through the answers to a scan, to be given to it as the option bpf. It may pass too much, never too little.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/bpf/derive",
+      "mcp": "masscan_bpf_derive",
+      "webmcp": "masscan_bpf_derive",
+      "graphql": "query bpfDerive",
+      "cli": "masscand bpf derive",
+      "resource": null,
+      "options": 84
+    },
+    {
+      "id": "bpf.language",
+      "title": "The words of a filter",
+      "summary": "Every word a filter expression can use, with the number it stands for, and the words of tcpdump this compiler refuses.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/bpf/language",
+      "mcp": "masscan_bpf_language",
+      "webmcp": "masscan_bpf_language",
+      "graphql": "query bpfLanguage",
+      "cli": "masscand bpf language",
+      "resource": "masscan://bpf/language",
+      "options": 0
+    },
+    {
+      "id": "script.run",
+      "title": "Run a script",
+      "summary": "Runs a Rhai script whose functions are these operations, and answers with its value, what it printed and what it called. Closing the request ends it.",
+      "effect": "network",
+      "mode": "sync",
+      "http": "POST /api/v1/scripts/run",
+      "mcp": "masscan_script_run",
+      "webmcp": "masscan_script_run",
+      "graphql": "mutation scriptRun",
+      "cli": "masscand script run",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "script.stream",
+      "title": "Run a script and stream",
+      "summary": "Runs a Rhai script and streams what it prints and calls while it runs. Closing the stream ends it.",
+      "effect": "network",
+      "mode": "stream",
+      "http": "POST /api/v1/scripts/stream",
+      "mcp": "masscan_script_stream",
+      "webmcp": "masscan_script_stream",
+      "graphql": "subscription scriptStream",
+      "cli": "masscand script stream",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "script.check",
+      "title": "Check a script",
+      "summary": "Says what is wrong with a Rhai script and which operations it names, without running it.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "POST /api/v1/scripts/check",
+      "mcp": "masscan_script_check",
+      "webmcp": "masscan_script_check",
+      "graphql": "query scriptCheck",
+      "cli": "masscand script check",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "script.functions",
+      "title": "A script's functions",
+      "summary": "Every function a script can call, with the operation behind it and what it takes.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/scripts/functions",
+      "mcp": "masscan_script_functions",
+      "webmcp": "masscan_script_functions",
+      "graphql": "query scriptFunctions",
+      "cli": "masscand script functions",
+      "resource": "masscan://script/functions",
+      "options": 0
+    },
+    {
+      "id": "script.library",
+      "title": "The server's scripts",
+      "summary": "The scripts that come with the server, ready to run or to change.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/scripts/library",
+      "mcp": "masscan_script_library",
+      "webmcp": "masscan_script_library",
+      "graphql": "query scriptLibrary",
+      "cli": "masscand script library",
+      "resource": "masscan://script/library",
+      "options": 0
+    },
+    {
+      "id": "capture.plan",
+      "title": "Plan a capture",
+      "summary": "Resolves handlers to revisions and filters to programs, and shows the graph of stages and the limits a capture would run with. Nothing is read or started.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "POST /api/v1/captures/plan",
+      "mcp": "masscan_capture_plan",
+      "webmcp": "masscan_capture_plan",
+      "graphql": "query capturePlan",
+      "cli": "masscand capture plan",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "capture.start",
+      "title": "Start a capture",
+      "summary": "Reads an uploaded pcap through the operator's filter, each rule's filter and its handler, and keeps what the handlers say as a stream. Answers at once; the session goes on without the caller.",
+      "effect": "state",
+      "mode": "sync",
+      "http": "POST /api/v1/captures",
+      "mcp": "masscan_capture_start",
+      "webmcp": "masscan_capture_start",
+      "graphql": "mutation captureStart",
+      "cli": "masscand capture start",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "capture.list",
+      "title": "List captures",
+      "summary": "Every session this server keeps, running or ended, newest last.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/captures",
+      "mcp": "masscan_capture_list",
+      "webmcp": "masscan_capture_list",
+      "graphql": "query captureList",
+      "cli": "masscand capture list",
+      "resource": "masscan://capture/list",
+      "options": 0
+    },
+    {
+      "id": "capture.status",
+      "title": "Show a capture",
+      "summary": "One session with its plan, what each stage did, each rule's generation, what was dropped and where its stream stands.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/captures/{session}",
+      "mcp": "masscan_capture_status",
+      "webmcp": "masscan_capture_status",
+      "graphql": "query captureStatus",
+      "cli": "masscand capture status",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "capture.stop",
+      "title": "Stop a capture",
+      "summary": "Stops reading the source and abandons what was read and not handled yet, counting each such record as dropped, so a slow handler never holds a stop up. A reader that leaves never stops a session; this does.",
+      "effect": "state",
+      "mode": "sync",
+      "http": "POST /api/v1/captures/{session}/stop",
+      "mcp": "masscan_capture_stop",
+      "webmcp": "masscan_capture_stop",
+      "graphql": "mutation captureStop",
+      "cli": "masscand capture stop",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "stream.read",
+      "title": "Read a capture's stream",
+      "summary": "The events of a session from a cursor on, bounded by count and bytes; with wait-ms the answer is held until there is one. Events the journal no longer holds are a gap of exact size.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/captures/{session}/events",
+      "mcp": "masscan_stream_read",
+      "webmcp": "masscan_stream_read",
+      "graphql": "query streamRead",
+      "cli": "masscand stream read",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "stream.follow",
+      "title": "Follow a capture's stream",
+      "summary": "Streams a session's events from a cursor for at most a window of time, then answers where it stopped. Closing the stream detaches the reader; the session goes on.",
+      "effect": "read",
+      "mode": "stream",
+      "http": "POST /api/v1/captures/{session}/follow",
+      "mcp": "masscan_stream_follow",
+      "webmcp": "masscan_stream_follow",
+      "graphql": "subscription streamFollow",
+      "cli": "masscand stream follow",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "bindings.upsert",
+      "title": "Replace a rule's handler",
+      "summary": "Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. It must read the capture's link type and let its queue wait. Asking again for the handler and settings that run changes nothing and answers steps [unchanged]. A failure changes nothing.",
+      "effect": "state",
+      "mode": "sync",
+      "http": "POST /api/v1/captures/{session}/rules/{rule}",
+      "mcp": "masscan_bindings_upsert",
+      "webmcp": "masscan_bindings_upsert",
+      "graphql": "mutation bindingsUpsert",
+      "cli": "masscand bindings upsert",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "extensions.list",
+      "title": "List handlers",
+      "summary": "Every handler package this server has, with its revisions, the active one and its manifest.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/extensions",
+      "mcp": "masscan_extensions_list",
+      "webmcp": "masscan_extensions_list",
+      "graphql": "query extensionsList",
+      "cli": "masscand extensions list",
+      "resource": "masscan://extensions/list",
+      "options": 0
+    },
+    {
+      "id": "extensions.validate",
+      "title": "Check a handler package",
+      "summary": "Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept. Needs --allow-handlers for a sent package, since its code runs; two checks run at once and more wait.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "POST /api/v1/extensions/validate",
+      "mcp": "masscan_extensions_validate",
+      "webmcp": "masscan_extensions_validate",
+      "graphql": "query extensionsValidate",
+      "cli": "masscand extensions validate",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "extensions.install",
+      "title": "Install a handler package",
+      "summary": "Checks a package as extensions.validate does, keeps it as the next revision of its id and makes it the one new rules get; rules that run keep theirs until bindings.upsert replaces it. Needs --allow-handlers for a sent package.",
+      "effect": "state",
+      "mode": "sync",
+      "http": "POST /api/v1/extensions",
+      "mcp": "masscan_extensions_install",
+      "webmcp": "masscan_extensions_install",
+      "graphql": "mutation extensionsInstall",
+      "cli": "masscand extensions install",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "extensions.activate",
+      "title": "Activate a handler revision",
+      "summary": "Makes a kept revision the one new rules get. Rules that run keep theirs until bindings.upsert replaces it.",
+      "effect": "state",
+      "mode": "sync",
+      "http": "POST /api/v1/extensions/{id}/activate",
+      "mcp": "masscan_extensions_activate",
+      "webmcp": "masscan_extensions_activate",
+      "graphql": "mutation extensionsActivate",
+      "cli": "masscand extensions activate",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "extensions.rollback",
+      "title": "Roll a handler back",
+      "summary": "Activates the revision that was active before the current one, as a new activation. Nothing a handler already said is undone.",
+      "effect": "state",
+      "mode": "sync",
+      "http": "POST /api/v1/extensions/{id}/rollback",
+      "mcp": "masscan_extensions_rollback",
+      "webmcp": "masscan_extensions_rollback",
+      "graphql": "mutation extensionsRollback",
+      "cli": "masscand extensions rollback",
       "resource": null,
       "options": 0
     },
