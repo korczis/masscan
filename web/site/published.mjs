@@ -71,6 +71,7 @@ export function wired(read = (path) => readFileSync(`${root}/${path}`, 'utf8')) 
   want(/INSTALL="\$SITE_URL" node --test .*install\.test\.mjs/.test(runs(jobs.verify)), 'verify installs with the published command');
   want(runs(jobs.deploy).includes('sh web/site/deploy.sh web/public'), 'deploy publishes on the branch gh-pages');
   want(/site\/audit\.mjs web\/public/.test(runs(jobs.site)) && [jobs.site, jobs.deploy].every((job) => job?.steps?.some((step) => step.with?.name === 'site' && step.with.path === 'web/public')), 'the published site is the audited one');
+  want(/SITE=web\/public node --test .*reader\.test\.mjs/.test(runs(jobs.site)), 'every shown command is run as a reader runs it before the site is published');
   want([].concat(jobs.verify?.needs).includes('deploy') && /site\.test\.mjs[^]*site\/audit\.mjs "\$SITE_URL"/.test(runs(jobs.verify)), 'verify tests and audits production');
   want(Object.values(jobs).every((job) => !job['continue-on-error'] && (job.steps ?? []).every((step) => !step['continue-on-error'])), 'no job may fail unnoticed');
   const daily = yaml('.github/workflows/production.yml');

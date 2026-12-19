@@ -3,13 +3,12 @@
 // suite that appears in the data has a page the next time the site is built.
 import { columns, gaps } from '../existence.mjs';
 import { number, reach, surfaces } from '../figures.mjs';
-import { examples } from '../src/webmcp.js';
-import { a, badge, card, chart, code, css, esc, markdown, mono, page, properties, repository, rich, search, table, type } from './html.mjs';
+import { alone, calls as said, needs, switched, usual } from './calls.mjs';
+import { a, badge, card, chart, code, css, esc, markdown, mono, page, properties, repository, rich, search, serving, table, type } from './html.mjs';
 import * as play from './play.mjs';
-import { facts, groups, showcase } from './showcase.mjs';
+import { facts, groups, proof, proved, showcase } from './showcase.mjs';
 import { feature, grid, tabs } from './ui.mjs';
 
-const server = 'http://127.0.0.1:8642';
 const roles = { surface: 'on the command line, or in the settings file', setting: 'on the command line, or in the settings file', start: 'on the command line only' };
 const states = { passed: 'good', failed: 'bad', skipped: 'none' };
 const source = (t) => `${repository}/blob/master/${t.file}${t.line ? `#L${t.line}` : ''}`;
@@ -18,7 +17,7 @@ const list = (items) => `<ul class="flex flex-wrap gap-x-5 gap-y-1">${items.map(
 const percent = (covered, lines) => (lines ? `${Math.floor((covered / lines) * 1000) / 10} %` : 'no lines');
 const bar = (covered, lines) => `<span class="block h-2 w-40 rounded-full bg-neutral-tertiary"><span class="block h-2 rounded-full bg-brand" style="width:${lines ? (covered / lines) * 100 : 100}%"></span></span>`;
 const part = (f) => (f.lines ? Math.floor((f.covered / f.lines) * 1000) / 10 : 100);
-const tiles = (facts) => `<dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">${facts.map(([value, name, href]) => `<div class="${css.card} flex flex-col-reverse justify-end"><dt class="text-base text-body">${href ? a(href, name, 'row') : name}</dt><dd class="text-3xl font-extrabold tracking-tight text-heading">${value}</dd></div>`).join('')}</dl>`;
+const tiles = (facts) => `<dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">${facts.map(([value, name, href]) => `<div class="${css.card} flex flex-col-reverse justify-end"><dt class="text-base text-body">${href ? a(href, name, 'stat') : `<span class="inline-flex min-h-11">${name}</span>`}</dt><dd class="mb-1 text-2xl font-extrabold tracking-tight text-heading sm:text-3xl">${value}</dd></div>`).join('')}</dl>`;
 
 export function routes(d) {
   const { matrix, webmcp, verified, suites, bench, figures, documents, samples } = d;
@@ -34,7 +33,12 @@ export function routes(d) {
   const written = (root, { path, text }) => markdown(text.replace(/<!-- begin features -->[\s\S]*?<!-- end features -->/, '<div data-shown="features"></div>'), {
     path, root, routes: files, operations: operation, figures, leads: d.leads, shown: { features: `<div class="my-6 grid gap-4 md:grid-cols-2">${d.features.map((f) => feature(root, { ...f, ...facts(f, d) })).join('')}</div>` },
   });
-  const calls = (t, input) => tabs('Surface', examples(t, input, server).map(([name, language, text]) => [name, code(text, language)]));
+  const calls = (t, input, first = '', more = '') => `${needs(t, input) ? `${serving('true', first ? '' : 'Then call it')}${first}` : ''}${tabs('Surface', said(t, input, usual, more).map(([name, language, text]) => [name, code(text, language)]), needs(t, input) ? '' : serving(`chosen !== '${alone}'`, 'Then call it', more))}`;
+  // A question about one job needs a job first, and its example can only show the form of an id.
+  const before = (root, o) => {
+    const start = { range: ['10.0.0.0/30'], ports: '80', offline: true, ...(o.id === 'jobs.artifact' && { 'output-format': 'binary' }) };
+    return `<p class="mt-4 max-w-3xl">It asks about one job, so start one; this one is offline and sends nothing. ${o.id === 'jobs.artifact' ? `A scan keeps ${mono('scan.binary')} when its ${toOption(root)('output-format')} is ${mono('binary')}. ` : ''}${toOperation(root, 'scan.start')} answers with the ${mono('id')} that goes in place of the example below.</p>${code(said(tool.get('scan.start'), start).find(([name]) => name === alone)[2], 'sh')}`;
+  };
   const tests = suites.flatMap((s) => s.tests);
   const count = (state, of = tests) => of.filter((t) => t.state === state).length;
   const covered = suites.flatMap((s) => s.coverage ?? []);
@@ -64,7 +68,7 @@ export function routes(d) {
       route: `operations/${o.id}/`, title: o.title, lead: o.summary, trail: [['operations/', 'Operations']], html: (root) => `
 ${table('Names', ['Surface', 'Name'], [['Operation', mono(o.id)], ['HTTP', mono(o.http)], ['MCP and WebMCP tool', mono(o.mcp)], ['GraphQL', mono(o.graphql)], ['Command', mono(o.cli)], ...(o.resource ? [['MCP resource', mono(o.resource)]] : []),
     ['Effect', `${badge(o.effect)} ${{ read: 'answers from the server’s own state', process: 'runs masscan here and transmits nothing', state: 'changes the server’s jobs', network: 'may transmit, within what the operator allows' }[o.effect]}`], ['Answers', { sync: 'when it is done', job: 'at once, with a job to follow', stream: 'event by event, then with the result' }[o.mode]]])}
-<h2 class="${css.h2}" id="call">Call it</h2><p class="max-w-3xl">The same call on every surface. ${a(`${root}swagger/#/default/${o.id}`, 'Read it in Swagger UI')} or ${a(`${root}graphiql/#query=${encodeURIComponent(t.route.graphql.query)}`, 'in GraphiQL')}.</p>${calls(t, input)}
+<h2 class="${css.h2}" id="call">Call it</h2><p class="max-w-3xl">The same call on every surface. ${a(`${root}swagger/#/default/${o.id}`, 'Read it in Swagger UI')} or ${a(`${root}graphiql/#query=${encodeURIComponent(t.route.graphql.query)}`, 'in GraphiQL')}.</p>${calls(t, input, input.job ? before(root, o) : '')}
 <h2 class="${css.h2}" id="input">Input</h2>${properties(t.inputSchema).length ? table('Input', ['Name', 'Type', 'Meaning', 'Default'], properties(t.inputSchema, toOption(root)), properties(t.inputSchema).length > 12) : '<p>None.</p>'}
 <h2 class="${css.h2}" id="answer">Answer</h2>${seen?.answer === undefined ? '' : `<p class="max-w-3xl">${seen.refused ? `Refused with ${mono(seen.refused)} by the server of the test, which allows no network. The same on every surface.` : 'What the test below received, the same on every surface.'}${seen.cut ? ' Long lists are cut to three entries.' : ''}</p>${code(JSON.stringify(seen.answer, null, 2), 'json')}`}${table('Answer', ['Name', 'Type', 'Meaning', ''], properties(t.outputSchema))}
 <h2 class="${css.h2}" id="proof">Tests</h2><p class="max-w-3xl">One call with the same input on ${seen.surfaces.map((s) => surfaces[s]).join(', ')} gives one answer, which ${a(`${root}tests/parity/`, 'the parity test')} checks. These tests name the operation as well, and ${a(`${root}coverage/`, 'every line of its handler')} is run by one of them.</p>
@@ -90,7 +94,7 @@ ${table('Benchmark', ['Surface', 'Median', '95th percentile', 'Longest'], ['http
 ${table('Facts', ['Fact', 'Value'], [['Names', [o.name, ...(o.aliases ?? [])].map((n) => mono(`--${n}`)).concat((o.short ?? []).map(mono)).join(' ')], ['Reached as', uses[o.use]], ['Group', `${esc(o.group)}: ${matrix.options.filter((x) => x.group === o.group && x !== o).map((x) => a(`${root}options/${x.name}/`, esc(x.name))).join(', ')}`],
     ...(target ? [['Operation', toOperation(root, target.id)]] : []), ...(o.reason ? [['Why', esc(o.reason)]] : []), ...(o.requires ? [['Needs', esc(o.requires)]] : []), ...(o.secret ? [['Secret', 'never shown again by any surface']] : []),
     ...(set ? [['Type', type(o.schema)], ['Taken by', matrix.operations.filter((x) => tool.get(x.id).inputSchema.properties?.[o.name]).map((x) => a(`${root}operations/${x.id}/`, mono(x.id))).join(' ')], ['Understood the same by', `${verified['by-option'][o.name]} surfaces in ${a(`${root}tests/parity/`, 'the parity test')}`]] : [])])}
-${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOperation(root, 'config.echo')} says what masscan understood and transmits nothing.</p>${calls(echo, input)}` : ''}`,
+${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOperation(root, 'config.echo')} says what masscan understood and transmits nothing.</p>${calls(echo, input, '', o.requires && `--${o.requires}`)}` : ''}`,
     });
   }
 
@@ -99,16 +103,14 @@ ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOpe
     html: (root) => table('Switches', ['Switch', 'Meaning', 'Default', 'Said'], matrix.switches.map((s) => [a(`${root}switches/${s.name}/`, mono(`--${s.name}`), 'row'), esc(s.summary), s.default ? mono(s.default) : '', roles[s.role]])),
   });
   for (const s of matrix.switches) {
-    const given = `--${s.name}${s.value ? `=${s.default ?? s.value}` : ''}`;
-    const shown = s.name === 'mcp-transport' ? 'masscand --mcp --mcp-transport=stdio' : s.role === 'surface' ? `masscand ${given}` : `masscand --api --mcp --webmcp ${given}`;
-    add({ route: `switches/${s.name}/`, title: `Switch --${s.name}`, lead: s.summary, trail: [['switches/', 'Switches']], html: (root) => `${code(shown, 'sh')}${table('Facts', ['Fact', 'Value'], [['Takes', s.value ? mono(s.value) : 'nothing'], ['Default', s.default ? mono(s.default) : 'none'], ['More than once', s.repeat ? 'yes' : 'no'], ['Said', roles[s.role]]])}<p class="mt-6">${a(`${root}docs/${s.role === 'setting' ? 'operate' : 'service'}/`, s.role === 'setting' ? 'Operate the server' : 'Run it as a service', 'row')}</p>` });
+    add({ route: `switches/${s.name}/`, title: `Switch --${s.name}`, lead: s.summary, trail: [['switches/', 'Switches']], html: (root) => `${code(switched(s), 'sh')}${s.name === 'server-config' ? `<p>${a(`${repository}/blob/master/examples/surfaces/masscand.yaml`, 'An example of the file', 'row')}</p>` : ''}${table('Facts', ['Fact', 'Value'], [['Takes', s.value ? type(s.schema) : 'nothing'], ['Default', s.default ? mono(s.default) : 'none'], ['More than once', s.repeat ? 'yes' : 'no'], ['Said', roles[s.role]]])}<p class="mt-6">${a(`${root}docs/${s.role === 'setting' ? 'operate' : 'service'}/`, s.role === 'setting' ? 'Operate the server' : 'Run it as a service', 'row')}</p>` });
   }
 
   add({
     route: 'examples/', title: 'Examples', lead: `${samples.length} examples, from one synchronous request to a streamed scan. A test runs each one as it stands.`,
     html: (root) => `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${samples.map((s) => card(a(`${root}examples/${s.name}/`, esc(s.title), 'row'), `<p>${sentence(esc(s.waits))}.</p>`)).join('\n')}</div>`,
   });
-  for (const s of samples) add({ route: `examples/${s.name}/`, title: s.title, lead: `${sentence(s.waits)}. The file ${s.path} as a test runs it.`, trail: [['examples/', 'Examples']], html: (root) => `${s.about ? written(root, { path: 'docs/surfaces/integrate.md', text: s.about }) : ''}${code(s.text, s.language)}<p>${a(`${repository}/blob/master/${s.path}`, 'The file on GitHub', 'row')}</p>` });
+  for (const s of samples) add({ route: `examples/${s.name}/`, title: s.title, lead: `${sentence(s.waits)}. The file ${s.path} as a test runs it.`, trail: [['examples/', 'Examples']], html: (root) => `${s.about ? written(root, { path: 'docs/surfaces/integrate.md', text: s.about }) : ''}${s.text.includes(usual) ? serving('true', 'Then run the example') : ''}${code(s.text, s.language)}<p>${a(`${repository}/blob/master/${s.path}`, 'The file on GitHub', 'row')}</p>` });
 
   add({ route: 'docs/', title: 'Documents', lead: 'How to install, operate and integrate the server, what the fork changes, and what is verified.', html: (root) => `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${documents.map((doc) => card(a(`${root}docs/${doc.name}/`, esc(doc.title), 'row'), `<p>${esc(doc.lead)}</p>`)).join('\n')}</div>${written(root, d.overview)}` });
   for (const doc of documents) add({ route: `docs/${doc.name}/`, title: doc.title, lead: doc.lead, toc: true, trail: [['docs/', 'Docs']], html: (root) => {
@@ -125,12 +127,17 @@ ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOpe
 
   add({
     route: 'order/', title: 'The order of probes', lead: 'masscan visits every address and port once, in an order that looks random and is computed, not stored. This page computes the same order.', html: (root) => `${play.order()}<h2 class="${css.h2}">Why it is done</h2><p class="max-w-3xl text-base leading-7">Probes that arrive in order hit one network as a burst. Spread over the whole range, each network sees a few at a time, so the scan can be fast without flooding anyone, and a scanner with no memory of what it sent can still stop, resume and share the work.</p>
-<h2 class="${css.h2}">Check it against masscan</h2><p class="max-w-3xl text-base leading-7">The number of a probe goes through a small cipher, the Black-Rock permutation with ${d.rounds} rounds, and comes out as a place in the range. The table it uses is read from ${a(`${repository}/blob/master/src/crypto-blackrock.c`, 'src/crypto-blackrock.c')} when this site is built, and a test compares the result with this command:</p>${code('bin/masscan -sL 10.0.0.0/27 -p1-16 --seed 1', 'sh')}<p>${toOperation(root, 'targets.list')} answers the same through the server.</p>`,
+<h2 class="${css.h2}">Check it against masscan</h2><p class="max-w-3xl text-base leading-7">The number of a probe goes through a small cipher, the Black-Rock permutation with ${d.rounds} rounds, and comes out as a place in the range. The table it uses is read from ${a(`${repository}/blob/master/src/crypto-blackrock.c`, 'src/crypto-blackrock.c')} when this site is built, and a test compares the result with this command:</p>${code('masscan -sL 10.0.0.0/27 -p1-16 --seed 1', 'sh')}<p>${toOperation(root, 'targets.list')} answers the same through the server.</p>`,
   });
 
+  const claims = d.features.flatMap((f) => f.points.map(([name, ...words]) => ({ f, name, words: sentence(words.join(', ')), by: f.proofs[name].map((t) => proof(t, d)) })));
+  add({
+    route: 'claims/', title: 'What we claim, and what proves it', lead: `${claims.length} claims of the feature pages, each with the tests that prove it and what they did on ${verified.date}. The site is not built when one has no test, or when its test did not pass.`,
+    html: (root) => `<p class="max-w-3xl leading-7">A result leads to the row of its test, and from there to its source. The command above each suite runs it again on your machine.</p>${grid('Every claim', ['Claim', { name: 'Feature', facet: true }, 'Proved by', { name: 'Suite', facet: true }], claims.map(({ f, name, words, by }) => [{ html: `<span class="block">${esc(name)}</span><span class="block font-normal text-body">${esc(words)}</span>`, value: `${name}: ${words}` }, a(`${root}features/${f.id}/`, esc(f.title)), { html: by.map((p) => proved(root, p)).join(''), value: by.map((p) => p.title).join('; ') }, [...new Set(by.map((p) => p.suite.name))].join(', ')]), { size: 50, file: 'masscan-claims' })}${list([a(`${root}tests/`, 'Every test', 'row'), a(`${root}coverage/`, 'Every file, with the lines a test ran', 'row')])}`,
+  });
   add({
     route: 'tests/', title: 'Test results', lead: `${count('passed')} of ${tests.length} tests passed, ${count('failed')} failed and ${count('skipped')} were skipped, on ${verified.date}.`,
-    html: (root) => `${tiles([[count('passed'), 'tests passed'], [count('skipped'), 'were skipped, with the reason'], [percent(ran, lines), 'of lines run by a test', `${root}coverage/`], [`${matrix.operations.length} × ${Object.keys(surfaces).length}`, 'operations on surfaces compared', `${root}matrix/`]])}
+    html: (root) => `${tiles([[count('passed'), 'tests passed'], [count('skipped'), 'were skipped, with the reason'], [percent(ran, lines), 'of lines run by a test', `${root}coverage/`], [`${matrix.operations.length} × ${Object.keys(surfaces).length}`, 'operations on surfaces compared', `${root}matrix/`], [claims.length, 'claims, each with its test', `${root}claims/`]])}
 <h2 class="${css.h2}" id="suites">Suites</h2><div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${suites.map((s) => card(a(`${root}tests/${s.id}/`, esc(s.name), 'row'), `<p class="mb-4">${esc(s.proves)}</p><div class="mb-2 flex h-2.5 w-full overflow-hidden rounded-full bg-neutral-quaternary" aria-hidden="true"><span class="bg-success" style="width:${(count('passed', s.tests) / s.tests.length) * 100}%"></span></div><p class="font-medium text-heading">${count('passed', s.tests)} of ${s.tests.length} passed${s.coverage ? `, ${percent(s.coverage.reduce((n, f) => n + f.covered, 0), s.coverage.reduce((n, f) => n + f.lines, 0))} of lines` : ''}</p>`)).join('')}</div>
 <h2 class="${css.h2}" id="all">Every test</h2>${grid('Every test', ['Test', { name: 'Suite', facet: true }, { name: 'Result', facet: true }, { name: 'Time, ms', number: true }, { name: 'File', facet: true }], suites.flatMap((s) => s.tests.map((t) => [esc(t.name), a(`${root}tests/${s.id}/`, esc(s.name)), badge(t.state, states[t.state]), String(t.ms ?? ''), a(source(t), esc(t.file.split('/').pop()))])), { file: 'masscan-tests' })}${play.maps.coverage()}`,
   });
