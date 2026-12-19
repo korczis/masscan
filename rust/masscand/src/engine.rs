@@ -965,7 +965,7 @@ impl Engine {
                     let registry = extensions::Registry::new(vec![&*runtime as &dyn extensions::ExtensionKind]);
                     if id == "extensions.install" {
                         let active = registry.install(files, &policy)?;
-                        return runtime.extension(&active.id);
+                        return Ok(runtime.extension(&active.id));
                     }
                     let checked = registry.validate(files)?;
                     Ok(json!({"id": checked.package.manifest().id, "digest": checked.package.digest(),

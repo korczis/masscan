@@ -1099,3 +1099,54 @@ async fn a_replacement_past_the_generations_that_may_drain_is_refused() {
     assert!(view["rules"][0]["pinned"].as_u64().unwrap() > 0, "{view}");
     call(&e, "capture.stop", json!({"session": session})).await;
 }
+
+/// A revision a running session holds is not the one a new install drops to make room.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_revision_a_session_holds_outlives_the_installs_that_make_room() {
+    let (_dir, e) = runtime(|p| p.allow_handlers = true).await;
+    call(&e, "extensions.install", json!({"package": sent(&slow("kept", "w0"))})).await;
+    let start = json!({"data": BASE64.encode(many(3000)), "handler": "kept@1"});
+    let session = call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+    for word in 1..=extend::limits::REVISIONS {
+        call(
+            &e,
+            "extensions.install",
+            json!({"package": sent(&slow("kept", &format!("w{word}")))}),
+        )
+        .await;
+    }
+    let numbers = |v: &Value| -> Vec<u64> {
+        v["revisions"].as_array().unwrap().iter().map(|r| r["number"].as_u64().unwrap()).collect()
+    };
+    let list = call(&e, "extensions.list", json!({})).await;
+    let kept = list["extensions"].as_array().unwrap().iter().find(|x| x["id"] == "kept").unwrap();
+    let numbers = numbers(kept);
+    assert!(numbers.contains(&1), "the held revision stays: {numbers:?}");
+    assert!(!numbers.contains(&2), "the oldest free one went: {numbers:?}");
+    call(&e, "capture.stop", json!({"session": session})).await;
+}
+
+/// So many sessions run at once; one past them is refused while all run, and an ended one makes
+/// room.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_session_past_the_ones_that_may_run_is_refused_while_all_run() {
+    let (_dir, e) = runtime(|p| p.allow_handlers = true).await;
+    call(&e, "extensions.install", json!({"package": sent(&slow("idle", "w"))})).await;
+    let data = BASE64.encode(many(3000));
+    let mut sessions = Vec::new();
+    for _ in 0..masscand::capture::SESSIONS {
+        let started = call(&e, "capture.start", json!({"data": data, "handler": "idle"})).await;
+        sessions.push(started["session"].as_str().unwrap().to_owned());
+    }
+    let fault = refused(&e, "capture.start", json!({"data": data, "handler": "idle"})).await;
+    assert_eq!(fault.code.name(), "conflict");
+    assert_eq!(
+        fault.message,
+        format!("{} sessions run already; stop one first", masscand::capture::SESSIONS)
+    );
+    for session in &sessions {
+        call(&e, "capture.stop", json!({"session": session})).await;
+    }
+    ended(&e, &sessions[0]).await;
+    call(&e, "capture.start", json!({"data": data, "handler": "idle"})).await;
+}

@@ -975,25 +975,17 @@ impl Runtime {
         Ok((files, true))
     }
 
-    /// One id with its revisions and activations.
-    pub fn extension(&self, id: &str) -> Result<Value, Fault> {
+    /// One id with its revisions and activations; null for an id the store does not keep.
+    pub fn extension(&self, id: &str) -> Value {
         let store = lock(&self.packages);
-        let record = store
-            .record(id)
-            .ok_or_else(|| Fault::new(Code::NotFound, format!("no handler {id}")))?;
-        let revisions: Vec<Value> = record.revisions.iter().map(|r| {
-            let manifest = store.load(id, r.number).ok().map(|p| serde_json::to_value(p.manifest()).unwrap_or_default());
-            json!({"number": r.number, "digest": r.digest, "version": r.version, "manifest": manifest})
-        }).collect();
-        Ok(json!({"id": id, "active": record.active().map(|r| r.number), "revisions": revisions,
-                  "activations": record.activations}))
+        store.record(id).map_or(Value::Null, |record| describe(&store, record))
     }
 
     pub fn extensions(&self) -> Value {
-        let ids: Vec<String> = lock(&self.packages).ids().map(str::to_owned).collect();
-        let list: Vec<Value> = ids.iter().filter_map(|id| self.extension(id).ok()).collect();
-        let refused: Vec<String> =
-            lock(&self.packages).refused().iter().map(ToString::to_string).collect();
+        let store = lock(&self.packages);
+        let list: Vec<Value> =
+            store.ids().filter_map(|id| store.record(id)).map(|r| describe(&store, r)).collect();
+        let refused: Vec<String> = store.refused().iter().map(ToString::to_string).collect();
         json!({"extensions": list, "refused": refused})
     }
 
@@ -1002,7 +994,7 @@ impl Runtime {
         lock(&self.packages)
             .activate(id, revision)
             .map_err(|e| Fault::new(Code::NotFound, e.to_string()))?;
-        self.extension(id)
+        Ok(self.extension(id))
     }
 
     /// Activates the revision that was active before the current one, as a new activation.
@@ -1063,6 +1055,17 @@ impl Runtime {
             json!({"filter": filter, "rules": shown, "plan": pipeline.plan.json(), "limits": limits.json(0, queue)}),
         )
     }
+}
+
+/// An id of the store with its revisions, each with its manifest, and its activations.
+fn describe(store: &extend::store::Store, record: &extend::store::Record) -> Value {
+    let id = &record.id;
+    let revisions: Vec<Value> = record.revisions.iter().map(|r| {
+        let manifest = store.load(id, r.number).ok().map(|p| serde_json::to_value(p.manifest()).unwrap_or_default());
+        json!({"number": r.number, "digest": r.digest, "version": r.version, "manifest": manifest})
+    }).collect();
+    json!({"id": id, "active": record.active().map(|r| r.number), "revisions": revisions,
+           "activations": record.activations})
 }
 
 /// The rules a capture asks for: its list, or one made of the top-level handler and config. The
