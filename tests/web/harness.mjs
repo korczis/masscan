@@ -156,7 +156,8 @@ export async function open(chrome, url, options = {}) {
   };
 }
 
-const widths = [360, 390, 768, 1024, 1280, 1568, 1920];
+// 1440 is where a wide table of a card still stands as a table and no longer fits: a 13-column one ran off it.
+const widths = [360, 390, 768, 1024, 1280, 1440, 1568, 1920];
 
 /**
  * What does not fit the window at any width from a phone to a wide screen: a page wider than it, a box

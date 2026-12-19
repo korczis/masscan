@@ -19,7 +19,7 @@
   .variants-tabs button[aria-selected=true] { @apply bg-brand text-white; }
   .variants-select { @apply mb-4; }
   @container (width >= 40rem) { .variants-tabs { display: flex; } .variants-select { display: none; } }
-  .ui-table { @apply @container relative rounded-base border border-default; }
+  .ui-table { @apply @container relative overflow-x-auto rounded-base border border-default; }
   .ui-table table { @apply w-full text-left text-sm; }
   .ui-table thead { @apply bg-neutral-secondary-medium text-heading; }
   .ui-table th { @apply whitespace-nowrap px-4 py-3 font-medium; }

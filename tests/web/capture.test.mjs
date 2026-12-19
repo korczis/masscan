@@ -97,6 +97,10 @@ test('a capture is planned as a graph, started, and read once it ended', async (
   await page.locator('#events-state', { hasText: /events shown, the newest last\.$/ }).waitFor();
   assert.ok(await page.locator('#events tbody tr', { hasText: 'masscan.session' }).count() >= 2);
   await page.getByRole('link', { name: 'packet-meta r1', exact: true }).waitFor();
+  // The counters are a grid of names and values: the six frames of the recording, all matched.
+  const counted = await page.locator('#counters > div').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.querySelector('dt').textContent, e.querySelector('dd').textContent])));
+  assert.equal(counted.frames, '6');
+  assert.equal(counted['dns unparsed'], '0');
   await shot(page, 'capture-ended');
   // The list leads back to it.
   await page.getByRole('link', { name: 'Captures', exact: true }).click();

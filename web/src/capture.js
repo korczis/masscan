@@ -107,7 +107,10 @@ export const capture = {
       head.replaceChildren(
         h('p', { className: 'mb-4', id: 'state' }, ui.badge(s.state, stateKind(s.state)), ` ${s.source}, created ${time(s.created)}${s.reason ? `, ${s.reason}` : ''}`),
         h('p', { className: 'mb-4' }, 'Filter: ', h('code', {}, s.filter ?? 'none')),
-        ui.table('Counters', Object.keys(s.counters), [Object.values(s.counters).map(String)]),
+        // Thirteen numbers are a grid of name and value, which wraps, not a row that runs off the card.
+        h('dl', { className: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5', id: 'counters', ariaLabel: 'Counters' },
+          Object.entries(s.counters).map(([name, value]) => h('div', { className: 'rounded-base border border-default p-3' },
+            h('dt', { className: 'text-sm text-body' }, name.replace(/_/g, ' ')), h('dd', { className: 'text-lg font-semibold text-heading tabular-nums' }, value.toLocaleString('en-US'))))),
         h('div', { className: 'mt-4 flex flex-wrap gap-3' },
           running ? ui.button('Stop the capture', () => attempt(notice, async () => { await ask('capture.stop', { session: id }); await draw(); }), 'danger') : null,
           running ? ui.button(paused ? 'Go on reading' : 'Pause reading', () => { paused = !paused; if (!paused) resume?.(); drawEvents(); draw(); }) : null,
