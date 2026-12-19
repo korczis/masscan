@@ -331,8 +331,11 @@ async fn operate(
             Ok(v) => Ok(frame("done", None, &v)),
             Err(f) => Err(f),
         };
+        // A job's event is named by its type, which the server writes. A capture's event has a
+        // kind instead, which a handler may have written: it stays in the data, where JSON
+        // escapes it, and the frame is called `event`, so that no handler names a frame.
         let each = |event: Value| {
-            frame(event["type"].as_str().unwrap_or_default(), event["seq"].as_u64(), &event)
+            frame(event["type"].as_str().unwrap_or("event"), event["seq"].as_u64(), &event)
         };
         return stream(call, events, each, end, permit).await;
     }

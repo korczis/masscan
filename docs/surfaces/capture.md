@@ -59,6 +59,8 @@ at most 100,000 events and 64 MiB a session, and one event at most 64 KiB).
   that leaves, or a window that ends, never stops the session; only `capture.stop` does. A stop
   also abandons what was read and not handled yet, and counts each such record in the rule's
   `dropped`, so a slow handler never holds it up; the session ends with the reason `stopped`.
+  Over HTTP each event is a server-sent event named `event`, with its `seq` as the `id`; its
+  `kind` stays in the data, because a handler may have written it. The answer comes last as `done`.
 - An event longer than the session keeps (`event-bytes`) is replaced by a short
   `masscan.refused` event with the same `seq`, rule and generation, which names the kind and size
   of what was refused; the stream's `refused` counts it.

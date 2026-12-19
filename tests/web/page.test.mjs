@@ -128,6 +128,31 @@ test('a form becomes a plan, a job, progress and events', async () => {
   await close();
 });
 
+test('a running job moves on the page as its stream says, not only when it ends', async () => {
+  const { page, faults, close } = await open(chrome, `${server.url}/#/jobs`);
+  await ready(page);
+  // 512 probes at 100 a second: about five seconds in which the stream says how far it is.
+  const id = await page.evaluate(async () => {
+    const body = JSON.stringify({ range: ['198.18.0.0/23'], ports: '80', offline: true, rate: 100, wait: 0 });
+    return (await (await fetch('/api/v1/scans', { method: 'POST', body, headers: { 'content-type': 'application/json' } })).json()).id;
+  });
+  await visit(page, `#/jobs/${id}`);
+  const between = await page.waitForFunction(() => {
+    const bar = document.querySelector('#main progress');
+    const probes = document.getElementById('job-probes')?.textContent ?? '';
+    const sent = Number(probes.split(' ')[0]);
+    return /running/.test(document.getElementById('state').textContent) && bar.value > 0 && bar.value < 100 && sent > 0
+      && document.getElementById('job-percent').textContent === `${bar.value} %` && { percent: bar.value, probes };
+  }, null, { timeout: 15000 });
+  const seen = await between.jsonValue();
+  assert.match(seen.probes, /^\d+ of 512 probes, running$/);
+  await page.locator('#state', { hasText: 'succeeded' }).waitFor({ timeout: 30000 });
+  assert.equal(await page.locator('#main progress').evaluate((bar) => bar.value), 100);
+  assert.equal(await page.locator('#job-probes').textContent(), '512 of 512 probes, listening');
+  assert.deepEqual(faults, []);
+  await close();
+});
+
 test('a job is cancelled, read and resumed', async () => {
   const { page, close } = await open(chrome, `${server.url}/#/jobs`);
   await ready(page);

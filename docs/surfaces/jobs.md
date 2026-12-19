@@ -52,6 +52,8 @@ A script's stream (`script.stream`) has two types of its own: `print`, a line th
 
 - `jobs.events` answers a page. With `wait-ms` it waits until there is news.
 - `jobs.stream` sends them as server-sent events until the job ends. Closing it leaves the job alone.
+  The web page's job view follows it: the bar and the probe count move with each `progress`, and
+  a new `state` or `record` draws the job again while it runs.
 
 A job keeps its last 10 000 events in memory. Its records are complete on disk: read them with
 `jobs.results` page by page (`offset`, `limit`, `next`), or take the file with `jobs.artifact`.

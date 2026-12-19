@@ -2,7 +2,8 @@
 
 mod common;
 
-use common::{Dir, Server, TOKEN, policy, real, with_token};
+use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
+use common::{Dir, Server, TOKEN, policy, real, root, with_token};
 use masscand::contract::Contract;
 use serde_json::{Value, json};
 use tokio::io::AsyncReadExt;
@@ -90,6 +91,38 @@ async fn a_stream_carries_every_event_and_then_the_answer() {
         (403, "scope_denied"),
         "a refusal before the first event is a plain answer"
     );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_capture_is_followed_as_named_frames_and_ends_with_where_it_stopped() {
+    let mut p = policy(&[]);
+    p.handlers = Some(root().join("handlers"));
+    let s = Server::start(real(), p).await;
+    let recording = std::fs::read(root().join("handlers/packet-meta/mixed.pcap")).unwrap();
+    let input = json!({"data": BASE64.encode(recording), "handler": "packet-meta"});
+    let session =
+        s.call("capture.start", input).await.json()["session"].as_str().unwrap().to_owned();
+    let r = s.call("stream.follow", json!({"session": session, "seconds": 5})).await;
+    assert_eq!((r.status, r.header("content-type")), (200, Some("text/event-stream")));
+    let events = r.events();
+    let (last, done) = events.last().unwrap();
+    assert_eq!(last, "done", "{}", r.body);
+    assert_eq!(
+        (&done["session"], &done["running"], &done["gap"]),
+        (&json!(session), &json!(false), &json!(0))
+    );
+    let rest = &events[..events.len() - 1];
+    assert_eq!(done["events"], rest.len());
+    // Every frame has a name, and none is a name a handler wrote: the kind stays in the data.
+    assert!(rest.iter().all(|(name, _)| name == "event"), "{}", r.body);
+    let kinds: Vec<&str> = rest.iter().map(|(_, e)| e["kind"].as_str().unwrap()).collect();
+    assert_eq!(
+        (kinds[0], kinds[1], kinds[kinds.len() - 1]),
+        ("masscan.session", "batch", "masscan.session")
+    );
+    let seqs: Vec<u64> = rest.iter().map(|(_, e)| e["seq"].as_u64().unwrap()).collect();
+    assert_eq!(seqs, (1..=rest.len() as u64).collect::<Vec<_>>(), "in order, none missing");
+    assert!(r.body.starts_with("id: 1\nevent: event\n"), "{}", r.body);
 }
 
 #[tokio::test(flavor = "multi_thread")]

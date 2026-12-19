@@ -306,7 +306,7 @@ async function job(id) {
     drawn = now;
     head.replaceChildren(
       h('p', { className: 'mb-4', id: 'state' }, ui.badge(j.state, kinds[j.state]), j.reason ? ` ${j.reason}` : '', j.partial ? ' (partial)' : ''),
-      h('div', { className: 'mb-1 flex justify-between text-sm font-medium text-heading' }, h('span', {}, `${j.progress.sent} of ${j.progress.total} probes, ${j.progress.phase}`), h('span', {}, `${j.progress.percent} %`)),
+      h('div', { className: 'mb-1 flex justify-between text-sm font-medium text-heading' }, h('span', { id: 'job-probes' }, `${j.progress.sent} of ${j.progress.total} probes, ${j.progress.phase}`), h('span', { id: 'job-percent' }, `${j.progress.percent} %`)),
       h('progress', { className: 'h-2.5 w-full accent-brand', max: 100, value: j.progress.percent, ariaLabel: 'Progress' }),
       h('div', { className: 'mt-4 flex flex-wrap gap-3' },
         over ? ui.button('Delete', act('jobs.delete', () => { location.hash = '#/jobs'; }), 'danger') : ui.button('Cancel', act('jobs.cancel', draw), 'danger'),
@@ -316,12 +316,28 @@ async function job(id) {
     chart.parentElement.hidden = !total;
     if (total) await portChart(chart, records);
   };
+  // The stream says what changes while it happens. Progress moves the bar where it stands; a new
+  // state or record draws the job again, one drawing at a time, however fast the events come.
+  const moved = (progress) => {
+    head.querySelector('progress').value = progress.percent;
+    head.querySelector('#job-probes').textContent = `${progress.sent} of ${progress.total} probes, ${progress.phase}`;
+    head.querySelector('#job-percent').textContent = `${progress.percent} %`;
+  };
+  let drawing = Promise.resolve();
+  let queued = false;
+  const redraw = () => {
+    if (!queued) drawing = drawing.then(() => { queued = false; return attempt(notice, draw); });
+    queued = true;
+  };
   main.append(ui.card(`Job ${id}`, notice, head), opened, ui.card('Records per port', chart), found, ui.card('Events', log));
   await draw();
   await ask('jobs.stream', { job: id }, { onEvent: (e) => {
     lines.push(`${new Date(e.time).toISOString().slice(11, 19)} ${e.type} ${JSON.stringify(e.data)}`);
     log.replaceChildren(ui.code(lines.slice(-200).join('\n')));
+    if (e.type === 'progress') moved(e.data);
+    else if (e.type !== 'log') redraw();
   } });
+  await drawing;
   await draw();
 }
 
