@@ -219,6 +219,11 @@ impl Store {
         record
             .revision(number)
             .ok_or_else(|| Error::new(&file, format!("no revision {number}")))?;
+        // Activating what is active already changes nothing: a request asked twice, by a client
+        // that retried or by two surfaces, leaves one activation, not a history of the same one.
+        if record.active().map(|r| r.number) == Some(number) {
+            return Ok(());
+        }
         record.activations.push(number);
         let over = record.activations.len().saturating_sub(ACTIVATIONS);
         record.activations.drain(..over);

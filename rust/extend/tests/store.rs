@@ -168,9 +168,11 @@ fn revisions_are_bounded_and_what_is_active_or_in_use_stays() {
     assert_eq!(numbers(&store), [1, 3, 5]);
     let error = store.add(&version("x", 19), &|_| true).unwrap_err();
     assert_eq!(error.to_string(), "x.json: all 16 revisions are active or in use");
-    for _ in 0..ACTIVATIONS + 6 {
-        store.activate("x", 3).unwrap();
+    // Two revisions taking turns fill the history past its bound; the oldest turns go.
+    for turn in 0..ACTIVATIONS + 6 {
+        store.activate("x", [1, 3][turn % 2]).unwrap();
     }
+    store.activate("x", 3).unwrap();
     let record: Record = store.record("x").unwrap().clone();
     assert_eq!((record.activations.len(), record.active().unwrap().number), (ACTIVATIONS, 3));
     assert_eq!(store.activate("x", 2).unwrap_err().to_string(), "x.json: no revision 2");
@@ -234,4 +236,31 @@ fn content_another_record_names_stays() {
     assert_eq!(store.record("x").unwrap().revisions[0].number, 2);
     assert!(dir.join("content").join(&digest).exists(), "twin still names it");
     fs::remove_dir_all(&dir).unwrap();
+}
+
+proptest::proptest! {
+    #![proptest_config(proptest::prelude::ProptestConfig { cases: 128, ..Default::default() })]
+
+    /// However revisions are activated, again and again, the active one is the last asked for, the
+    /// history never holds the same one twice in a row, and the store reads the same after a restart.
+    #[test]
+    fn activating_what_is_active_changes_nothing(asked in proptest::collection::vec(1u64..=3, 1..40)) {
+        let dir = root(&format!("again-{}", asked.iter().map(u64::to_string).collect::<String>()));
+        let mut store = Store::open(&dir).unwrap();
+        for n in 1..=3 {
+            store.add(&version("again", n), &never).unwrap();
+        }
+        for &n in &asked {
+            store.activate("again", n).unwrap();
+            let record = store.record("again").unwrap();
+            proptest::prop_assert_eq!(record.active().map(|r| r.number), Some(n));
+            proptest::prop_assert!(record.activations.windows(2).all(|w| w[0] != w[1]), "{:?}", record.activations);
+            proptest::prop_assert!(record.activations.len() <= ACTIVATIONS);
+        }
+        let before = store.record("again").unwrap().clone();
+        drop(store);
+        let again = Store::open(&dir).unwrap();
+        proptest::prop_assert_eq!(again.record("again").unwrap(), &before);
+        let _ = fs::remove_dir_all(&dir);
+    }
 }
