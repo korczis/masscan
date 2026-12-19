@@ -4,6 +4,7 @@
     This uses both "libpcap" on systems, but on Linux, we try to use the
     basic raw sockets, bypassing libpcap for better performance.
 */
+#include "stub-pcap-dlt.h"
 #include "rawsock.h"
 #include "templ-pkt.h"
 #include "util-logger.h"
@@ -495,6 +496,20 @@ rawsock_win_name(const char *ifname)
 
 
 /***************************************************************************
+ * Whether this is the loopback interface as BSD and macOS have it: "lo0",
+ * with a header that only names the protocol. VPN tunnels have the same
+ * header under other names, and Linux gives "lo" an Ethernet header.
+ ***************************************************************************/
+static int
+rawsock_is_bsd_loopback(int link_type, const char *ifname)
+{
+    if (link_type != PCAP_DLT_NULL || ifname == NULL)
+        return 0;
+    return ifname[0] == 'l' && ifname[1] == 'o'
+            && ifname[2] >= '0' && ifname[2] <= '9';
+}
+
+/***************************************************************************
  * Configure the socket to not capture transmitted packets. This is needed
  * because we transmit packets at a rate of millions per second, which will
  * overwhelm the receive thread.
@@ -512,6 +527,13 @@ rawsock_ignore_transmits(struct Adapter *adapter, const char *ifname)
          * reconfigure the adapter after it's been activated. */
         return;
     }
+
+    /* On the loopback interface of BSD and macOS every packet counts as
+     * transmitted, the answers as well, so ignoring those would ignore
+     * everything. Our own probes do no harm: they are addressed to a port
+     * that isn't ours. */
+    if (rawsock_is_bsd_loopback(adapter->link_type, ifname))
+        return;
 
     if (adapter->pcap) {
         int err;
@@ -998,7 +1020,29 @@ rawsock_selftest_if(const char *ifname)
 int
 rawsock_selftest()
 {
+    static const struct {
+        int link_type;
+        const char *ifname;
+        int is_loopback;
+    } tests[] = {
+        {PCAP_DLT_NULL,     "lo0",   1},
+        {PCAP_DLT_NULL,     "lo10",  1},
+        {PCAP_DLT_NULL,     "utun0", 0}, /* a VPN tunnel */
+        {PCAP_DLT_NULL,     "lo",    0},
+        {PCAP_DLT_NULL,     "l",     0},
+        {PCAP_DLT_NULL,     "",      0},
+        {PCAP_DLT_NULL,     NULL,    0},
+        {PCAP_DLT_ETHERNET, "lo0",   0},
+        {PCAP_DLT_RAW,      "lo0",   0},
+    };
+    size_t i;
 
+    for (i = 0; i < sizeof(tests)/sizeof(tests[0]); i++) {
+        if (rawsock_is_bsd_loopback(tests[i].link_type, tests[i].ifname) != tests[i].is_loopback) {
+            fprintf(stderr, "[-] rawsock: selftest failed, case %u\n", (unsigned)i);
+            return 1;
+        }
+    }
     return 0;
 }
 
