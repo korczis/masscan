@@ -281,6 +281,32 @@ test('records are tabled and charted; the chart is fetched only then', async () 
   await page.getByText('<img src=x onerror=alert(1)>').waitFor();
   assert.equal(await page.locator('#main img').count(), 0, 'a banner is text, never markup');
   assert.ok(asked.includes('/echarts.js'));
+  // The chart's words follow the theme the reader switches to, as the page's own text does.
+  const label = page.locator('[aria-label^="Records per port"] svg text', { hasText: 'tcp/80' });
+  const words = async () => page.evaluate(() => {
+    const ink = getComputedStyle(document.querySelector('[aria-label^="Records per port"]')).color;
+    const fill = [...document.querySelectorAll('[aria-label^="Records per port"] svg text')].find((t) => t.textContent === 'tcp/80').getAttribute('fill');
+    return { ink, fill };
+  });
+  for (let turn = 0; turn < 2; turn += 1) {
+    const before = await words();
+    await page.locator('#theme').click();
+    await page.waitForFunction((was) => getComputedStyle(document.querySelector('[aria-label^="Records per port"]')).color !== was, before.ink);
+    await label.waitFor();
+    const after = await page.waitForFunction(() => {
+      const box = document.querySelector('[aria-label^="Records per port"]');
+      const fill = [...box.querySelectorAll('svg text')].find((t) => t.textContent === 'tcp/80')?.getAttribute('fill');
+      const probe = document.createElement('i');
+      probe.style.color = getComputedStyle(box).color;
+      document.body.append(probe);
+      const ink = getComputedStyle(probe).color;
+      probe.style.color = fill;
+      const same = getComputedStyle(probe).color === ink;
+      probe.remove();
+      return same && fill;
+    });
+    assert.notEqual(await after.jsonValue(), before.fill, `turn ${turn}: the words changed colour`);
+  }
   await pair(page, 'app-job');
   await page.setViewportSize({ width: 800, height: 900 });
   await shot(page, 'job');
