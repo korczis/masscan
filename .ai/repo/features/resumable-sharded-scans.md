@@ -10,7 +10,7 @@ status: stable
 weight: 20
 domain: scanning
 rules: [project.configuration-round-trips]
-docs: [README.md]
+docs: [docs/masscan.md]
 adrs: [adr-0001]
 related: [randomized-scanning]
 ---

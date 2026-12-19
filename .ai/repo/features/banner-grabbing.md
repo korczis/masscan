@@ -10,14 +10,14 @@ status: stable
 weight: 30
 domain: results
 rules: [project.network-input-is-hostile, project.protocol-ids-are-append-only]
-docs: [README.md]
+docs: [docs/masscan.md]
 adrs: [adr-0003, adr-0007]
 related: [randomized-scanning, output-formats]
 ---
 
 ## What it does
 
-`--banners` opens connections with a TCP stack of its own. The README lists the supported protocols; `--hello-*` and `--http-*` options change what is sent.
+`--banners` opens connections with a TCP stack of its own. The manual lists the supported protocols; `--hello-*` and `--http-*` options change what is sent.
 
 ## What it does not do
 

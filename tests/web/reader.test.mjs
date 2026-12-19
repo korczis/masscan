@@ -43,7 +43,7 @@ const pages = readdirSync(site, { recursive: true }).filter((file) => file.endsW
   .map((file) => ({ where: `/${file.replace(/index\.html$/, '')}`, html: readFileSync(join(site, file), 'utf8') }));
 const onPages = pages.flatMap(({ where, html }) => [...html.matchAll(/<pre[^>]*>([^]*?)<\/pre>/g)].map(([, inner]) => plain(inner).trim())
   .filter((text) => starts.test(text)).map((text) => ({ where, text })));
-const markdown = ['README.md', ...readdirSync(join(root, 'docs/surfaces')).map((file) => `docs/surfaces/${file}`), ...readdirSync(join(root, 'examples')).map((dir) => `examples/${dir}/README.md`)]
+const markdown = ['README.md', 'docs/masscan.md', ...readdirSync(join(root, 'docs/surfaces')).map((file) => `docs/surfaces/${file}`), ...readdirSync(join(root, 'examples')).map((dir) => `examples/${dir}/README.md`)]
   .filter((file) => file.endsWith('.md') && existsSync(join(root, file)));
 const inMarkdown = markdown.flatMap((where) => [...readFileSync(join(root, where), 'utf8').matchAll(/^```(?:sh|bash|shell)\n([^]*?)^```/gm)].map(([, text]) => ({ where, text: text.trim() })));
 
@@ -133,7 +133,7 @@ test('a page that shows a request to the server shows first how to start it', ()
   const missing = pages.filter(({ html }) => {
     const text = plain(html.replace(/<script[^]*?<\/script>/g, ''));
     const asks = text.search(new RegExp(`(?:curl[^\\n]*|--server )'?http://${usual.replaceAll('.', '\\.')}`));
-    const begins = text.search(/\bmasscan --api\b/);
+    const begins = text.search(/\bmasscand? --api\b/);
     return asks >= 0 && (begins < 0 || begins > asks);
   }).map(({ where }) => where);
   assert.deepEqual(missing, []);
@@ -149,10 +149,10 @@ test('a page shows commands as an installed masscan takes them, with nothing lef
 });
 
 test('the port is taken: the server says so and what to do, and that works', async () => {
-  const refused = run('masscan --api --mcp --webmcp');
+  const refused = run('masscand --api --mcp --webmcp');
   assert.equal(refused.status, 5, refused.stdout + refused.stderr);
   assert.match(refused.stdout + refused.stderr, /give --listen another port, or port 0 for any free one/);
-  server = await serve('masscan --api --mcp --webmcp --listen 127.0.0.1:0');
+  server = await serve('masscand --api --mcp --webmcp --listen 127.0.0.1:0');
   ({ address } = server);
   assert.notEqual(address, usual);
 });
