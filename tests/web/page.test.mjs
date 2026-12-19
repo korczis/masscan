@@ -251,6 +251,13 @@ test('options are searched, the theme is kept, an unknown page says so', async (
   assert.equal(await dark(), true);
   await visit(page, '#/nowhere');
   await page.getByRole('alert').filter({ hasText: 'no page nowhere' }).waitFor();
+  // The capture pages are fetched when opened; tests/web/capture.test.mjs proves what they do.
+  await visit(page, '#/captures');
+  await page.getByRole('heading', { name: 'Start a capture' }).waitFor();
+  await visit(page, '#/captures/c0000000000000-000000000000');
+  await page.getByRole('alert').filter({ hasText: 'no session c0000000000000-000000000000' }).waitFor();
+  await visit(page, '#/handlers');
+  await page.getByRole('heading', { name: 'Handlers', exact: true }).waitFor();
   await close();
 });
 

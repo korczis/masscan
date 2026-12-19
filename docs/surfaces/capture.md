@@ -69,6 +69,28 @@ A replacement asks for its rights as a first handler does, and it runs with the 
 rule was started with: one that would need others is refused, and a capture for it is started
 instead.
 
+## In the server's page
+
+`masscand --api` serves the same runtime as pages, drawn from the same operations:
+
+- `#/captures` lists the sessions and starts one from a recording; **Plan** draws the stages and
+  the rules they feed as a graph (Cytoscape.js laid out by ELK, with the same stages as a list
+  for a screen reader).
+- `#/captures/<session>` shows the counters, each rule with its generation, handler, dropped and
+  faults, and the events as they come (`stream.read`, by cursor). Reading can be paused and
+  resumed; what is shown exports as NDJSON. The page keeps the newest 500 events and says how
+  many left it, and how many the server's retention dropped before they were read. While the
+  capture runs, a rule's handler is replaced from the page (`bindings.upsert` with the
+  generation the page showed: a stale one is refused and the rules are read again), and
+  **Stop the capture** calls `capture.stop`.
+- `#/handlers` lists the packages and any stored record the server refused; `#/handlers/<id>`
+  shows the active manifest, budget and revisions, activates a revision and rolls back.
+
+What a handler said is shown as text, never as markup, marked `untrusted`, cut to 400
+characters, with control, invisible and direction-changing characters written as their codes.
+`tests/web/capture.test.mjs` proves all of it in a real Chrome and refuses any line of
+`web/src/capture.js` that no test ran.
+
 ## TCP and HTTP
 
 Each direction of a connection is reassembled by sequence number, with repeats counted once and

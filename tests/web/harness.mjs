@@ -16,9 +16,13 @@ const { chromium } = load('playwright-core');
 export const masscand = process.env.MASSCAND ?? join(root, 'bin/masscand');
 
 /** Starts the service, with every surface unless `args` choose; resolves with its address and a way to stop it. */
-export async function serve(...args) {
+export async function serve(...given) {
+  // A function among the arguments prepares the state folder before the server opens it.
+  const prepare = given.find((a) => typeof a === 'function');
+  const args = given.filter((a) => typeof a !== 'function');
   const surfaces = args.some((a) => /^--(api|mcp|webmcp)$/.test(a)) ? [] : ['--api', '--mcp', '--webmcp'];
   const dir = realpathSync(mkdtempSync(join(tmpdir(), 'masscand-web-')));
+  prepare?.(join(dir, 'state'));
   const child = spawn(masscand, [...surfaces, '--listen', '127.0.0.1:0', '--masscan', join(root, 'bin/masscan'), '--state-dir', join(dir, 'state'), ...args], { stdio: ['ignore', 'pipe', 'inherit'] });
   // A test that fails before its `stop` must not keep this program, and so the whole suite, waiting.
   const left = () => { child.kill('SIGKILL'); rmSync(dir, { recursive: true, force: true }); };
@@ -78,7 +82,7 @@ export const offered = (page, count) => page.evaluate(async (n) => {
   }
 }, count);
 
-const counted = ['app.js', 'ide.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js'];
+const counted = ['app.js', 'ide.js', 'capture.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js'];
 const ran = new Map(counted.map((name) => [name, null]));
 
 /** Marks the bytes one load ran. Ranges nest, and an inner one overrides the outer. */

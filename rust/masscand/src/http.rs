@@ -44,10 +44,11 @@ const API_FILES: [File; 8] = [
     ("/graphiql-ui.js", JS, include_bytes!("../../../web/dist/graphiql-ui.js")),
     ("/graphiql-ui.css", CSS, include_bytes!("../../../web/dist/graphiql-ui.css")),
 ];
-const PAGE_FILES: [File; 9] = [
+const PAGE_FILES: [File; 10] = [
     ("/", HTML, include_bytes!("../../../web/src/index.html")),
     ("/app.js", JS, include_bytes!("../../../web/src/app.js")),
     ("/ide.js", JS, include_bytes!("../../../web/src/ide.js")),
+    ("/capture.js", JS, include_bytes!("../../../web/src/capture.js")),
     ("/editor.js", JS, include_bytes!("../../../web/dist/editor.js")),
     ("/flow.js", JS, include_bytes!("../../../web/dist/flow.js")),
     ("/elk-worker.js", JS, include_bytes!("../../../web/dist/elk-worker.js")),

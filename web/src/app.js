@@ -208,6 +208,18 @@ const pages = {
     await ide[view]({ h, ui, ask, attempt, control, tool, main, field, fileText, state }, query);
   },
 
+  /** Capture sessions and handler packages; the page is fetched when it is opened. */
+  async captures(id, query) {
+    const { capture } = await import('/capture.js');
+    const context = { h, ui, ask, attempt, form, tool, main, field, state, time };
+    await (id ? capture.session(context, id) : capture.list(context, query));
+  },
+
+  async handlers(id) {
+    const { capture } = await import('/capture.js');
+    await capture.handlers({ h, ui, ask, attempt, main, time }, id);
+  },
+
   async operations(id) {
     if (id) return operation(tool(id));
     main.append(ui.card('Operations', ui.table('Operations', ['Operation', 'HTTP', 'MCP and WebMCP', 'GraphQL', 'Command', 'Effect'], state.operations.map((o) => [
@@ -313,7 +325,7 @@ async function job(id) {
   await draw();
 }
 
-const menu = { scan: 'New scan', jobs: 'Jobs', ide: 'Editor', operations: 'Operations', options: 'Options', status: 'Status' };
+const menu = { scan: 'New scan', jobs: 'Jobs', captures: 'Captures', handlers: 'Handlers', ide: 'Editor', operations: 'Operations', options: 'Options', status: 'Status' };
 
 async function route() {
   state.leave.abort();
