@@ -27,6 +27,11 @@
   .ui-table td { @apply px-4 py-3 align-top wrap-anywhere; }
   @container (width < 32rem) { .ui-table table { @apply ui-rows; } }
   @container (width < 64rem) { .ui-table table.wide { @apply ui-rows; } }
+  /* Flowbite's progress bar, drawn on the progress element so that it stays one to those who hear it. */
+  .ui-progress { @apply block h-2.5 w-full appearance-none overflow-hidden rounded-full bg-neutral-quaternary; }
+  .ui-progress::-webkit-progress-bar { @apply rounded-full bg-neutral-quaternary; }
+  .ui-progress::-webkit-progress-value { @apply rounded-full bg-brand transition-[width] duration-300; }
+  .ui-progress::-moz-progress-bar { @apply rounded-full bg-brand; }
   /* It grows with its text, so a page has one thing that scrolls. */
   .ide-editor { @apply overflow-hidden rounded-base border border-default-medium; }
   .ide-graph { @apply w-full cursor-grab touch-pan-y overflow-hidden rounded-base border border-default bg-neutral-primary-soft focus:outline-none focus:ring-4 focus:ring-brand-medium; }

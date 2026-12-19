@@ -116,12 +116,18 @@ test('a capture is planned as a graph, started, and read once it ended', async (
   const status = /\/web\/v1\/captures\/c[^/?]+$/;
   await page.route(status, async (route) => {
     const response = await route.fetch();
-    await route.fulfill({ response, json: { ...(await response.json()), loss: { received: 1234567, kernel: 12, interface: null } } });
+    const view = await response.json();
+    await route.fulfill({ response, json: { ...view, counters: { ...view.counters, broken: 3 }, loss: { received: 1234567, kernel: 12, interface: null } } });
   });
   await page.getByRole('region', { name: 'Captures' }).getByRole('link').first().click();
   await page.locator('#loss dd', { hasText: '1,234,567' }).waitFor();
   const told = await page.locator('#loss > div').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.querySelector('dt').textContent, e.querySelector('dd').textContent])));
   assert.deepEqual(told, { 'received by the system': '1,234,567', 'dropped by the kernel': '12', 'dropped by the interface': 'unknown' });
+  // A counter of what went wrong is marked once it is more than 0, the others are not.
+  const tones = await page.locator('#counters > div').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.querySelector('dt').textContent, e.dataset.tone])));
+  assert.equal(tones.broken, 'warn');
+  assert.equal(tones.frames, 'none');
+  assert.equal(tones.cut, 'none', 'a counter of what went wrong at 0 is not marked');
   await page.unroute(status);
   assert.deepEqual(faults, []);
 });

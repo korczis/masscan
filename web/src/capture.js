@@ -10,6 +10,18 @@ const SHOWN = 400;
 
 const severities = { info: 'none', notice: 'busy', warning: 'bad', alert: 'bad' };
 const stateKind = (s) => (s === 'running' ? 'busy' : 'good');
+/** What a counter counts, first those that say what the capture did. */
+const counted = {
+  frames: 'Frames the source gave', matched: 'Frames the filter let through', records: 'Records the rules were handed',
+  flows: 'Flows begun', evicted: 'Flows evicted before they ended', epoch: 'Times the flow table started again',
+  outside: 'Frames the filter left out', fragments: 'IP fragments put together', http_messages: 'HTTP messages reassembled',
+};
+/** Counters of what went wrong. */
+const wrong = { cut: 'Frames cut short', broken: 'Frames that did not decode', unsupported: 'Frames of a link or protocol not decoded', dns_unparsed: 'DNS messages that did not parse' };
+Object.assign(counted, wrong);
+const order = Object.keys(counted);
+/** A counter this page does not know comes first, where it is seen. */
+const rank = (name) => order.indexOf(name);
 
 /**
  * A handler's words as one bounded line of text. JSON already writes C0 controls as escapes; the
@@ -107,10 +119,12 @@ export const capture = {
       head.replaceChildren(
         h('p', { className: 'mb-4', id: 'state' }, ui.badge(s.state, stateKind(s.state)), ` ${s.source}, created ${time(s.created)}${s.reason ? `, ${s.reason}` : ''}`),
         h('p', { className: 'mb-4' }, 'Filter: ', h('code', {}, s.filter ?? 'none')),
-        // Thirteen numbers are a grid of name and value, which wraps, not a row that runs off the card.
-        h('dl', { className: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5', id: 'counters', ariaLabel: 'Counters' },
-          Object.entries(s.counters).map(([name, value]) => h('div', { className: 'rounded-base border border-default p-3' },
-            h('dt', { className: 'text-sm text-body' }, name.replace(/_/g, ' ')), h('dd', { className: 'text-lg font-semibold text-heading tabular-nums' }, value.toLocaleString('en-US'))))),
+        // The counters as cards, what the capture did first; one that counts what went wrong is marked
+        // once it is more than 0.
+        ui.stats({ id: 'counters', ariaLabel: 'Counters', className: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5' },
+          Object.entries(s.counters).sort(([a], [b]) => rank(a) - rank(b)).map(([name, value]) => ({
+            name: name.replace(/_/g, ' '), value: value.toLocaleString('en-US'), about: counted[name] ?? '', tone: value > 0 && name in wrong ? 'warn' : 'none',
+          }))),
         // What the source lost names no packet: what it cannot know reads 'unknown', never 0.
         h('dl', { className: 'mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3', id: 'loss', ariaLabel: 'What the source lost' },
           Object.entries(s.loss).map(([name, value]) => h('div', { className: 'rounded-base border border-default p-3' },

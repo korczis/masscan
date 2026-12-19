@@ -118,8 +118,8 @@ test('a form becomes a plan, a job, progress and events', async () => {
   await page.getByRole('button', { name: 'Start' }).click();
   await page.waitForURL(/#\/jobs\/\d+/);
   // The badge shows a state only while it lasts; the event stays on the page.
-  await page.getByText('"state":"running"').first().waitFor();
-  await page.getByText('"line":').first().waitFor();
+  await page.locator('#events li', { hasText: 'running' }).first().waitFor();
+  await page.locator('#events li', { hasText: 'Starting masscan' }).first().waitFor();
   await page.locator('#state', { hasText: 'succeeded' }).waitFor();
   await page.getByText('Nothing answered.').waitFor();
   await page.getByRole('button', { name: 'Delete' }).click();
@@ -149,6 +149,40 @@ test('a running job moves on the page as its stream says, not only when it ends'
   await page.locator('#state', { hasText: 'succeeded' }).waitFor({ timeout: 30000 });
   assert.equal(await page.locator('#main progress').evaluate((bar) => bar.value), 100);
   assert.equal(await page.locator('#job-probes').textContent(), '512 of 512 probes, listening');
+  assert.deepEqual(faults, []);
+  await close();
+});
+
+test('the events of a job read as a timeline: in words, progress folded, what a host sent as text', async () => {
+  const { page, faults, close } = await open(chrome, server.url);
+  await ready(page);
+  const id = await page.evaluate(async () => {
+    const body = JSON.stringify({ range: ['198.51.100.0/30'], ports: '80', offline: true, wait: 0 });
+    return (await (await fetch('/api/v1/scans/run', { method: 'POST', body, headers: { 'content-type': 'application/json' } })).json()).job.id;
+  });
+  // A stream as a scan that found something writes it; this offline job found nothing.
+  const at = 1797606344000;
+  const events = [
+    ['state', { state: 'queued', reason: null, partial: false }],
+    ['state', { state: 'running', reason: null, partial: false }],
+    ['progress', { percent: 40, sent: 2, total: 4, found: 0, pps: 9, phase: 'running' }],
+    ['progress', { percent: 100, sent: 4, total: 4, found: 2, pps: 11, phase: 'listening' }],
+    ['record', { ip: '198.51.100.7', port: 80, proto: 'tcp', status: 'open', reason: 'syn-ack', ttl: 64 }],
+    ['record', { ip: '198.51.100.7', port: 80, proto: 'tcp', service: 'title', banner: '<img src=x onerror=alert(1)>' }],
+    ['state', { state: 'succeeded', reason: null, partial: false }],
+  ];
+  const body = events.map(([type, data], i) => `id: ${i + 1}\nevent: ${type}\ndata: ${JSON.stringify({ seq: i + 1, time: at + i * 1000, type, data })}\n\n`).join('') + 'event: done\ndata: {}\n\n';
+  await page.route(`**/web/v1/jobs/${id}/stream`, (route) => route.fulfill({ contentType: 'text/event-stream', body }));
+  await visit(page, `#/jobs/${id}`);
+  const items = page.locator('#events li');
+  await items.nth(5).waitFor();
+  const said = await items.evaluateAll((els) => els.map((e) => e.querySelectorAll('p')[1].textContent));
+  assert.deepEqual(said, ['queued', 'running', '4 of 4 probes sent, 2 found, 11 packets a second',
+    'tcp/80 on 198.51.100.7: open', 'tcp/80 on 198.51.100.7: title <img src=x onerror=alert(1)>', 'succeeded']);
+  assert.equal(await page.locator('#events img').count(), 0, 'a banner is text, never markup');
+  assert.equal(await page.locator('#main h2').first().textContent(), 'Scan of 198.51.100.0/30, ports 80');
+  await page.setViewportSize({ width: 800, height: 900 });
+  await shot(page, 'job-timeline');
   assert.deepEqual(faults, []);
   await close();
 });

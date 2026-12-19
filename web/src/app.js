@@ -80,6 +80,27 @@ const ui = {
     choose(localStorage.getItem('surface'));
     return h('div', { className: 'variants' }, h('div', { className: 'variants-select' }, select), h('div', { role: 'tablist', ariaLabel: label, className: 'variants-tabs' }, tabs), panel);
   },
+  /** An outline icon of 24 units, drawn in the colour of its text and hidden from those who hear the page. */
+  icon(path, className = 'size-5 shrink-0') {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    for (const [name, value] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true', class: className })) el.setAttribute(name, value);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const [name, value] of Object.entries({ d: path, stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) line.setAttribute(name, value);
+    el.append(line);
+    return el;
+  },
+  /**
+   * Numbers as cards of name and value, which wrap. A card whose tone is `warn` says something went
+   * wrong; `about` says what the number counts.
+   */
+  stats: (props, items) => h('dl', { className: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', ...props }, items.map(({ name, value, tone = 'none', about = '', id }) => {
+    const card = h('div', { className: `rounded-base border border-s-4 border-default bg-neutral-primary p-4 ${{ none: 'border-s-brand', warn: 'border-s-warning bg-warning-soft' }[tone]}`, title: about },
+      h('dt', { className: 'text-xs font-medium uppercase tracking-wide text-body' }, name),
+      h('dd', { className: 'mt-1 text-2xl font-semibold text-heading tabular-nums', ...(id ? { id } : {}) }, value));
+    card.dataset.tone = tone;
+    return card;
+  })),
+  progress: (value, label) => h('progress', { className: 'ui-progress', max: 100, value, ariaLabel: label }),
   link: (href, label) => h('a', { href, className: 'font-medium text-fg-brand underline' }, label),
   alert: (error) => h('div', { role: 'alert', className: 'mb-4 rounded-base bg-danger-soft p-4 text-sm text-fg-danger-strong' },
     h('p', { className: 'font-medium' }, `${error.code ?? 'error'}: ${error.message}`), h('ul', { className: 'list-inside list-disc' }, (error.details ?? []).map((d) => h('li', {}, d)))),
@@ -171,7 +192,11 @@ function form(t, query = new URLSearchParams()) {
   });
   const grid = (els) => h('div', { className: 'grid gap-4 md:grid-cols-2' }, els);
   const el = h('div', {}, [...groups].map(([group, els]) => (group
-    ? h('details', { className: 'mt-4 rounded-base border border-default p-4' }, h('summary', { className: 'min-h-6 cursor-pointer font-medium text-heading' }, `${group} (${els.length})`), h('div', { className: 'mt-4' }, grid(els)))
+    ? h('details', { className: 'group mt-3 rounded-base border border-default bg-neutral-primary open:shadow-xs' },
+      h('summary', { className: 'flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-base px-4 font-medium text-heading hover:bg-neutral-secondary-medium focus:outline-none focus:ring-4 focus:ring-brand-medium [&::-webkit-details-marker]:hidden' },
+        h('span', { className: 'capitalize' }, group), ui.badge(`${els.length} options`, 'none'),
+        ui.icon('m6 9 6 6 6-6', 'ms-auto size-5 shrink-0 transition-transform group-open:rotate-180')),
+      h('div', { className: 'border-t border-default p-4' }, grid(els)))
     : grid(els))));
   const read = async () => {
     const pairs = await Promise.all(controls.map(async (c) => [c.name, await c.read()]));
@@ -282,14 +307,23 @@ async function portChart(box, records) {
   });
 }
 
+/** What each type of a job's event says, in words, and how its mark looks on the timeline. */
+const told = {
+  state: [(d) => [d.state, d.reason].filter(Boolean).join(': '), 'M5 21V4m0 0h11l-2 4 2 4H5', 'bg-brand-softer text-fg-brand-strong'],
+  log: [(d) => d.line, 'M5 7h14M5 12h14M5 17h9', 'bg-neutral-tertiary text-heading'],
+  progress: [(d) => `${d.sent} of ${d.total} probes sent, ${d.found} found, ${d.pps} packets a second`, 'M5 12h14m-5-5 5 5-5 5', 'bg-neutral-tertiary text-heading'],
+  record: [(d) => `${d.proto}/${d.port} on ${d.ip}: ${[d.status, d.service, d.banner].filter(Boolean).join(' ')}`, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'bg-success-soft text-fg-success-strong'],
+};
+
 async function job(id) {
+  const title = h('span', {}, `Job ${id}`);
   const head = h('div');
   const notice = h('div', { ariaLive: 'polite' });
   const chart = h('div', { className: 'h-72 text-heading', role: 'img', ariaLabel: 'Records per port' });
   const found = h('div');
   const opened = h('div');
-  const log = h('div');
-  const lines = [];
+  const timeline = h('ol', { id: 'events', className: 'relative ms-3 border-s border-default' });
+  const entries = [];
   let drawn;
   const act = (what, then = () => {}) => () => attempt(notice, async () => then(await ask(what, { job: id })));
   const file = (name) => ui.button(name, () => attempt(notice, async () => {
@@ -304,10 +338,18 @@ async function job(id) {
     const now = JSON.stringify([j, records]);
     if (now === drawn) return;
     drawn = now;
+    title.textContent = j.label || `Scan of ${j.plan.ranges.join(', ')}, ports ${j.plan.ports}`;
     head.replaceChildren(
-      h('p', { className: 'mb-4', id: 'state' }, ui.badge(j.state, kinds[j.state]), j.reason ? ` ${j.reason}` : '', j.partial ? ' (partial)' : ''),
+      h('p', { className: 'mb-1', id: 'state' }, ui.badge(j.state, kinds[j.state]), j.reason ? ` ${j.reason}` : '', j.partial ? ' (partial)' : ''),
+      h('p', { className: 'mb-4 text-sm text-body' }, `Job ${id}, asked by ${j.caller}, created ${time(j.created)}`),
+      ui.stats({ id: 'job-stats', ariaLabel: 'The scan in numbers', className: 'mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4' }, [
+        { name: 'probes planned', value: j.plan.probes, about: 'Probes the plan sends, address by port' },
+        { name: 'found', value: String(j.progress.found), id: 'job-found', about: 'Ports that answered so far' },
+        { name: 'packets a second', value: String(j.progress.pps), id: 'job-pps', about: 'The rate masscan reports now' },
+        { name: 'records', value: String(total), about: 'Records the job wrote' },
+      ]),
       h('div', { className: 'mb-1 flex justify-between text-sm font-medium text-heading' }, h('span', { id: 'job-probes' }, `${j.progress.sent} of ${j.progress.total} probes, ${j.progress.phase}`), h('span', { id: 'job-percent' }, `${j.progress.percent} %`)),
-      h('progress', { className: 'h-2.5 w-full accent-brand', max: 100, value: j.progress.percent, ariaLabel: 'Progress' }),
+      ui.progress(j.progress.percent, 'Progress'),
       h('div', { className: 'mt-4 flex flex-wrap gap-3' },
         over ? ui.button('Delete', act('jobs.delete', () => { location.hash = '#/jobs'; }), 'danger') : ui.button('Cancel', act('jobs.cancel', draw), 'danger'),
         j.resumable ? ui.button('Resume', act('scan.resume', (next) => { location.hash = `#/jobs/${next.id}`; }), 'brand') : null, j.artifacts.map(file)));
@@ -322,6 +364,8 @@ async function job(id) {
     head.querySelector('progress').value = progress.percent;
     head.querySelector('#job-probes').textContent = `${progress.sent} of ${progress.total} probes, ${progress.phase}`;
     head.querySelector('#job-percent').textContent = `${progress.percent} %`;
+    head.querySelector('#job-found').textContent = String(progress.found);
+    head.querySelector('#job-pps').textContent = String(progress.pps);
   };
   let drawing = Promise.resolve();
   let queued = false;
@@ -329,11 +373,22 @@ async function job(id) {
     if (!queued) drawing = drawing.then(() => { queued = false; return attempt(notice, draw); });
     queued = true;
   };
-  main.append(ui.card(`Job ${id}`, notice, head), opened, ui.card('Records per port', chart), found, ui.card('Events', log));
+  // The timeline says each event in words, newest last. Progress that follows progress takes its
+  // place, so a long scan is a few lines, not hundreds; at most 200 entries stay.
+  const item = ({ type, time: at, text }) => h('li', { className: 'mb-5 ms-6' },
+    h('span', { className: `absolute -start-3 flex size-6 items-center justify-center rounded-full ring-4 ring-neutral-primary-soft ${told[type][2]}` }, ui.icon(told[type][1], 'size-3.5')),
+    h('p', { className: 'flex flex-wrap items-baseline gap-x-3' }, h('span', { className: 'text-sm font-semibold capitalize text-heading' }, type), h('time', { className: 'text-xs text-body', dateTime: new Date(at).toISOString() }, new Date(at).toLocaleTimeString())),
+    h('p', { className: 'wrap-anywhere text-sm text-body' }, text));
+  main.append(ui.card(title, notice, head), opened, ui.card('Records per port', chart), found,
+    ui.card('Events', h('div', { className: 'max-h-[32rem] overflow-y-auto pt-1' }, timeline)));
   await draw();
   await ask('jobs.stream', { job: id }, { onEvent: (e) => {
-    lines.push(`${new Date(e.time).toISOString().slice(11, 19)} ${e.type} ${JSON.stringify(e.data)}`);
-    log.replaceChildren(ui.code(lines.slice(-200).join('\n')));
+    const entry = { type: e.type, time: e.time, text: told[e.type][0](e.data) };
+    const [last] = entries.slice(-1);
+    if (e.type === 'progress' && last?.type === 'progress') entries.splice(-1, 1, entry);
+    else entries.push(entry);
+    entries.splice(0, entries.length - 200);
+    timeline.replaceChildren(...entries.map(item));
     if (e.type === 'progress') moved(e.data);
     else if (e.type !== 'log') redraw();
   } });
@@ -342,6 +397,17 @@ async function job(id) {
 }
 
 const menu = { scan: 'New scan', jobs: 'Jobs', captures: 'Captures', handlers: 'Handlers', ide: 'Editor', operations: 'Operations', options: 'Options', status: 'Status' };
+/** The icon of each page in the menu. */
+const glyphs = {
+  scan: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5m-5 0 7-7',
+  jobs: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  captures: 'M3 12h4l3-8 4 16 3-8h4',
+  handlers: 'm12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9v9m0-9 8-4.5M12 12 4 7.5',
+  ide: 'm8 8-4 4 4 4m8-8 4 4-4 4m-2-12-4 16',
+  operations: 'M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 15h6v4H4v-4Zm10 0h6v4h-6v-4Z',
+  options: 'M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1M15 4v4M9 10v4m8 2v4',
+  status: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-4-9 3 3 5-6',
+};
 
 async function route() {
   state.leave.abort();
@@ -351,8 +417,8 @@ async function route() {
   main.replaceChildren();
   document.title = `${menu[page] ?? 'Not found'} - masscand`;
   document.getElementById('menu').replaceChildren(...Object.entries(menu).map(([key, label]) => h('li', {}, h('a', {
-    href: `#/${key}`, className: `flex min-h-11 items-center rounded-base px-3 ${key === page ? 'bg-neutral-tertiary font-semibold text-heading' : 'text-body hover:bg-neutral-tertiary'}`, ...(key === page ? { ariaCurrent: 'page' } : {}),
-  }, label))));
+    href: `#/${key}`, className: `flex min-h-11 items-center gap-3 rounded-base px-3 ${key === page ? 'bg-brand-softer font-semibold text-fg-brand-strong' : 'text-body hover:bg-neutral-tertiary hover:text-heading'}`, ...(key === page ? { ariaCurrent: 'page' } : {}),
+  }, ui.icon(glyphs[key]), label))));
   const box = h('div');
   main.append(box);
   await attempt(box, () => (pages[page] ?? (() => { throw new Refused({ code: 'not_found', message: `no page ${page}`, details: [] }); }))(id, new URLSearchParams(query)));
