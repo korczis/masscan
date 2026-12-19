@@ -232,6 +232,14 @@ jobs:
           path: |
             docs
             README.md
+      - name: The results as JUnit XML, and per suite in the run's summary
+        run: |
+          node web/junit.mjs docs/generated/tests.json > "$RUNNER_TEMP/junit.xml"
+          node -e 'const t = require("./docs/generated/tests.json"); const rows = Object.entries(t).map(([id, s]) => { const n = (st) => (s.tests ?? []).filter((x) => x.state === st).length; return `| ${id} | ${n("passed")} | ${n("failed")} | ${n("skipped")} |`; }); console.log(["| Suite | Passed | Failed | Skipped |", "|---|---:|---:|---:|", ...rows].join("\n"))' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: junit
+          path: ${{ runner.temp }}/junit.xml
       - name: The site with its own results, tested and audited
         run: |
           node web/site/build.mjs --commit "$GITHUB_SHA"

@@ -48,6 +48,10 @@ Measured on 2026-12-18. Answered with a refusal, the same on every surface: `sca
 </picture>
 <!-- end figure options -->
 
+Every run's results are also JUnit XML: CI keeps `junit.xml` as an artifact and writes a table of
+the suites into the run's summary, and the site serves the same file as `data/junit.xml`, beside
+`tests.json`. `node web/junit.mjs docs/generated/tests.json` writes it from any results.
+
 ## Run it
 
 ```sh
