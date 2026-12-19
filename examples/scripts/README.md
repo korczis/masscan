@@ -7,7 +7,11 @@ and what a script may do.
 <!-- begin scripts -->
 <!-- end scripts -->
 
-Run one through a server:
+Start a server, and run one through it:
+
+```sh
+masscand --api --mcp --webmcp
+```
 
 ```sh
 jq -n --rawfile source examples/scripts/two-steps.rhai \

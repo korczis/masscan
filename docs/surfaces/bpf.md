@@ -15,7 +15,11 @@ fork applies it with libpcap, and the server can write, check and explain the fi
 masscand bpf derive 10.20.0.0/24 -p80,443 --adapter-port 61000
 ```
 
-Give the `expression` to the scan as the option `bpf`:
+Start a server that may scan your network, and give the `expression` to the scan as the option `bpf`:
+
+```sh
+masscand --api --mcp --webmcp --allow 10.20.0.0/24
+```
 
 ```sh
 masscand scan run 10.20.0.0/24 -p80,443 --adapter-port 61000 --server http://127.0.0.1:8642 \

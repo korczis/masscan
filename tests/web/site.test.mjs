@@ -174,11 +174,12 @@ test('every figure of the README is a picture a browser shows', async () => {
     return image.decode().then(() => image.naturalWidth, () => 0);
   }, src);
   const files = readdirSync(join(root, 'docs/figures'));
-  for (const file of files) assert.equal(await width(`${base}figures/${file}`), 880, file);
-  const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.svg)/g)].map(([, file]) => file);
+  // What is drawn has the width of a README, and what is photographed that of the window.
+  for (const file of files) assert.equal(await width(`${base}figures/${file}`), file.endsWith('.png') ? 1280 : 880, file);
+  const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.(?:svg|png))/g)].map(([, file]) => file);
   assert.ok(named.length > 0);
   for (const file of named) assert.ok(files.includes(file), `the README shows ${file}, which does not exist`);
-  const drawn = readFileSync(join(root, 'docs/figures', files[0]), 'utf8');
+  const drawn = readFileSync(join(root, 'docs/figures', files.find((f) => f.endsWith('.svg'))), 'utf8');
   assert.equal(await width(`data:image/svg+xml,${encodeURIComponent(drawn.replace("'Segoe UI'", '"Segoe UI"'))}`), 0);
   await close();
 });

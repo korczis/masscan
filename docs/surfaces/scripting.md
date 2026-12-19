@@ -14,7 +14,12 @@ print(`${plan.probes} probes, ${plan.seconds} s`);
 plan.admitted
 ```
 
-The value of the last expression is the answer. `params` holds what the caller sent along.
+The value of the last expression is the answer. `params` holds what the caller sent along. Start a server,
+and send it a script:
+
+```sh
+masscand --api --mcp --webmcp
+```
 
 ```sh
 masscand script run --server http://127.0.0.1:8642 \
