@@ -1,6 +1,7 @@
 //! The one place an operation is carried out. HTTP, MCP, WebMCP and the command line all call
 //! `Engine::call`; it validates the input, admits it, runs it, and validates the answer.
 
+use crate::bpf::{self, lang::Link};
 use crate::contract::{Contract, Mode, Operation, sha256, text};
 use crate::fault::{Code, Fault};
 use crate::jobs::{
@@ -8,6 +9,7 @@ use crate::jobs::{
 };
 use crate::masscan::{self, Masscan, Running, Said};
 use crate::policy::{Policy, Span};
+use crate::script;
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use futures_util::stream::{Stream, unfold};
 use jsonschema::Validator;
@@ -71,6 +73,7 @@ pub struct Engine {
     checks: BTreeMap<String, Checks>,
     queue: Queue,
     turns: Semaphore,
+    pub scripts: Arc<Semaphore>,
 }
 
 /// A planned scan: its directory, the arguments masscan gets, and what it will do.
@@ -106,6 +109,7 @@ impl Engine {
             checks,
             queue: Queue::default(),
             turns: Semaphore::new(ASKS),
+            scripts: Arc::new(Semaphore::new(script::TURNS)),
         })
     }
 
@@ -335,7 +339,7 @@ impl Engine {
                 args.extend(["--debug".into(), "if".into()]);
                 let ws = self.store.workspace()?;
                 let said = self.ask(&args, &ws.dir, ASK_BYTES, ASK_SECONDS).await?;
-                Ok(json!({"text": said.text() + &said.err}))
+                Ok(json!({"text": said.text() + said.err.as_str()}))
             }
             "system.version" => {
                 let text = self.simple(&["--version"], &[1]).await?;
@@ -349,7 +353,7 @@ impl Engine {
             "system.selftest" => {
                 let ws = self.store.workspace()?;
                 let said = self.ask(&["--selftest".into()], &ws.dir, ASK_BYTES, 600).await?;
-                Ok(json!({"passed": said.code == Some(0), "text": said.text() + &said.err}))
+                Ok(json!({"passed": said.code == Some(0), "text": said.text() + said.err.as_str()}))
             }
             "system.benchmark" => Ok(json!({"text": self.simple(&["--benchmark"], &[1]).await?})),
             "system.help" => {
@@ -365,11 +369,25 @@ impl Engine {
                 private_file(&ws.dir.join("capture.pcap"), &bytes_of(&input["data"])?)?;
                 let args = ["--banner1".into(), "capture.pcap".into()];
                 let said = self.ask(&args, &ws.dir, ASK_BYTES, ASK_SECONDS).await?;
-                let text = said.text() + &said.err;
+                let text = said.text() + said.err.as_str();
                 Ok(
                     json!({"parsed": said.code == Some(1) && !text.contains("can't open"), "text": text}),
                 )
             }
+            "bpf.compile" => {
+                let link =
+                    Link::named(input.get("link").and_then(Value::as_str).unwrap_or_default());
+                Ok(bpf::program(&bpf::given(&input, link)?, link))
+            }
+            "bpf.run" => bpf::over(&input, &bytes_of(&input["data"])?),
+            "bpf.language" => Ok(bpf::language()),
+            "bpf.derive" => self.answers(&input).await,
+            "script.run" | "script.stream" => script::run(self, &input, caller, sink).await,
+            "script.check" => {
+                Ok(script::check(self.contract, input["source"].as_str().unwrap_or_default()))
+            }
+            "script.functions" => Ok(json!({"functions": script::functions(self.contract)})),
+            "script.library" => Ok(json!({"scripts": script::library()})),
             "contract.options" => {
                 let name = input.get("name").and_then(Value::as_str);
                 let options =
@@ -436,7 +454,7 @@ impl Engine {
         let said = self.ask(&args, &ws.dir, ASK_BYTES, 300).await?;
         match said.code {
             // Some print to standard output, some to standard error.
-            Some(code) if good.contains(&code) => Ok(said.text() + &said.err),
+            Some(code) if good.contains(&code) => Ok(said.text() + said.err.as_str()),
             code => Err(Fault::new(
                 Code::Failed,
                 format!("masscan {} ended with {code:?}", args.join(" ")),
@@ -505,8 +523,13 @@ impl Engine {
         let spans = ranges.iter().map(|r| Span::parse(r));
         let addresses = spans.filter_map(Result::ok).fold(0u128, |n, s| n.saturating_add(s.size()));
         let (count, first) = masscan::count_ports(&ports);
-        let tries = one("retries").parse::<u128>().unwrap_or(0) + 1;
-        let probes = addresses.saturating_mul(count).saturating_mul(tries);
+        let number = |key: &str| one(key).parse::<u128>().unwrap_or(0);
+        let keys = echo.lines().filter_map(|l| l.split_once('=')).map(|(k, _)| k.trim());
+        let adapters = keys.filter(|k| k.starts_with("adapter[")).count().max(1) as u128;
+        let whole = addresses.saturating_mul(count);
+        let (index, most) = (number("resume-index"), number("resume-count"));
+        let places = masscan::part(whole, index, most, &one("shard"), adapters);
+        let probes = places.saturating_mul(number("retries") + 1);
         let rate: f64 = one("rate").parse().unwrap_or(0.0);
         let transmits = one("offline") != "true";
         let refusal = self.refuses(input, &ranges, probes, rate, transmits);
@@ -559,6 +582,21 @@ impl Engine {
             ));
         }
         self.policy.admit(ranges).err()
+    }
+
+    /// The filter for what a scan gets back, from what masscan makes of the scan.
+    async fn answers(&self, input: &Input) -> Answer {
+        let plan = self.plan(input, false).await?.plan;
+        let blocks = self.describe(input, "--echo-cidr").await?.text();
+        let blocks: Vec<String> = blocks.split_whitespace().map(str::to_owned).collect();
+        let own = input.get("adapter-port").and_then(Value::as_array);
+        let own: Vec<String> = own.into_iter().flatten().map(text).collect();
+        let (expression, notes) = match input.get("vlan") {
+            Some(_) => bpf::tagged(),
+            None => bpf::answers(&blocks, &text(&plan["ports"]), &own),
+        };
+        let program = bpf::program(&bpf::compile(&expression, Link::Ethernet)?, Link::Ethernet);
+        Ok(json!({"expression": expression, "notes": notes, "program": program}))
     }
 
     async fn targets(&self, input: &Input, limit: usize) -> Answer {
@@ -842,7 +880,7 @@ async fn follow(job: &Job, mut after: u64, sink: Sink) -> Answer {
 }
 
 fn complaint(e: &jsonschema::ValidationError<'_>) -> String {
-    let at = e.instance_path.to_string();
+    let at = e.instance_path().to_string();
     format!("{}: {e}", if at.is_empty() { "input" } else { at.trim_start_matches('/') })
 }
 

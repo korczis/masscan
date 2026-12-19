@@ -1735,6 +1735,13 @@ tcpapi_set_timeout(struct stack_handle_t *socket,
 
 /***************************************************************************
  ***************************************************************************/
+unsigned
+tcpapi_hello_timeout(const struct stack_handle_t *socket) {
+    return ((const struct TCP_ConnectionTable *)socket->tcpcon)->timeout_hello;
+}
+
+/***************************************************************************
+ ***************************************************************************/
 int
 tcpapi_recv(struct stack_handle_t *socket) {
     struct TCP_Control_Block *tcb;

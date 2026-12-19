@@ -61,9 +61,7 @@ impl Running {
     }
 
     pub fn signal(&self, signal: Signal) {
-        if let Some(group) = self.group {
-            let _ = killpg(group, signal);
-        }
+        let _ = self.group.map(|group| killpg(group, signal));
     }
 }
 
@@ -292,6 +290,19 @@ pub fn count_ports(line: &str) -> (u128, Option<(&'static str, u32)>) {
         first = first.or(Some((proto, a)));
     }
     (count, first)
+}
+
+/// How many of `range` places a part of a scan visits, as `scan_part()` in src/main.c has it: from
+/// `index` on, at most `count` of them unless that is 0, in steps of every shard and adapter.
+pub fn part(range: u128, index: u128, count: u128, shard: &str, adapters: u128) -> u128 {
+    let shard = shard.split_once('/').and_then(|(a, b)| Some((a.parse().ok()?, b.parse().ok()?)));
+    let (one, of): (u128, u128) = shard.unwrap_or((1, 1));
+    let places = |adapter: u128| {
+        let from = index + (one - 1) * adapters + adapter;
+        let end = if count > 0 { range.min(from + count) } else { range };
+        end.saturating_sub(from).div_ceil(of * adapters)
+    };
+    (0..adapters).map(places).sum()
 }
 
 /// One line of `-sL`: `ip`, `ip:port` or `[ip]:port`. A lone address has the plan's only port.

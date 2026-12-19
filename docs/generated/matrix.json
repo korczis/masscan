@@ -1,5 +1,5 @@
 {
-  "fingerprint": "ad9f3f5e8400f40d62627d6ad28d2d6cc1a92efaa005efa09822e3a0bbf7a11c",
+  "fingerprint": "a010ea6eea0d3cb57b3131b2f9828dca87ca2da86924a88190ae87205f4db90c",
   "options": [
     {
       "name": "range",
@@ -607,14 +607,8 @@
     {
       "name": "reason",
       "group": "output",
-      "use": "input",
-      "encode": "switch",
-      "summary": "Keep the reason a port was judged open or closed.",
-      "schema": {
-        "type": "boolean"
-      },
-      "example": true,
-      "convert": true,
+      "use": "inert",
+      "reason": "Always reported.",
       "credential": false
     },
     {
@@ -838,7 +832,6 @@
         "type": "boolean"
       },
       "example": true,
-      "convert": true,
       "credential": false
     },
     {
@@ -1290,15 +1283,8 @@
     {
       "name": "data-length",
       "group": "packet",
-      "use": "input",
-      "encode": "value",
-      "summary": "Random bytes appended to each packet.",
-      "schema": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 1459
-      },
-      "example": 8,
+      "use": "inert",
+      "reason": "Stored and never read; no bytes are appended.",
       "credential": false
     },
     {
@@ -1307,15 +1293,8 @@
         "min-pkt"
       ],
       "group": "packet",
-      "use": "input",
-      "encode": "value",
-      "summary": "Smallest frame to send.",
-      "schema": {
-        "type": "integer",
-        "minimum": 0,
-        "maximum": 1514
-      },
-      "example": 60,
+      "use": "inert",
+      "reason": "Stored and never read; the network pads short frames.",
       "credential": false
     },
     {
@@ -1413,7 +1392,7 @@
       "group": "packet",
       "use": "input",
       "encode": "value",
-      "summary": "BPF filter for PF_RING.",
+      "summary": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
       "schema": {
         "type": "string",
         "pattern": "^[!-~]([ -~]*[!-~])?$",
@@ -1700,14 +1679,8 @@
         "nmap-service-probe"
       ],
       "group": "payload",
-      "use": "content",
-      "encode": "value",
-      "summary": "The content of an nmap-service-probes file.",
-      "schema": {
-        "type": "string",
-        "maxLength": 8388608
-      },
-      "example": "Probe TCP NULL q||\n",
+      "use": "inert",
+      "reason": "Read and never used for a scan.",
       "credential": false
     },
     {
@@ -2529,7 +2502,7 @@
       "graphql": "mutation scanRun",
       "cli": "masscand scan run",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "scan.start",
@@ -2543,7 +2516,7 @@
       "graphql": "mutation scanStart",
       "cli": "masscand scan start",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "scan.stream",
@@ -2557,7 +2530,7 @@
       "graphql": "subscription scanStream",
       "cli": "masscand scan stream",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "scan.plan",
@@ -2571,7 +2544,7 @@
       "graphql": "query scanPlan",
       "cli": "masscand scan plan",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "scan.resume",
@@ -2599,7 +2572,7 @@
       "graphql": "query targetsList",
       "cli": "masscand targets list",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "targets.ranges",
@@ -2613,7 +2586,7 @@
       "graphql": "query targetsRanges",
       "cli": "masscand targets ranges",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "targets.cidr",
@@ -2627,7 +2600,7 @@
       "graphql": "query targetsCidr",
       "cli": "masscand targets cidr",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "config.echo",
@@ -2641,7 +2614,7 @@
       "graphql": "query configEcho",
       "cli": "masscand config echo",
       "resource": null,
-      "options": 88
+      "options": 84
     },
     {
       "id": "config.parse",
@@ -2669,7 +2642,7 @@
       "graphql": "query resultsConvert",
       "cli": "masscand results convert",
       "resource": null,
-      "options": 12
+      "options": 10
     },
     {
       "id": "jobs.list",
@@ -2893,6 +2866,132 @@
       "graphql": "query systemCaptureParse",
       "cli": "masscand system capture-parse",
       "resource": null,
+      "options": 0
+    },
+    {
+      "id": "bpf.compile",
+      "title": "Compile a filter",
+      "summary": "Turns a filter expression as tcpdump takes it, or bytecode, into a program, with each instruction in words and the part of the expression it came from.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "POST /api/v1/bpf/compile",
+      "mcp": "masscan_bpf_compile",
+      "webmcp": "masscan_bpf_compile",
+      "graphql": "query bpfCompile",
+      "cli": "masscand bpf compile",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "bpf.run",
+      "title": "Try a filter on a capture",
+      "summary": "Runs a filter over a pcap file and says which packets it lets through; trace follows one packet through the program. Nothing is captured.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "POST /api/v1/bpf/run",
+      "mcp": "masscan_bpf_run",
+      "webmcp": "masscan_bpf_run",
+      "graphql": "query bpfRun",
+      "cli": "masscand bpf run",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "bpf.derive",
+      "title": "The filter that fits a scan",
+      "summary": "Writes the filter that lets through the answers to a scan, to be given to it as the option bpf. It may pass too much, never too little.",
+      "effect": "process",
+      "mode": "sync",
+      "http": "POST /api/v1/bpf/derive",
+      "mcp": "masscan_bpf_derive",
+      "webmcp": "masscan_bpf_derive",
+      "graphql": "query bpfDerive",
+      "cli": "masscand bpf derive",
+      "resource": null,
+      "options": 84
+    },
+    {
+      "id": "bpf.language",
+      "title": "The words of a filter",
+      "summary": "Every word a filter expression can use, with the number it stands for, and the words of tcpdump this compiler refuses.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/bpf/language",
+      "mcp": "masscan_bpf_language",
+      "webmcp": "masscan_bpf_language",
+      "graphql": "query bpfLanguage",
+      "cli": "masscand bpf language",
+      "resource": "masscan://bpf/language",
+      "options": 0
+    },
+    {
+      "id": "script.run",
+      "title": "Run a script",
+      "summary": "Runs a Rhai script whose functions are these operations, and answers with its value, what it printed and what it called. Closing the request ends it.",
+      "effect": "network",
+      "mode": "sync",
+      "http": "POST /api/v1/scripts/run",
+      "mcp": "masscan_script_run",
+      "webmcp": "masscan_script_run",
+      "graphql": "mutation scriptRun",
+      "cli": "masscand script run",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "script.stream",
+      "title": "Run a script and stream",
+      "summary": "Runs a Rhai script and streams what it prints and calls while it runs. Closing the stream ends it.",
+      "effect": "network",
+      "mode": "stream",
+      "http": "POST /api/v1/scripts/stream",
+      "mcp": "masscan_script_stream",
+      "webmcp": "masscan_script_stream",
+      "graphql": "subscription scriptStream",
+      "cli": "masscand script stream",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "script.check",
+      "title": "Check a script",
+      "summary": "Says what is wrong with a Rhai script and which operations it names, without running it.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "POST /api/v1/scripts/check",
+      "mcp": "masscan_script_check",
+      "webmcp": "masscan_script_check",
+      "graphql": "query scriptCheck",
+      "cli": "masscand script check",
+      "resource": null,
+      "options": 0
+    },
+    {
+      "id": "script.functions",
+      "title": "A script's functions",
+      "summary": "Every function a script can call, with the operation behind it and what it takes.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/scripts/functions",
+      "mcp": "masscan_script_functions",
+      "webmcp": "masscan_script_functions",
+      "graphql": "query scriptFunctions",
+      "cli": "masscand script functions",
+      "resource": "masscan://script/functions",
+      "options": 0
+    },
+    {
+      "id": "script.library",
+      "title": "The server's scripts",
+      "summary": "The scripts that come with the server, ready to run or to change.",
+      "effect": "read",
+      "mode": "sync",
+      "http": "GET /api/v1/scripts/library",
+      "mcp": "masscan_script_library",
+      "webmcp": "masscan_script_library",
+      "graphql": "query scriptLibrary",
+      "cli": "masscand script library",
+      "resource": "masscan://script/library",
       "options": 0
     },
     {

@@ -17,6 +17,7 @@ import { GridComponent, LegendComponent, TitleComponent } from 'echarts/componen
 import { init, use } from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import openapiTS, { astToString } from 'openapi-typescript';
+import { absent, measured } from './evidence.mjs';
 import { gaps, naming, operations as existing } from './existence.mjs';
 import { clients, usual } from './site/clients.mjs';
 import { document, plain } from './site/parts.mjs';
@@ -32,11 +33,14 @@ const json = (path) => JSON.parse(text(path));
 const stale = [];
 function put(path, content) {
   const full = join(root, path);
-  if (existsSync(full) && readFileSync(full, 'utf8') === content) return;
+  if (existsSync(full) && readFileSync(full).equals(Buffer.from(content))) return;
   stale.push(path);
   if (!check) { mkdirSync(dirname(full), { recursive: true }); writeFileSync(full, content); }
 }
 
+/** What the tests of the editor photographed, for readers who have no server at hand. */
+const screens = { script: 'The editor with a script: its calls over time, its answer and what each call took', filter: 'The editor with a packet filter: the program as a graph, its instructions and the way of one packet' };
+const shots = Object.keys(screens).flatMap((view) => ['light', 'dark'].map((mode) => `editor-${view}-${mode}.png`));
 const matrix = json('docs/generated/matrix.json');
 const at = process.argv.indexOf('--evidence');
 if (at > 0) {
@@ -44,8 +48,11 @@ if (at > 0) {
   const read = (name) => JSON.parse(readFileSync(join(from, name), 'utf8'));
   const [operations, options] = [read('parity-operations.json'), read('parity-options.json')];
   const ready = (id) => id !== 'site' || existsSync(join(from, 'suite-site.json'));
-  const suites = Object.fromEntries(Object.keys(json('web/suites.json')).map((id) => [id, ready(id) ? read(`suite-${id}.json`) : json('docs/generated/tests.json')[id]]));
-  for (const id of ['page', 'site'].filter(ready)) suites[id].coverage = read(`coverage-${id}.json`);
+  // The site is tested after it was built from these results. The very first time there are none of it.
+  const before = existsSync(join(root, 'docs/generated/tests.json')) ? json('docs/generated/tests.json') : { site: { tests: [], coverage: [] } };
+  const suites = Object.fromEntries(Object.keys(json('web/suites.json')).map((id) => [id, ready(id) ? read(`suite-${id}.json`) : before[id]]));
+  for (const id of ['page', 'ide', 'site'].filter(ready)) suites[id].coverage = read(`coverage-${id}.json`);
+  for (const name of shots) put(`docs/figures/${name}`, readFileSync(join(from, 'shots', name)));
   const ran = (id) => suites[id].tests.filter((t) => t.state === 'passed').length;
   put('docs/generated/tests.json', `${JSON.stringify(suites, null, 1)}\n`);
   put('docs/generated/verified.json', `${JSON.stringify({
@@ -55,7 +62,7 @@ if (at > 0) {
     refused: Object.entries(operations).filter(([, o]) => o.refused).map(([id, o]) => `${id}: ${o.refused}`),
     options: { sent: Object.keys(options).length, understood: Object.values(options).filter((n) => n === Object.keys(surfaces).length).length,
       blocked: Object.entries(options).filter(([, n]) => typeof n === 'string').map(([name, why]) => `--${name}: ${why.replace('blocked: ', '')}`) },
-    webmcp: read('webmcp.json'), functions: read('functions.json'), install: read('install.json'), examples: ran('examples'), lan: read('lan.json'), systemd: read('systemd.json'),
+    ...Object.fromEntries(measured.map((name) => [name, read(`${name}.json`)])), examples: ran('examples'),
     'by-operation': operations, 'by-option': options,
   }, null, 2)}\n`);
 }
@@ -64,6 +71,12 @@ put('docs/generated/api.d.ts', `// Generated from openapi.json by web/docs.mjs. 
 const verified = json('docs/generated/verified.json');
 const bench = json('docs/generated/benchmarks.json');
 const tests = json('docs/generated/tests.json');
+// Nothing below can be drawn without them, so this ends here and says which to get.
+const missing = absent(verified, tests, Object.keys(json('web/suites.json')));
+if (missing.length) {
+  missing.forEach((what) => console.error(`docs: docs/generated/${what}: run it, or commit the documents CI made, with --evidence`));
+  process.exit(1);
+}
 const faults = [];
 if (verified.contract !== matrix.fingerprint) faults.push('docs/generated/verified.json belongs to another contract: run the suites and --evidence');
 
@@ -165,12 +178,12 @@ const live = [
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
 const count = (uses) => matrix.options.filter((o) => uses.includes(o.use)).length;
 const total = matrix.operations.length;
-const figure = (name) => (from) => {
-  const { alt } = figures[name];
-  const path = (mode) => relative(dirname(from), `docs/figures/${name}-${mode}.svg`);
+const themed = (file, alt) => (from) => {
+  const path = (mode) => relative(dirname(from), `docs/figures/${file(mode)}`);
   return `<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="${path('dark')}">\n  <img alt="${alt}" src="${path('light')}" width="100%">\n</picture>`;
 };
-const kinds = { sh: 'sh', py: 'python', mjs: 'js' };
+const figure = (name) => themed((mode) => `${name}-${mode}.svg`, figures[name].alt);
+const kinds = { sh: 'sh', py: 'python', mjs: 'js', rhai: 'rhai' };
 const examples = readdirSync(join(root, 'examples/surfaces')).filter((f) => /^\d/.test(f)).sort();
 const { load: yaml } = createRequire(import.meta.url)('js-yaml');
 const features = yaml(text('web/site/features.yaml'));
@@ -180,6 +193,10 @@ const prompts = yaml(text('web/site/prompts.yaml'));
 const fenced = (language, body) => `\`\`\`${language}\n${body.trim()}\n\`\`\``;
 const effects = { read: ['reads the state of the server', 'runs'], process: ['runs masscan here and sends nothing', 'runs'], state: ['changes or deletes a job', 'asks first'], network: ['may transmit', 'asks first'] };
 const says = { you: (t) => `> **You:** ${t}`, claude: (t) => `> **Claude:** ${t}`, shell: (t) => fenced('sh', t), output: (t) => fenced('text', t), call: (t) => fenced('js', t), answer: (t) => fenced('json', t) };
+const scripts = readdirSync(join(root, 'examples/scripts')).filter((f) => f.endsWith('.rhai')).sort().map((file) => {
+  const [title, ...about] = text(`examples/scripts/${file}`).split('\n\n')[0].split('\n').map((l) => l.replace(/^\/\/ ?/, '')).filter((l) => !l.startsWith('params: '));
+  return { file, title, about: about.join(' ') };
+});
 const duration = (ms) => `${number(Math.round(ms / 1000))} s`;
 // Nobody is quoted who was not asked. These are names of tests, and a witness that failed, was skipped
 // or was renamed stops the build.
@@ -193,6 +210,7 @@ const witnesses = [
 ];
 for (const [suite, name] of witnesses) if (!tests[suite].tests.some((t) => t.name === name && t.state === 'passed')) faults.push(`README.md: ${suite} has no passed test "${name}"`);
 const regions = {
+  scripts: (file) => table(['Script', 'What it does'], scripts.map((s) => [`[${s.title}](${relative(dirname(file), `examples/scripts/${s.file}`)})`, s.about])),
   clients: (from) => table(['Client', 'File', 'Goes to', 'Note'], configs.map((c) => [c.client, `[${c.name}](${relative(dirname(from), `examples/clients/${c.name}`)})`, `\`${c.file}\``, c.about])),
   effects: () => table(['Effect', 'It', 'Claude Code', 'Tools'], Object.entries(effects).map(([effect, [what, then]]) => [`\`${effect}\``, what, then, matrix.operations.filter((o) => o.effect === effect).map((o) => `\`${o.mcp}\``).join(', ')])),
   session: () => demo.scenes.map((s) => `### ${s.title}\n\n${s.about}\n\n${s.steps.map((x) => says[x.who](x.text)).join('\n\n')}`).join('\n\n'),
@@ -202,27 +220,38 @@ const regions = {
   'use cases': () => table(['You want to know', 'What the agent does', 'It calls', 'Packets'], prompts.map((p) => [`**${p.title}**`, p.about, p.uses.map((id) => `[\`${id}\`](${site}operations/${id}/)`).join(' '), p.sends ? 'only after your yes' : 'none'])),
   features: () => table(['Feature', 'What it gives you'], features.map((f) => [`[${f.title}](${site}features/${f.id}/)`, f.about])),
   ...Object.fromEntries(Object.keys(figures).map((name) => [`figure ${name}`, figure(name)])),
+  ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, themed((mode) => `editor-${view}-${mode}.png`, alt)])),
   ...Object.fromEntries(Object.keys(pictures).map((name) => [`picture ${name}`, picture(name)])),
   live: () => `<table>\n${live.flatMap((_, i) => (i % 3 ? [] : [`<tr>\n${live.slice(i, i + 3).map((l) => `<td width="33%" valign="top"><a href="${site}${l.route}"><img src="${l.card}" alt="${l.name}" width="100%"><br><b>${l.name}</b></a><br><sub>${l.uses.join(', ')}</sub></td>`).join('\n')}\n</tr>`])).join('\n')}\n</table>`,
-  coverage: () => table(['What', 'How much', 'Shown by'], [
+  coverage: (from) => {
+    const rows = Object.values(verified.endpoints.operations).map(({ parameters, surfaces: s }) => ({ parameters, least: Math.min(s.http, s.mcp, s.webmcp) }));
+    const sum = (key) => rows.reduce((n, r) => n + r[key], 0);
+    const effects = Object.entries(verified.endpoints.effects);
+    const shown = effects.filter(([, e]) => !e.only && ['http', 'mcp', 'webmcp'].every((s) => e.surfaces.includes(s)));
+    const hidden = effects.filter(([, e]) => e.only).map(([name]) => `\`${name}\``);
+    return table(['What', 'How much', 'Shown by'], [
     ['Names masscan\'s parser knows that are in the contract', 'all; a new one fails the build', '`masscand closure`, `rust/masscand/tests/closure.rs`'],
-    ['Options a caller can set', `${count(reach['a typed option of an operation'])} of ${matrix.options.length}`, '[options.md](../generated/options.md) names the place of each'],
+    ['Options a caller can set', `${count(reach['a typed option of an operation'])} of ${matrix.options.length}`, `[options.md](${relative(dirname(from), 'docs/generated/options.md')}) names the place of each`],
     ['Options that are an operation', `${count(['operation'])} of ${matrix.options.length}`, 'the same'],
     ['Options the operator or the server sets', `${count(['managed'])} of ${matrix.options.length}`, 'the same'],
     ['Options refused or without effect in masscan', `${count(['refused', 'inert'])} of ${matrix.options.length}`, 'the same, each with its reason'],
     ...Object.entries(surfaces).map(([s, name]) => [`Operations called through a running ${name}`, `${verified.operations[s]} of ${total}`, '`tests/surfaces/parity.test.mjs`']),
     [`Options sent through all ${Object.keys(surfaces).length} surfaces with one result`, `${verified.options.understood} of ${verified.options.sent}`, `the same${verified.options.blocked.length ? `; not possible on that machine: ${verified.options.blocked.join(', ')}; CI has it` : ''}`],
     ['Tools a native WebMCP browser registered', `${verified.webmcp.registered} of ${verified.webmcp.contract}`, `\`tests/web/page.test.mjs\`, Chrome ${verified.webmcp.browser.split('.')[0]}`],
-    ...[['rust', '`rust/masscand/src`', 'cargo llvm-cov'], ['page', 'the server\'s page', '`tests/web/page.test.mjs`'], ['site', 'the public site', '`tests/web/site.test.mjs`']].map(([id, what, by]) => {
+    ...[['rust', '`rust/masscand/src`', 'cargo llvm-cov'], ['page', 'the server\'s page', '`tests/web/page.test.mjs`'], ['ide', 'its editor', '`tests/web/ide.test.mjs`'], ['site', 'the public site', '`tests/web/site.test.mjs`']].map(([id, what, by]) => {
       const sum = (key) => tests[id].coverage.reduce((n, f) => n + f[key], 0);
       return [`Lines of ${what} that a test ran`, `${number(sum('covered'))} of ${number(sum('lines'))}`, `${by}, ${tests[id].tests.length} tests`];
     }),
+    ['Tools that did their real work in a successful call over HTTP, MCP on both transports, WebMCP, GraphQL and the command line', `${Object.values(verified.endpoints.operations).filter((o) => Object.values(o.surfaces).every((n) => n !== null)).length} of ${total}`, '`tests/lan/endpoints.test.mjs`, against the lists the running server gives'],
+    ['Parameters of the OpenAPI document that did their work in a real request, over HTTP, MCP and WebMCP alike', `${sum('least')} of ${sum('parameters')}`, '`tests/lan/endpoints.test.mjs`, where a refusal is a failure'],
+    ['Options of a scan whose effect was seen on the wire or in the answer', `${shown.length} of ${effects.length}${hidden.length ? `; only accepted: ${hidden.join(', ')}` : ''}`, 'the same'],
     ['Public functions of the C code that the command line reaches', `${verified.functions.reached} of ${verified.functions.public}; the others are listed with a reason`, '`tests/surfaces/functions.test.mjs`'],
     ['Examples run as written', `${verified.examples} of ${examples.length}`, '`tests/surfaces/examples.test.mjs`'],
     [`Open ports that a real scan of ${verified.lan.network} found`, `${Math.min(verified.lan.found, verified.lan.expected)} of ${verified.lan.expected}, with ${number(verified.lan.probes)} probes`, '`tests/lan/lan.test.mjs`, against ordinary TCP connections'],
     ['As a systemd service, for the machine and for a user', `installed, started, stopped during a scan, killed, restarted and removed under systemd ${verified.systemd.systemd}; ready in ${number(verified.systemd['start-ms'])} ms, stopped in ${number(verified.systemd['stop-ms'])} ms${verified.systemd['scanned-for-real'] ? '; a real scan through it' : ''}`, '`tests/service/systemd.test.mjs`'],
     ['The install command of every page, with a real build', `fetched, built, installed, used, registered with Claude Code and removed; ${duration(verified.install.ms)} on ${verified.install.cores} cores`, '`tests/service/install.test.mjs`'],
-  ]),
+  ]);
+  },
   verified: () => `Measured on ${verified.date}. Answered with a refusal, the same on every surface: ${verified.refused.map((r) => `\`${r}\``).join(', ') || 'none'}.`,
   summary: () => `**${total} operations**, each on **${Object.keys(surfaces).length} surfaces**; **${count(reach['a typed option of an operation'])}** of masscan's **${matrix.options.length} options** are typed inputs, ${count(['operation'])} became operations, ${count(['managed'])} belong to the operator, and ${count(['refused', 'inert'])} are refused or have no effect in masscan itself, each with its reason.`,
   operations: () => table(['Operation', 'HTTP', 'MCP and WebMCP tool', 'GraphQL', 'Command'], matrix.operations.map((o) => [`[\`${o.id}\`](${site}operations/${o.id}/)`, `\`${o.http}\``, `\`${o.mcp}\``, `\`${o.graphql}\``, `\`${o.cli}\``])),
@@ -244,12 +273,12 @@ const regions = {
     `- The full tool list is ${Math.round(bench.size['tools-list-bytes'] / 1000)} KB of JSON, which an agent pays for in its context.`,
   ].join('\n'),
   'example masscand.yaml': () => `\`\`\`yaml\n${text('examples/surfaces/masscand.yaml').trim()}\n\`\`\``,
-  ...Object.fromEntries(examples.map((f) => [`example ${f}`, () => {
+  ...Object.fromEntries([...examples, 'two-steps.rhai'].map((f) => [`example ${f}`, () => {
     const kind = kinds[f.split('.').pop()];
-    return `\`\`\`${kind}\n${text(`examples/surfaces/${f}`).replace(/^#!.*\n/, '').trim()}\n\`\`\``;
+    return `\`\`\`${kind}\n${text(`examples/${kind === 'rhai' ? 'scripts' : 'surfaces'}/${f}`).replace(/^#!.*\n/, '').trim()}\n\`\`\``;
   }])),
 };
-const documents = ['README.md', ...readdirSync(join(root, 'docs/surfaces')).map((f) => `docs/surfaces/${f}`), 'examples/surfaces/README.md', 'examples/clients/README.md'];
+const documents = ['README.md', ...readdirSync(join(root, 'docs/surfaces')).map((f) => `docs/surfaces/${f}`), 'examples/surfaces/README.md', 'examples/scripts/README.md', 'examples/clients/README.md'];
 /** The front matter of a document: what it is, which features it explains and what it mentions. */
 function headed(path, content) {
   const { title, first, body } = document(content);

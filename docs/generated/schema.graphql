@@ -170,6 +170,478 @@ enum BannerTypes {
 	isakmp
 }
 
+input BpfDeriveInput {
+	"""
+	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+	"""
+	range: [String!]
+	"""
+	Ports to scan; U: and S: prefixes select UDP and SCTP.
+	"""
+	ports: String
+	"""
+	TCP ports to scan.
+	"""
+	tcpPorts: String
+	"""
+	UDP ports to scan.
+	"""
+	udpPorts: String
+	"""
+	Other IP protocol numbers to scan.
+	"""
+	oprotos: String
+	"""
+	The N most common ports; true means 20.
+	"""
+	topPorts: TopPorts
+	"""
+	Addresses never to scan, whatever the targets say.
+	"""
+	exclude: [String!]
+	"""
+	Ports never to scan.
+	"""
+	excludePorts: String
+	"""
+	The content of a target file, one range per line.
+	"""
+	includefile: String
+	"""
+	The content of an exclusion file, one range per line.
+	"""
+	excludefile: String
+	"""
+	What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+	"""
+	scanTypes: [ScanTypes!]
+	"""
+	Send ICMP echo requests too.
+	"""
+	ping: Boolean
+	"""
+	ARP-scan the local segment instead of scanning ports.
+	"""
+	arpscan: Boolean
+	"""
+	Run one built-in vulnerability check.
+	"""
+	vuln: Vuln
+	"""
+	Check TLS servers for Heartbleed.
+	"""
+	heartbleed: Boolean
+	"""
+	Check TLS servers for Ticketbleed.
+	"""
+	ticketbleed: Boolean
+	"""
+	Packets per second; the server's budget is the upper bound.
+	"""
+	rate: Float
+	"""
+	Seconds to listen after the last packet; `forever` until the deadline.
+	"""
+	wait: Wait
+	"""
+	How often to repeat each probe.
+	"""
+	retries: Int
+	"""
+	Seed of the scan order and the SYN cookies; `time` for the clock.
+	"""
+	seed: Seed
+	"""
+	This scan's part of the whole, as 1/4.
+	"""
+	shard: String
+	"""
+	Start at this position of the permuted order.
+	"""
+	resumeIndex: Long
+	"""
+	Stop after this many probes.
+	"""
+	resumeCount: Long
+	"""
+	Repeat the scan until the deadline or a cancel.
+	"""
+	infinite: Boolean
+	"""
+	Rounds of the permutation that orders the scan.
+	"""
+	blackrockRounds: Int
+	"""
+	Do everything except transmit.
+	"""
+	offline: Boolean
+	"""
+	Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+	"""
+	outputFormat: OutputFormat
+	"""
+	Port states to report.
+	"""
+	outputShow: [OutputShow!]
+	"""
+	Port states to leave out.
+	"""
+	outputNoshow: [OutputShow!]
+	"""
+	Report open ports only.
+	"""
+	outputShowOpen: Boolean
+	"""
+	Stylesheet reference written into XML output.
+	"""
+	stylesheet: String
+	"""
+	Write no stylesheet reference into XML output.
+	"""
+	noStylesheet: Boolean
+	"""
+	Refer to nmap's public stylesheet in XML output.
+	"""
+	webxml: Boolean
+	"""
+	Start a new result file at this interval; needs a file format.
+	"""
+	rotate: String
+	"""
+	Offset of the rotation from the hour.
+	"""
+	rotateOffset: String
+	"""
+	Start a new result file at this size.
+	"""
+	rotateSize: String
+	"""
+	Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+	"""
+	redis: String
+	"""
+	Password of the Redis server; never stored in a record or a log.
+	"""
+	redisPwd: String
+	"""
+	Complete the connection and read what the service says.
+	"""
+	banners: Boolean
+	"""
+	Do not grab banners.
+	"""
+	nobanners: Boolean
+	"""
+	Report unparsed UDP answers as banners.
+	"""
+	rawudp: Boolean
+	"""
+	Only these banner protocols.
+	"""
+	bannerTypes: [BannerTypes!]
+	"""
+	Banner parts to keep.
+	"""
+	capture: [Capture!]
+	"""
+	Banner parts to drop.
+	"""
+	nocapture: [Capture!]
+	"""
+	Seconds a banner connection may last.
+	"""
+	connectionTimeout: Int
+	"""
+	What to say first on every port.
+	"""
+	hello: Hello
+	"""
+	Base64 of what to say first, per TCP port.
+	"""
+	helloString: [HelloStringInput!]
+	"""
+	Base64 content of a file to send first, per TCP port.
+	"""
+	helloFile: [HelloFileInput!]
+	"""
+	Seconds to wait for the server to speak first.
+	"""
+	helloTimeout: Int
+	"""
+	HTTP method.
+	"""
+	httpMethod: String
+	"""
+	HTTP request target.
+	"""
+	httpUrl: String
+	"""
+	HTTP version text.
+	"""
+	httpVersion: String
+	"""
+	HTTP Host header.
+	"""
+	httpHost: String
+	"""
+	HTTP User-Agent header.
+	"""
+	httpUserAgent: String
+	"""
+	Further HTTP headers, each `Name:value`.
+	"""
+	httpHeader: [String!]
+	"""
+	Names of HTTP headers to leave out; each removes the first field with that name.
+	"""
+	httpFieldRemove: [String!]
+	"""
+	HTTP cookies.
+	"""
+	httpCookie: [String!]
+	"""
+	HTTP request body.
+	"""
+	httpPayload: String
+	"""
+	IP time to live.
+	"""
+	ttl: Int
+	"""
+	Send wrong checksums.
+	"""
+	badsum: Boolean
+	"""
+	TCP MSS option: a value, or true/false to add or remove it.
+	"""
+	tcpMss: TcpMss
+	"""
+	TCP window scale option: a value, or true/false.
+	"""
+	tcpWscale: TcpWscale
+	"""
+	TCP timestamp option: a value, or true/false.
+	"""
+	tcpTsecho: TcpTsecho
+	"""
+	TCP SACK-permitted option.
+	"""
+	tcpSackok: Boolean
+	"""
+	Do not reset connections after a SYN-ACK.
+	"""
+	noreset: Boolean
+	"""
+	BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
+	"""
+	bpf: String
+	"""
+	Network interfaces to send from.
+	"""
+	adapter: [String!]
+	"""
+	Source addresses, one entry per adapter.
+	"""
+	adapterIp: [String!]
+	"""
+	Source port or a power-of-two range, one entry per adapter.
+	"""
+	adapterPort: [String!]
+	"""
+	Source MAC addresses, one entry per adapter.
+	"""
+	adapterMac: [String!]
+	"""
+	VLAN tags, one entry per adapter.
+	"""
+	vlan: [Int!]
+	"""
+	Gateway MAC addresses, one entry per adapter.
+	"""
+	routerMac: [String!]
+	"""
+	Gateway MAC addresses for IPv4.
+	"""
+	routerMacIpv4: [String!]
+	"""
+	Gateway MAC addresses for IPv6.
+	"""
+	routerMacIpv6: [String!]
+	"""
+	Gateway IPv4 addresses whose MAC is resolved by ARP.
+	"""
+	routerIp: [String!]
+	"""
+	Use the PF_RING driver.
+	"""
+	pfring: Boolean
+	"""
+	Use the Windows send queue.
+	"""
+	sendq: Boolean
+	"""
+	The content of an nmap-payloads file.
+	"""
+	nmapPayloads: String
+	"""
+	Base64 of a capture whose UDP payloads are used.
+	"""
+	pcapPayloads: String
+	"""
+	Keep the received packets as the artifact capture.pcap.
+	"""
+	pcapFilename: Boolean
+	"""
+	The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+	"""
+	script: String
+	"""
+	Log level; the lines arrive as log events.
+	"""
+	verbosity: Int
+	"""
+	Log every packet.
+	"""
+	packetTrace: Boolean
+	"""
+	Log the user-mode TCP stack.
+	"""
+	debugTcp: Boolean
+}
+
+type BpfDeriveResult {
+	"""
+	A filter as tcpdump takes it, such as tcp src port 80.
+	"""
+	expression: String!
+	"""
+	What else passes, and why.
+	"""
+	notes: [String!]!
+	"""
+	A filter as a kernel loads it.
+	"""
+	program: Program!
+}
+
+type BpfLanguageResult {
+	"""
+	By kind.
+	"""
+	words: [BpfLanguageResultWords!]!
+}
+
+type BpfLanguageResultWords {
+	"""
+	The word.
+	"""
+	name: String!
+	"""
+	A left-out word is refused, not ignored.
+	"""
+	kind: BpfLanguageResultWordsKind!
+	"""
+	The protocol number, or the number the word stands for.
+	"""
+	value: Long
+}
+
+enum BpfLanguageResultWordsKind {
+	"""
+	`keyword`
+	"""
+	keyword
+	"""
+	`protocol`
+	"""
+	protocol
+	"""
+	`number`
+	"""
+	number
+	"""
+	`left-out`
+	"""
+	left_out
+}
+
+type BpfRunResult {
+	"""
+	What the packets start with; raw is an IP header.
+	"""
+	link: Link!
+	"""
+	The program that ran.
+	"""
+	instructions: [Instruction!]!
+	"""
+	The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it.
+	"""
+	bytecode: String!
+	"""
+	Packets in the capture.
+	"""
+	packets: Long!
+	"""
+	Packets the filter lets through.
+	"""
+	matched: Long!
+	"""
+	Instructions executed over all packets.
+	"""
+	steps: Long!
+	"""
+	The capture has more packets than results.
+	"""
+	truncated: Boolean!
+	"""
+	The packets in their order.
+	"""
+	results: [BpfRunResultResults!]!
+	"""
+	The way of the packet asked for, step by step.
+	"""
+	trace: [BpfRunResultTrace!]!
+}
+
+type BpfRunResultResults {
+	"""
+	Number of the packet, from 0.
+	"""
+	index: Long!
+	"""
+	Whether it passes.
+	"""
+	matched: Boolean!
+	"""
+	Its length on the wire.
+	"""
+	length: Long!
+	"""
+	Instructions it took.
+	"""
+	steps: Long!
+	"""
+	Who sent it to whom.
+	"""
+	summary: String!
+}
+
+type BpfRunResultTrace {
+	"""
+	The instruction.
+	"""
+	pc: Long!
+	"""
+	The accumulator after it.
+	"""
+	a: Long!
+	"""
+	The index register after it.
+	"""
+	x: Long!
+}
+
 enum Capture {
 	"""
 	`cert`
@@ -319,10 +791,6 @@ input ConfigEchoInput {
 	"""
 	outputShowOpen: Boolean
 	"""
-	Keep the reason a port was judged open or closed.
-	"""
-	reason: Boolean
-	"""
 	Stylesheet reference written into XML output.
 	"""
 	stylesheet: String
@@ -443,14 +911,6 @@ input ConfigEchoInput {
 	"""
 	badsum: Boolean
 	"""
-	Random bytes appended to each packet.
-	"""
-	dataLength: Int
-	"""
-	Smallest frame to send.
-	"""
-	minPacket: Int
-	"""
 	TCP MSS option: a value, or true/false to add or remove it.
 	"""
 	tcpMss: TcpMss
@@ -471,7 +931,7 @@ input ConfigEchoInput {
 	"""
 	noreset: Boolean
 	"""
-	BPF filter for PF_RING.
+	BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
 	"""
 	bpf: String
 	"""
@@ -522,10 +982,6 @@ input ConfigEchoInput {
 	The content of an nmap-payloads file.
 	"""
 	nmapPayloads: String
-	"""
-	The content of an nmap-service-probes file.
-	"""
-	nmapServiceProbes: String
 	"""
 	Base64 of a capture whose UDP payloads are used.
 	"""
@@ -601,11 +1057,11 @@ type ContractOptionsResult {
 }
 
 """
-One step of a job.
+One step of a job or of a script.
 """
 type Event {
 	"""
-	Its number; a job counts from 1.
+	Its number; each job and each script counts from 1.
 	"""
 	seq: Long!
 	"""
@@ -613,7 +1069,7 @@ type Event {
 	"""
 	time: Long!
 	"""
-	What happened; missed says that older events are gone.
+	What happened; missed says that older events are gone, print and call come from a script.
 	"""
 	type: EventType!
 	"""
@@ -643,6 +1099,14 @@ enum EventType {
 	`missed`
 	"""
 	missed
+	"""
+	`print`
+	"""
+	print
+	"""
+	`call`
+	"""
+	call
 }
 
 """
@@ -698,6 +1162,56 @@ input HelloStringInput {
 	The bytes, in base64.
 	"""
 	data: String!
+}
+
+"""
+One instruction of a filter.
+"""
+type Instruction {
+	"""
+	Its number, from 0.
+	"""
+	pc: Long!
+	"""
+	Its name.
+	"""
+	op: String!
+	"""
+	What it works on.
+	"""
+	arg: String!
+	"""
+	The line as tcpdump -d writes it.
+	"""
+	text: String!
+	"""
+	Where the program may go on; of two the first is for yes.
+	"""
+	next: [Long!]!
+	"""
+	Its code.
+	"""
+	code: Long!
+	"""
+	Instructions to skip if it holds.
+	"""
+	jt: Long!
+	"""
+	Instructions to skip if not.
+	"""
+	jf: Long!
+	"""
+	Its constant.
+	"""
+	k: Long!
+	"""
+	First character of the part of the expression it came from, from 0.
+	"""
+	from: Long
+	"""
+	The character after that part.
+	"""
+	to: Long
 }
 
 """
@@ -856,13 +1370,24 @@ type JobsResultsResult {
 
 type JobsStreamUpdate {
 	"""
-	One step of a job.
+	One step of a job or of a script.
 	"""
 	event: Event
 	"""
 	A scan that ended, with its records.
 	"""
 	done: Finished
+}
+
+enum Link {
+	"""
+	`ethernet`
+	"""
+	ethernet
+	"""
+	`raw`
+	"""
+	raw
 }
 
 """
@@ -925,6 +1450,23 @@ type Mutation {
 		"""
 		adapter: String
 	): Text!
+	"""
+	Run a script. Runs a Rhai script whose functions are these operations, and answers with its value, what it printed and what it called. Closing the request ends it.
+	"""
+	scriptRun(
+		"""
+		The script, in Rhai.
+		"""
+		source: String!,
+		"""
+		What the script finds in its constant params.
+		"""
+		params: JSON,
+		"""
+		Stop after this many seconds; never past the server's own limit.
+		"""
+		deadlineSeconds: Int
+	): Ran!
 }
 
 enum OutputFormat {
@@ -1037,6 +1579,24 @@ type Plan {
 	SHA-256 of the operator's policy it was judged by.
 	"""
 	policy: String!
+}
+
+"""
+A filter as a kernel loads it.
+"""
+type Program {
+	"""
+	What the packets start with; raw is an IP header.
+	"""
+	link: Link!
+	"""
+	In the order of the program.
+	"""
+	instructions: [Instruction!]!
+	"""
+	The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it.
+	"""
+	bytecode: String!
 }
 
 """
@@ -1265,6 +1825,78 @@ type Query {
 		data: String!
 	): SystemCaptureParseResult!
 	"""
+	Compile a filter. Turns a filter expression as tcpdump takes it, or bytecode, into a program, with each instruction in words and the part of the expression it came from.
+	"""
+	bpfCompile(
+		"""
+		A filter as tcpdump takes it, such as tcp src port 80.
+		"""
+		expression: String,
+		"""
+		The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it.
+		"""
+		bytecode: String,
+		"""
+		What the packets start with; raw is an IP header.
+		"""
+		link: Link = ethernet
+	): Program!
+	"""
+	Try a filter on a capture. Runs a filter over a pcap file and says which packets it lets through; trace follows one packet through the program. Nothing is captured.
+	"""
+	bpfRun(
+		"""
+		A filter as tcpdump takes it, such as tcp src port 80.
+		"""
+		expression: String,
+		"""
+		The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it.
+		"""
+		bytecode: String,
+		"""
+		Base64 of a pcap file of Ethernet or raw IP packets.
+		"""
+		data: String!,
+		"""
+		Most packets to describe; all of them are counted.
+		"""
+		limit: Int = 100,
+		"""
+		Number of the packet to follow, from 0.
+		"""
+		trace: Long
+	): BpfRunResult!
+	"""
+	The filter that fits a scan. Writes the filter that lets through the answers to a scan, to be given to it as the option bpf. It may pass too much, never too little.
+	"""
+	bpfDerive(
+		"""
+		Every option the operation takes.
+		"""
+		input: BpfDeriveInput
+	): BpfDeriveResult!
+	"""
+	The words of a filter. Every word a filter expression can use, with the number it stands for, and the words of tcpdump this compiler refuses.
+	"""
+	bpfLanguage: BpfLanguageResult!
+	"""
+	Check a script. Says what is wrong with a Rhai script and which operations it names, without running it.
+	"""
+	scriptCheck(
+		"""
+		The script, in Rhai.
+		"""
+		source: String!
+	): ScriptCheckResult!
+	"""
+	A script's functions. Every function a script can call, with the operation behind it and what it takes.
+	"""
+	scriptFunctions: ScriptFunctionsResult!
+	"""
+	The server's scripts. The scripts that come with the server, ready to run or to change.
+	"""
+	scriptLibrary: ScriptLibraryResult!
+	"""
 	Describe the options. Every name masscan's command line knows, and how it is reached here.
 	"""
 	contractOptions(
@@ -1281,6 +1913,96 @@ type Query {
 	Describe the operations. Every operation with its name on each surface, its effect and its availability on this server.
 	"""
 	contractOperations: ContractOperationsResult!
+}
+
+"""
+A script that ended.
+"""
+type Ran {
+	"""
+	How it ended; interrupted means that its deadline passed.
+	"""
+	state: RanState!
+	"""
+	The value of its last expression, any JSON.
+	"""
+	value: JSON
+	"""
+	Why it did not succeed.
+	"""
+	error: RanError
+	"""
+	The lines it printed.
+	"""
+	output: [String!]!
+	"""
+	It printed more than is kept.
+	"""
+	truncated: Boolean!
+	"""
+	The operations it carried out, in order.
+	"""
+	calls: [RanCalls!]!
+	"""
+	Milliseconds the script took.
+	"""
+	ms: Float!
+}
+
+type RanCalls {
+	"""
+	The operation.
+	"""
+	operation: String!
+	"""
+	Whether it was carried out.
+	"""
+	ok: Boolean!
+	"""
+	The code of its refusal.
+	"""
+	error: String
+	"""
+	Milliseconds it took.
+	"""
+	ms: Float!
+}
+
+"""
+Why it did not succeed.
+"""
+type RanError {
+	"""
+	What went wrong.
+	"""
+	message: String!
+	"""
+	The refusal's code when an operation refused.
+	"""
+	code: String
+	"""
+	From 1.
+	"""
+	line: Long
+	"""
+	From 1.
+	"""
+	column: Long
+}
+
+enum RanState {
+	"""
+	`succeeded`
+	"""
+	succeeded
+	"""
+	`failed`
+	"""
+	failed
+	"""
+	`interrupted`
+	"""
+	interrupted
 }
 
 """
@@ -1384,10 +2106,6 @@ input ResultsConvertInput {
 	"""
 	outputShowOpen: Boolean
 	"""
-	Keep the reason a port was judged open or closed.
-	"""
-	reason: Boolean
-	"""
 	Stylesheet reference written into XML output.
 	"""
 	stylesheet: String
@@ -1399,10 +2117,6 @@ input ResultsConvertInput {
 	Refer to nmap's public stylesheet in XML output.
 	"""
 	webxml: Boolean
-	"""
-	Complete the connection and read what the service says.
-	"""
-	banners: Boolean
 	"""
 	Only these banner protocols.
 	"""
@@ -1531,10 +2245,6 @@ input ScanPlanInput {
 	"""
 	outputShowOpen: Boolean
 	"""
-	Keep the reason a port was judged open or closed.
-	"""
-	reason: Boolean
-	"""
 	Stylesheet reference written into XML output.
 	"""
 	stylesheet: String
@@ -1655,14 +2365,6 @@ input ScanPlanInput {
 	"""
 	badsum: Boolean
 	"""
-	Random bytes appended to each packet.
-	"""
-	dataLength: Int
-	"""
-	Smallest frame to send.
-	"""
-	minPacket: Int
-	"""
 	TCP MSS option: a value, or true/false to add or remove it.
 	"""
 	tcpMss: TcpMss
@@ -1683,7 +2385,7 @@ input ScanPlanInput {
 	"""
 	noreset: Boolean
 	"""
-	BPF filter for PF_RING.
+	BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
 	"""
 	bpf: String
 	"""
@@ -1734,10 +2436,6 @@ input ScanPlanInput {
 	The content of an nmap-payloads file.
 	"""
 	nmapPayloads: String
-	"""
-	The content of an nmap-service-probes file.
-	"""
-	nmapServiceProbes: String
 	"""
 	Base64 of a capture whose UDP payloads are used.
 	"""
@@ -1894,10 +2592,6 @@ input ScanRunInput {
 	"""
 	outputShowOpen: Boolean
 	"""
-	Keep the reason a port was judged open or closed.
-	"""
-	reason: Boolean
-	"""
 	Stylesheet reference written into XML output.
 	"""
 	stylesheet: String
@@ -2018,14 +2712,6 @@ input ScanRunInput {
 	"""
 	badsum: Boolean
 	"""
-	Random bytes appended to each packet.
-	"""
-	dataLength: Int
-	"""
-	Smallest frame to send.
-	"""
-	minPacket: Int
-	"""
 	TCP MSS option: a value, or true/false to add or remove it.
 	"""
 	tcpMss: TcpMss
@@ -2046,7 +2732,7 @@ input ScanRunInput {
 	"""
 	noreset: Boolean
 	"""
-	BPF filter for PF_RING.
+	BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
 	"""
 	bpf: String
 	"""
@@ -2097,10 +2783,6 @@ input ScanRunInput {
 	The content of an nmap-payloads file.
 	"""
 	nmapPayloads: String
-	"""
-	The content of an nmap-service-probes file.
-	"""
-	nmapServiceProbes: String
 	"""
 	Base64 of a capture whose UDP payloads are used.
 	"""
@@ -2261,10 +2943,6 @@ input ScanStartInput {
 	"""
 	outputShowOpen: Boolean
 	"""
-	Keep the reason a port was judged open or closed.
-	"""
-	reason: Boolean
-	"""
 	Stylesheet reference written into XML output.
 	"""
 	stylesheet: String
@@ -2385,14 +3063,6 @@ input ScanStartInput {
 	"""
 	badsum: Boolean
 	"""
-	Random bytes appended to each packet.
-	"""
-	dataLength: Int
-	"""
-	Smallest frame to send.
-	"""
-	minPacket: Int
-	"""
 	TCP MSS option: a value, or true/false to add or remove it.
 	"""
 	tcpMss: TcpMss
@@ -2413,7 +3083,7 @@ input ScanStartInput {
 	"""
 	noreset: Boolean
 	"""
-	BPF filter for PF_RING.
+	BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
 	"""
 	bpf: String
 	"""
@@ -2464,10 +3134,6 @@ input ScanStartInput {
 	The content of an nmap-payloads file.
 	"""
 	nmapPayloads: String
-	"""
-	The content of an nmap-service-probes file.
-	"""
-	nmapServiceProbes: String
 	"""
 	Base64 of a capture whose UDP payloads are used.
 	"""
@@ -2624,10 +3290,6 @@ input ScanStreamInput {
 	"""
 	outputShowOpen: Boolean
 	"""
-	Keep the reason a port was judged open or closed.
-	"""
-	reason: Boolean
-	"""
 	Stylesheet reference written into XML output.
 	"""
 	stylesheet: String
@@ -2748,14 +3410,6 @@ input ScanStreamInput {
 	"""
 	badsum: Boolean
 	"""
-	Random bytes appended to each packet.
-	"""
-	dataLength: Int
-	"""
-	Smallest frame to send.
-	"""
-	minPacket: Int
-	"""
 	TCP MSS option: a value, or true/false to add or remove it.
 	"""
 	tcpMss: TcpMss
@@ -2776,7 +3430,7 @@ input ScanStreamInput {
 	"""
 	noreset: Boolean
 	"""
-	BPF filter for PF_RING.
+	BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
 	"""
 	bpf: String
 	"""
@@ -2828,10 +3482,6 @@ input ScanStreamInput {
 	"""
 	nmapPayloads: String
 	"""
-	The content of an nmap-service-probes file.
-	"""
-	nmapServiceProbes: String
-	"""
 	Base64 of a capture whose UDP payloads are used.
 	"""
 	pcapPayloads: String
@@ -2859,7 +3509,7 @@ input ScanStreamInput {
 
 type ScanStreamUpdate {
 	"""
-	One step of a job.
+	One step of a job or of a script.
 	"""
 	event: Event
 	"""
@@ -2885,6 +3535,175 @@ enum ScanTypes {
 	`oproto`
 	"""
 	oproto
+}
+
+type ScriptCheckResult {
+	"""
+	Whether it parses. A warning does not make it invalid.
+	"""
+	valid: Boolean!
+	"""
+	What to look at.
+	"""
+	findings: [ScriptCheckResultFindings!]!
+	"""
+	The operations it names.
+	"""
+	operations: [ScriptCheckResultOperations!]!
+}
+
+type ScriptCheckResultFindings {
+	"""
+	An error keeps the script from running.
+	"""
+	severity: ScriptCheckResultFindingsSeverity!
+	"""
+	What is wrong.
+	"""
+	message: String!
+	"""
+	From 1.
+	"""
+	line: Long!
+	"""
+	From 1.
+	"""
+	column: Long!
+}
+
+enum ScriptCheckResultFindingsSeverity {
+	"""
+	`error`
+	"""
+	error
+	"""
+	`warning`
+	"""
+	warning
+}
+
+type ScriptCheckResultOperations {
+	"""
+	The operation.
+	"""
+	id: String!
+	"""
+	The most it may do.
+	"""
+	effect: ScriptCheckResultOperationsEffect!
+}
+
+enum ScriptCheckResultOperationsEffect {
+	"""
+	`read`
+	"""
+	read
+	"""
+	`process`
+	"""
+	process
+	"""
+	`state`
+	"""
+	state
+	"""
+	`network`
+	"""
+	network
+}
+
+type ScriptFunctionsResult {
+	"""
+	The operations first, in the order of the contract.
+	"""
+	functions: [ScriptFunctionsResultFunctions!]!
+}
+
+type ScriptFunctionsResultFunctions {
+	"""
+	Its name in a script.
+	"""
+	name: String!
+	"""
+	The operation it carries out; null for one of the language.
+	"""
+	operation: String
+	"""
+	The most it may do.
+	"""
+	effect: ScriptCheckResultOperationsEffect!
+	"""
+	How it is called.
+	"""
+	signature: String!
+	"""
+	What it does.
+	"""
+	description: String!
+	"""
+	Keys of the map it takes; a dash may be written as an underscore.
+	"""
+	inputs: [ScriptFunctionsResultFunctionsInputs!]!
+}
+
+type ScriptFunctionsResultFunctionsInputs {
+	"""
+	The key.
+	"""
+	name: String!
+	"""
+	JSON type of its value.
+	"""
+	type: String!
+	"""
+	What it means.
+	"""
+	description: String!
+	"""
+	Whether a call needs it.
+	"""
+	required: Boolean!
+}
+
+type ScriptLibraryResult {
+	"""
+	From simple to longer.
+	"""
+	scripts: [ScriptLibraryResultScripts!]!
+}
+
+type ScriptLibraryResultScripts {
+	"""
+	Its file name without the ending.
+	"""
+	name: String!
+	"""
+	What it does.
+	"""
+	title: String!
+	"""
+	How it goes about it.
+	"""
+	summary: String!
+	"""
+	What the script finds in its constant params.
+	"""
+	params: JSON!
+	"""
+	The script, in Rhai.
+	"""
+	source: String!
+}
+
+type ScriptStreamUpdate {
+	"""
+	One step of a job or of a script.
+	"""
+	event: Event
+	"""
+	A script that ended.
+	"""
+	done: Ran
 }
 
 """
@@ -3085,6 +3904,23 @@ type Subscription {
 		"""
 		after: Long = 0
 	): JobsStreamUpdate!
+	"""
+	Run a script and stream. Runs a Rhai script and streams what it prints and calls while it runs. Closing the stream ends it.
+	"""
+	scriptStream(
+		"""
+		The script, in Rhai.
+		"""
+		source: String!,
+		"""
+		What the script finds in its constant params.
+		"""
+		params: JSON,
+		"""
+		Stop after this many seconds; never past the server's own limit.
+		"""
+		deadlineSeconds: Int
+	): ScriptStreamUpdate!
 }
 
 type SystemAdaptersResult {
@@ -3282,10 +4118,6 @@ input TargetsCidrInput {
 	"""
 	outputShowOpen: Boolean
 	"""
-	Keep the reason a port was judged open or closed.
-	"""
-	reason: Boolean
-	"""
 	Stylesheet reference written into XML output.
 	"""
 	stylesheet: String
@@ -3406,14 +4238,6 @@ input TargetsCidrInput {
 	"""
 	badsum: Boolean
 	"""
-	Random bytes appended to each packet.
-	"""
-	dataLength: Int
-	"""
-	Smallest frame to send.
-	"""
-	minPacket: Int
-	"""
 	TCP MSS option: a value, or true/false to add or remove it.
 	"""
 	tcpMss: TcpMss
@@ -3434,7 +4258,7 @@ input TargetsCidrInput {
 	"""
 	noreset: Boolean
 	"""
-	BPF filter for PF_RING.
+	BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
 	"""
 	bpf: String
 	"""
@@ -3485,10 +4309,6 @@ input TargetsCidrInput {
 	The content of an nmap-payloads file.
 	"""
 	nmapPayloads: String
-	"""
-	The content of an nmap-service-probes file.
-	"""
-	nmapServiceProbes: String
 	"""
 	Base64 of a capture whose UDP payloads are used.
 	"""
@@ -3641,10 +4461,6 @@ input TargetsListInput {
 	"""
 	outputShowOpen: Boolean
 	"""
-	Keep the reason a port was judged open or closed.
-	"""
-	reason: Boolean
-	"""
 	Stylesheet reference written into XML output.
 	"""
 	stylesheet: String
@@ -3765,14 +4581,6 @@ input TargetsListInput {
 	"""
 	badsum: Boolean
 	"""
-	Random bytes appended to each packet.
-	"""
-	dataLength: Int
-	"""
-	Smallest frame to send.
-	"""
-	minPacket: Int
-	"""
 	TCP MSS option: a value, or true/false to add or remove it.
 	"""
 	tcpMss: TcpMss
@@ -3793,7 +4601,7 @@ input TargetsListInput {
 	"""
 	noreset: Boolean
 	"""
-	BPF filter for PF_RING.
+	BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
 	"""
 	bpf: String
 	"""
@@ -3844,10 +4652,6 @@ input TargetsListInput {
 	The content of an nmap-payloads file.
 	"""
 	nmapPayloads: String
-	"""
-	The content of an nmap-service-probes file.
-	"""
-	nmapServiceProbes: String
 	"""
 	Base64 of a capture whose UDP payloads are used.
 	"""
@@ -4007,10 +4811,6 @@ input TargetsRangesInput {
 	"""
 	outputShowOpen: Boolean
 	"""
-	Keep the reason a port was judged open or closed.
-	"""
-	reason: Boolean
-	"""
 	Stylesheet reference written into XML output.
 	"""
 	stylesheet: String
@@ -4131,14 +4931,6 @@ input TargetsRangesInput {
 	"""
 	badsum: Boolean
 	"""
-	Random bytes appended to each packet.
-	"""
-	dataLength: Int
-	"""
-	Smallest frame to send.
-	"""
-	minPacket: Int
-	"""
 	TCP MSS option: a value, or true/false to add or remove it.
 	"""
 	tcpMss: TcpMss
@@ -4159,7 +4951,7 @@ input TargetsRangesInput {
 	"""
 	noreset: Boolean
 	"""
-	BPF filter for PF_RING.
+	BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
 	"""
 	bpf: String
 	"""
@@ -4210,10 +5002,6 @@ input TargetsRangesInput {
 	The content of an nmap-payloads file.
 	"""
 	nmapPayloads: String
-	"""
-	The content of an nmap-service-probes file.
-	"""
-	nmapServiceProbes: String
 	"""
 	Base64 of a capture whose UDP payloads are used.
 	"""

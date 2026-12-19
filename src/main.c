@@ -197,6 +197,43 @@ adapter_get_source_addresses(const struct Masscan *masscan,
 
 
 /***************************************************************************
+ * The part of the shuffled range that one adapter sends: from 'start', in
+ * steps of 'increment', up to but without 'end'. This is --resume-index,
+ * --resume-count and --shard; several adapters are the same logic as shards.
+ ***************************************************************************/
+struct ScanPart {
+    uint64_t start;
+    uint64_t end;
+    unsigned increment;
+};
+
+static struct ScanPart
+scan_part(const struct Masscan *masscan, unsigned nic_index, uint64_t range)
+{
+    struct ScanPart part;
+
+    part.increment = masscan->shard.of * masscan->nic_count;
+    part.start = masscan->resume.index
+                + (uint64_t)(masscan->shard.one-1) * masscan->nic_count + nic_index;
+    part.end = range;
+    if (masscan->resume.count && part.end > part.start + masscan->resume.count)
+        part.end = part.start + masscan->resume.count;
+    if (part.end < part.start)
+        part.end = part.start; /* more shards than targets: nothing to send */
+    return part;
+}
+
+/***************************************************************************
+ * How many probes that part takes, with every probe repeated --retries times.
+ ***************************************************************************/
+static uint64_t
+scan_part_probes(const struct Masscan *masscan, struct ScanPart part)
+{
+    uint64_t count = (part.end - part.start + part.increment - 1) / part.increment;
+    return count * ((uint64_t)masscan->retries + 1);
+}
+
+/***************************************************************************
  * This thread spews packets as fast as it can
  *
  *      THIS IS WHERE ALL THE EXCITEMENT HAPPENS!!!!
@@ -208,10 +245,10 @@ transmit_thread(void *v) /*aka. scanning_thread() */
 {
     struct ThreadPair *parms = (struct ThreadPair *)v;
     uint64_t i;
-    uint64_t start;
-    uint64_t end;
+    struct ScanPart part;
     const struct Masscan *masscan = parms->masscan;
     uint64_t retries = masscan->retries;
+    uint64_t apart; /* from one copy of a probe to the next */
     uint64_t rate = (uint64_t)masscan->max_rate;
     unsigned r = (unsigned)retries + 1;
     uint64_t range;
@@ -223,7 +260,6 @@ transmit_thread(void *v) /*aka. scanning_thread() */
     struct TemplateSet pkt_template = templ_copy(parms->tmplset);
     struct Adapter *adapter = parms->adapter;
     uint64_t packets_sent = 0;
-    unsigned increment = masscan->shard.of * masscan->nic_count;
     struct source_t src;
     uint64_t seed = masscan->seed;
     uint64_t repeats = 0; /* --infinite repeats */
@@ -265,22 +301,24 @@ infinite:
 
     /* Calculate the 'start' and 'end' of a scan. One reason to do this is
      * to support --shard, so that multiple machines can co-operate on
-     * the same scan. Another reason to do this is so that we can bleed
-     * a little bit past the end when we have --retries. Yet another
-     * thing to do here is deal with multiple network adapters, which
-     * is essentially the same logic as shards. */
-    start = masscan->resume.index + (masscan->shard.one-1) * masscan->nic_count + parms->nic_index;
-    end = range;
-    if (masscan->resume.count && end > start + masscan->resume.count)
-        end = start + masscan->resume.count;
-    end += retries * range;
+     * the same scan. Another thing to do here is deal with multiple
+     * network adapters, which is essentially the same logic as shards. */
+    part = scan_part(masscan, parms->nic_index, range);
+
+    /* With --retries, each step sends one probe to each of several places
+     * of the range, and the range is a circle, so every target gets each of
+     * its copies once. They are 'rate' steps apart, or as far apart as a
+     * range smaller than that allows. */
+    apart = range / (retries + 1);
+    if (apart > rate)
+        apart = rate;
 
 
     /* -----------------
      * the main loop
      * -----------------*/
-    LOG(3, "THREAD: xmit: starting main loop: [%llu..%llu]\n", start, end);
-    for (i=start; i<end; ) {
+    LOG(3, "THREAD: xmit: starting main loop: [%llu..%llu]\n", part.start, part.end);
+    for (i=part.start; i<part.end; ) {
         uint64_t batch_size;
 
         /*
@@ -312,7 +350,7 @@ infinite:
          * very precise packet-timing for low rates below 100,000 pps,
          * while not incurring the overhead for high packet rates.
          */
-        while (batch_size && i < end) {
+        while (batch_size && i < part.end) {
             uint64_t xXx;
             uint64_t cookie;
             
@@ -328,7 +366,7 @@ infinite:
              *  order. Then, once we've shuffled the index, we "pick" the
              *  IP address and port that the index refers to.
              */
-            xXx = (i + (r--) * rate);
+            xXx = (i + rate + (--r) * apart);
             if (rate > range)
                 xXx %= range;
             else
@@ -422,7 +460,7 @@ infinite:
              *  retransmits and sharding.
              */
             if (r == 0) {
-                i += increment; /* <------ increment by 1 normally, more with shards/nics */
+                i += part.increment; /* <------ increment by 1 normally, more with shards/nics */
                 r = (unsigned)retries + 1;
             }
 
@@ -1228,6 +1266,8 @@ main_scan(struct Masscan *masscan)
     uint64_t count_ips;
     uint64_t count_ports;
     uint64_t range;
+    uint64_t total_probes = 0;
+    unsigned is_all_sent = 1;
     unsigned index;
     time_t now = time(0);
     struct Status status;
@@ -1242,14 +1282,8 @@ main_scan(struct Masscan *masscan)
      */
     if (masscan->vuln_name) {
         unsigned i;
-		unsigned is_error;
         vulncheck = vulncheck_lookup(masscan->vuln_name);
-        
-        /* If no ports specified on command-line, grab default ports */
-        is_error = 0;
-        if (rangelist_count(&masscan->targets.ports) == 0)
-            rangelist_parse_ports(&masscan->targets.ports, vulncheck->ports, &is_error, 0);
-        
+
         /* Kludge: change normal port range to vulncheck range */
         for (i=0; i<masscan->targets.ports.count; i++) {
             struct Range *r = &masscan->targets.ports.list[i];
@@ -1276,7 +1310,6 @@ main_scan(struct Masscan *masscan)
         return 1;
     }
     range = count_ips * count_ports;
-    range += (uint64_t)(masscan->retries * range);
 
     /*
      * If doing an ARP scan, then don't allow port scanning
@@ -1320,7 +1353,8 @@ main_scan(struct Masscan *masscan)
 
         parms->masscan = masscan;
         parms->nic_index = index;
-        parms->my_index = masscan->resume.index;
+        parms->my_index = scan_part(masscan, index, range).start;
+        total_probes += scan_part_probes(masscan, scan_part(masscan, index, range));
         parms->done_transmitting = 0;
         parms->done_receiving = 0;
 
@@ -1387,6 +1421,7 @@ main_scan(struct Masscan *masscan)
          */
         if (masscan->nmap.ttl)
             template_set_ttl(parms->tmplset, masscan->nmap.ttl);
+        parms->tmplset->is_badsum = masscan->nmap.badsum != 0;
 
         if (masscan->nic[0].is_vlan)
             template_set_vlan(parms->tmplset, masscan->nic[0].vlan_id);
@@ -1466,11 +1501,14 @@ main_scan(struct Masscan *masscan)
 
         /* Find the minimum index of all the threads */
         min_index = UINT64_MAX;
+        is_all_sent = 1;
         for (i=0; i<masscan->nic_count; i++) {
             struct ThreadPair *parms = &parms_array[i];
 
             if (min_index > parms->my_index)
                 min_index = parms->my_index;
+            if (parms->my_index < scan_part(masscan, i, range).end)
+                is_all_sent = 0;
 
             rate += parms->throttler->current_rate;
 
@@ -1482,7 +1520,7 @@ main_scan(struct Masscan *masscan)
                 total_syns += *parms->total_syns;
         }
 
-        if (min_index >= range && !masscan->is_infinite) {
+        if (is_all_sent && !masscan->is_infinite) {
             /* Note: This is how we can tell the scan has ended */
             is_tx_done = 1;
         }
@@ -1492,7 +1530,7 @@ main_scan(struct Masscan *masscan)
          * namely packets/second.
          */
         if (masscan->output.is_status_updates)
-            status_print(&status, min_index, range, rate,
+            status_print(&status, total_syns, total_probes, rate,
                 total_tcbs, total_synacks, total_syns,
                 0, masscan->output.is_status_ndjson);
 
@@ -1504,8 +1542,14 @@ main_scan(struct Masscan *masscan)
      * If we haven't completed the scan, then save the resume
      * information.
      */
-    if (min_index < count_ips * count_ports) {
-        masscan->resume.index = min_index;
+    if (!is_all_sent) {
+        /* The index without the offset of this shard, which is added again
+         * when the scan is resumed */
+        uint64_t sent = min_index - scan_part(masscan, 0, range).start;
+
+        masscan->resume.index += sent;
+        if (masscan->resume.count > sent)
+            masscan->resume.count -= sent;
 
         /* Write current settings to "paused.conf" so that the scan can be restarted */
         masscan_save_state(masscan);
@@ -1557,7 +1601,7 @@ main_scan(struct Masscan *masscan)
         }
 
         if (masscan->output.is_status_updates) {
-            status_print(&status, min_index, range, rate,
+            status_print(&status, total_syns, total_probes, rate,
                 total_tcbs, total_synacks, total_syns,
                 masscan->wait - (time(0) - now),
                 masscan->output.is_status_ndjson);
@@ -1728,6 +1772,11 @@ int main(int argc, char *argv[])
     snmp_init();
     x509_init();
 
+
+    /* A vulnerability check knows the ports of what it looks for */
+    if (masscan->vuln_name && !massip_has_target_ports(&masscan->targets)) {
+        massip_add_port_string(&masscan->targets, vulncheck_lookup(masscan->vuln_name)->ports, 0);
+    }
 
     /*
      * Apply excludes. People ask us not to scan them, so we maintain a list

@@ -10,6 +10,8 @@ set -eu
 cd "$(dirname "$0")/.."
 : "${EVIDENCE:?names the directory the results go to}"
 mkdir -p "$EVIDENCE"
+# Pictures the tests take of the pages; the README shows some of them.
+export SHOTS="${SHOTS:-$EVIDENCE/shots}"
 # shellcheck disable=SC2046  # one word is one name
 [ "$#" -gt 0 ] || set -- $(node -p "Object.entries(require('./web/suites.json')).filter(([, s]) => !s.needs).map(([id]) => id).join(' ')")
 [ "$#" -gt 0 ] || { echo 'suites: web/suites.json names none' >&2; exit 1; }

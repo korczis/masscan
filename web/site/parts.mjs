@@ -8,5 +8,5 @@ export const plain = (markdown) => markdown.replace(/\[([^\]]+)\]\([^)]*\)/g, '$
 export function document(whole) {
   const [, head = '', title, body] = whole.match(/^(?:---\n([\s\S]*?)---\n+)?# (.+)\n([\s\S]*)$/);
   const first = body.split(/\n\n+/).find((p) => /^[A-Z\w`*]/.test(p.trim()));
-  return { front: parse(head) ?? {}, title, body, first, rest: body.replace(first, '') };
+  return { front: head.trim() ? parse(head) : {}, title, body, first, rest: body.replace(first, '') };
 }

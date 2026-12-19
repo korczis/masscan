@@ -1,10 +1,53 @@
 @import "tailwindcss" source(none);
-@import "flowbite/src/themes/default";
+@import "flowbite/src/themes/default" theme(static);
 @plugin "flowbite/plugin";
 @source "./*.{html,js}";
+/* The classes Flowbite's script sets while it runs. */
+@source "../node_modules/flowbite/dist/flowbite.js";
 @custom-variant dark (&:where(.dark, .dark *));
 @layer base {
   :root { color-scheme: light; }
   .dark { color-scheme: dark; }
   [hidden] { display: none !important; }
+  /* What has to scroll does so with a thin bar in the colour of the text. */
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, currentcolor 35%, transparent) transparent; }
+}
+@layer components {
+  .variants { @apply @container; }
+  .variants-tabs { @apply mb-4 hidden flex-wrap gap-2; }
+  .variants-tabs button { @apply inline-flex min-h-11 items-center rounded-base px-4 text-sm font-medium text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-brand-medium; }
+  .variants-tabs button[aria-selected=true] { @apply bg-brand text-white; }
+  .variants-select { @apply mb-4; }
+  @container (width >= 40rem) { .variants-tabs { display: flex; } .variants-select { display: none; } }
+  .ui-table { @apply @container relative rounded-base border border-default; }
+  .ui-table table { @apply w-full text-left text-sm; }
+  .ui-table thead { @apply bg-neutral-secondary-medium text-heading; }
+  .ui-table th { @apply whitespace-nowrap px-4 py-3 font-medium; }
+  .ui-table tbody tr { @apply border-t border-default; }
+  .ui-table td { @apply px-4 py-3 align-top wrap-anywhere; }
+  @container (width < 32rem) { .ui-table table { @apply ui-rows; } }
+  @container (width < 64rem) { .ui-table table.wide { @apply ui-rows; } }
+  /* It grows with its text, so a page has one thing that scrolls. */
+  .ide-editor { @apply overflow-hidden rounded-base border border-default-medium; }
+  .ide-graph { @apply w-full cursor-grab touch-pan-y overflow-hidden rounded-base border border-default bg-neutral-primary-soft focus:outline-none focus:ring-4 focus:ring-brand-medium; }
+  .ide-full { @apply fixed inset-0 z-50 mb-0 flex flex-col overflow-auto rounded-none; }
+  .ide-full .ide-editor { @apply h-[65vh]; }
+  .ide-full .ide-graph { @apply min-h-0 flex-1 touch-none; }
+}
+
+/* highlight.js in the colours of the theme */
+.hljs-comment, .hljs-meta { color: var(--color-body); font-style: italic; }
+.hljs-keyword, .hljs-type, .hljs-title, .hljs-section { color: var(--color-fg-brand-strong); font-weight: 600; }
+.hljs-string, .hljs-regexp { color: var(--color-fg-success-strong); }
+.hljs-number, .hljs-literal, .hljs-attr, .hljs-variable, .hljs-built_in { color: var(--color-fg-danger-strong); }
+
+/* A table in a box too narrow for its columns: one block for a row, one line for a cell. */
+@utility ui-rows {
+  display: block;
+  & thead { @apply sr-only; }
+  & :is(tbody, tr) { display: block; }
+  & tbody tr { @apply py-2; }
+  & tbody tr:first-child { border-top: 0; }
+  & td { @apply block py-1; }
+  & td:not([data-label=""])::before { content: attr(data-label); @apply block font-medium text-heading; }
 }

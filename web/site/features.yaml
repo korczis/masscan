@@ -307,6 +307,86 @@
   examples: []
   source: [scripts/service.sh, examples/surfaces/masscand.yaml]
 
+- id: scripts
+  group: start
+  icon: terminal
+  title: Scripts
+  claim: Several steps, one request, no new rights.
+  about: Work of several steps runs in one request, in a small language whose functions are the operations.
+  problem: A task that plans, scans and looks at the result takes many requests, and an agent pays for each of them in time and in context.
+  answer:
+    - Every operation of the contract is a function of the language, with the same typed input and the same refusals. The server runs the script and answers with its value, what it printed and the calls it made.
+    - A script may do what its caller may do and nothing more. It reaches no file and no clock, and it ends at the limits on time, steps, calls and output.
+  points:
+    - [Every operation, as a function named after it]
+    - [The same scope, judged again for each call]
+    - [A library, of tested scripts to start from]
+  flow: |
+    flowchart LR
+      C["caller"] -->|"script and parameters"| S["script<br>steps, time, calls"]
+      S -->|"each call"| P["policy<br>network, rate, budget"]
+      P -->|"inside"| O["operation"]
+      P -.->|"outside"| X["refused<br>the script sees why"]
+      O -->|"typed answer"| S
+      S -->|"value, output, calls"| C
+  figure: compose
+  operations: [script.run, script.stream, script.check, script.functions, script.library]
+  documents: [scripting]
+  source: [rust/masscand/src/script.rs, examples/scripts/two-steps.rhai]
+
+- id: packet-filters
+  group: control
+  icon: filter
+  title: Packet filters
+  claim: Keep the noise out before masscan sees it.
+  about: The server writes the filter that lets only the answers to a scan through, shows what it does to a packet, and masscan applies it.
+  problem: masscan took a filter on its command line and ignored it without PF_RING, so every packet of a busy network went through the program.
+  answer:
+    - '`bpf.derive` reads the input of a scan and writes the filter that fits it. `bpf.compile` turns a filter into the instructions the kernel runs, and refuses a mistake with its line and column.'
+    - '`bpf.run` walks one packet through a filter, instruction by instruction. The compiler is compared with libpcap over a list of filters and packets in a test.'
+  points:
+    - [Derived, from the ports and protocols of the scan]
+    - [Explained, every test in the program leads back to the words it came from]
+    - [Applied, by masscan itself through libpcap]
+  flow: |
+    flowchart LR
+      I["input of a scan"] -->|"bpf.derive"| E["expression"]
+      E -->|"bpf.compile"| F["program<br>instructions with their place"]
+      F -->|"bpf.run"| T["trace<br>one packet, step by step"]
+      F --> M["masscan<br>the kernel filters"]
+      E -.->|"mistake"| X["refused<br>line and column"]
+  figure: compose
+  operations: [bpf.compile, bpf.run, bpf.derive, bpf.language]
+  options: [bpf]
+  documents: [bpf]
+  source: [rust/masscand/src/bpf/lang.rs, rust/masscand/src/bpf/gen.rs, rust/masscand/src/bpf/machine.rs]
+
+- id: editor
+  group: start
+  icon: edit
+  title: The editor
+  claim: Write it, see it checked, watch it run.
+  about: The server's page has an editor for scripts and packet filters, which completes what is typed, marks mistakes and draws what happened.
+  problem: A script or a filter written blind is tried against a live network, which is the worst place to find a typing mistake.
+  answer:
+    - The editor completes the functions and their inputs from the contract of the running server, and checks the text while it is typed.
+    - A script's calls appear on a time line, where each leads to its entry. A filter is drawn as a graph, and the way of a packet through it lights up.
+  points:
+    - [Completion, from the server it talks to]
+    - [A time line, of every call with its result]
+    - [A graph, of the filter and the way of a packet]
+  flow: |
+    flowchart LR
+      W["text"] -->|"while you type"| K["check"]
+      K -.->|"mistake"| X["refused<br>marked in the text"]
+      K -->|"run"| S["server<br>the same operations"]
+      S --> L["time line<br>calls of a script"]
+      S --> G["graph<br>way of a packet"]
+  figure: compose
+  operations: [script.check, script.run, bpf.compile, bpf.run]
+  documents: [scripting, bpf]
+  source: [web/src/ide.js, web/src/editor.mjs]
+
 - id: errors
   group: trust
   icon: fault

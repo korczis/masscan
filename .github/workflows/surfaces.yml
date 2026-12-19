@@ -41,8 +41,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -54,7 +54,7 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -yq libpcap0.8
           bin/masscand closure && bin/masscand generate
       - run: tar czf built.tgz bin/masscan bin/masscand docs/generated
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: built
           path: built.tgz
@@ -65,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/ready
       - run: git checkout -- docs/generated && bin/masscand generate --check
       - run: node web/build.mjs --check && node web/docs.mjs --check
@@ -74,14 +74,14 @@ jobs:
   rust:
     name: The server, every line
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
       - run: sudo apt-get update -q && sudo apt-get install -yq libpcap0.8 liblua5.3-0
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -102,7 +102,7 @@ jobs:
       - name: No line the tests leave out
         if: ${{ !cancelled() }}
         run: cargo llvm-cov report --manifest-path rust/Cargo.toml --fail-uncovered-lines 0 --show-missing-lines
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: evidence-rust
@@ -114,11 +114,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/ready
       - run: google-chrome --version
       - run: sh tests/suites.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: evidence-surfaces
@@ -128,31 +128,14 @@ jobs:
     name: A real scan, and a real systemd service
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/ready
-      - name: A network of one other host, with two open ports
-        run: |
-          sudo ip netns add other
-          sudo ip link add scan0 type veth peer name host0 netns other
-          sudo ip addr add 10.77.0.1/24 dev scan0
-          sudo ip link set scan0 up
-          sudo ip -n other addr add 10.77.0.2/24 dev host0
-          sudo ip -n other link set host0 up
-          for port in 80 8080; do
-            sudo ip netns exec other python3 -m http.server $port --directory docs/generated > /dev/null 2>&1 &
-          done
-          timeout 20 sh -c 'until curl -sf http://10.77.0.2:80/ && curl -sf http://10.77.0.2:8080/; do sleep 0.2; done' > /dev/null
-      - name: Only masscan may send raw packets
-        run: sudo setcap cap_net_raw,cap_net_admin+ep bin/masscan
-      - name: Scan it
-        env:
-          LAN: 10.77.0.0/28
-          LAN_FREE_IP: 10.77.0.9
-          LAN_OPTIONS: '{"adapter": ["scan0"], "router-ip": ["10.77.0.2"]}'
-          LAN_IS: two network namespaces of one Linux machine
-        run: sh tests/suites.sh lan
+      - name: A network of one other host
+        run: sh tests/net/namespaces.sh
+      - name: Scan it, with every parameter over every surface
+        run: . tests/net/env.sh && sh tests/suites.sh lan endpoints
       - name: Install it, run it and remove it, for the machine and for a user
         env:
           SYSTEMD: 1
@@ -165,7 +148,7 @@ jobs:
         run: |
           sudo journalctl --no-pager -n 200 -u masscan.service
           journalctl --no-pager -n 200 --user -u masscan.service || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: evidence-network
@@ -198,10 +181,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/ready
       - run: node tests/bench/bench.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: benchmarks
           path: docs/generated/benchmarks.json
@@ -212,14 +195,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/ready
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: evidence-*
           merge-multiple: true
           path: evidence
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: benchmarks
           path: docs/generated
@@ -229,7 +212,7 @@ jobs:
           sh tests/suites.sh site
           node web/docs.mjs --evidence "$EVIDENCE"
       - name: The documents of this run, to be committed
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: documents
           path: |
@@ -240,7 +223,7 @@ jobs:
           node web/site/build.mjs --commit "$GITHUB_SHA"
           SITE=web/public node --test tests/web/site.test.mjs
           node web/site/audit.mjs web/public
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: site
           path: web/public
@@ -256,8 +239,8 @@ jobs:
       contents: write
       pages: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: site
           path: web/public
@@ -287,9 +270,9 @@ jobs:
     env:
       SITE_URL: https://korczis.github.io/masscan/
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/ready
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: site
           path: web/public

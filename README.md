@@ -45,7 +45,7 @@ server in front of it, for programs, agents and browsers, and leaves how masscan
 Nothing is sent to a network its operator has not named.
 
 <!-- begin summary -->
-**29 operations**, each on **5 surfaces**; **88** of masscan's **149 options** are typed inputs, 17 became operations, 18 belong to the operator, and 26 are refused or have no effect in masscan itself, each with its reason.
+**38 operations**, each on **5 surfaces**; **84** of masscan's **149 options** are typed inputs, 17 became operations, 18 belong to the operator, and 30 are refused or have no effect in masscan itself, each with its reason.
 <!-- end summary -->
 
 <!-- begin picture terminal -->
@@ -129,6 +129,8 @@ So the fork separates the one who asks from the one who decides:
 | **Who may scan what** | whoever can start it | a network, a rate and a budget set by the operator |
 | **A long scan** | a process in a terminal | a job with events, cancelling and resuming |
 | **Who sends packets** | masscan | masscan, and nothing else |
+| **Work of several steps** | a shell script around it | a [script](docs/surfaces/scripting.md) in one request, with its caller's rights |
+| **`--bpf`** | ignored without PF_RING | applied with libpcap, and the server [writes the filter](docs/surfaces/bpf.md) |
 
 [The fork](docs/surfaces/fork.md) has the reasons and the whole comparison, and the
 [paper](docs/surfaces/paper.md) says what it costs.
@@ -215,6 +217,9 @@ The build fails when one has none:
 | [Typed results](https://korczis.github.io/masscan/features/results/) | Findings arrive as typed records, and a saved scan converts to each of masscan's own formats. |
 | [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets. |
 | [One service](https://korczis.github.io/masscan/features/service/) | One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit. |
+| [Scripts](https://korczis.github.io/masscan/features/scripts/) | Work of several steps runs in one request, in a small language whose functions are the operations. |
+| [Packet filters](https://korczis.github.io/masscan/features/packet-filters/) | The server writes the filter that lets only the answers to a scan through, shows what it does to a packet, and masscan applies it. |
+| [The editor](https://korczis.github.io/masscan/features/editor/) | The server's page has an editor for scripts and packet filters, which completes what is typed, marks mistakes and draws what happened. |
 | [One kind of error](https://korczis.github.io/masscan/features/errors/) | Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details. |
 | [Proof, not promises](https://korczis.github.io/masscan/features/proof/) | Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all. |
 <!-- end features -->
@@ -252,6 +257,15 @@ The build fails when one has none:
 | [`system.benchmark`](https://korczis.github.io/masscan/operations/system.benchmark/) | `POST /api/v1/system/benchmark` | `masscan_system_benchmark` | `query systemBenchmark` | `masscand system benchmark` |
 | [`system.help`](https://korczis.github.io/masscan/operations/system.help/) | `GET /api/v1/system/help` | `masscan_system_help` | `query systemHelp` | `masscand system help` |
 | [`system.capture_parse`](https://korczis.github.io/masscan/operations/system.capture_parse/) | `POST /api/v1/system/capture-parse` | `masscan_system_capture_parse` | `query systemCaptureParse` | `masscand system capture-parse` |
+| [`bpf.compile`](https://korczis.github.io/masscan/operations/bpf.compile/) | `POST /api/v1/bpf/compile` | `masscan_bpf_compile` | `query bpfCompile` | `masscand bpf compile` |
+| [`bpf.run`](https://korczis.github.io/masscan/operations/bpf.run/) | `POST /api/v1/bpf/run` | `masscan_bpf_run` | `query bpfRun` | `masscand bpf run` |
+| [`bpf.derive`](https://korczis.github.io/masscan/operations/bpf.derive/) | `POST /api/v1/bpf/derive` | `masscan_bpf_derive` | `query bpfDerive` | `masscand bpf derive` |
+| [`bpf.language`](https://korczis.github.io/masscan/operations/bpf.language/) | `GET /api/v1/bpf/language` | `masscan_bpf_language` | `query bpfLanguage` | `masscand bpf language` |
+| [`script.run`](https://korczis.github.io/masscan/operations/script.run/) | `POST /api/v1/scripts/run` | `masscan_script_run` | `mutation scriptRun` | `masscand script run` |
+| [`script.stream`](https://korczis.github.io/masscan/operations/script.stream/) | `POST /api/v1/scripts/stream` | `masscan_script_stream` | `subscription scriptStream` | `masscand script stream` |
+| [`script.check`](https://korczis.github.io/masscan/operations/script.check/) | `POST /api/v1/scripts/check` | `masscan_script_check` | `query scriptCheck` | `masscand script check` |
+| [`script.functions`](https://korczis.github.io/masscan/operations/script.functions/) | `GET /api/v1/scripts/functions` | `masscan_script_functions` | `query scriptFunctions` | `masscand script functions` |
+| [`script.library`](https://korczis.github.io/masscan/operations/script.library/) | `GET /api/v1/scripts/library` | `masscan_script_library` | `query scriptLibrary` | `masscand script library` |
 | [`contract.options`](https://korczis.github.io/masscan/operations/contract.options/) | `GET /api/v1/contract/options` | `masscan_contract_options` | `query contractOptions` | `masscand contract options` |
 | [`contract.operations`](https://korczis.github.io/masscan/operations/contract.operations/) | `GET /api/v1/contract/operations` | `masscan_contract_operations` | `query contractOperations` | `masscand contract operations` |
 <!-- end operations -->
@@ -361,6 +375,72 @@ agent](docs/surfaces/agents.md) has the clients, the prompts and what goes over 
 | **A terminal** | every operation as a command, with or without a server |
 | **A server room** | one process in the foreground, and [a systemd unit it writes itself](docs/surfaces/service.md) |
 
+## Script it
+
+*Several steps in one request, and no right the caller does not have.*
+
+Every operation is a function of a script in Rhai:
+
+<!-- begin example two-steps.rhai -->
+```rhai
+// Scan in two steps
+// Looks for open ports first, then asks only the hosts that answered for their banners.
+// params: {"range": ["10.0.0.0/30"], "ports": "80,443", "offline": true}
+
+let first = scan_run(#{
+    range: params.range, ports: params.ports, offline: params.offline, wait: 0, label: "ports",
+});
+let open = first.records.filter(|r| r.status == "open");
+print(`${open.len()} open ports`);
+
+if open.is_empty() {
+    return #{ hosts: [], banners: [] };
+}
+
+let hosts = [];
+for record in open {
+    if !(record.ip in hosts) { hosts.push(record.ip); }
+}
+let second = scan_run(#{
+    range: hosts, ports: params.ports, offline: params.offline, banners: true, label: "banners",
+});
+let banners = second.records.filter(|r| r.kind == "banner");
+#{ hosts: hosts, banners: banners.map(|r| #{ ip: r.ip, port: r.port, banner: r.banner }) }
+```
+<!-- end example two-steps.rhai -->
+
+<!-- begin scripts -->
+| Script | What it does |
+|---|---|
+| [Block by block](examples/scripts/block-by-block.rhai) | Splits the targets into CIDR blocks and scans one after another. A refused block is noted and the others go on. |
+| [Compare rates](examples/scripts/compare-rates.rhai) | Plans the same scan at several rates and says how long each would take. Nothing is sent. |
+| [The filter for a scan](examples/scripts/filter-for-a-scan.rhai) | Derives the filter that lets only a scan's answers through, and scans with it. |
+| [Follow a job](examples/scripts/follow-a-job.rhai) | Starts a scan that goes on by itself, reads its events until it ends, then its records. |
+| [Scan in two steps](examples/scripts/two-steps.rhai) | Looks for open ports first, then asks only the hosts that answered for their banners. |
+<!-- end scripts -->
+
+The server's page has an editor at `#/ide`. It completes functions and their inputs, marks mistakes while
+you type, and shows the calls of a running script over time:
+
+<!-- begin screen script -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/editor-script-dark.png">
+  <img alt="The editor with a script: its calls over time, its answer and what each call took" src="docs/figures/editor-script-light.png" width="100%">
+</picture>
+<!-- end screen script -->
+
+Packet filters are drawn as a graph while you write them, and a slider takes one packet through the program
+step by step. The server can also write the filter that fits a scan:
+
+<!-- begin screen filter -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/editor-filter-dark.png">
+  <img alt="The editor with a packet filter: the program as a graph, its instructions and the way of one packet" src="docs/figures/editor-filter-light.png" width="100%">
+</picture>
+<!-- end screen filter -->
+
+[scripting.md](docs/surfaces/scripting.md) and [bpf.md](docs/surfaces/bpf.md) explain both.
+
 ## Proof
 
 *The worker does not decide that it is done. The tests do.*
@@ -371,7 +451,7 @@ their results or not at all:
 <!-- begin figure proof -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/proof-dark.svg">
-  <img alt="Bar chart: the tests of each suite, 253 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
+  <img alt="Bar chart: the tests of each suite, 391 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
 </picture>
 <!-- end figure proof -->
 
@@ -386,19 +466,53 @@ their results or not at all:
 <summary><b>The other measurements</b></summary>
 
 <!-- begin scans -->
-- An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,870 ms as a job.
-- A stream carried 50,000 of 50,000 records at 83,056 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 3.21 ms.
-- The service answers 112 ms after it was started. It ends 7.4 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
-- `--check-server-config` takes 12.1 ms and `--systemd-unit` 9.38 ms.
-- The install command takes 88 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
-- masscand is 14.1 MB and held 114 MB of memory after the run; the page loads 560 KB.
-- The full tool list is 178 KB of JSON, which an agent pays for in its context.
+- An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,880 ms as a job.
+- A stream carried 50,000 of 50,000 records at 63,532 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 3.76 ms.
+- The service answers 55.4 ms after it was started. It ends 4.95 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
+- `--check-server-config` takes 12.8 ms and `--systemd-unit` 9.5 ms.
+- The install command takes 139 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- masscand is 23.1 MB and held 47 MB of memory after the run; the page loads 633 KB.
+- The full tool list is 208 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 
 <!-- begin machine -->
-Measured on 2026-12-18: INTEL(R) XEON(R) PLATINUM 8573C, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 1.39 before and 0.32 after, so read the figures as an upper bound.
+Measured on 2026-12-19: AMD EPYC 7763 64-Core Processor, 4 cores, 16 GiB, Linux x64, Node v26.15.0, Chrome 159. The machine was shared: its load average was 1.26 before and 0.36 after, so read the figures as an upper bound.
 <!-- end machine -->
+
+</details>
+
+<details>
+<summary><b>What the tests reach</b></summary>
+
+<!-- begin coverage -->
+| What | How much | Shown by |
+|---|---|---|
+| Names masscan's parser knows that are in the contract | all; a new one fails the build | `masscand closure`, `rust/masscand/tests/closure.rs` |
+| Options a caller can set | 84 of 149 | [options.md](docs/generated/options.md) names the place of each |
+| Options that are an operation | 17 of 149 | the same |
+| Options the operator or the server sets | 18 of 149 | the same |
+| Options refused or without effect in masscan | 30 of 149 | the same, each with its reason |
+| Operations called through a running HTTP | 38 of 38 | `tests/surfaces/parity.test.mjs` |
+| Operations called through a running MCP | 38 of 38 | `tests/surfaces/parity.test.mjs` |
+| Operations called through a running WebMCP | 38 of 38 | `tests/surfaces/parity.test.mjs` |
+| Operations called through a running GraphQL | 38 of 38 | `tests/surfaces/parity.test.mjs` |
+| Operations called through a running Command line | 38 of 38 | `tests/surfaces/parity.test.mjs` |
+| Options sent through all 5 surfaces with one result | 84 of 84 | the same |
+| Tools a native WebMCP browser registered | 38 of 38 | `tests/web/page.test.mjs`, Chrome 159 |
+| Lines of `rust/masscand/src` that a test ran | 5,025 of 5,025 | cargo llvm-cov, 136 tests |
+| Lines of the server's page that a test ran | 486 of 486 | `tests/web/page.test.mjs`, 23 tests |
+| Lines of its editor that a test ran | 257 of 257 | `tests/web/ide.test.mjs`, 12 tests |
+| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 33 tests |
+| Tools that did their real work in a successful call over HTTP, MCP on both transports, WebMCP, GraphQL and the command line | 38 of 38 | `tests/lan/endpoints.test.mjs`, against the lists the running server gives |
+| Parameters of the OpenAPI document that did their work in a real request, over HTTP, MCP and WebMCP alike | 820 of 820 | `tests/lan/endpoints.test.mjs`, where a refusal is a failure |
+| Options of a scan whose effect was seen on the wire or in the answer | 82 of 84; only accepted: `pfring`, `sendq` | the same |
+| Public functions of the C code that the command line reaches | 340 of 368; the others are listed with a reason | `tests/surfaces/functions.test.mjs` |
+| Examples run as written | 6 of 7 | `tests/surfaces/examples.test.mjs` |
+| Open ports that a real scan of two network namespaces of one Linux machine found | 4 of 4, with 120 probes | `tests/lan/lan.test.mjs`, against ordinary TCP connections |
+| As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 306 ms, stopped in 2,001 ms; a real scan through it | `tests/service/systemd.test.mjs` |
+| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 139 s on 4 cores | `tests/service/install.test.mjs` |
+<!-- end coverage -->
 
 </details>
 
@@ -437,6 +551,7 @@ No customer is quoted here, because none was asked. These witnesses cannot be fl
 - WebMCP works today in Chrome with a feature flag. Elsewhere the page says so and works without it.
 - masscand drives masscan as a process. It is not a library binding.
 - masscand does not run on Windows.
+- Packet filters know a [stated part](docs/surfaces/bpf.md#the-language) of tcpdump's language.
 
 ## Build from source
 

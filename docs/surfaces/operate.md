@@ -3,7 +3,7 @@
 title: "Operate"
 description: "Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right to it."
 features: [scope, plans, separation, service]
-operations: [system.status]
+operations: [system.status, bpf.compile, bpf.derive, script.run]
 ---
 
 # Operate
@@ -120,8 +120,16 @@ its kernel resets connections it did not open.
 
 ## Scripts
 
-`--allow-scripts` lets callers send Lua for masscan to run. It runs with the server user's rights, so
+Two things have this name. The server's own [scripts](scripting.md) (`script.run`) do what their caller may
+do and need no switch. At most four run at once, each for at most `--max-duration`.
+
+Lua is the other. `--allow-scripts` lets callers send Lua for masscan to run. It runs with the server user's rights, so
 leave it off unless you trust every caller. masscan needs the Lua 5.3 library for it.
+
+## Packet filters
+
+On a busy link most received packets are no answers. `bpf.derive` writes the filter for a scan and the option
+`bpf` applies it, see [bpf.md](bpf.md). A filter that does not compile ends the scan and says why.
 
 ## State
 
@@ -141,7 +149,8 @@ how many. Stopping, restarting and what a supervisor can ask: [service.md](servi
 | `this server does not answer to that Host` | a name the server was not told | `--public-host NAME` |
 | `masscan may not open the adapter` | masscan lacks the right to send | [the right to send](#the-right-to-send) |
 | `could not determine default interface` | no default route | give `adapter` and `router-ip` |
-| a scan succeeds and finds nothing | often the wrong interface, or a firewall | `masscand system adapter-check`, then `show: closed` to see refusals |
+| `FAIL: if(...): --bpf: ...` | libpcap refused the filter | check it with `bpf.compile`, or take it from `bpf.derive` |
+| a scan succeeds and finds nothing | often the wrong interface, a firewall, or a `bpf` that fits another scan | `masscand system adapter-check`, then `show: closed` to see refusals |
 | no banners | the kernel reset the connections | give a free address as `adapter-ip` |
 | `masscan found no Lua 5.3 library` | scripts need it at run time | install `liblua5.3` |
 | `masscan ... is too old for this server` | another masscan is first on the `PATH` | `--masscan PATH` |
