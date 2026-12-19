@@ -17,6 +17,7 @@ import { GridComponent, LegendComponent, TitleComponent } from 'echarts/componen
 import { init, use } from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import openapiTS, { astToString } from 'openapi-typescript';
+import { absent, measured } from './evidence.mjs';
 import { gaps, naming, operations as existing } from './existence.mjs';
 import { clients, usual } from './site/clients.mjs';
 import { document, plain } from './site/parts.mjs';
@@ -60,7 +61,7 @@ if (at > 0) {
     refused: Object.entries(operations).filter(([, o]) => o.refused).map(([id, o]) => `${id}: ${o.refused}`),
     options: { sent: Object.keys(options).length, understood: Object.values(options).filter((n) => n === Object.keys(surfaces).length).length,
       blocked: Object.entries(options).filter(([, n]) => typeof n === 'string').map(([name, why]) => `--${name}: ${why.replace('blocked: ', '')}`) },
-    webmcp: read('webmcp.json'), functions: read('functions.json'), install: read('install.json'), endpoints: read('endpoints.json'), examples: ran('examples'), lan: read('lan.json'), systemd: read('systemd.json'),
+    ...Object.fromEntries(measured.map((name) => [name, read(`${name}.json`)])), examples: ran('examples'),
     'by-operation': operations, 'by-option': options,
   }, null, 2)}\n`);
 }
@@ -69,6 +70,12 @@ put('docs/generated/api.d.ts', `// Generated from openapi.json by web/docs.mjs. 
 const verified = json('docs/generated/verified.json');
 const bench = json('docs/generated/benchmarks.json');
 const tests = json('docs/generated/tests.json');
+// Nothing below can be drawn without them, so this ends here and says which to get.
+const missing = absent(verified, tests, Object.keys(json('web/suites.json')));
+if (missing.length) {
+  missing.forEach((what) => console.error(`docs: docs/generated/${what}: run it, or commit the documents CI made, with --evidence`));
+  process.exit(1);
+}
 const faults = [];
 if (verified.contract !== matrix.fingerprint) faults.push('docs/generated/verified.json belongs to another contract: run the suites and --evidence');
 

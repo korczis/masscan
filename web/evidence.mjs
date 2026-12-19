@@ -55,6 +55,17 @@ export function cargo(log, coverage) {
   return { tests, coverage: files };
 }
 
+/** What a suite measured beside its tests, each in a file of its own name, and kept in verified.json. */
+export const measured = ['webmcp', 'functions', 'install', 'endpoints', 'lan', 'systemd'];
+
+/** The results nobody has taken over yet: a new suite has none until CI ran it once. */
+export function absent(verified, tests, suites) {
+  return [
+    ...measured.filter((name) => !verified[name]).map((name) => `verified.json has no results of "${name}"`),
+    ...suites.filter((id) => !tests[id]).map((id) => `tests.json has no results of the suite "${id}"`),
+  ];
+}
+
 if (process.argv[2] === 'cargo') {
   const [log, coverage] = process.argv.slice(3).map((path) => readFileSync(path, 'utf8'));
   process.stdout.write(`${JSON.stringify(cargo(log, JSON.parse(coverage)), null, 1)}\n`);
