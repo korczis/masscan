@@ -779,7 +779,7 @@ export interface paths {
         put?: never;
         /**
          * Stop a capture
-         * @description Stops reading the source; what was read is still handled. A reader that leaves never stops a session; this does.
+         * @description Stops reading the source and abandons what was read and not handled yet, counting each such record as dropped, so a slow handler never holds a stop up. A reader that leaves never stops a session; this does.
          */
         post: operations["capture.stop"];
         delete?: never;
@@ -839,7 +839,7 @@ export interface paths {
         put?: never;
         /**
          * Replace a rule's handler
-         * @description Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. A failure changes nothing.
+         * @description Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. It must read the capture's link type and let its queue wait. Asking again for the handler and settings that run changes nothing and answers steps [unchanged]. A failure changes nothing.
          */
         post: operations["bindings.upsert"];
         delete?: never;
@@ -863,7 +863,7 @@ export interface paths {
         put?: never;
         /**
          * Install a handler package
-         * @description Checks a package as extensions.validate does and keeps it as the next revision of its id, without making it active. Needs --allow-handlers.
+         * @description Checks a package as extensions.validate does, keeps it as the next revision of its id and makes it the one new rules get; rules that run keep theirs until bindings.upsert replaces it. Needs --allow-handlers for a sent package.
          */
         post: operations["extensions.install"];
         delete?: never;
@@ -883,7 +883,7 @@ export interface paths {
         put?: never;
         /**
          * Check a handler package
-         * @description Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept.
+         * @description Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept. Needs --allow-handlers for a sent package, since its code runs; two checks run at once and more wait.
          */
         post: operations["extensions.validate"];
         delete?: never;
@@ -1412,7 +1412,7 @@ export interface components {
             /** @description The session still reads its source. */
             running: boolean;
         };
-        /** @description One event of a session's stream, envelope masscan.event/v1. kind masscan.* is the runtime's own (session, reload, fault, gap); any other kind is what a handler said, and its fields are untrusted text. */
+        /** @description One event of a session's stream, envelope masscan.event/v1. kind masscan.* is the runtime's own (session, reload, fault, gap, and refused in place of an event too long to keep); any other kind is what a handler said, and its fields are untrusted text. */
         StreamEvent: {
             /** @description Its place in the journal; a reader that sees one twice after a reconnect knows it is a repeat. */
             seq?: number;
@@ -1450,7 +1450,7 @@ export interface components {
             generation: number;
             /** @description The generation it replaced, which drains. */
             previous: number;
-            /** @description The steps the new handler passed, in order. */
+            /** @description The steps the new handler passed, in order, or [unchanged] when it already ran with the same settings. */
             steps: string[];
             /** @description Generations no work names any more, gone now. */
             retired: number[];
