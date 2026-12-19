@@ -1,0 +1,41 @@
+schema: masscan.extension/v1
+kind: packet-handler
+id: packet-meta
+version: 1.0.0
+title: Counts the packets of each protocol and their bytes, per batch
+description: For every batch it says how many records it held, how many bytes they had on the wire, and how many were TCP, UDP, ICMP or something else.
+runtime: wasm
+abi: 1
+entry: handler.wasm
+sha256: 964ded0cb0eab3c8da38ed3742fb655e6f3d3b41cdf25af9ebf4c42b3c77cb12
+input: packet
+links: [ethernet, raw, sll, sll2, "null"]
+prefilter: ""
+state: none
+rights: []
+config:
+  type: object
+  additionalProperties: false
+output:
+  type: object
+  additionalProperties: false
+  required: [records, bytes, tcp, udp, icmp, other]
+  properties:
+    records: {type: integer, minimum: 0}
+    bytes: {type: integer, minimum: 0}
+    tcp: {type: integer, minimum: 0}
+    udp: {type: integer, minimum: 0}
+    icmp: {type: integer, minimum: 0}
+    other: {type: integer, minimum: 0}
+budget:
+  fuel: 10000000
+  memory-pages: 64
+  batch-records: 4096
+  batch-bytes: 1048576
+  output-bytes: 4096
+  queue-batches: 16
+fixtures:
+  - pcap: mixed.pcap
+    expect: mixed.json
+bench: mixed.pcap
+proofs: [read]

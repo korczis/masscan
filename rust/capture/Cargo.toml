@@ -1,0 +1,30 @@
+[package]
+name = "masscan-capture"
+description = "Opens one interface for reading and writes its packets to standard output; it can not send"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "masscan-capture"
+path = "src/main.rs"
+
+[lib]
+name = "capture"
+# Every test is under tests/. A second, test-mode copy of the library would only add
+# instantiations nothing runs.
+test = false
+doctest = false
+
+[dependencies]
+libc = "0.2"
+libloading = "0.9"
+packet = { package = "masscan-packet", path = "../packet" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints.clippy]
+all = "warn"
+undocumented_unsafe_blocks = "deny"

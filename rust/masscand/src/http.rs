@@ -22,6 +22,7 @@ use std::convert::Infallible;
 use std::future::{Future, ready};
 use std::sync::Arc;
 use std::time::Duration;
+use tokio::sync::OwnedSemaphorePermit;
 use tokio::sync::mpsc::{Receiver, channel};
 
 const MAX_BODY: usize = 32 << 20;
@@ -44,9 +45,15 @@ const API_FILES: [File; 8] = [
     ("/graphiql-ui.js", JS, include_bytes!("../../../web/dist/graphiql-ui.js")),
     ("/graphiql-ui.css", CSS, include_bytes!("../../../web/dist/graphiql-ui.css")),
 ];
-const PAGE_FILES: [File; 4] = [
+const PAGE_FILES: [File; 10] = [
     ("/", HTML, include_bytes!("../../../web/src/index.html")),
     ("/app.js", JS, include_bytes!("../../../web/src/app.js")),
+    ("/ide.js", JS, include_bytes!("../../../web/src/ide.js")),
+    ("/capture.js", JS, include_bytes!("../../../web/src/capture.js")),
+    ("/editor.js", JS, include_bytes!("../../../web/dist/editor.js")),
+    ("/flow.js", JS, include_bytes!("../../../web/dist/flow.js")),
+    ("/elk-worker.js", JS, include_bytes!("../../../web/dist/elk-worker.js")),
+    ("/highlight.js", JS, include_bytes!("../../../web/dist/highlight.js")),
     ("/echarts.js", JS, include_bytes!("../../../web/dist/echarts.js")),
     ("/flowbite.js", JS, include_bytes!("../../../web/dist/flowbite.js")),
 ];
@@ -292,6 +299,7 @@ async fn operate(
     request: Request,
 ) -> Result<Response, Fault> {
     let caller = caller(request.headers());
+    let resumed = resumed(op, request.headers());
     // This way in is made for the page: another site's page cannot set that header. It is not a
     // wall against a program, which can say what it likes; whoever may come in at all was decided
     // by the address, the token and the policy, and they are the same here.
@@ -314,19 +322,27 @@ async fn operate(
     };
     if let Some(input) = input.as_object_mut() {
         input.extend(path.iter().map(|(k, v)| (k.to_owned(), json!(v))));
+        // A cursor the request names itself wins over the one its client kept.
+        if let Some((name, at)) = resumed {
+            input.entry(name).or_insert(json!(at));
+        }
     }
     let engine = site.engine.clone();
     if op.mode == Mode::Stream {
+        let permit = engine.open_stream()?;
         let (sink, events) = channel(64);
         let call = async move { engine.call(&op.id, input, caller, Some(sink)).await };
         let end = |answer: Result<Value, Fault>| match answer {
             Ok(v) => Ok(frame("done", None, &v)),
             Err(f) => Err(f),
         };
+        // A job's event is named by its type, which the server writes. A capture's event has a
+        // kind instead, which a handler may have written: it stays in the data, where JSON
+        // escapes it, and the frame is called `event`, so that no handler names a frame.
         let each = |event: Value| {
-            frame(event["type"].as_str().unwrap_or_default(), event["seq"].as_u64(), &event)
+            frame(event["type"].as_str().unwrap_or("event"), event["seq"].as_u64(), &event)
         };
-        return stream(call, events, each, end).await;
+        return stream(call, events, each, end, permit).await;
     }
     let answer = engine.call(&op.id, input, caller, None).await?;
     let mut response =
@@ -340,6 +356,24 @@ async fn operate(
     Ok(response)
 }
 
+/// Where a client that lost a stream was, from the `Last-Event-ID` it sends again (EventSource does
+/// so on its own when it reconnects), as the input the operation reads it from: the last id seen is
+/// a job's `after`, and the one after it a session's `cursor`. A stream nothing resumes, or an id
+/// that is no number, names nothing, and the stream starts where its input says.
+fn resumed(op: &Operation, headers: &HeaderMap) -> Option<(String, u64)> {
+    if op.mode != Mode::Stream {
+        return None;
+    }
+    let seen: u64 = headers.get("last-event-id")?.to_str().ok()?.trim().parse().ok()?;
+    if op.input.contains_key("after") {
+        Some(("after".to_owned(), seen))
+    } else if op.input.contains_key("cursor") {
+        Some(("cursor".to_owned(), seen + 1))
+    } else {
+        None
+    }
+}
+
 /// One server-sent event.
 fn frame(event: &str, id: Option<u64>, data: &Value) -> String {
     let id = id.map_or(String::new(), |id| format!("id: {id}\n"));
@@ -348,13 +382,17 @@ fn frame(event: &str, id: Option<u64>, data: &Value) -> String {
 
 /// Frames as server-sent events, with a comment now and then so that nobody between gives up on a
 /// quiet scan. Dropping the body drops the frames.
-fn sse(frames: impl Stream<Item = String> + Send + 'static) -> Response {
-    let frames = unfold(Box::pin(frames), |mut frames| async move {
+/// The stream's turn (`permit`) is held as long as the body is, and given back with it.
+fn sse(
+    frames: impl Stream<Item = String> + Send + 'static,
+    permit: OwnedSemaphorePermit,
+) -> Response {
+    let frames = unfold((Box::pin(frames), permit), |(mut frames, permit)| async move {
         let frame = match tokio::time::timeout(KEEP_ALIVE, frames.next()).await {
             Ok(frame) => frame?,
             Err(_) => ": still here\n\n".to_owned(),
         };
-        Some((Ok::<_, Infallible>(frame), frames))
+        Some((Ok::<_, Infallible>(frame), (frames, permit)))
     });
     let mut response = respond(200, "text/event-stream", Body::from_stream(frames));
     response.headers_mut().insert("x-accel-buffering", HeaderValue::from_static("no"));
@@ -368,6 +406,7 @@ async fn stream<T: Send + 'static>(
     events: Receiver<Value>,
     each: fn(Value) -> String,
     end: fn(T) -> Result<String, Fault>,
+    permit: OwnedSemaphorePermit,
 ) -> Result<Response, Fault> {
     let write = move |said: Told<T>| match said {
         Told::Event(event) => Ok(each(event)),
@@ -376,7 +415,7 @@ async fn stream<T: Send + 'static>(
     let mut said = Box::pin(told(call, events).map(write));
     let first = said.next().await.expect("a call ends")?;
     let rest = said.map(|s| s.unwrap_or_else(|f| frame("error", None, &f.json())));
-    Ok(sse(once(ready(first)).chain(rest)))
+    Ok(sse(once(ready(first)).chain(rest), permit))
 }
 
 fn wants_events(headers: &HeaderMap) -> bool {
@@ -399,8 +438,12 @@ async fn graphql_post(graph: Schema, State(site): State<Shared>, request: Reques
     if !events {
         return respond(200, JSON, json!(graph.execute(asked).await).to_string());
     }
+    let permit = match site.engine.open_stream() {
+        Ok(permit) => permit,
+        Err(f) => return fault(&f),
+    };
     let next = graph.execute_stream(asked).map(|answer| frame("next", None, &json!(answer)));
-    sse(next.chain(iter(["event: complete\ndata: \n\n".to_owned()])))
+    sse(next.chain(iter(["event: complete\ndata: \n\n".to_owned()])), permit)
 }
 
 async fn mcp_post(State(site): State<Shared>, headers: HeaderMap, request: Request) -> Response {
@@ -426,13 +469,17 @@ async fn mcp_post(State(site): State<Shared>, headers: HeaderMap, request: Reque
     };
     let engine = site.engine.clone();
     if wants_events(&headers) && request.streams(engine.contract) {
+        let permit = match engine.open_stream() {
+            Ok(permit) => permit,
+            Err(f) => return fault(&f),
+        };
         let (out, events) = channel(64);
         let call = async move {
             mcp::answer(&engine, request, "mcp", Some(out)).await.unwrap_or_else(|r| r.body)
         };
         let message = |v: Value| format!("event: message\ndata: {v}\n\n");
         let end = |v: Value| Ok(format!("event: message\ndata: {v}\n\n"));
-        return stream(call, events, message, end).await.unwrap_or_else(|f| fault(&f));
+        return stream(call, events, message, end, permit).await.unwrap_or_else(|f| fault(&f));
     }
     match mcp::answer(&engine, request, "mcp", None).await {
         Ok(v) => respond(200, JSON, v.to_string()),
@@ -452,8 +499,35 @@ pub fn webmcp(contract: &'static Contract) -> Value {
             "consequentialHint": op.destructive || op.effect == Effect::Network,
         });
         tool["route"] = json!({"id": op.id, "method": op.method, "path": op.path, "page": at(&op.path, PAGE), "mode": op.mode, "cli": format!("masscand {}", op.command()), "graphql": graphql::query(&graph, op)});
+        if op.mode == Mode::Stream {
+            streamed(tool);
+        }
     }
     json!({"fingerprint": contract.fingerprint, "tools": tools})
+}
+
+/// Events a WebMCP answer of a stream carries at most; `STREAMED` in web/src/webmcp.js.
+pub const STREAMED: usize = 256;
+
+/// A stream's WebMCP answer: the events seen on the way as well as the end, so that an agent
+/// is not told it observed a run whose steps were dropped.
+fn streamed(tool: &mut Value) {
+    let result = tool["outputSchema"].take();
+    let event =
+        json!({"type": "object", "description": "One event of the stream, as the server sent it."});
+    tool["outputSchema"] = json!({
+        "type": "object", "additionalProperties": false, "required": ["events", "missed", "result"],
+        "description": format!("The events of the stream, the newest {STREAMED} of them, and what it ended with."),
+        "properties": {
+            "events": {"type": "array", "maxItems": STREAMED, "items": event, "description": "Oldest first."},
+            "missed": {"type": "integer", "minimum": 0, "description": "Events of the stream before the first one here."},
+            "result": result,
+        },
+    });
+    let said = tool["description"].as_str().unwrap_or_default().to_owned();
+    tool["description"] = json!(format!(
+        "{said} The answer carries the events seen on the way, the newest {STREAMED}, and how many came before them."
+    ));
 }
 
 /// OpenAPI 3.1 of every route, from the same contract the router is built from.

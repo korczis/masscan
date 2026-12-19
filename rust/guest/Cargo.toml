@@ -1,0 +1,32 @@
+# Compiled to wasm32-unknown-unknown and committed as rust/extend/src/rhai-guest.wasm. A workspace of
+# its own, because it is never built for this machine together with the rest. build.sh builds it.
+[workspace]
+
+[package]
+name = "rhai-guest"
+version = "0.1.0"
+edition = "2024"
+license = "AGPL-3.0-only"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# no_module: a script imports nothing. no_time: it has no clock. serde: settings and bodies arrive as
+# JSON and observations leave as JSON.
+rhai = { version = "=1.27.0", default-features = false, features = ["std", "serde", "no_module", "no_time", "no_custom_syntax"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# A handler written in Rust: its source is kept in its package, and this builds it with the same flags.
+[[example]]
+name = "packet-meta"
+path = "../../handlers/packet-meta/handler.rs"
+crate-type = ["cdylib"]

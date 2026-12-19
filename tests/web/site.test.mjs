@@ -174,8 +174,9 @@ test('every figure of the README is a picture a browser shows', async () => {
     return image.decode().then(() => image.naturalWidth, () => 0);
   }, src);
   const files = readdirSync(join(root, 'docs/figures'));
-  for (const file of files) assert.equal(await width(`${base}figures/${file}`), 880, file);
-  const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.svg)/g)].map(([, file]) => file);
+  // What is drawn has the width of a README, and what is photographed that of the window.
+  for (const file of files) assert.equal(await width(`${base}figures/${file}`), file.endsWith('.png') ? 1280 : 880, file);
+  const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.(?:svg|png))/g)].map(([, file]) => file);
   assert.ok(named.length > 0);
   for (const file of named) assert.ok(files.includes(file), `the README shows ${file}, which does not exist`);
   // A chart of ECharts, which writes its font into attributes.
@@ -593,21 +594,21 @@ test('a call is put together, checked, told for every surface, and kept in the a
   const form = page.getByRole('form', { name: 'The input' });
   const call = page.getByLabel('The call');
   const says = (hasText) => call.filter({ hasText }).waitFor();
-  await says('"ports":"80"');
+  await says('"ports": "80"');
   assert.ok(!(await call.textContent()).includes('nonsense'));
   const write = async (name, value) => { await form.getByLabel(name, { exact: true }).fill(value); await form.getByLabel(name, { exact: true }).blur(); };
   const add = (name) => form.getByLabel('Add an input').selectOption(name);
   await add('range');
   await write('range', '10.20.0.0/24, 10.20.1.0/24');
-  await says('"range":["10.20.0.0/24","10.20.1.0/24"]');
+  await says('"range": [ "10.20.0.0/24", "10.20.1.0/24" ]');
   await add('rate');
   await write('rate', 'fast');
   await form.getByRole('alert').filter({ hasText: 'The server would refuse it' }).waitFor();
   await write('rate', '500');
-  await says('"rate":500');
+  await says('"rate": 500');
   await add('offline');
   await form.getByLabel('offline', { exact: true }).selectOption('true');
-  await says('"offline":true');
+  await says('"offline": true');
   await form.getByRole('button', { name: 'Remove rate' }).click();
   assert.match(decodeURIComponent(page.url()), /"offline":true/);
   for (const [surface, hasText] of [['MCP', 'masscan_scan_plan'], ['WebMCP', 'modelContext'], ['GraphQL', 'scanPlan'], ['Command line', 'scan plan']]) {

@@ -47,9 +47,9 @@ export function table(caption, head, rows) {
 /** A sentence of a YAML source: `code` in backticks, which links where it names an operation. */
 export const rich = (text, root = '', matrix = { operations: [] }) => esc(text).replace(/`([^`]+)`/g, (_, said) => (matrix.operations.some((o) => o.id === said) ? a(`${root}operations/${said}/`, mono(said)) : mono(said)));
 
-const aliases = { mjs: 'js', sh: 'bash', py: 'python', text: 'plaintext', '': 'plaintext' };
+const aliases = { rhai: 'rust', mjs: 'js', sh: 'bash', py: 'python', text: 'plaintext', '': 'plaintext' };
 
-const spoken = { sh: 'Shell', bash: 'Shell', js: 'JavaScript', mjs: 'JavaScript', python: 'Python', py: 'Python', json: 'JSON', yaml: 'YAML', graphql: 'GraphQL', ini: 'TOML', http: 'HTTP' };
+const spoken = { rhai: 'Rhai', sh: 'Shell', bash: 'Shell', js: 'JavaScript', mjs: 'JavaScript', python: 'Python', py: 'Python', json: 'JSON', yaml: 'YAML', graphql: 'GraphQL', ini: 'TOML', http: 'HTTP' };
 
 /** Text to take away: a bar with what it is and a button, and the text under it, its long lines wrapped. */
 export const block = (name, inner, attributes = '') => `<div class="not-format my-4 overflow-hidden rounded-base border border-default bg-neutral-secondary-soft" ${attributes}><div class="flex items-center justify-between gap-3 border-b border-default ps-4 pe-1"><span class="text-sm font-medium text-body">${name}</span><button type="button" @click="copy()" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-base px-3 text-sm font-medium text-heading hover:bg-neutral-tertiary" x-text="done ? 'Copied' : 'Copy'">Copy</button><span role="status" class="sr-only" x-text="done ? 'Copied to the clipboard' : ''"></span></div><pre class="whitespace-pre-wrap wrap-anywhere p-4 text-sm leading-6 text-heading">${inner}</pre></div>`;

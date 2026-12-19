@@ -35,6 +35,10 @@ tcpapi_set_timeout(struct stack_handle_t *socket,
                    unsigned usecs
                    );
 
+/** How long to wait for the other side to speak first, --hello-timeout. */
+unsigned
+tcpapi_hello_timeout(const struct stack_handle_t *socket);
+
 /**
  * Change from the "send" state to the "receive" state.
  * Has no effect if in any state other than "send".

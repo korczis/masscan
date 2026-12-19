@@ -1,0 +1,11 @@
+[
+  {
+    "kind": "syn-scan",
+    "severity": "notice",
+    "record": 17,
+    "fields": {
+      "source": "192.0.2.10",
+      "ports": 11
+    }
+  }
+]

@@ -2,7 +2,8 @@
 
 mod common;
 
-use common::{Dir, Server, TOKEN, policy, real, with_token};
+use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
+use common::{Dir, Server, TOKEN, policy, real, root, with_token};
 use masscand::contract::Contract;
 use serde_json::{Value, json};
 use tokio::io::AsyncReadExt;
@@ -67,6 +68,30 @@ async fn a_started_job_is_followed_read_and_deleted() {
     let events = s.call("jobs.stream", json!({"job": id, "after": after})).await.events();
     assert_eq!(events.len(), 1);
 
+    // A client that lost the stream sends the last id it saw, as EventSource does when it
+    // reconnects, and gets what came after it; a cursor in the address wins over the header.
+    let path = format!("/api/v1/jobs/{id}/stream");
+    let resumed = s.raw("GET", &path, &[("Last-Event-ID", "2")], "").await.events();
+    assert_eq!(resumed.len() as u64, after - 2 + 1, "{resumed:?}");
+    assert_eq!(resumed[0].1["seq"], 3);
+    let named = s.raw("GET", &format!("{path}?after=1"), &[("Last-Event-ID", "2")], "").await;
+    assert_eq!(named.events()[0].1["seq"], 2);
+    for nonsense in ["", "two"] {
+        let all = s.raw("GET", &path, &[("Last-Event-ID", nonsense)], "").await.events();
+        assert_eq!(all.len() as u64, after + 1, "an id that is no number resumes nothing");
+    }
+    // A stream that starts something new has nothing to resume: the header changes nothing.
+    let fresh = s
+        .raw(
+            "POST",
+            "/api/v1/scans/stream",
+            &[JSON, ("Last-Event-ID", "5")],
+            &offline(0).to_string(),
+        )
+        .await
+        .events();
+    assert_eq!(fresh[0].1["seq"], 1);
+
     assert_eq!(s.call("jobs.delete", json!({"job": id})).await.json()["deleted"], id);
     assert_eq!(s.call("jobs.get", json!({"job": id})).await.status, 404);
 }
@@ -90,6 +115,43 @@ async fn a_stream_carries_every_event_and_then_the_answer() {
         (403, "scope_denied"),
         "a refusal before the first event is a plain answer"
     );
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_capture_is_followed_as_named_frames_and_ends_with_where_it_stopped() {
+    let mut p = policy(&[]);
+    p.handlers = Some(root().join("handlers"));
+    let s = Server::start(real(), p).await;
+    let recording = std::fs::read(root().join("handlers/packet-meta/mixed.pcap")).unwrap();
+    let input = json!({"data": BASE64.encode(recording), "handler": "packet-meta"});
+    let session =
+        s.call("capture.start", input).await.json()["session"].as_str().unwrap().to_owned();
+    let r = s.call("stream.follow", json!({"session": session, "seconds": 5})).await;
+    assert_eq!((r.status, r.header("content-type")), (200, Some("text/event-stream")));
+    let events = r.events();
+    let (last, done) = events.last().unwrap();
+    assert_eq!(last, "done", "{}", r.body);
+    assert_eq!(
+        (&done["session"], &done["running"], &done["gap"]),
+        (&json!(session), &json!(false), &json!(0))
+    );
+    let rest = &events[..events.len() - 1];
+    assert_eq!(done["events"], rest.len());
+    // Every frame has a name, and none is a name a handler wrote: the kind stays in the data.
+    assert!(rest.iter().all(|(name, _)| name == "event"), "{}", r.body);
+    let kinds: Vec<&str> = rest.iter().map(|(_, e)| e["kind"].as_str().unwrap()).collect();
+    assert_eq!(
+        (kinds[0], kinds[1], kinds[kinds.len() - 1]),
+        ("masscan.session", "batch", "masscan.session")
+    );
+    let seqs: Vec<u64> = rest.iter().map(|(_, e)| e["seq"].as_u64().unwrap()).collect();
+    assert_eq!(seqs, (1..=rest.len() as u64).collect::<Vec<_>>(), "in order, none missing");
+    assert!(r.body.starts_with("id: 1\nevent: event\n"), "{}", r.body);
+
+    // A reader that reconnects with the last id it saw reads on from the next one.
+    let follow = format!("/api/v1/captures/{session}/follow");
+    let again = s.raw("POST", &follow, &[JSON, ("Last-Event-ID", "2")], r#"{"seconds":5}"#).await;
+    assert_eq!(again.events()[0].1["seq"], 3, "{again:?}");
 }
 
 #[tokio::test(flavor = "multi_thread")]

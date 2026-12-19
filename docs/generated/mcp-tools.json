@@ -354,13 +354,6 @@
               true
             ]
           },
-          "reason": {
-            "type": "boolean",
-            "description": "Keep the reason a port was judged open or closed.",
-            "examples": [
-              true
-            ]
-          },
           "stylesheet": {
             "type": "string",
             "format": "uri",
@@ -743,24 +736,6 @@
               false
             ]
           },
-          "data-length": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1459,
-            "description": "Random bytes appended to each packet.",
-            "examples": [
-              8
-            ]
-          },
-          "min-packet": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1514,
-            "description": "Smallest frame to send.",
-            "examples": [
-              60
-            ]
-          },
           "tcp-mss": {
             "anyOf": [
               {
@@ -827,7 +802,7 @@
             "type": "string",
             "pattern": "^[!-~]([ -~]*[!-~])?$",
             "maxLength": 4096,
-            "description": "BPF filter for PF_RING.",
+            "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
             "examples": [
               "tcp"
             ]
@@ -989,14 +964,6 @@
             "description": "The content of an nmap-payloads file.",
             "examples": [
               "udp 9999 \"x\"\n"
-            ]
-          },
-          "nmap-service-probes": {
-            "type": "string",
-            "maxLength": 8388608,
-            "description": "The content of an nmap-service-probes file.",
-            "examples": [
-              "Probe TCP NULL q||\n"
             ]
           },
           "pcap-payloads": {
@@ -1724,13 +1691,6 @@
               true
             ]
           },
-          "reason": {
-            "type": "boolean",
-            "description": "Keep the reason a port was judged open or closed.",
-            "examples": [
-              true
-            ]
-          },
           "stylesheet": {
             "type": "string",
             "format": "uri",
@@ -2113,24 +2073,6 @@
               false
             ]
           },
-          "data-length": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1459,
-            "description": "Random bytes appended to each packet.",
-            "examples": [
-              8
-            ]
-          },
-          "min-packet": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1514,
-            "description": "Smallest frame to send.",
-            "examples": [
-              60
-            ]
-          },
           "tcp-mss": {
             "anyOf": [
               {
@@ -2197,7 +2139,7 @@
             "type": "string",
             "pattern": "^[!-~]([ -~]*[!-~])?$",
             "maxLength": 4096,
-            "description": "BPF filter for PF_RING.",
+            "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
             "examples": [
               "tcp"
             ]
@@ -2359,14 +2301,6 @@
             "description": "The content of an nmap-payloads file.",
             "examples": [
               "udp 9999 \"x\"\n"
-            ]
-          },
-          "nmap-service-probes": {
-            "type": "string",
-            "maxLength": 8388608,
-            "description": "The content of an nmap-service-probes file.",
-            "examples": [
-              "Probe TCP NULL q||\n"
             ]
           },
           "pcap-payloads": {
@@ -3007,13 +2941,6 @@
               true
             ]
           },
-          "reason": {
-            "type": "boolean",
-            "description": "Keep the reason a port was judged open or closed.",
-            "examples": [
-              true
-            ]
-          },
           "stylesheet": {
             "type": "string",
             "format": "uri",
@@ -3396,24 +3323,6 @@
               false
             ]
           },
-          "data-length": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1459,
-            "description": "Random bytes appended to each packet.",
-            "examples": [
-              8
-            ]
-          },
-          "min-packet": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1514,
-            "description": "Smallest frame to send.",
-            "examples": [
-              60
-            ]
-          },
           "tcp-mss": {
             "anyOf": [
               {
@@ -3480,7 +3389,7 @@
             "type": "string",
             "pattern": "^[!-~]([ -~]*[!-~])?$",
             "maxLength": 4096,
-            "description": "BPF filter for PF_RING.",
+            "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
             "examples": [
               "tcp"
             ]
@@ -3642,14 +3551,6 @@
             "description": "The content of an nmap-payloads file.",
             "examples": [
               "udp 9999 \"x\"\n"
-            ]
-          },
-          "nmap-service-probes": {
-            "type": "string",
-            "maxLength": 8388608,
-            "description": "The content of an nmap-service-probes file.",
-            "examples": [
-              "Probe TCP NULL q||\n"
             ]
           },
           "pcap-payloads": {
@@ -4361,13 +4262,6 @@
               true
             ]
           },
-          "reason": {
-            "type": "boolean",
-            "description": "Keep the reason a port was judged open or closed.",
-            "examples": [
-              true
-            ]
-          },
           "stylesheet": {
             "type": "string",
             "format": "uri",
@@ -4750,24 +4644,6 @@
               false
             ]
           },
-          "data-length": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1459,
-            "description": "Random bytes appended to each packet.",
-            "examples": [
-              8
-            ]
-          },
-          "min-packet": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1514,
-            "description": "Smallest frame to send.",
-            "examples": [
-              60
-            ]
-          },
           "tcp-mss": {
             "anyOf": [
               {
@@ -4834,7 +4710,7 @@
             "type": "string",
             "pattern": "^[!-~]([ -~]*[!-~])?$",
             "maxLength": 4096,
-            "description": "BPF filter for PF_RING.",
+            "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
             "examples": [
               "tcp"
             ]
@@ -4996,14 +4872,6 @@
             "description": "The content of an nmap-payloads file.",
             "examples": [
               "udp 9999 \"x\"\n"
-            ]
-          },
-          "nmap-service-probes": {
-            "type": "string",
-            "maxLength": 8388608,
-            "description": "The content of an nmap-service-probes file.",
-            "examples": [
-              "Probe TCP NULL q||\n"
             ]
           },
           "pcap-payloads": {
@@ -5745,13 +5613,6 @@
               true
             ]
           },
-          "reason": {
-            "type": "boolean",
-            "description": "Keep the reason a port was judged open or closed.",
-            "examples": [
-              true
-            ]
-          },
           "stylesheet": {
             "type": "string",
             "format": "uri",
@@ -6134,24 +5995,6 @@
               false
             ]
           },
-          "data-length": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1459,
-            "description": "Random bytes appended to each packet.",
-            "examples": [
-              8
-            ]
-          },
-          "min-packet": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1514,
-            "description": "Smallest frame to send.",
-            "examples": [
-              60
-            ]
-          },
           "tcp-mss": {
             "anyOf": [
               {
@@ -6218,7 +6061,7 @@
             "type": "string",
             "pattern": "^[!-~]([ -~]*[!-~])?$",
             "maxLength": 4096,
-            "description": "BPF filter for PF_RING.",
+            "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
             "examples": [
               "tcp"
             ]
@@ -6380,14 +6223,6 @@
             "description": "The content of an nmap-payloads file.",
             "examples": [
               "udp 9999 \"x\"\n"
-            ]
-          },
-          "nmap-service-probes": {
-            "type": "string",
-            "maxLength": 8388608,
-            "description": "The content of an nmap-service-probes file.",
-            "examples": [
-              "Probe TCP NULL q||\n"
             ]
           },
           "pcap-payloads": {
@@ -6846,13 +6681,6 @@
               true
             ]
           },
-          "reason": {
-            "type": "boolean",
-            "description": "Keep the reason a port was judged open or closed.",
-            "examples": [
-              true
-            ]
-          },
           "stylesheet": {
             "type": "string",
             "format": "uri",
@@ -7235,24 +7063,6 @@
               false
             ]
           },
-          "data-length": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1459,
-            "description": "Random bytes appended to each packet.",
-            "examples": [
-              8
-            ]
-          },
-          "min-packet": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1514,
-            "description": "Smallest frame to send.",
-            "examples": [
-              60
-            ]
-          },
           "tcp-mss": {
             "anyOf": [
               {
@@ -7319,7 +7129,7 @@
             "type": "string",
             "pattern": "^[!-~]([ -~]*[!-~])?$",
             "maxLength": 4096,
-            "description": "BPF filter for PF_RING.",
+            "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
             "examples": [
               "tcp"
             ]
@@ -7481,14 +7291,6 @@
             "description": "The content of an nmap-payloads file.",
             "examples": [
               "udp 9999 \"x\"\n"
-            ]
-          },
-          "nmap-service-probes": {
-            "type": "string",
-            "maxLength": 8388608,
-            "description": "The content of an nmap-service-probes file.",
-            "examples": [
-              "Probe TCP NULL q||\n"
             ]
           },
           "pcap-payloads": {
@@ -7919,13 +7721,6 @@
               true
             ]
           },
-          "reason": {
-            "type": "boolean",
-            "description": "Keep the reason a port was judged open or closed.",
-            "examples": [
-              true
-            ]
-          },
           "stylesheet": {
             "type": "string",
             "format": "uri",
@@ -8308,24 +8103,6 @@
               false
             ]
           },
-          "data-length": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1459,
-            "description": "Random bytes appended to each packet.",
-            "examples": [
-              8
-            ]
-          },
-          "min-packet": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1514,
-            "description": "Smallest frame to send.",
-            "examples": [
-              60
-            ]
-          },
           "tcp-mss": {
             "anyOf": [
               {
@@ -8392,7 +8169,7 @@
             "type": "string",
             "pattern": "^[!-~]([ -~]*[!-~])?$",
             "maxLength": 4096,
-            "description": "BPF filter for PF_RING.",
+            "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
             "examples": [
               "tcp"
             ]
@@ -8554,14 +8331,6 @@
             "description": "The content of an nmap-payloads file.",
             "examples": [
               "udp 9999 \"x\"\n"
-            ]
-          },
-          "nmap-service-probes": {
-            "type": "string",
-            "maxLength": 8388608,
-            "description": "The content of an nmap-service-probes file.",
-            "examples": [
-              "Probe TCP NULL q||\n"
             ]
           },
           "pcap-payloads": {
@@ -8999,13 +8768,6 @@
               true
             ]
           },
-          "reason": {
-            "type": "boolean",
-            "description": "Keep the reason a port was judged open or closed.",
-            "examples": [
-              true
-            ]
-          },
           "stylesheet": {
             "type": "string",
             "format": "uri",
@@ -9388,24 +9150,6 @@
               false
             ]
           },
-          "data-length": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1459,
-            "description": "Random bytes appended to each packet.",
-            "examples": [
-              8
-            ]
-          },
-          "min-packet": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 1514,
-            "description": "Smallest frame to send.",
-            "examples": [
-              60
-            ]
-          },
           "tcp-mss": {
             "anyOf": [
               {
@@ -9472,7 +9216,7 @@
             "type": "string",
             "pattern": "^[!-~]([ -~]*[!-~])?$",
             "maxLength": 4096,
-            "description": "BPF filter for PF_RING.",
+            "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
             "examples": [
               "tcp"
             ]
@@ -9634,14 +9378,6 @@
             "description": "The content of an nmap-payloads file.",
             "examples": [
               "udp 9999 \"x\"\n"
-            ]
-          },
-          "nmap-service-probes": {
-            "type": "string",
-            "maxLength": 8388608,
-            "description": "The content of an nmap-service-probes file.",
-            "examples": [
-              "Probe TCP NULL q||\n"
             ]
           },
           "pcap-payloads": {
@@ -9911,13 +9647,6 @@
               true
             ]
           },
-          "reason": {
-            "type": "boolean",
-            "description": "Keep the reason a port was judged open or closed.",
-            "examples": [
-              true
-            ]
-          },
           "stylesheet": {
             "type": "string",
             "format": "uri",
@@ -9939,13 +9668,6 @@
             "description": "Refer to nmap's public stylesheet in XML output.",
             "examples": [
               false
-            ]
-          },
-          "banners": {
-            "type": "boolean",
-            "description": "Complete the connection and read what the service says.",
-            "examples": [
-              true
             ]
           },
           "banner-types": {
@@ -10794,7 +10516,7 @@
             "description": "Oldest first.",
             "items": {
               "type": "object",
-              "description": "One step of a job.",
+              "description": "One step of a job or of a script.",
               "additionalProperties": false,
               "required": [
                 "seq",
@@ -10805,7 +10527,7 @@
               "properties": {
                 "seq": {
                   "type": "integer",
-                  "description": "Its number; a job counts from 1."
+                  "description": "Its number; each job and each script counts from 1."
                 },
                 "time": {
                   "type": "integer",
@@ -10818,9 +10540,11 @@
                     "progress",
                     "record",
                     "log",
-                    "missed"
+                    "missed",
+                    "print",
+                    "call"
                   ],
-                  "description": "What happened; missed says that older events are gone."
+                  "description": "What happened; missed says that older events are gone, print and call come from a script."
                 },
                 "data": {
                   "type": "object",
@@ -11649,6 +11373,9 @@
               "max-jobs",
               "max-output",
               "allow-scripts",
+              "allow-handlers",
+              "handlers",
+              "handler-rights",
               "token",
               "fingerprint"
             ],
@@ -11683,6 +11410,21 @@
               "allow-scripts": {
                 "type": "boolean",
                 "description": "Whether a caller may send a Lua script."
+              },
+              "allow-handlers": {
+                "type": "boolean",
+                "description": "Whether a caller may send a handler package; the operator's own install either way."
+              },
+              "handlers": {
+                "type": "boolean",
+                "description": "Whether the operator named a folder of handler packages, installed at start."
+              },
+              "handler-rights": {
+                "type": "array",
+                "description": "The rights a handler may have if its manifest asks for them (extend::rights).",
+                "items": {
+                  "type": "string"
+                }
               },
               "token": {
                 "type": "boolean",
@@ -12139,6 +11881,3685 @@
       },
       "_meta": {
         "masscan/operation": "system.capture_parse"
+      }
+    },
+    {
+      "name": "masscan_bpf_compile",
+      "title": "Compile a filter",
+      "description": "Turns a filter expression as tcpdump takes it, or bytecode, into a program, with each instruction in words and the part of the expression it came from.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expression": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536,
+            "description": "A filter as tcpdump takes it, such as tcp src port 80."
+          },
+          "bytecode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 131072,
+            "description": "The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it."
+          },
+          "link": {
+            "type": "string",
+            "enum": [
+              "ethernet",
+              "raw"
+            ],
+            "default": "ethernet",
+            "description": "What the packets start with; raw is an IP header."
+          }
+        },
+        "examples": [
+          {
+            "expression": "tcp src port 80 and src net 10.0.0.0/30"
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "A filter as a kernel loads it.",
+        "additionalProperties": false,
+        "required": [
+          "link",
+          "instructions",
+          "bytecode"
+        ],
+        "properties": {
+          "link": {
+            "type": "string",
+            "enum": [
+              "ethernet",
+              "raw"
+            ],
+            "default": "ethernet",
+            "description": "What the packets start with; raw is an IP header."
+          },
+          "instructions": {
+            "type": "array",
+            "description": "In the order of the program.",
+            "items": {
+              "type": "object",
+              "description": "One instruction of a filter.",
+              "additionalProperties": false,
+              "required": [
+                "pc",
+                "op",
+                "arg",
+                "text",
+                "next",
+                "code",
+                "jt",
+                "jf",
+                "k"
+              ],
+              "properties": {
+                "pc": {
+                  "type": "integer",
+                  "description": "Its number, from 0."
+                },
+                "op": {
+                  "type": "string",
+                  "description": "Its name."
+                },
+                "arg": {
+                  "type": "string",
+                  "description": "What it works on."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "The line as tcpdump -d writes it."
+                },
+                "next": {
+                  "type": "array",
+                  "description": "Where the program may go on; of two the first is for yes.",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "code": {
+                  "type": "integer",
+                  "description": "Its code."
+                },
+                "jt": {
+                  "type": "integer",
+                  "description": "Instructions to skip if it holds."
+                },
+                "jf": {
+                  "type": "integer",
+                  "description": "Instructions to skip if not."
+                },
+                "k": {
+                  "type": "integer",
+                  "description": "Its constant."
+                },
+                "from": {
+                  "type": "integer",
+                  "description": "First character of the part of the expression it came from, from 0."
+                },
+                "to": {
+                  "type": "integer",
+                  "description": "The character after that part."
+                }
+              }
+            }
+          },
+          "bytecode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 131072,
+            "description": "The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Compile a filter",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "bpf.compile"
+      }
+    },
+    {
+      "name": "masscan_bpf_run",
+      "title": "Try a filter on a capture",
+      "description": "Runs a filter over a pcap file and says which packets it lets through; trace follows one packet through the program. Nothing is captured.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "expression": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536,
+            "description": "A filter as tcpdump takes it, such as tcp src port 80."
+          },
+          "bytecode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 131072,
+            "description": "The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it."
+          },
+          "data": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "maxLength": 16777216,
+            "description": "Base64 of a pcap file of Ethernet or raw IP packets."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 100,
+            "description": "Most packets to describe; all of them are counted."
+          },
+          "trace": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of the packet to follow, from 0."
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "examples": [
+          {
+            "expression": "tcp src port 80",
+            "data": "1MOyoQIABAAAAAAAAAAAAP//AAABAAAAx0slawAAAAA2AAAANgAAAAICAgICAgQEBAQEBAgARQAAKAABAABABgAACgAAAQoAAAkAUO5IAAAAAAAAAABQEgQAAAAAAMdLJWsAAAAANgAAADYAAAACAgICAgIEBAQEBAQIAEUAACgAAQAAQAYAAAoAAAIKAAAJAbvuSAAAAAAAAAAAUBQEAAAAAAA=",
+            "trace": 0
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "link",
+          "instructions",
+          "bytecode",
+          "packets",
+          "matched",
+          "steps",
+          "truncated",
+          "results",
+          "trace"
+        ],
+        "properties": {
+          "link": {
+            "type": "string",
+            "enum": [
+              "ethernet",
+              "raw"
+            ],
+            "default": "ethernet",
+            "description": "What the packets start with; raw is an IP header."
+          },
+          "instructions": {
+            "type": "array",
+            "description": "The program that ran.",
+            "items": {
+              "type": "object",
+              "description": "One instruction of a filter.",
+              "additionalProperties": false,
+              "required": [
+                "pc",
+                "op",
+                "arg",
+                "text",
+                "next",
+                "code",
+                "jt",
+                "jf",
+                "k"
+              ],
+              "properties": {
+                "pc": {
+                  "type": "integer",
+                  "description": "Its number, from 0."
+                },
+                "op": {
+                  "type": "string",
+                  "description": "Its name."
+                },
+                "arg": {
+                  "type": "string",
+                  "description": "What it works on."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "The line as tcpdump -d writes it."
+                },
+                "next": {
+                  "type": "array",
+                  "description": "Where the program may go on; of two the first is for yes.",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "code": {
+                  "type": "integer",
+                  "description": "Its code."
+                },
+                "jt": {
+                  "type": "integer",
+                  "description": "Instructions to skip if it holds."
+                },
+                "jf": {
+                  "type": "integer",
+                  "description": "Instructions to skip if not."
+                },
+                "k": {
+                  "type": "integer",
+                  "description": "Its constant."
+                },
+                "from": {
+                  "type": "integer",
+                  "description": "First character of the part of the expression it came from, from 0."
+                },
+                "to": {
+                  "type": "integer",
+                  "description": "The character after that part."
+                }
+              }
+            }
+          },
+          "bytecode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 131072,
+            "description": "The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it."
+          },
+          "packets": {
+            "type": "integer",
+            "description": "Packets in the capture."
+          },
+          "matched": {
+            "type": "integer",
+            "description": "Packets the filter lets through."
+          },
+          "steps": {
+            "type": "integer",
+            "description": "Instructions executed over all packets."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "The capture has more packets than results."
+          },
+          "results": {
+            "type": "array",
+            "description": "The packets in their order.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "index",
+                "matched",
+                "length",
+                "steps",
+                "summary"
+              ],
+              "properties": {
+                "index": {
+                  "type": "integer",
+                  "description": "Number of the packet, from 0."
+                },
+                "matched": {
+                  "type": "boolean",
+                  "description": "Whether it passes."
+                },
+                "length": {
+                  "type": "integer",
+                  "description": "Its length on the wire."
+                },
+                "steps": {
+                  "type": "integer",
+                  "description": "Instructions it took."
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "Who sent it to whom."
+                }
+              }
+            }
+          },
+          "trace": {
+            "type": "array",
+            "description": "The way of the packet asked for, step by step.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pc",
+                "a",
+                "x"
+              ],
+              "properties": {
+                "pc": {
+                  "type": "integer",
+                  "description": "The instruction."
+                },
+                "a": {
+                  "type": "integer",
+                  "description": "The accumulator after it."
+                },
+                "x": {
+                  "type": "integer",
+                  "description": "The index register after it."
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "Try a filter on a capture",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "bpf.run"
+      }
+    },
+    {
+      "name": "masscan_bpf_derive",
+      "title": "The filter that fits a scan",
+      "description": "Writes the filter that lets through the answers to a scan, to be given to it as the option bpf. It may pass too much, never too little.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4096,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-Fa-f:.,/\\[\\] -]+$",
+              "maxLength": 256
+            },
+            "description": "Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.",
+            "examples": [
+              [
+                "10.0.0.0/30"
+              ]
+            ]
+          },
+          "ports": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z:,-]+$",
+            "maxLength": 32768,
+            "description": "Ports to scan; U: and S: prefixes select UDP and SCTP.",
+            "examples": [
+              "80,443,U:53"
+            ]
+          },
+          "tcp-ports": {
+            "type": "string",
+            "pattern": "^[0-9,-]+$",
+            "maxLength": 32768,
+            "description": "TCP ports to scan.",
+            "examples": [
+              "22,80"
+            ]
+          },
+          "udp-ports": {
+            "type": "string",
+            "pattern": "^[0-9,-]+$",
+            "maxLength": 32768,
+            "description": "UDP ports to scan.",
+            "examples": [
+              "53,161"
+            ]
+          },
+          "oprotos": {
+            "type": "string",
+            "pattern": "^[0-9,-]+$",
+            "maxLength": 1024,
+            "description": "Other IP protocol numbers to scan.",
+            "examples": [
+              "47"
+            ]
+          },
+          "top-ports": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "The N most common ports; true means 20.",
+            "examples": [
+              20
+            ]
+          },
+          "exclude": {
+            "type": "array",
+            "maxItems": 4096,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-Fa-f:.,/\\[\\] -]+$",
+              "maxLength": 256
+            },
+            "description": "Addresses never to scan, whatever the targets say.",
+            "examples": [
+              [
+                "10.0.0.1"
+              ]
+            ]
+          },
+          "exclude-ports": {
+            "type": "string",
+            "pattern": "^[0-9A-Za-z:,-]+$",
+            "maxLength": 32768,
+            "description": "Ports never to scan.",
+            "examples": [
+              "25"
+            ]
+          },
+          "includefile": {
+            "type": "string",
+            "maxLength": 4194304,
+            "description": "The content of a target file, one range per line.",
+            "examples": [
+              "10.0.0.0/31\n"
+            ]
+          },
+          "excludefile": {
+            "type": "string",
+            "maxLength": 4194304,
+            "description": "The content of an exclusion file, one range per line.",
+            "examples": [
+              "10.0.0.1\n"
+            ]
+          },
+          "scan-types": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "tcp",
+                "udp",
+                "sctp",
+                "oproto"
+              ]
+            },
+            "description": "What an unprefixed port means: tcp, udp, sctp or another IP protocol.",
+            "examples": [
+              [
+                "udp"
+              ]
+            ]
+          },
+          "ping": {
+            "type": "boolean",
+            "description": "Send ICMP echo requests too.",
+            "examples": [
+              true
+            ]
+          },
+          "arpscan": {
+            "type": "boolean",
+            "description": "ARP-scan the local segment instead of scanning ports.",
+            "examples": [
+              false
+            ]
+          },
+          "vuln": {
+            "type": "string",
+            "enum": [
+              "heartbleed",
+              "ticketbleed",
+              "poodle",
+              "sslv3",
+              "ntp-monlist"
+            ],
+            "description": "Run one built-in vulnerability check.",
+            "examples": [
+              "ntp-monlist"
+            ]
+          },
+          "heartbleed": {
+            "type": "boolean",
+            "description": "Check TLS servers for Heartbleed.",
+            "examples": [
+              false
+            ]
+          },
+          "ticketbleed": {
+            "type": "boolean",
+            "description": "Check TLS servers for Ticketbleed.",
+            "examples": [
+              false
+            ]
+          },
+          "rate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100000000,
+            "description": "Packets per second; the server's budget is the upper bound.",
+            "examples": [
+              100
+            ]
+          },
+          "wait": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 86400
+              },
+              {
+                "type": "string",
+                "const": "forever"
+              }
+            ],
+            "description": "Seconds to listen after the last packet; `forever` until the deadline.",
+            "examples": [
+              0
+            ]
+          },
+          "retries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999,
+            "description": "How often to repeat each probe.",
+            "examples": [
+              0
+            ]
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "string",
+                "const": "time"
+              }
+            ],
+            "description": "Seed of the scan order and the SYN cookies; `time` for the clock.",
+            "examples": [
+              7
+            ]
+          },
+          "shard": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,8}/[1-9][0-9]{0,8}$",
+            "description": "This scan's part of the whole, as 1/4.",
+            "examples": [
+              "1/2"
+            ]
+          },
+          "resume-index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Start at this position of the permuted order.",
+            "examples": [
+              0
+            ]
+          },
+          "resume-count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Stop after this many probes.",
+            "examples": [
+              10
+            ]
+          },
+          "infinite": {
+            "type": "boolean",
+            "description": "Repeat the scan until the deadline or a cancel.",
+            "examples": [
+              false
+            ]
+          },
+          "blackrock-rounds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Rounds of the permutation that orders the scan.",
+            "examples": [
+              14
+            ]
+          },
+          "offline": {
+            "type": "boolean",
+            "description": "Do everything except transmit.",
+            "examples": [
+              true
+            ]
+          },
+          "output-format": {
+            "type": "string",
+            "enum": [
+              "ndjson",
+              "json",
+              "xml",
+              "binary",
+              "grepable",
+              "list",
+              "unicornscan",
+              "certs",
+              "hostonly",
+              "none"
+            ],
+            "description": "Result format. `ndjson` is streamed as records; any other is kept as an artifact.",
+            "examples": [
+              "ndjson"
+            ]
+          },
+          "output-show": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed",
+                "host",
+                "all"
+              ]
+            },
+            "description": "Port states to report.",
+            "examples": [
+              [
+                "open",
+                "closed"
+              ]
+            ]
+          },
+          "output-noshow": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed",
+                "host",
+                "all"
+              ]
+            },
+            "description": "Port states to leave out.",
+            "examples": [
+              [
+                "closed"
+              ]
+            ]
+          },
+          "output-show-open": {
+            "type": "boolean",
+            "description": "Report open ports only.",
+            "examples": [
+              true
+            ]
+          },
+          "stylesheet": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 1024,
+            "description": "Stylesheet reference written into XML output.",
+            "examples": [
+              "https://example.org/style.xsl"
+            ]
+          },
+          "no-stylesheet": {
+            "type": "boolean",
+            "description": "Write no stylesheet reference into XML output.",
+            "examples": [
+              false
+            ]
+          },
+          "webxml": {
+            "type": "boolean",
+            "description": "Refer to nmap's public stylesheet in XML output.",
+            "examples": [
+              false
+            ]
+          },
+          "rotate": {
+            "type": "string",
+            "pattern": "^([0-9]{1,9}[A-Za-z]{0,8}|hourly|daily)$",
+            "description": "Start a new result file at this interval; needs a file format.",
+            "examples": [
+              "hourly"
+            ]
+          },
+          "rotate-offset": {
+            "type": "string",
+            "pattern": "^[0-9]{1,9}[A-Za-z]{0,8}$",
+            "description": "Offset of the rotation from the hour.",
+            "examples": [
+              "5min"
+            ]
+          },
+          "rotate-size": {
+            "type": "string",
+            "pattern": "^[0-9]{1,12}[kKmMgGtT]?$",
+            "description": "Start a new result file at this size.",
+            "examples": [
+              "10m"
+            ]
+          },
+          "redis": {
+            "type": "string",
+            "pattern": "^[0-9.]+(:[0-9]{1,5})?$",
+            "maxLength": 21,
+            "description": "Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.",
+            "examples": [
+              "10.0.0.9:6379"
+            ]
+          },
+          "redis-pwd": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "description": "Password of the Redis server; never stored in a record or a log."
+          },
+          "banners": {
+            "type": "boolean",
+            "description": "Complete the connection and read what the service says.",
+            "examples": [
+              true
+            ]
+          },
+          "nobanners": {
+            "type": "boolean",
+            "description": "Do not grab banners.",
+            "examples": [
+              false
+            ]
+          },
+          "rawudp": {
+            "type": "boolean",
+            "description": "Report unparsed UDP answers as banners.",
+            "examples": [
+              false
+            ]
+          },
+          "banner-types": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "ssh1",
+                "ssh2",
+                "ssh",
+                "http",
+                "ftp",
+                "dns-ver",
+                "snmp",
+                "nbtstat",
+                "ssl",
+                "smtp",
+                "smb",
+                "pop",
+                "imap",
+                "x509",
+                "zeroaccess",
+                "title",
+                "html",
+                "ntp",
+                "vuln",
+                "heartbleed",
+                "ticketbleed",
+                "vnc-old",
+                "safe",
+                "memcached",
+                "scripting",
+                "versioning",
+                "coap",
+                "telnet",
+                "rdp",
+                "minecraft",
+                "vnc",
+                "vnc-info",
+                "isakmp"
+              ]
+            },
+            "description": "Only these banner protocols.",
+            "examples": [
+              [
+                "http"
+              ]
+            ]
+          },
+          "capture": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "cert",
+                "servername",
+                "html",
+                "heartbleed",
+                "ticketbleed"
+              ]
+            },
+            "description": "Banner parts to keep.",
+            "examples": [
+              [
+                "html"
+              ]
+            ]
+          },
+          "nocapture": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "enum": [
+                "cert",
+                "servername",
+                "html",
+                "heartbleed",
+                "ticketbleed"
+              ]
+            },
+            "description": "Banner parts to drop.",
+            "examples": [
+              [
+                "cert"
+              ]
+            ]
+          },
+          "connection-timeout": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400,
+            "description": "Seconds a banner connection may last.",
+            "examples": [
+              30
+            ]
+          },
+          "hello": {
+            "type": "string",
+            "enum": [
+              "ssl",
+              "smbv1",
+              "http"
+            ],
+            "description": "What to say first on every port.",
+            "examples": [
+              "http"
+            ]
+          },
+          "hello-string": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "port",
+                "data"
+              ],
+              "properties": {
+                "port": {
+                  "description": "The TCP port that gets these bytes.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "data": {
+                  "description": "The bytes, in base64.",
+                  "type": "string",
+                  "maxLength": 16384,
+                  "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+                }
+              }
+            },
+            "description": "Base64 of what to say first, per TCP port.",
+            "examples": [
+              [
+                {
+                  "port": 80,
+                  "data": "R0VUIC8gSFRUUC8xLjANCg0K"
+                }
+              ]
+            ]
+          },
+          "hello-file": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "port",
+                "data"
+              ],
+              "properties": {
+                "port": {
+                  "description": "The TCP port that gets these bytes.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 65535
+                },
+                "data": {
+                  "description": "The bytes, in base64.",
+                  "type": "string",
+                  "maxLength": 16384,
+                  "contentEncoding": "base64"
+                }
+              }
+            },
+            "description": "Base64 content of a file to send first, per TCP port.",
+            "examples": [
+              [
+                {
+                  "port": 80,
+                  "data": "R0VUIC8gSFRUUC8xLjANCg0K"
+                }
+              ]
+            ]
+          },
+          "hello-timeout": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3600,
+            "description": "Seconds to wait for the server to speak first.",
+            "examples": [
+              2
+            ]
+          },
+          "http-method": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{1,32}$",
+            "description": "HTTP method.",
+            "examples": [
+              "HEAD"
+            ]
+          },
+          "http-url": {
+            "type": "string",
+            "pattern": "^[!-~]+$",
+            "maxLength": 8192,
+            "description": "HTTP request target.",
+            "examples": [
+              "/status"
+            ]
+          },
+          "http-version": {
+            "type": "string",
+            "pattern": "^[!-~]{1,32}$",
+            "description": "HTTP version text.",
+            "examples": [
+              "HTTP/1.1"
+            ]
+          },
+          "http-host": {
+            "type": "string",
+            "pattern": "^[!-~]{1,255}$",
+            "description": "HTTP Host header.",
+            "examples": [
+              "example.org"
+            ]
+          },
+          "http-user-agent": {
+            "type": "string",
+            "pattern": "^[!-~]([ -~]{0,510}[!-~])?$",
+            "description": "HTTP User-Agent header.",
+            "examples": [
+              "masscan-example"
+            ]
+          },
+          "http-header": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-9;-~]+:[ -~]*[!-~]$",
+              "maxLength": 8192
+            },
+            "description": "Further HTTP headers, each `Name:value`.",
+            "examples": [
+              [
+                "Accept:text/html"
+              ]
+            ]
+          },
+          "http-field-remove": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-~]+$",
+              "maxLength": 256
+            },
+            "description": "Names of HTTP headers to leave out; each removes the first field with that name.",
+            "examples": [
+              [
+                "User-Agent"
+              ]
+            ]
+          },
+          "http-cookie": {
+            "type": "array",
+            "maxItems": 64,
+            "items": {
+              "type": "string",
+              "pattern": "^[!-~]([ -~]*[!-~])?$",
+              "maxLength": 8192
+            },
+            "description": "HTTP cookies.",
+            "examples": [
+              [
+                "a=b"
+              ]
+            ]
+          },
+          "http-payload": {
+            "type": "string",
+            "pattern": "^[!-~]([ -~]*[!-~])?$",
+            "maxLength": 16384,
+            "description": "HTTP request body.",
+            "examples": [
+              "q=1"
+            ]
+          },
+          "ttl": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "description": "IP time to live.",
+            "examples": [
+              64
+            ]
+          },
+          "badsum": {
+            "type": "boolean",
+            "description": "Send wrong checksums.",
+            "examples": [
+              false
+            ]
+          },
+          "tcp-mss": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 65535
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "TCP MSS option: a value, or true/false to add or remove it.",
+            "examples": [
+              1460
+            ]
+          },
+          "tcp-wscale": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "TCP window scale option: a value, or true/false.",
+            "examples": [
+              3
+            ]
+          },
+          "tcp-tsecho": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 4294967295
+              },
+              {
+                "type": "boolean"
+              }
+            ],
+            "description": "TCP timestamp option: a value, or true/false.",
+            "examples": [
+              true
+            ]
+          },
+          "tcp-sackok": {
+            "type": "boolean",
+            "description": "TCP SACK-permitted option.",
+            "examples": [
+              true
+            ]
+          },
+          "noreset": {
+            "type": "boolean",
+            "description": "Do not reset connections after a SYN-ACK.",
+            "examples": [
+              false
+            ]
+          },
+          "bpf": {
+            "type": "string",
+            "pattern": "^[!-~]([ -~]*[!-~])?$",
+            "maxLength": 4096,
+            "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.",
+            "examples": [
+              "tcp"
+            ]
+          },
+          "adapter": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._@-]{0,62}$"
+            },
+            "description": "Network interfaces to send from.",
+            "examples": [
+              [
+                "eth0"
+              ]
+            ]
+          },
+          "adapter-ip": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-Fa-f:./\\[\\]-]+$",
+              "maxLength": 128
+            },
+            "description": "Source addresses, one entry per adapter.",
+            "examples": [
+              [
+                "10.0.0.9"
+              ]
+            ]
+          },
+          "adapter-port": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,5}(-[0-9]{1,5})?$"
+            },
+            "description": "Source port or a power-of-two range, one entry per adapter.",
+            "examples": [
+              [
+                "40000"
+              ]
+            ]
+          },
+          "adapter-mac": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+            },
+            "description": "Source MAC addresses, one entry per adapter.",
+            "examples": [
+              [
+                "00-11-22-33-44-55"
+              ]
+            ]
+          },
+          "vlan": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4095
+            },
+            "description": "VLAN tags, one entry per adapter.",
+            "examples": [
+              [
+                10
+              ]
+            ]
+          },
+          "router-mac": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+            },
+            "description": "Gateway MAC addresses, one entry per adapter.",
+            "examples": [
+              [
+                "66-55-44-33-22-11"
+              ]
+            ]
+          },
+          "router-mac-ipv4": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+            },
+            "description": "Gateway MAC addresses for IPv4.",
+            "examples": [
+              [
+                "66-55-44-33-22-11"
+              ]
+            ]
+          },
+          "router-mac-ipv6": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-Fa-f]{2}([:-][0-9A-Fa-f]{2}){5}$"
+            },
+            "description": "Gateway MAC addresses for IPv6.",
+            "examples": [
+              [
+                "66-55-44-33-22-11"
+              ]
+            ]
+          },
+          "router-ip": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9.]{7,15}$"
+            },
+            "description": "Gateway IPv4 addresses whose MAC is resolved by ARP.",
+            "examples": [
+              [
+                "10.0.0.1"
+              ]
+            ]
+          },
+          "pfring": {
+            "type": "boolean",
+            "description": "Use the PF_RING driver.",
+            "examples": [
+              false
+            ]
+          },
+          "sendq": {
+            "type": "boolean",
+            "description": "Use the Windows send queue.",
+            "examples": [
+              false
+            ]
+          },
+          "nmap-payloads": {
+            "type": "string",
+            "maxLength": 4194304,
+            "description": "The content of an nmap-payloads file.",
+            "examples": [
+              "udp 9999 \"x\"\n"
+            ]
+          },
+          "pcap-payloads": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "maxLength": 8388608,
+            "description": "Base64 of a capture whose UDP payloads are used.",
+            "examples": [
+              "1MOyoQIABAAAAAAAAAAAAP//AAABAAAA"
+            ]
+          },
+          "pcap-filename": {
+            "type": "boolean",
+            "description": "Keep the received packets as the artifact capture.pcap.",
+            "examples": [
+              false
+            ]
+          },
+          "script": {
+            "type": "string",
+            "maxLength": 1048576,
+            "description": "The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.",
+            "examples": [
+              "-- nothing"
+            ]
+          },
+          "verbosity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5,
+            "description": "Log level; the lines arrive as log events.",
+            "examples": [
+              1
+            ]
+          },
+          "packet-trace": {
+            "type": "boolean",
+            "description": "Log every packet.",
+            "examples": [
+              false
+            ]
+          },
+          "debug-tcp": {
+            "type": "boolean",
+            "description": "Log the user-mode TCP stack.",
+            "examples": [
+              false
+            ]
+          }
+        },
+        "examples": [
+          {
+            "range": [
+              "10.0.0.0/30"
+            ],
+            "ports": "80,443",
+            "adapter-port": [
+              "61000"
+            ]
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expression",
+          "notes",
+          "program"
+        ],
+        "properties": {
+          "expression": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536,
+            "description": "A filter as tcpdump takes it, such as tcp src port 80."
+          },
+          "notes": {
+            "type": "array",
+            "description": "What else passes, and why.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "program": {
+            "type": "object",
+            "description": "A filter as a kernel loads it.",
+            "additionalProperties": false,
+            "required": [
+              "link",
+              "instructions",
+              "bytecode"
+            ],
+            "properties": {
+              "link": {
+                "type": "string",
+                "enum": [
+                  "ethernet",
+                  "raw"
+                ],
+                "default": "ethernet",
+                "description": "What the packets start with; raw is an IP header."
+              },
+              "instructions": {
+                "type": "array",
+                "description": "In the order of the program.",
+                "items": {
+                  "type": "object",
+                  "description": "One instruction of a filter.",
+                  "additionalProperties": false,
+                  "required": [
+                    "pc",
+                    "op",
+                    "arg",
+                    "text",
+                    "next",
+                    "code",
+                    "jt",
+                    "jf",
+                    "k"
+                  ],
+                  "properties": {
+                    "pc": {
+                      "type": "integer",
+                      "description": "Its number, from 0."
+                    },
+                    "op": {
+                      "type": "string",
+                      "description": "Its name."
+                    },
+                    "arg": {
+                      "type": "string",
+                      "description": "What it works on."
+                    },
+                    "text": {
+                      "type": "string",
+                      "description": "The line as tcpdump -d writes it."
+                    },
+                    "next": {
+                      "type": "array",
+                      "description": "Where the program may go on; of two the first is for yes.",
+                      "items": {
+                        "type": "integer"
+                      }
+                    },
+                    "code": {
+                      "type": "integer",
+                      "description": "Its code."
+                    },
+                    "jt": {
+                      "type": "integer",
+                      "description": "Instructions to skip if it holds."
+                    },
+                    "jf": {
+                      "type": "integer",
+                      "description": "Instructions to skip if not."
+                    },
+                    "k": {
+                      "type": "integer",
+                      "description": "Its constant."
+                    },
+                    "from": {
+                      "type": "integer",
+                      "description": "First character of the part of the expression it came from, from 0."
+                    },
+                    "to": {
+                      "type": "integer",
+                      "description": "The character after that part."
+                    }
+                  }
+                }
+              },
+              "bytecode": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 131072,
+                "description": "The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it."
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "The filter that fits a scan",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "bpf.derive"
+      }
+    },
+    {
+      "name": "masscan_bpf_language",
+      "title": "The words of a filter",
+      "description": "Every word a filter expression can use, with the number it stands for, and the words of tcpdump this compiler refuses.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "examples": [
+          {}
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "words"
+        ],
+        "properties": {
+          "words": {
+            "type": "array",
+            "description": "By kind.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "kind",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "The word."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "keyword",
+                    "protocol",
+                    "number",
+                    "left-out"
+                  ],
+                  "description": "A left-out word is refused, not ignored."
+                },
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The protocol number, or the number the word stands for."
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "The words of a filter",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "bpf.language"
+      }
+    },
+    {
+      "name": "masscan_script_run",
+      "title": "Run a script",
+      "description": "Runs a Rhai script whose functions are these operations, and answers with its value, what it printed and what it called. Closing the request ends it.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 262144,
+            "description": "The script, in Rhai."
+          },
+          "params": {
+            "type": "object",
+            "description": "What the script finds in its constant params."
+          },
+          "deadline-seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 604800,
+            "description": "Stop after this many seconds; never past the server's own limit."
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "examples": [
+          {
+            "source": "let plan = scan_plan(#{ range: params.range, ports: \"80\" });\nprint(`${plan.probes} probes`);\nplan.admitted",
+            "params": {
+              "range": [
+                "10.0.0.0/30"
+              ]
+            }
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "A script that ended.",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "value",
+          "error",
+          "output",
+          "truncated",
+          "calls",
+          "ms"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "succeeded",
+              "failed",
+              "interrupted"
+            ],
+            "description": "How it ended; interrupted means that its deadline passed."
+          },
+          "value": {
+            "description": "The value of its last expression, any JSON."
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Why it did not succeed.",
+            "additionalProperties": false,
+            "required": [
+              "message",
+              "code",
+              "line",
+              "column"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "What went wrong."
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The refusal's code when an operation refused."
+              },
+              "line": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "From 1."
+              },
+              "column": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "From 1."
+              }
+            }
+          },
+          "output": {
+            "type": "array",
+            "description": "The lines it printed.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "It printed more than is kept."
+          },
+          "calls": {
+            "type": "array",
+            "description": "The operations it carried out, in order.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operation",
+                "ok",
+                "error",
+                "ms"
+              ],
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "description": "The operation."
+                },
+                "ok": {
+                  "type": "boolean",
+                  "description": "Whether it was carried out."
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The code of its refusal."
+                },
+                "ms": {
+                  "type": "number",
+                  "description": "Milliseconds it took."
+                }
+              }
+            }
+          },
+          "ms": {
+            "type": "number",
+            "description": "Milliseconds the script took."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Run a script",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "masscan/operation": "script.run"
+      }
+    },
+    {
+      "name": "masscan_script_stream",
+      "title": "Run a script and stream",
+      "description": "Runs a Rhai script and streams what it prints and calls while it runs. Closing the stream ends it.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 262144,
+            "description": "The script, in Rhai."
+          },
+          "params": {
+            "type": "object",
+            "description": "What the script finds in its constant params."
+          },
+          "deadline-seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 604800,
+            "description": "Stop after this many seconds; never past the server's own limit."
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "examples": [
+          {
+            "source": "for rate in [100, 1000] {\n  print(scan_plan(#{ range: [\"10.0.0.0/24\"], ports: \"80\", rate: rate }).seconds);\n}"
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "A script that ended.",
+        "additionalProperties": false,
+        "required": [
+          "state",
+          "value",
+          "error",
+          "output",
+          "truncated",
+          "calls",
+          "ms"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "succeeded",
+              "failed",
+              "interrupted"
+            ],
+            "description": "How it ended; interrupted means that its deadline passed."
+          },
+          "value": {
+            "description": "The value of its last expression, any JSON."
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Why it did not succeed.",
+            "additionalProperties": false,
+            "required": [
+              "message",
+              "code",
+              "line",
+              "column"
+            ],
+            "properties": {
+              "message": {
+                "type": "string",
+                "description": "What went wrong."
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The refusal's code when an operation refused."
+              },
+              "line": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "From 1."
+              },
+              "column": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "From 1."
+              }
+            }
+          },
+          "output": {
+            "type": "array",
+            "description": "The lines it printed.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "It printed more than is kept."
+          },
+          "calls": {
+            "type": "array",
+            "description": "The operations it carried out, in order.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "operation",
+                "ok",
+                "error",
+                "ms"
+              ],
+              "properties": {
+                "operation": {
+                  "type": "string",
+                  "description": "The operation."
+                },
+                "ok": {
+                  "type": "boolean",
+                  "description": "Whether it was carried out."
+                },
+                "error": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The code of its refusal."
+                },
+                "ms": {
+                  "type": "number",
+                  "description": "Milliseconds it took."
+                }
+              }
+            }
+          },
+          "ms": {
+            "type": "number",
+            "description": "Milliseconds the script took."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Run a script and stream",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "_meta": {
+        "masscan/operation": "script.stream"
+      }
+    },
+    {
+      "name": "masscan_script_check",
+      "title": "Check a script",
+      "description": "Says what is wrong with a Rhai script and which operations it names, without running it.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 262144,
+            "description": "The script, in Rhai."
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "examples": [
+          {
+            "source": "scan_plan(#{ rnage: [\"10.0.0.0/30\"] })"
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "valid",
+          "findings",
+          "operations"
+        ],
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "description": "Whether it parses. A warning does not make it invalid."
+          },
+          "findings": {
+            "type": "array",
+            "description": "What to look at.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "severity",
+                "message",
+                "line",
+                "column"
+              ],
+              "properties": {
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning"
+                  ],
+                  "description": "An error keeps the script from running."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "What is wrong."
+                },
+                "line": {
+                  "type": "integer",
+                  "description": "From 1."
+                },
+                "column": {
+                  "type": "integer",
+                  "description": "From 1."
+                }
+              }
+            }
+          },
+          "operations": {
+            "type": "array",
+            "description": "The operations it names.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "effect"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The operation."
+                },
+                "effect": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "process",
+                    "state",
+                    "network"
+                  ],
+                  "description": "The most it may do."
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "Check a script",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "script.check"
+      }
+    },
+    {
+      "name": "masscan_script_functions",
+      "title": "A script's functions",
+      "description": "Every function a script can call, with the operation behind it and what it takes.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "examples": [
+          {}
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "functions"
+        ],
+        "properties": {
+          "functions": {
+            "type": "array",
+            "description": "The operations first, in the order of the contract.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "operation",
+                "effect",
+                "signature",
+                "description",
+                "inputs"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Its name in a script."
+                },
+                "operation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The operation it carries out; null for one of the language."
+                },
+                "effect": {
+                  "type": "string",
+                  "enum": [
+                    "read",
+                    "process",
+                    "state",
+                    "network"
+                  ],
+                  "description": "The most it may do."
+                },
+                "signature": {
+                  "type": "string",
+                  "description": "How it is called."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "What it does."
+                },
+                "inputs": {
+                  "type": "array",
+                  "description": "Keys of the map it takes; a dash may be written as an underscore.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name",
+                      "type",
+                      "description",
+                      "required"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "description": "The key."
+                      },
+                      "type": {
+                        "type": "string",
+                        "description": "JSON type of its value."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "What it means."
+                      },
+                      "required": {
+                        "type": "boolean",
+                        "description": "Whether a call needs it."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "A script's functions",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "script.functions"
+      }
+    },
+    {
+      "name": "masscan_script_library",
+      "title": "The server's scripts",
+      "description": "The scripts that come with the server, ready to run or to change.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "examples": [
+          {}
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scripts"
+        ],
+        "properties": {
+          "scripts": {
+            "type": "array",
+            "description": "From simple to longer.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "title",
+                "summary",
+                "params",
+                "source"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Its file name without the ending."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "What it does."
+                },
+                "summary": {
+                  "type": "string",
+                  "description": "How it goes about it."
+                },
+                "params": {
+                  "type": "object",
+                  "description": "What the script finds in its constant params."
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 262144,
+                  "description": "The script, in Rhai."
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "The server's scripts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "script.library"
+      }
+    },
+    {
+      "name": "masscan_capture_plan",
+      "title": "Plan a capture",
+      "description": "Resolves handlers to revisions and filters to programs, and shows the graph of stages and the limits a capture would run with. Nothing is read or started.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "filter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536,
+            "description": "A filter as tcpdump takes it, such as tcp src port 80."
+          },
+          "handler": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}(@[1-9][0-9]{0,8})?$",
+            "description": "A handler's id, which stands for its active revision, or id@revision."
+          },
+          "config": {
+            "type": "object",
+            "description": "Settings for the handler; its manifest's config schema judges them."
+          },
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "description": "Rules, each with its own filter and handler; instead of handler and config.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "handler"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,62}$",
+                  "description": "A rule's name within its session."
+                },
+                "handler": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,62}(@[1-9][0-9]{0,8})?$",
+                  "description": "A handler's id, which stands for its active revision, or id@revision."
+                },
+                "filter": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 65536,
+                  "description": "A filter as tcpdump takes it, such as tcp src port 80."
+                },
+                "config": {
+                  "type": "object",
+                  "description": "Settings for the handler; its manifest's config schema judges them."
+                }
+              }
+            }
+          },
+          "retention": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What the session's stream keeps at most; less than the server allows is taken, more is cut to it.",
+            "properties": {
+              "events": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Events kept."
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Bytes of events kept."
+              }
+            }
+          }
+        },
+        "examples": [
+          {
+            "filter": "udp port 53",
+            "handler": "dns-observer"
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "What a capture would run: the operator's filter, each rule's handler and input, and the typed graph of stages that serves them.",
+        "additionalProperties": false,
+        "required": [
+          "filter",
+          "rules",
+          "plan",
+          "limits"
+        ],
+        "properties": {
+          "filter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The operator's filter, applied before every rule's own."
+          },
+          "rules": {
+            "type": "array",
+            "description": "Each rule as it would run.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "plan": {
+            "type": "object",
+            "description": "The stages and the edges between them; only what the handlers need."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Every bound the session would keep."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Plan a capture",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "capture.plan"
+      }
+    },
+    {
+      "name": "masscan_capture_start",
+      "title": "Start a capture",
+      "description": "Reads an uploaded pcap through the operator's filter, each rule's filter and its handler, and keeps what the handlers say as a stream. Answers at once; the session goes on without the caller.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "type": "string",
+            "contentEncoding": "base64",
+            "maxLength": 16777216,
+            "description": "Base64 of a pcap file. pcapng is refused; convert it with editcap -F pcap."
+          },
+          "filter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 65536,
+            "description": "A filter as tcpdump takes it, such as tcp src port 80."
+          },
+          "handler": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}(@[1-9][0-9]{0,8})?$",
+            "description": "A handler's id, which stands for its active revision, or id@revision."
+          },
+          "config": {
+            "type": "object",
+            "description": "Settings for the handler; its manifest's config schema judges them."
+          },
+          "rules": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "description": "Rules, each with its own filter and handler; instead of handler and config.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "handler"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,62}$",
+                  "description": "A rule's name within its session."
+                },
+                "handler": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,62}(@[1-9][0-9]{0,8})?$",
+                  "description": "A handler's id, which stands for its active revision, or id@revision."
+                },
+                "filter": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 65536,
+                  "description": "A filter as tcpdump takes it, such as tcp src port 80."
+                },
+                "config": {
+                  "type": "object",
+                  "description": "Settings for the handler; its manifest's config schema judges them."
+                }
+              }
+            }
+          },
+          "retention": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What the session's stream keeps at most; less than the server allows is taken, more is cut to it.",
+            "properties": {
+              "events": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Events kept."
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Bytes of events kept."
+              }
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "examples": [
+          {
+            "data": "1MOyoQIABAAAAAAAAAAAAP//AAABAAAAAPFTZQAAAABLAAAASwAAAAIAAAAAAgIAAAAAAQgARQAAPQABQABAEU48wAACCsYzZDXVhAA1ACng3hI0AQAAAQAAAAAAAAN3d3cHZXhhbXBsZQNjb20AAAEAAQHxU2UAAAAAWwAAAFsAAAACAAAAAAICAAAAAAEIAEUAAE0AAUAAQBFOLMYzZDXAAAIKADXVhAA5CbsSNIGAAAEAAQAAAAADd3d3B2V4YW1wbGUDY29tAAABAAHADAABAAEAAAA8AATAAAIHAvFTZQAAAABPAAAATwAAAAIAAAAAAgIAAAAAAQgARQAAQQABQABAEU44wAACCsYzZDXVhQA1AC3uERI1AQAAAQAAAAAAAAdtaXNzaW5nB2V4YW1wbGUDY29tAAAcAAED8VNlAAAAAE8AAABPAAAAAgAAAAACAgAAAAABCABFAABBAAFAAEARTjjGM2Q1wAACCgA11YUALW2OEjWBgwABAAAAAAAAB21pc3NpbmcHZXhhbXBsZQNjb20AABwAAQ==",
+            "filter": "udp port 53",
+            "rules": [
+              {
+                "name": "names",
+                "handler": "dns-observer"
+              }
+            ]
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A session that started, with what a reader needs to follow it. Nothing here changes while it runs.",
+        "required": [
+          "session",
+          "source",
+          "filter",
+          "rules",
+          "plan",
+          "limits",
+          "stream"
+        ],
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where its packets come from."
+          },
+          "filter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The operator's filter, applied before every rule's own."
+          },
+          "rules": {
+            "type": "array",
+            "description": "Each rule with the handler revision, digest and generation it started with.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "plan": {
+            "type": "object",
+            "description": "The stages and edges it runs."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Every bound it keeps."
+          },
+          "stream": {
+            "type": "object",
+            "description": "How to read it - the first cursor, the operations that read it and what its journal keeps."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Start a capture",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "capture.start"
+      }
+    },
+    {
+      "name": "masscan_capture_list",
+      "title": "List captures",
+      "description": "Every session this server keeps, running or ended, newest last.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "examples": [
+          {}
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "captures"
+        ],
+        "properties": {
+          "captures": {
+            "type": "array",
+            "description": "Oldest first.",
+            "items": {
+              "type": "object",
+              "description": "One capture session.",
+              "required": [
+                "session",
+                "state",
+                "rules",
+                "counters",
+                "loss",
+                "stream"
+              ],
+              "properties": {
+                "session": {
+                  "type": "string",
+                  "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+                  "description": "A capture session's id."
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "running",
+                    "ended"
+                  ],
+                  "description": "Whether it still reads its source."
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Why it ended."
+                },
+                "source": {
+                  "type": "string",
+                  "description": "Where its packets come from."
+                },
+                "created": {
+                  "type": "integer",
+                  "description": "Unix milliseconds."
+                },
+                "filter": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The operator's filter."
+                },
+                "rules": {
+                  "type": "array",
+                  "description": "Each rule with its active generation, what drains, and what it dropped.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "counters": {
+                  "type": "object",
+                  "description": "What each stage did; every packet not passed on is counted once."
+                },
+                "loss": {
+                  "type": "object",
+                  "description": "What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream.",
+                  "additionalProperties": false,
+                  "required": [
+                    "received",
+                    "kernel",
+                    "interface"
+                  ],
+                  "properties": {
+                    "received": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Packets the system received for this capture."
+                    },
+                    "kernel": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Dropped by the system because nobody read them in time."
+                    },
+                    "interface": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Dropped by the interface or its driver."
+                    }
+                  }
+                },
+                "plan": {
+                  "type": "object",
+                  "description": "The stages and edges it runs."
+                },
+                "limits": {
+                  "type": "object",
+                  "description": "Every bound it keeps."
+                },
+                "stream": {
+                  "type": "object",
+                  "description": "The first event held, the next one, and what the journal holds."
+                }
+              }
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "List captures",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "capture.list"
+      }
+    },
+    {
+      "name": "masscan_capture_status",
+      "title": "Show a capture",
+      "description": "One session with its plan, what each stage did, each rule's generation, what was dropped and where its stream stands.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "examples": [
+          {
+            "session": "c1766140000000-0123456789ab"
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "One capture session.",
+        "required": [
+          "session",
+          "state",
+          "rules",
+          "counters",
+          "loss",
+          "stream"
+        ],
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "ended"
+            ],
+            "description": "Whether it still reads its source."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it ended."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where its packets come from."
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix milliseconds."
+          },
+          "filter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The operator's filter."
+          },
+          "rules": {
+            "type": "array",
+            "description": "Each rule with its active generation, what drains, and what it dropped.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "counters": {
+            "type": "object",
+            "description": "What each stage did; every packet not passed on is counted once."
+          },
+          "loss": {
+            "type": "object",
+            "description": "What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream.",
+            "additionalProperties": false,
+            "required": [
+              "received",
+              "kernel",
+              "interface"
+            ],
+            "properties": {
+              "received": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Packets the system received for this capture."
+              },
+              "kernel": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Dropped by the system because nobody read them in time."
+              },
+              "interface": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Dropped by the interface or its driver."
+              }
+            }
+          },
+          "plan": {
+            "type": "object",
+            "description": "The stages and edges it runs."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Every bound it keeps."
+          },
+          "stream": {
+            "type": "object",
+            "description": "The first event held, the next one, and what the journal holds."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Show a capture",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "capture.status"
+      }
+    },
+    {
+      "name": "masscan_capture_stop",
+      "title": "Stop a capture",
+      "description": "Stops reading the source and abandons what was read and not handled yet, counting each such record as dropped, so a slow handler never holds a stop up. A reader that leaves never stops a session; this does.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "examples": [
+          {
+            "session": "c1766140000000-0123456789ab"
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "One capture session.",
+        "required": [
+          "session",
+          "state",
+          "rules",
+          "counters",
+          "loss",
+          "stream"
+        ],
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "running",
+              "ended"
+            ],
+            "description": "Whether it still reads its source."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it ended."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where its packets come from."
+          },
+          "created": {
+            "type": "integer",
+            "description": "Unix milliseconds."
+          },
+          "filter": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The operator's filter."
+          },
+          "rules": {
+            "type": "array",
+            "description": "Each rule with its active generation, what drains, and what it dropped.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "counters": {
+            "type": "object",
+            "description": "What each stage did; every packet not passed on is counted once."
+          },
+          "loss": {
+            "type": "object",
+            "description": "What its source says it lost, as the source last said it: null where the source cannot know (a recording knows nothing of a kernel), never 0 in its place. Such a loss names no packet or flow; each rise starts a new epoch of the stream.",
+            "additionalProperties": false,
+            "required": [
+              "received",
+              "kernel",
+              "interface"
+            ],
+            "properties": {
+              "received": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Packets the system received for this capture."
+              },
+              "kernel": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Dropped by the system because nobody read them in time."
+              },
+              "interface": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "Dropped by the interface or its driver."
+              }
+            }
+          },
+          "plan": {
+            "type": "object",
+            "description": "The stages and edges it runs."
+          },
+          "limits": {
+            "type": "object",
+            "description": "Every bound it keeps."
+          },
+          "stream": {
+            "type": "object",
+            "description": "The first event held, the next one, and what the journal holds."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Stop a capture",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "capture.stop"
+      }
+    },
+    {
+      "name": "masscan_stream_read",
+      "title": "Read a capture's stream",
+      "description": "The events of a session from a cursor on, bounded by count and bytes; with wait-ms the answer is held until there is one. Events the journal no longer holds are a gap of exact size.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 1,
+            "description": "The next event not yet read; 1 is the first."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "default": 200,
+            "description": "Most events to answer."
+          },
+          "max-bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4194304,
+            "default": 1048576,
+            "description": "Most bytes of events to answer; the first event always comes."
+          },
+          "wait-ms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30000,
+            "default": 0,
+            "description": "Longest time to hold the answer."
+          },
+          "held": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 0,
+            "description": "The cursor an earlier answer gave this reader, when it resumes behind it; the events before it come marked duplicate. 0 holds nothing."
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "examples": [
+          {
+            "session": "c1766140000000-0123456789ab",
+            "cursor": 1,
+            "wait-ms": 1000
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "One read of a session's stream: events from the cursor on, where to go on, and what the journal no longer holds.",
+        "additionalProperties": false,
+        "required": [
+          "session",
+          "events",
+          "cursor",
+          "gap",
+          "more",
+          "running"
+        ],
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          },
+          "events": {
+            "type": "array",
+            "description": "Oldest first. Fields that came from a handler are untrusted text.",
+            "items": {
+              "type": "object",
+              "description": "One event of a session's stream, envelope masscan.event/v1. kind masscan.* is the runtime's own (session, reload, fault, gap, and refused in place of an event too long to keep); any other kind is what a handler said, and its fields are untrusted text.",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "severity",
+                "fields"
+              ],
+              "properties": {
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Its place in the journal; a reader that sees one twice after a reconnect knows it is a repeat."
+                },
+                "time": {
+                  "type": "integer",
+                  "description": "Milliseconds since 1970 when the journal kept it."
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "What happened; masscan.* is the runtime's own, anything else a handler's word."
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "info",
+                    "notice",
+                    "warning",
+                    "alert"
+                  ],
+                  "description": "How much it matters, as the handler or the runtime judged it."
+                },
+                "rule": {
+                  "type": "string",
+                  "description": "The rule whose handler said it."
+                },
+                "generation": {
+                  "type": "integer",
+                  "description": "The handler generation the work was admitted under."
+                },
+                "epoch": {
+                  "type": "integer",
+                  "description": "The capture's loss epoch when it was said; it grows each time the source reported loss it cannot attribute."
+                },
+                "record": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The record within the batch the handler was given."
+                },
+                "packet": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The capture's number of that record's packet (for a message, its last packet), the same however the capture was cut into batches."
+                },
+                "fields": {
+                  "type": "object",
+                  "description": "What was said, as fields; a handler's are untrusted text, bounded by the event's size."
+                },
+                "untrusted": {
+                  "type": "boolean",
+                  "description": "Present and true on what a handler said."
+                },
+                "duplicate": {
+                  "type": "boolean",
+                  "description": "Present and true on an event the reader said it already holds (stream.read held)."
+                }
+              }
+            }
+          },
+          "cursor": {
+            "type": "integer",
+            "description": "Pass as cursor next time."
+          },
+          "gap": {
+            "type": "integer",
+            "description": "Events after the cursor asked for that the journal no longer holds."
+          },
+          "more": {
+            "type": "boolean",
+            "description": "Events after these are there already."
+          },
+          "running": {
+            "type": "boolean",
+            "description": "The session still reads its source."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Read a capture's stream",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "stream.read"
+      }
+    },
+    {
+      "name": "masscan_stream_follow",
+      "title": "Follow a capture's stream",
+      "description": "Streams a session's events from a cursor for at most a window of time, then answers where it stopped. Closing the stream detaches the reader; the session goes on.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          },
+          "cursor": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 1,
+            "description": "The next event not yet read; 1 is the first."
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300,
+            "default": 30,
+            "description": "Longest time to follow."
+          }
+        },
+        "required": [
+          "session"
+        ],
+        "examples": [
+          {
+            "session": "c1766140000000-0123456789ab",
+            "seconds": 5
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "Where the follow window stopped; the session goes on until capture.stop.",
+        "additionalProperties": false,
+        "required": [
+          "session",
+          "cursor",
+          "events",
+          "gap",
+          "running"
+        ],
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          },
+          "cursor": {
+            "type": "integer",
+            "description": "Pass as cursor next time."
+          },
+          "events": {
+            "type": "integer",
+            "description": "Events streamed."
+          },
+          "gap": {
+            "type": "integer",
+            "description": "Events between the cursor asked for and the first one streamed that the journal no longer held."
+          },
+          "running": {
+            "type": "boolean",
+            "description": "The session still reads its source."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Follow a capture's stream",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "stream.follow"
+      }
+    },
+    {
+      "name": "masscan_bindings_upsert",
+      "title": "Replace a rule's handler",
+      "description": "Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. It must read the capture's link type and let its queue wait. Asking again for the handler and settings that run changes nothing and answers steps [unchanged]. A failure changes nothing.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          },
+          "rule": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "A rule's name within its session."
+          },
+          "handler": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}(@[1-9][0-9]{0,8})?$",
+            "description": "A handler's id, which stands for its active revision, or id@revision."
+          },
+          "config": {
+            "type": "object",
+            "description": "Settings for the handler; its manifest's config schema judges them."
+          },
+          "expected-generation": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The generation the caller saw active. Another one active now is a conflict."
+          }
+        },
+        "required": [
+          "session",
+          "rule",
+          "handler",
+          "expected-generation"
+        ],
+        "examples": [
+          {
+            "session": "c1766140000000-0123456789ab",
+            "rule": "names",
+            "handler": "dns-observer",
+            "expected-generation": 1
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "A rule of a running session and the handler generations it holds.",
+        "additionalProperties": false,
+        "required": [
+          "session",
+          "rule",
+          "generation",
+          "previous",
+          "steps",
+          "retired",
+          "bound"
+        ],
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^c[0-9]{13}-[0-9a-f]{12}$",
+            "description": "A capture session's id."
+          },
+          "rule": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "A rule's name within its session."
+          },
+          "generation": {
+            "type": "integer",
+            "description": "The generation now active."
+          },
+          "previous": {
+            "type": "integer",
+            "description": "The generation it replaced, which drains."
+          },
+          "steps": {
+            "type": "array",
+            "description": "The steps the new handler passed, in order, or [unchanged] when it already ran with the same settings.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "retired": {
+            "type": "array",
+            "description": "Generations no work names any more, gone now.",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "bound": {
+            "type": "object",
+            "description": "The handler, its revision and digest."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Replace a rule's handler",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "bindings.upsert"
+      }
+    },
+    {
+      "name": "masscan_extensions_list",
+      "title": "List handlers",
+      "description": "Every handler package this server has, with its revisions, the active one and its manifest.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {},
+        "examples": [
+          {}
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "extensions",
+          "refused"
+        ],
+        "properties": {
+          "extensions": {
+            "type": "array",
+            "description": "By id.",
+            "items": {
+              "type": "object",
+              "description": "One handler package with its revisions.",
+              "required": [
+                "id",
+                "active",
+                "revisions"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,62}$",
+                  "description": "A handler package's id, as its manifest says."
+                },
+                "active": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The revision new rules get."
+                },
+                "revisions": {
+                  "type": "array",
+                  "description": "Each kept revision with its digest and manifest.",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "activations": {
+                  "type": "array",
+                  "description": "The revision of every activation, oldest first.",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "refused": {
+            "type": "array",
+            "description": "Packages in the operator's folder that were not taken, each with its file, line and reason.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "List handlers",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "extensions.list"
+      }
+    },
+    {
+      "name": "masscan_extensions_validate",
+      "title": "Check a handler package",
+      "description": "Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept. Needs --allow-handlers for a sent package, since its code runs; two checks run at once and more wait.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "package": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 22369624,
+            "description": "The id of a package in the operator's folder, or base64 of a package as extend::package::pack writes it."
+          }
+        },
+        "required": [
+          "package"
+        ],
+        "examples": [
+          {
+            "package": "dns-observer"
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "What a handler package's trial said: whether it passed, each fixture's outcome and the steps it went through.",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "digest",
+          "passed",
+          "trial"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "A handler package's id, as its manifest says."
+          },
+          "digest": {
+            "type": "string",
+            "description": "SHA-256 of the package's code."
+          },
+          "passed": {
+            "type": "boolean",
+            "description": "It compiled and its fixtures said what they expect."
+          },
+          "trial": {
+            "type": "object",
+            "description": "Each fixture's outcome."
+          }
+        }
+      },
+      "annotations": {
+        "title": "Check a handler package",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "extensions.validate"
+      }
+    },
+    {
+      "name": "masscan_extensions_install",
+      "title": "Install a handler package",
+      "description": "Checks a package as extensions.validate does, keeps it as the next revision of its id and makes it the one new rules get; rules that run keep theirs until bindings.upsert replaces it. Needs --allow-handlers for a sent package.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "package": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 22369624,
+            "description": "The id of a package in the operator's folder, or base64 of a package as extend::package::pack writes it."
+          }
+        },
+        "required": [
+          "package"
+        ],
+        "examples": [
+          {
+            "package": "dns-observer"
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "One handler package with its revisions.",
+        "required": [
+          "id",
+          "active",
+          "revisions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "A handler package's id, as its manifest says."
+          },
+          "active": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The revision new rules get."
+          },
+          "revisions": {
+            "type": "array",
+            "description": "Each kept revision with its digest and manifest.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "activations": {
+            "type": "array",
+            "description": "The revision of every activation, oldest first.",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "Install a handler package",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "extensions.install"
+      }
+    },
+    {
+      "name": "masscan_extensions_activate",
+      "title": "Activate a handler revision",
+      "description": "Makes a kept revision the one new rules get. Rules that run keep theirs until bindings.upsert replaces it.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "A handler package's id, as its manifest says."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The revision to activate."
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "examples": [
+          {
+            "id": "dns-observer",
+            "revision": 1
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "One handler package with its revisions.",
+        "required": [
+          "id",
+          "active",
+          "revisions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "A handler package's id, as its manifest says."
+          },
+          "active": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The revision new rules get."
+          },
+          "revisions": {
+            "type": "array",
+            "description": "Each kept revision with its digest and manifest.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "activations": {
+            "type": "array",
+            "description": "The revision of every activation, oldest first.",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "Activate a handler revision",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "extensions.activate"
+      }
+    },
+    {
+      "name": "masscan_extensions_rollback",
+      "title": "Roll a handler back",
+      "description": "Activates the revision that was active before the current one, as a new activation. Nothing a handler already said is undone.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "A handler package's id, as its manifest says."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "examples": [
+          {
+            "id": "dns-observer"
+          }
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "description": "One handler package with its revisions.",
+        "required": [
+          "id",
+          "active",
+          "revisions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{0,62}$",
+            "description": "A handler package's id, as its manifest says."
+          },
+          "active": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The revision new rules get."
+          },
+          "revisions": {
+            "type": "array",
+            "description": "Each kept revision with its digest and manifest.",
+            "items": {
+              "type": "object"
+            }
+          },
+          "activations": {
+            "type": "array",
+            "description": "The revision of every activation, oldest first.",
+            "items": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "annotations": {
+        "title": "Roll a handler back",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "masscan/operation": "extensions.rollback"
       }
     },
     {

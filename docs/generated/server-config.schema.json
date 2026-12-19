@@ -78,6 +78,20 @@
       "type": "boolean",
       "description": "Accept Lua scripts. They run as the server's user."
     },
+    "handlers": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A folder of handler packages, each in a folder of its own, installed at start. One that is broken stops the start and names its file and line."
+    },
+    "allow-handlers": {
+      "type": "boolean",
+      "description": "Accept handler packages sent by extensions.install. They run in the sandbox and can only answer with observations."
+    },
+    "handler-rights": {
+      "type": "string",
+      "pattern": "^(payload)?$",
+      "description": "Rights every handler may have if its manifest asks: payload lets it see packet bytes past the headers."
+    },
     "token-file": {
       "type": "string",
       "minLength": 1,
@@ -266,10 +280,6 @@
           "type": "boolean",
           "description": "Report open ports only."
         },
-        "reason": {
-          "type": "boolean",
-          "description": "Keep the reason a port was judged open or closed."
-        },
         "stylesheet": {
           "type": "string",
           "format": "uri",
@@ -451,18 +461,6 @@
           "type": "boolean",
           "description": "Send wrong checksums."
         },
-        "data-length": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1459,
-          "description": "Random bytes appended to each packet."
-        },
-        "min-packet": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 1514,
-          "description": "Smallest frame to send."
-        },
         "tcp-mss": {
           "anyOf": [
             {
@@ -514,7 +512,7 @@
           "type": "string",
           "pattern": "^[!-~]([ -~]*[!-~])?$",
           "maxLength": 4096,
-          "description": "BPF filter for PF_RING."
+          "description": "BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING."
         },
         "adapter": {
           "type": "array",

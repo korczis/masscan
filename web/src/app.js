@@ -16,6 +16,8 @@ function h(tag, props = {}, ...children) {
   return el;
 }
 
+const colours = () => import('/highlight.js');
+
 const ui = {
   card: (title, ...body) => h('section', { className: 'mb-4 rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs sm:p-6' },
     h('h2', { className: 'mb-4 text-lg font-semibold text-heading' }, title), ...body),
@@ -28,12 +30,77 @@ const ui = {
     good: 'bg-success-soft text-fg-success-strong', bad: 'bg-danger-soft text-fg-danger-strong',
     busy: 'bg-brand-softer text-fg-brand-strong', none: 'bg-neutral-tertiary text-heading',
   }[kind]}` }, label),
-  code: (value) => h('pre', { tabIndex: 0, className: 'max-h-96 overflow-auto rounded-base bg-neutral-tertiary p-4 text-sm text-heading' },
-    typeof value === 'string' ? value : JSON.stringify(value, null, 2)),
-  table: (caption, head, rows) => h('div', { className: 'relative overflow-x-auto rounded-base border border-default', tabIndex: 0, role: 'region', ariaLabel: caption },
-    h('table', { className: 'w-full text-left text-sm' }, h('caption', { className: 'sr-only' }, caption),
-      h('thead', { className: 'bg-neutral-secondary-medium text-heading' }, h('tr', {}, head.map((c) => h('th', { scope: 'col', className: 'px-4 py-3 font-medium' }, c)))),
-      h('tbody', {}, rows.map((r) => h('tr', { className: 'border-t border-default' }, r.map((c) => h('td', { className: 'px-4 py-3 align-top' }, c))))))),
+  /** Text that wraps, with the button that copies it above it, never over it. What is no text is JSON. */
+  code(value, language = typeof value === 'string' ? '' : 'json') {
+    const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+    const shown = h('code', {}, text);
+    // Colouring a long answer would hold the page up.
+    if (language && text.length < 100_000) colours().then(({ highlight }) => { shown.innerHTML = highlight(text, language); });
+    const copy = h('button', { type: 'button', className: 'inline-flex min-h-11 items-center px-4 text-sm font-medium text-heading hover:text-fg-brand focus:outline-none focus:ring-4 focus:ring-inset focus:ring-brand-medium', onclick: async () => {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = 'Copied';
+      said.textContent = 'The code was copied';
+      setTimeout(() => { copy.textContent = 'Copy'; said.textContent = ''; }, 2000);
+    } }, 'Copy');
+    const said = h('span', { role: 'status', className: 'sr-only' });
+    return h('div', { className: 'overflow-hidden rounded-base border border-default bg-neutral-tertiary' }, h('div', { className: 'flex items-center justify-between border-b border-default ps-4 text-sm' }, h('span', {}, { sh: 'Shell', js: 'JavaScript', graphql: 'GraphQL', json: 'JSON' }[language] ?? 'Text'), said, copy),
+      h('pre', { tabIndex: 0, className: 'max-h-96 overflow-y-auto whitespace-pre-wrap wrap-anywhere p-4 text-sm leading-6 text-heading' }, shown));
+  },
+  /**
+   * A table as wide as its box. In a narrow box each row becomes a block that names its cells, so
+   * nothing scrolls sideways; the roles keep it a table for those who hear it.
+   */
+  table(caption, head, rows) {
+    const cell = (c, i) => { const td = h('td', { role: 'cell' }, c); td.dataset.label = head[i]; return td; };
+    return h('div', { className: 'ui-table', role: 'region', ariaLabel: caption },
+      h('table', { role: 'table', className: head.length > 4 ? 'wide' : '' }, h('caption', { className: 'sr-only' }, caption),
+        h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' }, head.map((c) => h('th', { scope: 'col', role: 'columnheader' }, c)))),
+        h('tbody', { role: 'rowgroup' }, rows.map((r) => h('tr', { role: 'row' }, r.map(cell))))));
+  },
+  /**
+   * The same thing in several forms, one shown at a time: tabs where they fit, a select where they do
+   * not. The choice is kept for the next page. `parts` are [name, language, text].
+   */
+  variants(label, parts) {
+    const names = parts.map(([name]) => name);
+    const panel = h('div', { role: 'tabpanel', id: 'variant', ariaLabel: label });
+    const select = h('select', { ariaLabel: label, className: field, onchange: () => choose(select.value) }, names.map((name) => h('option', {}, name)));
+    const tabs = names.map((name) => h('button', { type: 'button', role: 'tab', onclick: () => choose(name), onkeydown: ({ key }) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[key];
+      if (step) choose(names.at((names.indexOf(name) + step) % names.length)).focus();
+    } }, name));
+    const choose = (wanted) => {
+      const at = Math.max(0, names.indexOf(wanted));
+      localStorage.setItem('surface', names[at]);
+      select.value = names[at];
+      tabs.forEach((tab, i) => { tab.ariaSelected = String(i === at); tab.tabIndex = i === at ? 0 : -1; tab.setAttribute('aria-controls', 'variant'); });
+      panel.replaceChildren(ui.code(parts[at][2], parts[at][1]));
+      return tabs[at];
+    };
+    choose(localStorage.getItem('surface'));
+    return h('div', { className: 'variants' }, h('div', { className: 'variants-select' }, select), h('div', { role: 'tablist', ariaLabel: label, className: 'variants-tabs' }, tabs), panel);
+  },
+  /** An outline icon of 24 units, drawn in the colour of its text and hidden from those who hear the page. */
+  icon(path, className = 'size-5 shrink-0') {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    for (const [name, value] of Object.entries({ viewBox: '0 0 24 24', fill: 'none', 'aria-hidden': 'true', class: className })) el.setAttribute(name, value);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    for (const [name, value] of Object.entries({ d: path, stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) line.setAttribute(name, value);
+    el.append(line);
+    return el;
+  },
+  /**
+   * Numbers as cards of name and value, which wrap. A card whose tone is `warn` says something went
+   * wrong; `about` says what the number counts.
+   */
+  stats: (props, items) => h('dl', { className: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', ...props }, items.map(({ name, value, tone = 'none', about = '', id }) => {
+    const card = h('div', { className: `rounded-base border border-s-4 border-default bg-neutral-primary p-4 ${{ none: 'border-s-brand', warn: 'border-s-warning bg-warning-soft' }[tone]}`, title: about },
+      h('dt', { className: 'text-xs font-medium uppercase tracking-wide text-body' }, name),
+      h('dd', { className: 'mt-1 text-2xl font-semibold text-heading tabular-nums', ...(id ? { id } : {}) }, value));
+    card.dataset.tone = tone;
+    return card;
+  })),
+  progress: (value, label) => h('progress', { className: 'ui-progress', max: 100, value, ariaLabel: label }),
   link: (href, label) => h('a', { href, className: 'font-medium text-fg-brand underline' }, label),
   alert: (error) => h('div', { role: 'alert', className: 'mb-4 rounded-base bg-danger-soft p-4 text-sm text-fg-danger-strong' },
     h('p', { className: 'font-medium' }, `${error.code ?? 'error'}: ${error.message}`), h('ul', { className: 'list-inside list-disc' }, (error.details ?? []).map((d) => h('li', {}, d)))),
@@ -107,8 +174,10 @@ function control(name, schema, required, asFile) {
 }
 
 /** A whole form; options beyond the operation's own are folded by group. */
-function form(t) {
-  const { properties, required = [], examples: [start] = [{}] } = t.inputSchema;
+function form(t, query = new URLSearchParams()) {
+  const { properties, required = [], examples: [example] = [{}] } = t.inputSchema;
+  // What an address brings is typed in, never sent by itself.
+  const start = { ...example, ...Object.fromEntries([...query].filter(([name]) => name in properties)) };
   // What the example sets comes first, then the options by group, then what is about the request.
   const groups = new Map([['', []]]);
   const option = (name) => state.options.find((o) => o.name === name && o.use !== 'operation');
@@ -123,7 +192,11 @@ function form(t) {
   });
   const grid = (els) => h('div', { className: 'grid gap-4 md:grid-cols-2' }, els);
   const el = h('div', {}, [...groups].map(([group, els]) => (group
-    ? h('details', { className: 'mt-4 rounded-base border border-default p-4' }, h('summary', { className: 'min-h-6 cursor-pointer font-medium text-heading' }, `${group} (${els.length})`), h('div', { className: 'mt-4' }, grid(els)))
+    ? h('details', { className: 'group mt-3 rounded-base border border-default bg-neutral-primary open:shadow-xs' },
+      h('summary', { className: 'flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-base px-4 font-medium text-heading hover:bg-neutral-secondary-medium focus:outline-none focus:ring-4 focus:ring-brand-medium [&::-webkit-details-marker]:hidden' },
+        h('span', { className: 'capitalize' }, group), ui.badge(`${els.length} options`, 'none'),
+        ui.icon('m6 9 6 6 6-6', 'ms-auto size-5 shrink-0 transition-transform group-open:rotate-180')),
+      h('div', { className: 'border-t border-default p-4' }, grid(els)))
     : grid(els))));
   const read = async () => {
     const pairs = await Promise.all(controls.map(async (c) => [c.name, await c.read()]));
@@ -133,8 +206,8 @@ function form(t) {
 }
 
 const pages = {
-  async scan() {
-    const { el, read } = form(tool('scan.start'));
+  async scan(_, query) {
+    const { el, read } = form(tool('scan.start'), query);
     const notice = h('div', { ariaLive: 'polite' });
     const shown = h('div', { ariaLive: 'polite' });
     const plan = () => attempt(notice, async () => {
@@ -151,6 +224,25 @@ const pages = {
     main.append(ui.card('Jobs', jobs.length ? ui.table('Jobs', ['Job', 'State', 'Records', 'Asked by', 'Created'], jobs.map((j) => [
       ui.link(`#/jobs/${j.id}`, j.label || j.id), ui.badge(j.state, kinds[j.state]), String(j.records), j.caller, time(j.created)]))
       : h('p', {}, 'No job yet. ', ui.link('#/scan', 'Start a scan'), '.')));
+  },
+
+  /** Scripts and filters; the page is fetched when it is opened. */
+  async ide(view = 'script', query) {
+    const { ide } = await import('/ide.js');
+    if (!Object.hasOwn(ide, view)) throw new Refused({ code: 'not_found', message: `no editor ${view}`, details: [] });
+    await ide[view]({ h, ui, ask, attempt, control, tool, main, field, fileText, state }, query);
+  },
+
+  /** Capture sessions and handler packages; the page is fetched when it is opened. */
+  async captures(id, query) {
+    const { capture } = await import('/capture.js');
+    const context = { h, ui, ask, attempt, form, tool, main, field, state, time };
+    await (id ? capture.session(context, id) : capture.list(context, query));
+  },
+
+  async handlers(id) {
+    const { capture } = await import('/capture.js');
+    await capture.handlers({ h, ui, ask, attempt, main, time }, id);
   },
 
   async operations(id) {
@@ -178,7 +270,7 @@ const pages = {
     main.append(
       ui.card('This server', h('ul', { className: 'mb-4 list-inside list-disc' }, s.missing.map((m) => h('li', {}, m))), ui.code(s)),
       ui.card('WebMCP', h('p', { id: 'webmcp' }, api === 'none' ? 'This browser has no WebMCP. The page, the HTTP API and MCP work without it.'
-        : `${registered} tools registered with ${api}, ${state.calls} calls.`), ui.code(failed.join('\n') || 'no registration failed')),
+        : `${registered} tools registered with ${api}, ${state.calls} calls.`), failed.length ? ui.code(failed.join('\n')) : h('p', {}, 'No registration failed.')),
       ui.card('Access', h('label', { htmlFor: 'token', className: 'mb-2 block text-sm font-medium text-heading' }, "The operator's token, kept in this tab"), secret,
         h('div', { className: 'mt-4 flex gap-3' }, ui.button('Use', () => { token.set(secret.value); boot(); }, 'brand'), ui.button('Forget', () => { token.set(''); boot(); }))));
   },
@@ -188,7 +280,7 @@ async function operation(t) {
   const { el, read } = form(t);
   const answer = h('div', { ariaLive: 'polite', id: 'answer' });
   const shown = h('div');
-  const draw = async () => shown.replaceChildren(...examples(t, await read(), location.origin, state.surfaces).flatMap(([name, , text]) => [h('h3', { className: 'my-2 font-medium text-heading' }, name), ui.code(text)]));
+  const draw = async () => shown.replaceChildren(ui.variants('The way to call it', examples(t, await read(), location.origin, state.surfaces)));
   const run = () => attempt(answer, async () => {
     const seen = [];
     const value = await ask(t.route.id, await read(), { onEvent: (e) => { seen.push(e); answer.replaceChildren(ui.code(seen)); } });
@@ -215,14 +307,23 @@ async function portChart(box, records) {
   });
 }
 
+/** What each type of a job's event says, in words, and how its mark looks on the timeline. */
+const told = {
+  state: [(d) => [d.state, d.reason].filter(Boolean).join(': '), 'M5 21V4m0 0h11l-2 4 2 4H5', 'bg-brand-softer text-fg-brand-strong'],
+  log: [(d) => d.line, 'M5 7h14M5 12h14M5 17h9', 'bg-neutral-tertiary text-heading'],
+  progress: [(d) => `${d.sent} of ${d.total} probes sent, ${d.found} found, ${d.pps} packets a second`, 'M5 12h14m-5-5 5 5-5 5', 'bg-neutral-tertiary text-heading'],
+  record: [(d) => `${d.proto}/${d.port} on ${d.ip}: ${[d.status, d.service, d.banner].filter(Boolean).join(' ')}`, 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'bg-success-soft text-fg-success-strong'],
+};
+
 async function job(id) {
+  const title = h('span', {}, `Job ${id}`);
   const head = h('div');
   const notice = h('div', { ariaLive: 'polite' });
   const chart = h('div', { className: 'h-72 text-heading', role: 'img', ariaLabel: 'Records per port' });
   const found = h('div');
   const opened = h('div');
-  const log = h('div');
-  const lines = [];
+  const timeline = h('ol', { id: 'events', className: 'relative ms-3 border-s border-default' });
+  const entries = [];
   let drawn;
   const act = (what, then = () => {}) => () => attempt(notice, async () => then(await ask(what, { job: id })));
   const file = (name) => ui.button(name, () => attempt(notice, async () => {
@@ -237,10 +338,18 @@ async function job(id) {
     const now = JSON.stringify([j, records]);
     if (now === drawn) return;
     drawn = now;
+    title.textContent = j.label || `Scan of ${j.plan.ranges.join(', ')}, ports ${j.plan.ports}`;
     head.replaceChildren(
-      h('p', { className: 'mb-4', id: 'state' }, ui.badge(j.state, kinds[j.state]), j.reason ? ` ${j.reason}` : '', j.partial ? ' (partial)' : ''),
-      h('div', { className: 'mb-1 flex justify-between text-sm font-medium text-heading' }, h('span', {}, `${j.progress.sent} of ${j.progress.total} probes, ${j.progress.phase}`), h('span', {}, `${j.progress.percent} %`)),
-      h('progress', { className: 'h-2.5 w-full accent-brand', max: 100, value: j.progress.percent, ariaLabel: 'Progress' }),
+      h('p', { className: 'mb-1', id: 'state' }, ui.badge(j.state, kinds[j.state]), j.reason ? ` ${j.reason}` : '', j.partial ? ' (partial)' : ''),
+      h('p', { className: 'mb-4 text-sm text-body' }, `Job ${id}, asked by ${j.caller}, created ${time(j.created)}`),
+      ui.stats({ id: 'job-stats', ariaLabel: 'The scan in numbers', className: 'mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4' }, [
+        { name: 'probes planned', value: j.plan.probes, about: 'Probes the plan sends, address by port' },
+        { name: 'found', value: String(j.progress.found), id: 'job-found', about: 'Ports that answered so far' },
+        { name: 'packets a second', value: String(j.progress.pps), id: 'job-pps', about: 'The rate masscan reports now' },
+        { name: 'records', value: String(total), about: 'Records the job wrote' },
+      ]),
+      h('div', { className: 'mb-1 flex justify-between text-sm font-medium text-heading' }, h('span', { id: 'job-probes' }, `${j.progress.sent} of ${j.progress.total} probes, ${j.progress.phase}`), h('span', { id: 'job-percent' }, `${j.progress.percent} %`)),
+      ui.progress(j.progress.percent, 'Progress'),
       h('div', { className: 'mt-4 flex flex-wrap gap-3' },
         over ? ui.button('Delete', act('jobs.delete', () => { location.hash = '#/jobs'; }), 'danger') : ui.button('Cancel', act('jobs.cancel', draw), 'danger'),
         j.resumable ? ui.button('Resume', act('scan.resume', (next) => { location.hash = `#/jobs/${next.id}`; }), 'brand') : null, j.artifacts.map(file)));
@@ -249,29 +358,70 @@ async function job(id) {
     chart.parentElement.hidden = !total;
     if (total) await portChart(chart, records);
   };
-  main.append(ui.card(`Job ${id}`, notice, head), opened, ui.card('Records per port', chart), found, ui.card('Events', log));
+  // The stream says what changes while it happens. Progress moves the bar where it stands; a new
+  // state or record draws the job again, one drawing at a time, however fast the events come.
+  const moved = (progress) => {
+    head.querySelector('progress').value = progress.percent;
+    head.querySelector('#job-probes').textContent = `${progress.sent} of ${progress.total} probes, ${progress.phase}`;
+    head.querySelector('#job-percent').textContent = `${progress.percent} %`;
+    head.querySelector('#job-found').textContent = String(progress.found);
+    head.querySelector('#job-pps').textContent = String(progress.pps);
+  };
+  let drawing = Promise.resolve();
+  let queued = false;
+  const redraw = () => {
+    if (!queued) drawing = drawing.then(() => { queued = false; return attempt(notice, draw); });
+    queued = true;
+  };
+  // The timeline says each event in words, newest last. Progress that follows progress takes its
+  // place, so a long scan is a few lines, not hundreds; at most 200 entries stay.
+  const item = ({ type, time: at, text }) => h('li', { className: 'mb-5 ms-6' },
+    h('span', { className: `absolute -start-3 flex size-6 items-center justify-center rounded-full ring-4 ring-neutral-primary-soft ${told[type][2]}` }, ui.icon(told[type][1], 'size-3.5')),
+    h('p', { className: 'flex flex-wrap items-baseline gap-x-3' }, h('span', { className: 'text-sm font-semibold capitalize text-heading' }, type), h('time', { className: 'text-xs text-body', dateTime: new Date(at).toISOString() }, new Date(at).toLocaleTimeString())),
+    h('p', { className: 'wrap-anywhere text-sm text-body' }, text));
+  main.append(ui.card(title, notice, head), opened, ui.card('Records per port', chart), found,
+    ui.card('Events', h('div', { className: 'max-h-[32rem] overflow-y-auto pt-1' }, timeline)));
   await draw();
   await ask('jobs.stream', { job: id }, { onEvent: (e) => {
-    lines.push(`${new Date(e.time).toISOString().slice(11, 19)} ${e.type} ${JSON.stringify(e.data)}`);
-    log.replaceChildren(ui.code(lines.slice(-200).join('\n')));
+    const entry = { type: e.type, time: e.time, text: told[e.type][0](e.data) };
+    const [last] = entries.slice(-1);
+    if (e.type === 'progress' && last?.type === 'progress') entries.splice(-1, 1, entry);
+    else entries.push(entry);
+    entries.splice(0, entries.length - 200);
+    timeline.replaceChildren(...entries.map(item));
+    if (e.type === 'progress') moved(e.data);
+    else if (e.type !== 'log') redraw();
   } });
+  await drawing;
   await draw();
 }
 
-const menu = { scan: 'New scan', jobs: 'Jobs', operations: 'Operations', options: 'Options', status: 'Status' };
+const menu = { scan: 'New scan', jobs: 'Jobs', captures: 'Captures', handlers: 'Handlers', ide: 'Editor', operations: 'Operations', options: 'Options', status: 'Status' };
+/** The icon of each page in the menu. */
+const glyphs = {
+  scan: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5m-5 0 7-7',
+  jobs: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  captures: 'M3 12h4l3-8 4 16 3-8h4',
+  handlers: 'm12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9v9m0-9 8-4.5M12 12 4 7.5',
+  ide: 'm8 8-4 4 4 4m8-8 4 4-4 4m-2-12-4 16',
+  operations: 'M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 15h6v4H4v-4Zm10 0h6v4h-6v-4Z',
+  options: 'M4 6h9m4 0h3M4 12h3m4 0h9M4 18h11m4 0h1M15 4v4M9 10v4m8 2v4',
+  status: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm-4-9 3 3 5-6',
+};
 
 async function route() {
   state.leave.abort();
   state.leave = new AbortController();
-  const [, page = 'scan', id] = (location.hash || '#/scan').split('/');
+  const [path, query] = (location.hash || '#/scan').split(/\?(.*)/s);
+  const [, page = 'scan', id] = path.split('/');
   main.replaceChildren();
   document.title = `${menu[page] ?? 'Not found'} - masscand`;
   document.getElementById('menu').replaceChildren(...Object.entries(menu).map(([key, label]) => h('li', {}, h('a', {
-    href: `#/${key}`, className: `flex min-h-11 items-center rounded-base px-3 ${key === page ? 'bg-neutral-tertiary font-semibold text-heading' : 'text-body hover:bg-neutral-tertiary'}`, ...(key === page ? { ariaCurrent: 'page' } : {}),
-  }, label))));
+    href: `#/${key}`, className: `flex min-h-11 items-center gap-3 rounded-base px-3 ${key === page ? 'bg-brand-softer font-semibold text-fg-brand-strong' : 'text-body hover:bg-neutral-tertiary hover:text-heading'}`, ...(key === page ? { ariaCurrent: 'page' } : {}),
+  }, ui.icon(glyphs[key]), label))));
   const box = h('div');
   main.append(box);
-  await attempt(box, () => (pages[page] ?? (() => { throw new Refused({ code: 'not_found', message: `no page ${page}`, details: [] }); }))(id));
+  await attempt(box, () => (pages[page] ?? (() => { throw new Refused({ code: 'not_found', message: `no page ${page}`, details: [] }); }))(id, new URLSearchParams(query)));
 }
 
 let registration = new AbortController();
@@ -281,7 +431,7 @@ async function boot() {
   registration.abort();
   registration = new AbortController();
   const badge = document.getElementById('readiness');
-  const show = (text, kind) => { badge.className = `ms-auto ${ui.badge('', kind).className}`; badge.textContent = text; };
+  const show = (text, kind) => { badge.className = `ms-auto shrink-0 whitespace-nowrap ${ui.badge('', kind).className}`; badge.textContent = text; };
   try {
     const { tools, surfaces } = await call({ route: { method: 'GET', path: '/webmcp.json', mode: 'sync' } }, {});
     for (const el of document.querySelectorAll('[data-surface]')) el.hidden = !surfaces.includes(el.dataset.surface);

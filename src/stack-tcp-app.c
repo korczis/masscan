@@ -73,7 +73,7 @@ again:
                         state = App_SendFirst;
                         goto again;
                     } else {
-                        tcpapi_set_timeout(socket, 2 /*tcpcon->timeout_hello*/, 0);
+                        tcpapi_set_timeout(socket, tcpapi_hello_timeout(socket), 0);
                         tcpapi_recv(socket);
                         tcpapi_change_app_state(socket, App_ReceiveHello);
                     }

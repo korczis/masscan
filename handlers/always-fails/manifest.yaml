@@ -1,0 +1,33 @@
+schema: masscan.extension/v1
+kind: packet-handler
+id: always-fails
+version: 1.0.0
+title: Exists to show a failing handler; it fails on every batch
+description: It throws an error on every batch it is given, so that the fault, the empty result and the failed trial can be seen and tested. Never activate it for real work.
+runtime: rhai
+abi: 1
+entry: handler.rhai
+sha256: d668632a863e28030f9b49aa4967ab6d15ac6f5fd4c04eb751fa7690458b0eea
+input: packet
+links: [ethernet]
+prefilter: ""
+state: none
+rights: []
+config:
+  type: object
+  additionalProperties: false
+output:
+  type: object
+  additionalProperties: false
+budget:
+  fuel: 2000000000
+  memory-pages: 256
+  batch-records: 4096
+  batch-bytes: 1048576
+  output-bytes: 1024
+  queue-batches: 16
+fixtures:
+  - pcap: two.pcap
+    expect: two.json
+bench: two.pcap
+proofs: []

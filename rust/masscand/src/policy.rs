@@ -59,6 +59,12 @@ pub struct Policy {
     pub max_output: u64,
     pub keep_jobs: usize,
     pub allow_scripts: bool,
+    /// Accept handler packages a caller sends.
+    pub allow_handlers: bool,
+    /// The operator's folder of handler packages, installed at start.
+    pub handlers: Option<std::path::PathBuf>,
+    /// The rights every handler may have if its manifest asks (`extend::rights`).
+    pub handler_rights: u64,
     /// SHA-256 of the bearer token.
     pub token: Option<String>,
 }
@@ -105,9 +111,24 @@ impl Policy {
             "max-jobs": self.max_jobs,
             "max-output": self.max_output,
             "allow-scripts": self.allow_scripts,
+            "allow-handlers": self.allow_handlers,
+            "handlers": self.handlers.is_some(),
+            "handler-rights": extend::rights::names(self.handler_rights),
             "token": self.token.is_some(),
         });
         v["fingerprint"] = json!(sha256(v.to_string().as_bytes()));
         v
+    }
+}
+
+/// The operator's policy is what a request holds: the rights the operator granted handlers, and
+/// what one capture session may retain.
+impl crate::extensions::Admission for Policy {
+    fn rights(&self) -> u64 {
+        self.handler_rights
+    }
+
+    fn retained(&self) -> u64 {
+        crate::capture::RETAINED
     }
 }

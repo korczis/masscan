@@ -11,6 +11,8 @@ use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader
 use tokio::sync::mpsc::{Sender, channel};
 
 pub const MODERN: &str = "2026-07-28";
+/// Requests one standard-input connection may have under way at once; more are refused.
+pub const IN_FLIGHT: usize = 64;
 pub const LEGACY: [&str; 3] = ["2025-11-25", "2025-06-18", "2025-03-26"];
 const META: &str = "io.modelcontextprotocol/";
 
@@ -245,6 +247,13 @@ pub async fn stdio(
                     Ok(None) => {}
                     Err(refusal) => drop(out.send(refusal.body).await),
                     Ok(Some(request)) => {
+                        // What ended is forgotten, so that what is under way is all that is held.
+                        open.retain(|_, task: &mut tokio::task::AbortHandle| !task.is_finished());
+                        if open.len() >= IN_FLIGHT {
+                            let message = format!("{IN_FLIGHT} requests are under way on this connection; wait for one to end");
+                            drop(out.send(refuse(&request.id, 429, -32000, &message, None).body).await);
+                            continue;
+                        }
                         let (engine, out, id) = (engine.clone(), out.clone(), request.id.to_string());
                         open.insert(id, tasks.spawn(async move {
                             let answer = answer(&engine, request, "mcp", Some(out.clone())).await;

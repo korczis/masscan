@@ -1,0 +1,43 @@
+schema: masscan.extension/v1
+kind: packet-handler
+id: talkers
+version: 1.0.0
+title: Notices a source that sends SYN to more ports than it should
+description: It remembers, for as long as the capture runs, the ports each source sent a SYN to, and says once when a source passes the limit.
+runtime: rhai
+abi: 1
+entry: handler.rhai
+sha256: 54ea4e92018b6e5d11b612fe3796be4ae4ab52e66c91ed753ab5f5dc9dd1517c
+input: packet
+links: [ethernet, raw, sll, sll2, "null"]
+prefilter: tcp
+state: capture
+rights: []
+config:
+  type: object
+  additionalProperties: false
+  properties:
+    ports: {type: integer, minimum: 1, maximum: 1000, default: 10, description: distinct ports a source may try}
+    sources: {type: integer, minimum: 1, maximum: 10000, default: 1000, description: sources remembered at most}
+output:
+  type: object
+  additionalProperties: false
+  required: [source, ports]
+  properties:
+    source: {type: string}
+    ports: {type: integer, minimum: 1}
+budget:
+  fuel: 2000000000
+  memory-pages: 256
+  batch-records: 4096
+  batch-bytes: 1048576
+  output-bytes: 65536
+  queue-batches: 16
+fixtures:
+  - pcap: scan.pcap
+    expect: scan.json
+  - pcap: scan.pcap
+    expect: scan-two-ports.json
+    config: {ports: 2}
+bench: scan.pcap
+proofs: [generation, retire, budget]

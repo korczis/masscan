@@ -380,3 +380,18 @@ fn masscan_s_own_front_door_leads_here() {
         assert_eq!(call(&args).status.code(), Some(2), "{args:?}");
     }
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_broken_package_in_the_operator_s_folder_stops_a_command() {
+    let dir = Dir::new();
+    let folder = dir.0.join("handlers");
+    std::fs::create_dir_all(folder.join("b")).unwrap();
+    std::fs::write(
+        folder.join("b/manifest.yaml"),
+        b"schema: masscan.extension/v1\nkind: packet-handler\nid: [\n",
+    )
+    .unwrap();
+    let (code, out) =
+        local(&dir, &["--handlers", folder.to_str().unwrap(), "extensions", "list"]).await;
+    assert_eq!((code, out.as_str()), (masscand::fault::Code::InvalidInput.exit(), ""));
+}

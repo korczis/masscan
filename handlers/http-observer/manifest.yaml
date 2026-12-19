@@ -1,0 +1,40 @@
+schema: masscan.extension/v1
+kind: packet-handler
+id: http-observer
+version: 1.0.0
+title: Says each HTTP/1.x request and answer, and which were not seen whole
+description: Takes HTTP/1.0 and 1.1 messages read from both directions of a TCP connection by the shared reassembly. A request says its method, target and host; an answer its status and body length. A message with a gap in it is also a notice. HTTP/2, HTTP/3 and anything inside TLS are not read.
+runtime: rhai
+abi: 1
+entry: handler.rhai
+sha256: f00267ba1dc4671e932151c98bec22e2e0c2b4e21193d9320e04064ddc6af267
+input: http
+links: [ethernet, raw, sll, sll2, "null"]
+prefilter: tcp port 80
+state: none
+rights: []
+config:
+  type: object
+  additionalProperties: false
+output:
+  type: object
+  additionalProperties: false
+  properties:
+    method: {type: string}
+    target: {type: string}
+    host: {type: string}
+    status: {type: integer, minimum: 100, maximum: 999}
+    length: {type: integer, minimum: 0}
+    missing: {type: integer, minimum: 0}
+budget:
+  fuel: 2000000000
+  memory-pages: 256
+  batch-records: 1024
+  batch-bytes: 1048576
+  output-bytes: 262144
+  queue-batches: 16
+fixtures:
+  - pcap: exchange.pcap
+    expect: exchange.json
+bench: exchange.pcap
+proofs: [generation, pinning]

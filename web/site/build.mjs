@@ -13,6 +13,7 @@ import { gaps, naming, operations as existence, options as optionsExist } from '
 import { load as parse } from 'js-yaml';
 import { document, plain } from './parts.mjs';
 import { figures } from '../figures.mjs';
+import { junit } from '../junit.mjs';
 import { clients, usual } from './clients.mjs';
 import { background, maps } from './maps.mjs';
 import { installer } from './installer.mjs';
@@ -75,7 +76,7 @@ export function read({ commit = git('rev-parse', 'HEAD'), evidence = 'docs/gener
     data: {
       'openapi.json': ['The HTTP API, OpenAPI 3.1', generated.openapi], 'mcp-tools.json': ['Every MCP tool with its schemas', generated['mcp-tools']], 'webmcp.json': ['Every WebMCP tool with its route', generated.webmcp],
       'api.d.ts': ['The types of the HTTP API for TypeScript', text('docs/generated/api.d.ts')], 'schema.graphql': ['The GraphQL schema', schema], 'matrix.json': ['The contract: options, switches, operations', generated.matrix], 'verified.json': ['What the tests proved', generated.verified],
-      'tests.json': ['Every test and the coverage of every file', generated.tests], 'benchmarks.json': ['What each surface costs', generated.benchmarks],
+      'tests.json': ['Every test and the coverage of every file', generated.tests], 'junit.xml': ['Every test as JUnit XML, for a CI dashboard or test reporter', junit(JSON.parse(generated.tests), Object.fromEntries(suites.map((s) => [s.id, s.name])))], 'benchmarks.json': ['What each surface costs', generated.benchmarks],
       'features.json': ['The features of the fork, with what each touches', JSON.stringify(features, null, 1)], 'demo.json': ['An example session in Claude Code: written sentences, and commands, calls and answers recorded from the programs', JSON.stringify(demo)], 'maps.json': ['The rows of the maps on this site', JSON.stringify(maps({ matrix, suites, bench }))],
       'graph.json': ['The contract as nodes and edges', JSON.stringify(graph(matrix, answers, { http: 'HTTP', mcp: 'MCP', webmcp: 'WebMCP', graphql: 'GraphQL', cli: 'Command line' }))],
     },

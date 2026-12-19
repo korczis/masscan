@@ -52,6 +52,18 @@
 - starts: 'LAN='
   because: a real scan of the network the reader names; CI runs it between two network namespaces
   by: tests/lan/lan.test.mjs
+- starts: 'sh tests/net/namespaces.sh'
+  because: it makes two network namespaces as root and scans between them; CI does that in a job of its own
+  by: tests/lan/endpoints.test.mjs
+- starts: 'jq -n --rawfile source examples/scripts/two-steps.rhai'
+  because: it reads a script of the checkout, which a reader of this test has not; every script of the library is run by the tests of the server
+  by: rust/masscand/tests/script.rs
+- starts: "curl -sS http://127.0.0.1:8642/api/v1/bpf/compile -H 'content-type: application/json' \\\n  -d '{\"expression\": \"tcp prot 80\"}'"
+  because: it shows a refusal on purpose, with the place of the mistake; the tests of the server send the same filter and compare the place
+  by: rust/masscand/tests/bpf.rs
+- starts: 'masscand scan run 10.20.0.0/24 -p80,443 --adapter-port 61000 --server'
+  because: it transmits to a network the reader names and allows; CI sends a scan with a filter between two network namespaces
+  by: tests/lan/endpoints.test.mjs
 - starts: 'INSTALL='
   because: the real installation, run by its own job of CI
   by: tests/service/install.test.mjs

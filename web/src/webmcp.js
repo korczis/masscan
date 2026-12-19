@@ -43,26 +43,49 @@ export async function* messages(body) {
     held = parts.pop();
     for (const part of parts.filter((p) => !p.startsWith(':'))) {
       const field = (name) => part.split('\n').find((l) => l.startsWith(`${name}: `))?.slice(name.length + 2);
-      yield { event: field('event'), data: JSON.parse(field('data') || 'null') };
+      yield { id: field('id'), event: field('event'), data: JSON.parse(field('data') || 'null') };
     }
   }
 }
 
-/** Carries out one operation. Aborting `signal` closes the request, which cancels its own scan. */
+/** How often a stream that can be resumed is opened again after it broke, each time after twice the pause. */
+export const RESUMES = 3;
+export const PAUSE_MS = 500;
+
+/**
+ * Carries out one operation. Aborting `signal` closes the request, which cancels its own scan.
+ *
+ * A stream that reads from a cursor (a job's `after`, a session's `cursor`) and breaks before its
+ * end, because a proxy closed it or the connection went, is opened again with the last id it
+ * carried as `Last-Event-ID`, so it goes on where it broke, nothing twice and nothing lost. A
+ * stream that starts something new is never opened twice: that would start it again.
+ */
 export async function call(tool, input, { signal, onEvent = () => {}, surface = 'web' } = {}) {
   const { url, method, body } = request(tool, input, 'page');
   const headers = { 'x-masscan-surface': surface };
   if (body) headers['content-type'] = 'application/json';
   if (token.get()) headers.authorization = `Bearer ${token.get()}`;
-  const response = await fetch(url, { method, body, headers, signal });
-  if (!response.ok) throw new Refused((await response.json()).error);
-  if (tool.route.mode !== 'stream') return response.json();
-  for await (const { event, data } of messages(response.body)) {
-    if (event === 'done') return data;
-    if (event === 'error') throw new Refused(data.error);
-    onEvent(data);
+  const resumable = ['after', 'cursor'].some((name) => name in (tool.inputSchema?.properties ?? {}));
+  let seen;
+  for (let broke = 0; ; broke += 1) {
+    if (seen) headers['last-event-id'] = seen;
+    const response = await fetch(url, { method, body, headers, signal });
+    if (!response.ok) throw new Refused((await response.json()).error);
+    if (tool.route.mode !== 'stream') return response.json();
+    try {
+      for await (const { id, event, data } of messages(response.body)) {
+        seen = id ?? seen;
+        if (event === 'done') return data;
+        if (event === 'error') throw new Refused(data.error);
+        onEvent(data);
+      }
+    } catch (error) {
+      // The server's refusal and the reader's own stop end it; a connection that went does not.
+      if (error instanceof Refused || signal?.aborted) throw error;
+    }
+    if (!resumable || broke === RESUMES) throw new Refused({ code: 'failed', message: 'the stream ended early', retry: true, details: [] });
+    await new Promise((go) => setTimeout(go, PAUSE_MS * 2 ** broke));
   }
-  throw new Refused({ code: 'failed', message: 'the stream ended early', retry: true, details: [] });
 }
 
 /**
@@ -90,8 +113,8 @@ export function examples(tool, input, origin, on = ['api', 'mcp', 'webmcp']) {
   const { query, variables } = graphql(tool, input);
   const quote = (s) => `'${s.replaceAll("'", "'\\''")}'`;
   const all = [
-    ['HTTP', 'sh', `curl -${tool.route.mode === 'stream' ? 'N' : 's'}X ${method} ${quote(origin + url)}${body ? ` \\\n  -H 'content-type: application/json' \\\n  -d ${quote(body)}` : ''}`],
-    ['Command line', 'sh', `${tool.route.cli} \\\n  --server ${origin} \\\n  --json ${quote(JSON.stringify(input))}`],
+    ['HTTP', 'sh', `curl -${tool.route.mode === 'stream' ? 'N' : 's'}X ${method} ${quote(origin + url)}${body ? ` \\\n  -H 'content-type: application/json' \\\n  -d ${quote(JSON.stringify(JSON.parse(body), null, 2))}` : ''}`],
+    ['Command line', 'sh', `${tool.route.cli} \\\n  --server ${origin} \\\n  --json ${quote(JSON.stringify(input, null, 2))}`],
     ['GraphQL', 'graphql', query],
     ['GraphQL variables', 'json', JSON.stringify(variables, null, 2)],
     ['MCP', 'json', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool.name, arguments: input } }, null, 2)],
@@ -109,6 +132,9 @@ export function support() {
     : { native: null, api: 'none' };
 }
 
+/** Events of a stream a WebMCP answer carries at most; docs/generated/webmcp.json says the same. */
+export const STREAMED = 256;
+
 /**
  * Registers every tool until `signal` aborts. Calls under way are not cut by that; each has its
  * own signal. A refusal is an answer the agent can read, not an exception it cannot.
@@ -121,7 +147,13 @@ export async function register(tools, { signal, onCall = () => {} }) {
     const execute = async (input, options) => {
       onCall(tool.name);
       try {
-        return await call(tool, input, { signal: options?.signal, surface: 'webmcp' });
+        if (tool.route.mode !== 'stream') return await call(tool, input, { signal: options?.signal, surface: 'webmcp' });
+        // The agent gets what was seen on the way, the newest STREAMED of it, and how much it missed.
+        const events = [];
+        let missed = 0;
+        const onEvent = (event) => { events.push(event); if (events.length > STREAMED) { events.shift(); missed += 1; } };
+        const result = await call(tool, input, { signal: options?.signal, onEvent, surface: 'webmcp' });
+        return { events, missed, result };
       } catch (error) {
         if (!(error instanceof Refused)) throw error;
         const { code, message, retry, details } = error;

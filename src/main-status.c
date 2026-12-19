@@ -224,7 +224,7 @@ status_print(
      * Calculate "percent-done", which is just the total number of
      * packets sent divided by the number we need to send.
      */
-    percent_done = (double)(count*100.0/max_count);
+    percent_done = count < max_count ? count*100.0/max_count : 100.0;
 
 
     /*
@@ -287,7 +287,7 @@ status_print(
                     pps,
                     count,
                     max_count,
-                    max_count-count);
+                    count < max_count ? max_count-count : 0);
             
         } else {
             if (json_status == 1)
@@ -306,7 +306,7 @@ status_print(
                 pps,
                 count,
                 max_count,
-                max_count-count);
+                count < max_count ? max_count-count : 0);
         }
     }
     fflush(stderr);

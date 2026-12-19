@@ -1,0 +1,20 @@
+[
+  {
+    "kind": "syn-scan",
+    "severity": "notice",
+    "record": 5,
+    "fields": {
+      "source": "192.0.2.10",
+      "ports": 3
+    }
+  },
+  {
+    "kind": "syn-scan",
+    "severity": "notice",
+    "record": 7,
+    "fields": {
+      "source": "192.0.2.11",
+      "ports": 3
+    }
+  }
+]
