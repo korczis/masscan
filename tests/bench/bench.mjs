@@ -13,6 +13,7 @@ import { performance } from 'node:perf_hooks';
 import { createInterface } from 'node:readline';
 import { graphql as asked } from '../../web/src/webmcp.js';
 import { browser, masscand, offered, root, serve, until } from '../web/harness.mjs';
+import { capture, short } from './capture.mjs';
 
 const quick = process.argv.includes('--quick');
 const times = quick ? 5 : 100;
@@ -250,6 +251,12 @@ result.stream = { fixture: true, sent: count, ...first, 'per-second': Math.round
 await played.stop();
 step('records');
 
+// The packet runtime: each first-party handler over its own recording, and a flow table overrun.
+const handled = await serve('--handlers', join(root, 'handlers'));
+result.capture = await capture(handled.url, { quick });
+await handled.stop();
+step('captures');
+
 const pid = execFileSync('pgrep', ['-f', join(server.dir, 'state')], { encoding: 'utf8' }).trim().split('\n')[0];
 result.size = {
   'masscand-bytes': statSync(masscand).size, 'masscan-bytes': statSync(masscan).size,
@@ -266,3 +273,8 @@ const versions = { masscand: program(masscand, ['help']).toString().includes('ma
 const report = { measured: new Date().toISOString().slice(0, 10), unit: 'milliseconds unless named otherwise', machine, versions, repeats: times, ...result };
 if (quick) console.log(JSON.stringify(report, null, 2));
 else { writeFileSync(join(root, 'docs/generated/benchmarks.json'), `${JSON.stringify(report, null, 2)}\n`); console.log('bench: docs/generated/benchmarks.json written'); }
+
+// A figure below its floor fails the run, after the report is written, so it can be read.
+const below = quick ? [] : short(result.capture);
+for (const line of below) console.error(`bench: below the floor: ${line}`);
+if (below.length) process.exitCode = 1;
