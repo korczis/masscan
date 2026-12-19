@@ -326,7 +326,9 @@ impl Settings {
                 Some(rights) => extend::rights::bits(
                     &rights.split(',').filter(|r| !r.is_empty()).collect::<Vec<_>>(),
                 )
-                .map_err(|e| Fault::invalid(format!("--handler-rights: {e}")))?,
+                // The switch's pattern admits only the rights extend knows; a test holds the two
+                // together.
+                .expect("--handler-rights names only known rights"),
                 None => 0,
             },
             token: self.token()?.map(|t| sha256(t.as_bytes())),

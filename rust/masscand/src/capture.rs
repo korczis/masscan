@@ -382,7 +382,7 @@ impl Runtime {
         let mut shown = Vec::new();
         // The session's queue is as long as its most patient handler allows, and no longer.
         let mut queue = QUEUE;
-        for (i, rule) in asked(input)?.iter().enumerate() {
+        for (i, rule) in asked(input).iter().enumerate() {
             let field = |name: &str| field(input, rule, i, name);
             let name = field("handler")
                 .and_then(Value::as_str)
@@ -1033,7 +1033,7 @@ impl Runtime {
         let mut rules = Vec::new();
         let mut shown = Vec::new();
         let mut queue = QUEUE;
-        for (i, rule) in asked(input)?.iter().enumerate() {
+        for (i, rule) in asked(input).iter().enumerate() {
             let field = |name: &str| field(input, rule, i, name);
             let name = field("handler")
                 .and_then(Value::as_str)
@@ -1064,15 +1064,12 @@ impl Runtime {
     }
 }
 
-/// The rules a capture asks for: its list, or one made of the top-level handler and config.
-fn asked(input: &Map<String, Value>) -> Result<Vec<Value>, Fault> {
-    let rules = match input.get("rules").and_then(Value::as_array) {
+/// The rules a capture asks for: its list, or one made of the top-level handler and config. The
+/// contract bounds the list (CaptureRules), and the pipeline refuses more rules than it runs.
+fn asked(input: &Map<String, Value>) -> Vec<Value> {
+    match input.get("rules").and_then(Value::as_array) {
         Some(rules) => rules.clone(),
         None => vec![Value::Null],
-    };
-    match rules.len() <= packet::pipeline::RULES {
-        true => Ok(rules),
-        false => Err(Fault::invalid(format!("at most {} rules", packet::pipeline::RULES))),
     }
 }
 

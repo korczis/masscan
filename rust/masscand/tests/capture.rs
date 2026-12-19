@@ -949,3 +949,33 @@ async fn filters_find_the_ip_packet_behind_every_link_type_a_handler_reads() {
     let fault = refused(&e, "capture.start", start).await;
     assert_eq!(fault.details, ["link type 147 is not read"], "{fault:?}");
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_rule_without_a_handler_too_many_rules_and_an_unknown_handler_are_refused() {
+    let (_dir, e) = runtime(|_| {}).await;
+    let data = BASE64.encode(file("packet-meta/mixed.pcap"));
+    for op in ["capture.plan", "capture.start"] {
+        let with = |more: Value| {
+            let mut input = more.as_object().cloned().unwrap();
+            if op == "capture.start" {
+                input.insert("data".into(), json!(data));
+            }
+            Value::Object(input)
+        };
+        // Neither a handler nor rules: nothing to run.
+        let fault = refused(&e, op, with(json!({}))).await;
+        assert_eq!(fault.message, "a rule names its handler", "{op}: {fault:?}");
+        // A rule without its handler, and more rules than a pipeline runs, the contract refuses.
+        let fault = refused(&e, op, with(json!({"rules": [{"name": "a"}]}))).await;
+        assert_eq!(fault.message, format!("the input does not fit {op}"));
+        let many: Vec<Value> = (0..=packet::pipeline::RULES)
+            .map(|i| json!({"name": format!("r{i}"), "handler": "packet-meta"}))
+            .collect();
+        let fault = refused(&e, op, with(json!({"rules": many}))).await;
+        assert_eq!(fault.message, format!("the input does not fit {op}"));
+        let fault = refused(&e, op, with(json!({"handler": "nosuch"}))).await;
+        assert_eq!((fault.code.name(), fault.message.as_str()), ("not_found", "no handler nosuch"));
+    }
+    let fault = refused(&e, "extensions.rollback", json!({"id": "nosuch"})).await;
+    assert_eq!((fault.code.name(), fault.message.as_str()), ("not_found", "no handler nosuch"));
+}

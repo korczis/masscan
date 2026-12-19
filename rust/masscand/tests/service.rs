@@ -1086,3 +1086,16 @@ fn masscan_itself_becomes_the_service() {
     assert_eq!(gone.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&gone.stderr).contains("make surfaces"));
 }
+
+/// The rights --handler-rights takes are the ones extend knows, each alone; any other is refused
+/// before the server reads it.
+#[test]
+fn handler_rights_are_the_rights_extend_knows() {
+    let switch = Contract::get().switches.iter().find(|s| s.name == "handler-rights").unwrap();
+    let names: Vec<&str> = extend::rights::RIGHTS.iter().map(|(name, _)| *name).collect();
+    assert_eq!(switch.schema["pattern"], format!("^({})?$", names.join("|")));
+    let dir = Dir::new();
+    let (code, said) = refusal(&dir, &["--api", "--allow-handlers", "--handler-rights=fly"]);
+    assert_eq!(code, 2, "{said}");
+    assert!(said.contains("--handler-rights takes RIGHTS"), "{said}");
+}
