@@ -6,15 +6,18 @@ use crate::contract::{API, Contract, Effect, Mode, Operation, scalar};
 use crate::engine::{Engine, Serving, Told, told};
 use crate::fault::{Code, Fault};
 use crate::service::Surfaces;
-use crate::{graphql, mcp};
+use crate::{graphql, mcp, ws};
 use async_graphql::dynamic::Schema;
 use axum::Router;
 use axum::body::{Body, Bytes, to_bytes};
+use axum::extract::ws::WebSocketUpgrade;
 use axum::extract::{Query, RawPathParams, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::middleware::{Next, from_fn_with_state};
 use axum::response::Response;
 use axum::routing::{MethodFilter, MethodRouter, get, on, post};
+use base64::Engine as _;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD as BASE64URL;
 use futures_util::stream::{Stream, StreamExt, iter, once, unfold};
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
@@ -145,7 +148,23 @@ pub fn router(site: Shared) -> Router {
             .merge(files(&API_FILES))
             .route("/openapi.json", fixed(JSON, openapi(contract).to_string()))
             .route("/schema.graphql", fixed("text/plain", graph.sdl()))
-            .route("/graphql", post(move |site, request| graphql_post(graph, site, request)));
+            .route(
+                "/graphql",
+                post({
+                    let graph = graph.clone();
+                    move |site, request| graphql_post(graph, site, request)
+                })
+                .get(
+                    move |State(site): State<Shared>, socket: WebSocketUpgrade| async move {
+                        let engine = site.engine.clone();
+                        socket
+                            .protocols([ws::GRAPHQL])
+                            .max_message_size(MAX_BODY)
+                            .on_upgrade(move |s| ws::graphql(s, engine, graph))
+                    },
+                ),
+            )
+            .route(&format!("{API}ws"), get(|site, socket| socket_of(site, socket, "http")));
     }
     if on.mcp {
         router = router.route("/mcp", post(mcp_post));
@@ -155,6 +174,7 @@ pub fn router(site: Shared) -> Router {
         page["surfaces"] = json!(on.names());
         router = router
             .merge(operations(contract, PAGE))
+            .route(&format!("{PAGE}ws"), get(|site, socket| socket_of(site, socket, "web")))
             .merge(files(&PAGE_FILES))
             .route("/webmcp.json", fixed(JSON, page.to_string()));
     }
@@ -171,6 +191,19 @@ pub fn router(site: Shared) -> Router {
         .fallback(move |request: Request| async move { fault(&missing(request.uri().path(), on)) })
         .layer(from_fn_with_state(site.clone(), guard))
         .with_state(site)
+}
+
+/// The operations' socket ([`ws`]); the page's records the page as the caller.
+async fn socket_of(
+    State(site): State<Shared>,
+    socket: WebSocketUpgrade,
+    caller: &'static str,
+) -> Response {
+    let engine = site.engine.clone();
+    socket
+        .protocols([ws::OPERATIONS])
+        .max_message_size(MAX_BODY)
+        .on_upgrade(move |s| ws::operations(s, engine, caller))
 }
 
 fn missing(path: &str, on: Surfaces) -> Fault {
@@ -237,7 +270,13 @@ fn turned_away(site: &Site, request: &Request) -> Option<Fault> {
     }
     let files = API_FILES.iter().chain(&PAGE_FILES).chain(&SHARED_FILES);
     let open = files.into_iter().any(|(p, ..)| *p == path);
-    let token = text(header::AUTHORIZATION).and_then(|v| v.strip_prefix("Bearer "));
+    // A browser cannot set Authorization on a WebSocket; it offers the token as a subprotocol.
+    let offered = text(header::SEC_WEBSOCKET_PROTOCOL).and_then(|v| {
+        let named = v.split(',').find_map(|p| p.trim().strip_prefix(ws::BEARER))?;
+        String::from_utf8(BASE64URL.decode(named).ok()?).ok()
+    });
+    let token =
+        text(header::AUTHORIZATION).and_then(|v| v.strip_prefix("Bearer ")).or(offered.as_deref());
     let refused = !open && !site.engine.policy.token_matches(token);
     refused.then(|| {
         Fault::new(Code::Unauthorized, "send the operator's token as Authorization: Bearer")

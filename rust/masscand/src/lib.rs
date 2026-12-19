@@ -18,3 +18,4 @@ pub mod policy;
 pub mod script;
 pub mod service;
 pub mod systemd;
+pub mod ws;
