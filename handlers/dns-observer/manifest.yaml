@@ -1,0 +1,39 @@
+schema: masscan.extension/v1
+kind: packet-handler
+id: dns-observer
+version: 1.0.0
+title: Says which names are asked and answered, and notices names that do not exist
+description: For each DNS message it says the name asked for and, for an answer, its code and how many answers it had. An NXDOMAIN answer is a notice of its own.
+runtime: rhai
+abi: 1
+entry: handler.rhai
+sha256: 4fb634e9b64a46ad930c8f53e860a6b3b58c3e6478d0d16fc21e8e3b267879e3
+input: dns
+links: [ethernet, raw, sll, sll2, "null"]
+prefilter: udp port 53
+state: none
+rights: []
+config:
+  type: object
+  additionalProperties: false
+output:
+  type: object
+  additionalProperties: false
+  required: [name]
+  properties:
+    name: {type: string}
+    type: {type: string}
+    code: {type: string}
+    answers: {type: integer, minimum: 0}
+budget:
+  fuel: 2000000000
+  memory-pages: 256
+  batch-records: 4096
+  batch-bytes: 1048576
+  output-bytes: 262144
+  queue-batches: 16
+fixtures:
+  - pcap: lookups.pcap
+    expect: lookups.json
+bench: lookups.pcap
+proofs: [generation]

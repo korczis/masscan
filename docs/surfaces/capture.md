@@ -1,0 +1,82 @@
+# Captures and their streams
+
+A capture session reads packets from a source, passes them through the operator's filter and each
+rule's own, through the stages its rules need (decode, flows, streams, DNS, HTTP), hands what each
+rule takes to its [handler](handlers.md), and keeps what the handlers say as a bounded stream. It
+never transmits, resolves a name or writes a file. The decision behind it is
+[adr-0012](../../.ai/repo/adrs/0012-a-passive-packet-runtime-beside-the-scanner.md); what it must
+prove on every change is the rule
+[`project.packet-runtime-is-evidenced`](../../.ai/repo/rules/project/packet-runtime-is-evidenced.v1.md).
+
+## What is there, and what is not
+
+| Part | State |
+|---|---|
+| Replay of an uploaded pcap (`capture.start` with `data`) | implemented, tested end to end on every shipped package |
+| Live capture from an interface | **not implemented**: `rust/capture` opens libpcap and its tests read real files through it, but `capture.start` has no live source yet, and the `scope` proof has no production caller until it has |
+| Filters | the operator's filter and each rule's filter are libpcap programs, compiled for the recording's link type |
+| Stages | link, IPv4/IPv6, TCP/UDP metadata; flows; TCP reassembly with gaps; DNS over UDP; HTTP/1.x messages |
+| Handlers | Rhai in WebAssembly and direct WebAssembly, ABI 1, see [handlers](handlers.md) |
+
+## The plan
+
+`capture.plan` answers what a capture would run before anything runs: each rule's handler resolved
+to its revision and digest, each filter compiled, the typed graph of stages, and the limits. A rule
+that takes packets does not pay for reassembly: the graph holds only the stages some rule needs, and
+the graph is accepted only when it has no cycle, no missing input and no mismatched edge (proof
+*graph*).
+
+## The stream
+
+Every event has the envelope `masscan.event/v1` (`StreamEvent` in the contract):
+
+- `seq`, its place in the session's journal; `time`, when it was kept;
+- `kind` and `severity`; `masscan.*` kinds are the runtime's own (session, reload, fault, gap),
+  any other is what a handler said, and then `fields` are untrusted text and `untrusted` is true;
+- `rule`, `generation` (the handler generation the work was admitted under) and `epoch` (the loss
+  epoch, which grows when the source reports loss it cannot attribute to a flow);
+- `record`, its place in the batch the handler was given, and `packet`, the capture's own number of
+  that packet, which does not depend on how the capture was cut into batches.
+
+The journal keeps at most `retention.events` events and `retention.bytes` bytes (the server allows
+at most 100,000 events and 64 MiB a session, and one event at most 64 KiB).
+
+### Reading
+
+- `stream.read` answers the events from `cursor` on, at most `limit` events and `max-bytes` bytes;
+  with `wait-ms` it holds the answer until there is one. The answer's `cursor` is where to go on.
+- Events the journal no longer holds are a `gap` of exact size, and the read goes on from the
+  oldest event it holds. Cursor 0 reads from the start.
+- A reader that resumes behind what it already holds passes `held`, the cursor an earlier answer
+  gave it: each event before it comes with `duplicate: true` (proof *cursor*).
+- `stream.follow` streams events for at most `seconds`, then answers where it stopped. A reader
+  that leaves, or a window that ends, never stops the session; only `capture.stop` does.
+
+## Handlers while the capture runs
+
+`bindings.upsert` prepares a handler away from the capture (validate, compile, instantiate, run it
+on its own fixtures) and makes it the rule's next generation only if the caller saw the generation
+that is active (`expected-generation`); a stale one is a conflict, and a failed preparation leaves
+the running generation as it was (proof *reload*). Work is admitted under the generation active
+when the handler thread takes it from the queue, and runs on that generation's instance (proof
+*generation*). A handler that keeps state per flow (`state: flow`, only on flow input) keeps a
+flow on the generation that met it first until the flow ends (proof *pinning*); an old generation
+is dropped only when no work and no flow names it (proof *retire*).
+
+A replacement asks for its rights as a first handler does, and it runs with the payload bytes the
+rule was started with: one that would need others is refused, and a capture for it is started
+instead.
+
+## TCP and HTTP
+
+Each direction of a connection is reassembled by sequence number, with repeats counted once and
+bytes that were never seen said as a gap. A direction whose first packet was not its first one
+(joined midway) starts with a gap of unknown size, so its middle is never read as the start of a
+message. HTTP/1.x messages come out whole, or marked incomplete with the bytes `missing`; a
+message's `packet` is the packet that ended it, which for a body cut short is the end of its
+connection.
+
+## Limits
+
+At most 16 sessions; each sets aside its queue, buffers and journal from 1 GiB before it starts
+(proof *budget*); 65,536 flows a session, 64 MiB of reassembly, flows idle for 120 s end.

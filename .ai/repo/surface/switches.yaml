@@ -142,6 +142,25 @@ switches:
     schema:
       type: boolean
     summary: "Accept Lua scripts. They run as the server's user."
+  - name: handlers
+    role: setting
+    value: PATH
+    schema:
+      type: string
+      minLength: 1
+    summary: A folder of handler packages, each in a folder of its own, installed at start. One that is broken stops the start and names its file and line.
+  - name: allow-handlers
+    role: setting
+    schema:
+      type: boolean
+    summary: Accept handler packages sent by extensions.install. They run in the sandbox and can only answer with observations.
+  - name: handler-rights
+    role: setting
+    value: RIGHTS
+    schema:
+      type: string
+      pattern: ^(payload)?$
+    summary: "Rights every handler may have if its manifest asks: payload lets it see packet bytes past the headers."
   - name: token-file
     role: setting
     value: PATH

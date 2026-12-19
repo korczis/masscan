@@ -165,6 +165,75 @@ fn script_functions(input: Map);
 /// The scripts that come with the server, ready to run or to change.
 fn script_library(input: Map);
 
+/// Resolves handlers to revisions and filters to programs, and shows the graph of stages and the limits a capture would run with. Nothing is read or started.
+///
+/// Optional: filter, handler, config, rules, retention
+fn capture_plan(input: Map);
+
+/// Reads an uploaded pcap through the operator's filter, each rule's filter and its handler, and keeps what the handlers say as a stream. Answers at once; the session goes on without the caller.
+///
+/// Required: data
+///
+/// Optional: filter, handler, config, rules, retention
+fn capture_start(input: Map);
+
+/// Every session this server keeps, running or ended, newest last.
+fn capture_list(input: Map);
+
+/// One session with its plan, what each stage did, each rule's generation, what was dropped and where its stream stands.
+///
+/// Required: session
+fn capture_status(input: Map);
+
+/// Stops reading the source; what was read is still handled. A reader that leaves never stops a session; this does.
+///
+/// Required: session
+fn capture_stop(input: Map);
+
+/// The events of a session from a cursor on, bounded by count and bytes; with wait-ms the answer is held until there is one. Events the journal no longer holds are a gap of exact size.
+///
+/// Required: session
+///
+/// Optional: cursor, limit, max-bytes, wait-ms, held
+fn stream_read(input: Map);
+
+/// Streams a session's events from a cursor for at most a window of time, then answers where it stopped. Closing the stream detaches the reader; the session goes on.
+///
+/// Required: session
+///
+/// Optional: cursor, seconds
+fn stream_follow(input: Map);
+
+/// Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. A failure changes nothing.
+///
+/// Required: session, rule, handler, expected-generation
+///
+/// Optional: config
+fn bindings_upsert(input: Map);
+
+/// Every handler package this server has, with its revisions, the active one and its manifest.
+fn extensions_list(input: Map);
+
+/// Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept.
+///
+/// Required: package
+fn extensions_validate(input: Map);
+
+/// Checks a package as extensions.validate does and keeps it as the next revision of its id, without making it active. Needs --allow-handlers.
+///
+/// Required: package
+fn extensions_install(input: Map);
+
+/// Makes a kept revision the one new rules get. Rules that run keep theirs until bindings.upsert replaces it.
+///
+/// Required: id, revision
+fn extensions_activate(input: Map);
+
+/// Activates the revision that was active before the current one, as a new activation. Nothing a handler already said is undone.
+///
+/// Required: id
+fn extensions_rollback(input: Map);
+
 /// Every name masscan's command line knows, and how it is reached here.
 ///
 /// Optional: use, name

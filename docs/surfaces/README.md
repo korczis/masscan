@@ -19,6 +19,9 @@ doors are derived from it.
 | [jobs.md](jobs.md) | follow a scan: states, events, cursors, cancelling, resuming, errors |
 | [scripting.md](scripting.md) | do several steps in one request, and use the editor |
 | [bpf.md](bpf.md) | keep packets that are no answer out of a scan |
+| [capture.md](capture.md) | watch traffic without sending any: replay, filters, stages, the event stream, replacing a handler while it runs |
+| [handlers.md](handlers.md) | write, check, install and replace a handler; the six shipped packages |
+| [proofs](../../proofs/README.md) | see what is proved about the packet runtime, what runs the proved code, and what is trusted |
 | [agents.md](agents.md) | use it from Claude Code, another MCP client or the browser's agent |
 | [integrate.md](integrate.md) | connect a program, an agent or a browser; seven tested examples |
 | [paper.md](paper.md) | read the design as a technical report: the problem, the method, the measurements, the limits |

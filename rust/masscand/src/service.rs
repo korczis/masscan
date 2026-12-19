@@ -320,6 +320,15 @@ impl Settings {
             max_output: self.number("max-output")?,
             keep_jobs: self.number("keep-jobs")?,
             allow_scripts: self.on("allow-scripts"),
+            allow_handlers: self.on("allow-handlers"),
+            handlers: self.path("handlers")?,
+            handler_rights: match self.one("handler-rights") {
+                Some(rights) => extend::rights::bits(
+                    &rights.split(',').filter(|r| !r.is_empty()).collect::<Vec<_>>(),
+                )
+                .map_err(|e| Fault::invalid(format!("--handler-rights: {e}")))?,
+                None => 0,
+            },
             token: self.token()?.map(|t| sha256(t.as_bytes())),
         })
     }
@@ -346,12 +355,18 @@ impl Settings {
         let policy = self.policy()?;
         let store = Store::open(&self.state_dir()?, policy.keep_jobs)?;
         let setup = Setup {
+            state: self.state_dir()?,
             masscan: self.masscan()?,
             required: self.one("masscan").is_some(),
             policy,
             job_defaults: self.job_defaults.clone(),
         };
-        Ok(Engine::new(setup, store).await)
+        let engine = Engine::new(setup, store).await;
+        // A broken package in the operator's folder stops the start, naming its file and line.
+        if let Err(fault) = &engine.runtime {
+            return Err(fault.clone());
+        }
+        Ok(engine)
     }
 
     /// What would be in effect, for `--check-server-config`. It opens no address and no state.
@@ -439,7 +454,10 @@ impl Settings {
                 executable.display()
             ));
         }
-        let used = [Some(&executable), config.as_ref(), masscan.as_ref(), Some(&state)];
+        // The operator's handler packages are read at start, so the walls must let the account read them.
+        let handlers = self.path("handlers")?;
+        let used =
+            [Some(&executable), config.as_ref(), masscan.as_ref(), Some(&state), handlers.as_ref()];
         let tmp = used.into_iter().flatten().any(|p| lies_in(p, &["/tmp", "/var/tmp"]));
         let homes = ["/home", "/root", "/run/user", "/Users"]; // what ProtectHome= covers
         let homely: Vec<_> = used.into_iter().flatten().filter(|p| lies_in(p, &homes)).collect();

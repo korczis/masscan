@@ -78,6 +78,20 @@
       "type": "boolean",
       "description": "Accept Lua scripts. They run as the server's user."
     },
+    "handlers": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A folder of handler packages, each in a folder of its own, installed at start. One that is broken stops the start and names its file and line."
+    },
+    "allow-handlers": {
+      "type": "boolean",
+      "description": "Accept handler packages sent by extensions.install. They run in the sandbox and can only answer with observations."
+    },
+    "handler-rights": {
+      "type": "string",
+      "pattern": "^(payload)?$",
+      "description": "Rights every handler may have if its manifest asks: payload lets it see packet bytes past the headers."
+    },
     "token-file": {
       "type": "string",
       "minLength": 1,

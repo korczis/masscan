@@ -2,10 +2,12 @@
 //! `mcp` and `cli` only carry requests to it and answers back; `script` is a program's way to it. See docs/surfaces/ in the repository.
 
 pub mod bpf;
+pub mod capture;
 pub mod cli;
 pub mod contract;
 pub mod docs;
 pub mod engine;
+pub mod extensions;
 pub mod fault;
 pub mod graphql;
 pub mod http;

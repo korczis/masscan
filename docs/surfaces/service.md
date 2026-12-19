@@ -160,8 +160,8 @@ masscand --api --mcp --webmcp --masscan=/usr/libexec/masscan/masscan --systemd-u
 What you say on the command line is written into the unit, so print it again after a change. What you
 leave to the `--server-config` file needs only a restart. Some settings shape the unit wherever they
 stand, because systemd acts on them too: `state-dir`, `token-file`, `shutdown-timeout`, the directory of
-`masscan`, and a `listen` with a port below 1024 or an address that other machines reach. Print the unit
-again after a change of these as well. `--check-server-config` marks a setting of the file that the
+`masscan`, a `handlers` folder in a home or temporary directory, and a `listen` with a port below 1024
+or an address that other machines reach. Print the unit again after a change of these as well. `--check-server-config` marks a setting of the file that the
 command line replaces with `instead-of`.
 
 Both units, as this build prints them:

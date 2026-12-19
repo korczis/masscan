@@ -900,6 +900,9 @@ fn the_settings_that_need_a_new_unit_are_the_documented_ones() {
         ("allow", "[10.0.0.0/24]", "[10.0.0.0/8]"),
         ("public-host", "[one.example]", "[two.example]"),
         ("allow-scripts", "false", "true"),
+        ("allow-handlers", "false", "true"),
+        ("handler-rights", "''", "payload"),
+        ("handlers", "/srv/handlers", "/home/someone/handlers"),
     ];
     let numbers =
         ["max-rate", "max-packets", "max-duration", "max-jobs", "max-output", "keep-jobs"];

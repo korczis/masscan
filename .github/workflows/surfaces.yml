@@ -3,6 +3,7 @@
 #   build      masscan and masscand, once, and the documents masscand derives from the contract
 #   current    what is committed is what is derived, and this repository still publishes its site
 #   rust       lints and tests of the server, and no line they leave out
+#   proofs     the Lean proofs and their axiom audit, and the Rust cores are exactly what they print
 #   surfaces   every surface, the page, native WebMCP and the examples
 #   network    a real scan between two network namespaces, and the service under a real systemd;
 #              the only job that transmits, installs or starts anything
@@ -70,6 +71,19 @@ jobs:
       - run: git checkout -- docs/generated && bin/masscand generate --check
       - run: node web/build.mjs --check && node web/docs.mjs --check
       - run: node web/site/published.mjs --wired
+      - run: make handlers
+
+  proofs:
+    name: The proofs, and the code they print
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lean at the version proofs/lean-toolchain pins
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/v4.1.2/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: make proofs
 
   rust:
     name: The server, every line
@@ -231,7 +245,7 @@ jobs:
 
   deploy:
     name: GitHub Pages
-    needs: [current, site]
+    needs: [current, proofs, site]
     if: github.ref == 'refs/heads/master' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 10

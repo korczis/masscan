@@ -1,0 +1,32 @@
+{
+  "schema": "masscan.proof-linkage/v1",
+  "about": "Each claim of proofs/Packet/Audit.lean: its theorems, the cores they are about, and where production decides with those cores. rust/packet/tests/linkage.rs checks every entry against the sources; a core with no production caller is listed under unlinked with the reason, never left out.",
+  "claims": [
+    {"id": "scope", "theorems": ["scope_never_widens", "rule_stays_in_scope"],
+     "cores": {"scope": [], "deliver": ["rust/packet/src/pipeline.rs"]},
+     "unlinked": {"scope": "No live source is wired into masscand yet: a replay needs no grant of an interface, snaplen or duration, so nothing decides with proved::scope. The gate stays BLOCKED until capture.start opens an operator-granted interface through it."}},
+    {"id": "graph", "theorems": ["graph_has_no_cycle", "graph_inputs_are_met"],
+     "cores": {"graph": ["rust/packet/src/plan.rs"]}},
+    {"id": "read", "theorems": ["read_stays_inside"],
+     "cores": {"span": ["rust/packet/src/decode.rs", "rust/packet/src/pool.rs", "rust/capture/src/frames.rs", "rust/extend/src/sandbox.rs"]}},
+    {"id": "lease", "theorems": ["lease_count_is_true", "no_reuse_while_held", "freed_by_the_last"],
+     "cores": {"lease_take": ["rust/packet/src/pool.rs"], "lease_share": ["rust/packet/src/pool.rs"], "lease_drop": ["rust/packet/src/pool.rs"]}},
+    {"id": "store", "theorems": ["store_stays_bounded"],
+     "cores": {"admit": ["rust/packet/src/account.rs"], "release": ["rust/packet/src/account.rs"]}},
+    {"id": "generation", "theorems": ["work_keeps_its_generation"],
+     "cores": {"stamp": ["rust/extend/src/slot.rs"], "runs": ["rust/extend/src/slot.rs"]}},
+    {"id": "reload", "theorems": ["failed_reload_changes_nothing", "second_of_two_is_refused", "generations_never_return"],
+     "cores": {"activate": ["rust/extend/src/slot.rs"]}},
+    {"id": "retire", "theorems": ["retired_is_never_asked_for"],
+     "cores": {"retire": ["rust/extend/src/slot.rs"]}},
+    {"id": "pinning", "theorems": ["flow_keeps_its_generation"],
+     "cores": {"stamp": ["rust/extend/src/slot.rs"]}},
+    {"id": "cursor", "theorems": ["resume_is_honest", "duplicates_are_recognised"],
+     "cores": {"resume": ["rust/packet/src/journal.rs"], "seen": ["rust/masscand/src/capture.rs"]}},
+    {"id": "effect", "theorems": ["effect_needs_both"],
+     "cores": {"effect": ["rust/extend/src/rights.rs", "rust/masscand/src/extensions.rs", "rust/masscand/src/capture.rs"]}},
+    {"id": "budget", "theorems": ["retained_state_is_bounded"],
+     "cores": {"budget": ["rust/packet/src/account.rs"]},
+     "callers": "masscand sets a session's parts aside through packet::account::set_aside (rust/masscand/src/extensions.rs, Admission::hold), which decides each part with proved::budget."}
+  ]
+}

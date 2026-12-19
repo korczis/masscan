@@ -46,10 +46,21 @@ test('a native call runs the operation, streams it and reports a refusal as an a
   const { page, close } = await open(chrome, server.url);
   await ready(page);
   assert.deepEqual(await use(page, 'masscan_targets_cidr', { range: ['10.0.0.0/30'] }), { ranges: ['10.0.0.0/30'] });
-  const done = await use(page, 'masscan_scan_stream', { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0 });
+  const streamed = await use(page, 'masscan_scan_stream', { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0 });
+  // The events on the way reach the agent, not only the end: each one once and in order.
+  const { events, missed, result: done } = streamed;
+  assert.ok(events.length > 0, 'a stream through WebMCP keeps its events');
+  assert.deepEqual(events.map((e) => e.seq), events.map((_, i) => missed + i + 1));
+  assert.equal(events.length + missed, done.job.events);
   assert.equal(done.job.state, 'succeeded');
   assert.equal(done.job.caller, 'webmcp');
   assert.equal((await use(page, 'masscan_jobs_get', { job: done.job.id })).id, done.job.id);
+  // A longer stream keeps its newest events and counts the rest; the bound is the one the contract says.
+  const long = await use(page, 'masscan_script_stream', { source: 'for i in 0..300 { print(i) }' });
+  const bound = contract.tools.find((t) => t.name === 'masscan_script_stream').outputSchema.properties.events.maxItems;
+  assert.equal(long.events.length, bound);
+  assert.equal(long.events.at(-1).seq, long.missed + bound);
+  assert.ok(long.missed > 0);
   const refused = await use(page, 'masscan_scan_start', { range: ['10.0.0.0/30'], ports: '80' });
   assert.equal(refused.error.code, 'scope_denied');
   await close();
@@ -264,7 +275,7 @@ test('the page alone is the whole product: no API, and no link to one', async ()
     const { length } = await page.evaluate(() => document.modelContext.getTools());
     assert.equal(length, contract.tools.length, 'every tool is the browser\'s own');
     assert.equal(await page.getByRole('link', { name: 'Swagger UI' }).count(), 0);
-    const done = await use(page, 'masscan_scan_stream', { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0 });
+    const { result: done } = await use(page, 'masscan_scan_stream', { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0 });
     assert.deepEqual([done.job.state, done.job.caller], ['succeeded', 'webmcp']);
     await visit(page, `#/jobs/${done.job.id}`);
     await page.locator('#state', { hasText: 'succeeded' }).waitFor();

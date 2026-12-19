@@ -457,8 +457,35 @@ pub fn webmcp(contract: &'static Contract) -> Value {
             "consequentialHint": op.destructive || op.effect == Effect::Network,
         });
         tool["route"] = json!({"id": op.id, "method": op.method, "path": op.path, "page": at(&op.path, PAGE), "mode": op.mode, "cli": format!("masscand {}", op.command()), "graphql": graphql::query(&graph, op)});
+        if op.mode == Mode::Stream {
+            streamed(tool);
+        }
     }
     json!({"fingerprint": contract.fingerprint, "tools": tools})
+}
+
+/// Events a WebMCP answer of a stream carries at most; `STREAMED` in web/src/webmcp.js.
+pub const STREAMED: usize = 256;
+
+/// A stream's WebMCP answer: the events seen on the way as well as the end, so that an agent
+/// is not told it observed a run whose steps were dropped.
+fn streamed(tool: &mut Value) {
+    let result = tool["outputSchema"].take();
+    let event =
+        json!({"type": "object", "description": "One event of the stream, as the server sent it."});
+    tool["outputSchema"] = json!({
+        "type": "object", "additionalProperties": false, "required": ["events", "missed", "result"],
+        "description": format!("The events of the stream, the newest {STREAMED} of them, and what it ended with."),
+        "properties": {
+            "events": {"type": "array", "maxItems": STREAMED, "items": event, "description": "Oldest first."},
+            "missed": {"type": "integer", "minimum": 0, "description": "Events of the stream before the first one here."},
+            "result": result,
+        },
+    });
+    let said = tool["description"].as_str().unwrap_or_default().to_owned();
+    tool["description"] = json!(format!(
+        "{said} The answer carries the events seen on the way, the newest {STREAMED}, and how many came before them."
+    ));
 }
 
 /// OpenAPI 3.1 of every route, from the same contract the router is built from.

@@ -35,7 +35,7 @@ const shown = (id, answer) => {
 };
 
 /** An answer without what differs between two equal requests. */
-const masks = new Set(['id', 'caller', 'created', 'started', 'finished', 'time', 'label', 'deleted', 'jobs', 'events', 'cursor', 'fingerprint', 'progress', 'adapter-port', 'adapterPort', 'next', 'ms']);
+const masks = new Set(['id', 'caller', 'created', 'started', 'finished', 'time', 'label', 'deleted', 'jobs', 'events', 'cursor', 'fingerprint', 'progress', 'adapter-port', 'adapterPort', 'next', 'ms', 'session', 'captures']);
 const plain = (value, key) => {
   if (masks.has(key)) return typeof value;
   if (Array.isArray(value)) return value.map((v) => plain(v));
@@ -45,7 +45,7 @@ const plain = (value, key) => {
 };
 
 before(async () => {
-  server = await serve('--allow-scripts');
+  server = await serve('--allow-scripts', '--handlers', join(root, 'handlers'));
   open = await doors(server);
   ({ surfaces } = open);
   ({ options } = await surfaces.http(named('contract.options'), {}));
@@ -56,6 +56,18 @@ const offline = { range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0, s
 async function finished(input) {
   const { job } = await surfaces.http(named('scan.run'), input);
   return job.id;
+}
+
+/** A capture session that replayed its example to the end, so that every surface reads the same. */
+async function replayed() {
+  const start = named('capture.start');
+  const { session } = await surfaces.http(start, start.inputSchema.examples[0]);
+  // A replay ends by itself; stopping it could cut it short, so its end is waited for, 10 s at most.
+  for (let tries = 0; tries < 200; tries += 1) {
+    if ((await surfaces.http(named('capture.status'), { session })).state === 'ended') return session;
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
+  }
+  throw new Error(`capture ${session} did not end`);
 }
 
 test('every operation answers the same on every surface', async (t) => {
@@ -69,6 +81,7 @@ test('every operation answers the same on every surface', async (t) => {
         const input = { ...(tool.inputSchema.examples?.[0] ?? {}) };
         if (tool.inputSchema.required?.includes('job')) input.job = await finished({ ...offline, 'output-format': 'binary' });
         if (id === 'jobs.artifact') input.name = 'scan.binary';
+        if (tool.inputSchema.required?.includes('session')) input.session = await replayed();
         const answer = await ask(tool, input);
         first ??= answer;
         answers[surface] = plain(answer);

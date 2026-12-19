@@ -1,0 +1,29 @@
+[package]
+name = "masscan-packet"
+description = "Reads packets, follows flows and messages, and keeps what handlers say; it opens and sends nothing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "packet"
+# Every test is under tests/. A second, test-mode copy of the library would only add
+# instantiations nothing runs.
+test = false
+doctest = false
+
+[dependencies]
+httparse = { version = "1.10", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+proptest = "1.11"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "warn"

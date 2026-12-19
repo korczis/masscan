@@ -1,0 +1,48 @@
+[
+  {
+    "kind": "dns-query",
+    "severity": "info",
+    "record": 0,
+    "fields": {
+      "name": "www.example.com",
+      "type": "A"
+    }
+  },
+  {
+    "kind": "dns-answer",
+    "severity": "info",
+    "record": 1,
+    "fields": {
+      "name": "www.example.com",
+      "code": "NOERROR",
+      "answers": 1
+    }
+  },
+  {
+    "kind": "dns-query",
+    "severity": "info",
+    "record": 2,
+    "fields": {
+      "name": "missing.example.com",
+      "type": "AAAA"
+    }
+  },
+  {
+    "kind": "dns-answer",
+    "severity": "info",
+    "record": 3,
+    "fields": {
+      "name": "missing.example.com",
+      "code": "NXDOMAIN",
+      "answers": 0
+    }
+  },
+  {
+    "kind": "nxdomain",
+    "severity": "notice",
+    "record": 3,
+    "fields": {
+      "name": "missing.example.com"
+    }
+  }
+]

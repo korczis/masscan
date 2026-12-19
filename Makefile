@@ -131,6 +131,30 @@ surfaces: bin/masscan
 	$(CARGO) build --release --locked --manifest-path rust/Cargo.toml --target-dir rust/target
 	cp rust/target/release/masscand bin/masscand
 
+# The packet runtime's evidence (rule project.packet-runtime-is-evidenced). Optional: each needs its
+# own tool (lake, node, cargo), and the scanner needs none of them.
+#   proofs    the Lean proofs build (their axiom audit runs inside the build), and the Rust cores and
+#             differential vectors are exactly what the proofs emit
+#   handlers  every shipped package's recording and expectation is what handlers/fixtures.mjs writes
+#   packet    the runtime's crates, property tests included, with every line covered
+LAKE ?= lake
+NODE ?= node
+
+
+.PHONY: proofs handlers packet
+proofs:
+	cd proofs && $(LAKE) build
+	mkdir -p rust/target
+	cd proofs && $(LAKE) exe emit rust > ../rust/target/proved.rs.emitted
+	cd rust && rustfmt --edition 2024 --emit stdout < target/proved.rs.emitted | diff - packet/src/proved.rs
+	cd proofs && $(LAKE) exe emit vectors | diff - ../rust/packet/tests/vectors.jsonl
+
+handlers:
+	$(NODE) handlers/fixtures.mjs --check
+
+packet:
+	CARGO_PROFILE_DEV_OPT_LEVEL=0 $(CARGO) llvm-cov --manifest-path rust/Cargo.toml --locked -p masscan-packet -p masscan-extend -p masscan-capture --fail-uncovered-lines 0
+
 # The git hooks of this fork: what .ai/repo enforces, on every commit and push.
 hooks:
 	git config core.hooksPath .githooks

@@ -109,6 +109,9 @@ export function support() {
     : { native: null, api: 'none' };
 }
 
+/** Events of a stream a WebMCP answer carries at most; docs/generated/webmcp.json says the same. */
+export const STREAMED = 256;
+
 /**
  * Registers every tool until `signal` aborts. Calls under way are not cut by that; each has its
  * own signal. A refusal is an answer the agent can read, not an exception it cannot.
@@ -121,7 +124,13 @@ export async function register(tools, { signal, onCall = () => {} }) {
     const execute = async (input, options) => {
       onCall(tool.name);
       try {
-        return await call(tool, input, { signal: options?.signal, surface: 'webmcp' });
+        if (tool.route.mode !== 'stream') return await call(tool, input, { signal: options?.signal, surface: 'webmcp' });
+        // The agent gets what was seen on the way, the newest STREAMED of it, and how much it missed.
+        const events = [];
+        let missed = 0;
+        const onEvent = (event) => { events.push(event); if (events.length > STREAMED) { events.shift(); missed += 1; } };
+        const result = await call(tool, input, { signal: options?.signal, onEvent, surface: 'webmcp' });
+        return { events, missed, result };
       } catch (error) {
         if (!(error instanceof Refused)) throw error;
         const { code, message, retry, details } = error;

@@ -10,6 +10,7 @@ use crate::jobs::{
 use crate::masscan::{self, Masscan, Running, Said};
 use crate::policy::{Policy, Span};
 use crate::script;
+use crate::{capture, extensions};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use futures_util::stream::{Stream, unfold};
 use jsonschema::Validator;
@@ -43,6 +44,8 @@ struct Checks {
 
 /// What the operator's settings make of an engine.
 pub struct Setup {
+    /// Where the server keeps its state; installed handlers are under `extensions/`.
+    pub state: PathBuf,
     pub masscan: PathBuf,
     /// The operator named that masscan, so the server is not ready without it.
     pub required: bool,
@@ -74,6 +77,8 @@ pub struct Engine {
     queue: Queue,
     turns: Semaphore,
     pub scripts: Arc<Semaphore>,
+    /// Capture sessions and installed handlers, or why there are none.
+    pub runtime: Result<Arc<capture::Runtime>, Fault>,
 }
 
 /// A planned scan: its directory, the arguments masscan gets, and what it will do.
@@ -86,7 +91,13 @@ struct Planned {
 
 impl Engine {
     pub async fn new(setup: Setup, store: Store) -> Arc<Self> {
-        let Setup { masscan, required, policy, job_defaults } = setup;
+        let Setup { state, masscan, required, policy, job_defaults } = setup;
+        let runtime = capture::Runtime::new(&state.join("extensions")).and_then(|runtime| {
+            if let Some(folder) = &policy.handlers {
+                runtime.load(folder, &policy)?;
+            }
+            Ok(Arc::new(runtime))
+        });
         let contract = Contract::get();
         let compile = |schema: &Value| {
             jsonschema::validator_for(schema).expect("the contract's schemas compile")
@@ -110,6 +121,7 @@ impl Engine {
             queue: Queue::default(),
             turns: Semaphore::new(ASKS),
             scripts: Arc::new(Semaphore::new(script::TURNS)),
+            runtime,
         })
     }
 
@@ -268,6 +280,7 @@ impl Engine {
                 jobs.truncate(limit);
                 Ok(json!({"jobs": jobs, "next": next}))
             }
+            id if capture::OPERATIONS.contains(&id) => self.capture(id, input, sink).await,
             "jobs.get" => Ok(job()?.view()),
             "jobs.results" => {
                 let (offset, limit) = (number("offset") as usize, number("limit") as usize);
@@ -858,6 +871,95 @@ fn managed(input: &Input) -> Result<String, Fault> {
 }
 
 /// Sends a job's events on until it ends, then answers with its summary.
+impl Engine {
+    fn runtime(&self) -> Result<Arc<capture::Runtime>, Fault> {
+        self.runtime.clone()
+    }
+
+    /// The operations of the packet runtime. What compiles a handler or reads a capture runs on
+    /// a blocking thread, never on the threads that serve requests.
+    async fn capture(self: &Arc<Self>, id: &str, input: Input, sink: Sink) -> Answer {
+        let runtime = self.runtime()?;
+        let number = |name: &str| input.get(name).and_then(Value::as_u64).unwrap_or(0);
+        let session = || runtime.get(input["session"].as_str().unwrap_or_default());
+        let blocking = |work: Box<dyn FnOnce() -> Answer + Send>| async move {
+            tokio::task::spawn_blocking(work)
+                .await
+                .map_err(|e| Fault::new(Code::Internal, e.to_string()))?
+        };
+        let policy = self.policy.clone();
+        match id {
+            "capture.plan" => runtime.plan(&input),
+            "capture.start" => {
+                let file = bytes_of(&input["data"])?;
+                let (runtime, input) = (runtime.clone(), input.clone());
+                blocking(Box::new(move || runtime.start(&input, file, &policy))).await
+            }
+            "capture.list" => Ok(json!({"captures": runtime.list()})),
+            "capture.status" => Ok(session()?.view()),
+            "capture.stop" => {
+                let session = session()?;
+                session.stop();
+                session.wait(u64::MAX, Duration::from_secs(5)).await;
+                Ok(session.view())
+            }
+            "stream.read" => {
+                let (session, cursor) = (session()?, number("cursor"));
+                session.wait(cursor, Duration::from_millis(number("wait-ms"))).await;
+                session.read_from(
+                    cursor,
+                    number("held"),
+                    number("limit") as usize,
+                    number("max-bytes") as usize,
+                )
+            }
+            "stream.follow" => {
+                capture::follow(
+                    &*session()?,
+                    number("cursor"),
+                    Duration::from_secs(number("seconds")),
+                    sink,
+                )
+                .await
+            }
+            "bindings.upsert" => {
+                let (runtime, input) = (runtime.clone(), input.clone());
+                blocking(Box::new(move || runtime.bind(&input, &policy))).await
+            }
+            "extensions.list" => Ok(runtime.extensions()),
+            "extensions.validate" | "extensions.install" => {
+                let data = input["package"].as_str().unwrap_or_default().to_owned();
+                let (files, sent) = runtime.files(policy.handlers.as_deref(), &data)?;
+                if id == "extensions.install" && sent && !policy.allow_handlers {
+                    return Err(Fault::new(
+                        Code::ScopeDenied,
+                        "the operator has not enabled sent handlers (--allow-handlers)",
+                    ));
+                }
+                let (runtime, id) = (runtime.clone(), id.to_owned());
+                blocking(Box::new(move || {
+                    let registry = extensions::Registry::new(vec![&*runtime as &dyn extensions::ExtensionKind]);
+                    if id == "extensions.install" {
+                        let active = registry.install(files, &policy)?;
+                        return runtime.extension(&active.id);
+                    }
+                    let checked = registry.validate(files)?;
+                    Ok(json!({"id": checked.package.manifest().id, "digest": checked.package.digest(),
+                              "passed": checked.passed, "trial": checked.report}))
+                }))
+                .await
+            }
+            "extensions.activate" => runtime
+                .activate_revision(input["id"].as_str().unwrap_or_default(), number("revision")),
+            "extensions.rollback" => runtime.rollback(input["id"].as_str().unwrap_or_default()),
+            _ => Err(Fault::new(
+                Code::Internal,
+                format!("{id} is not an operation of the packet runtime"),
+            )),
+        }
+    }
+}
+
 async fn follow(job: &Job, mut after: u64, sink: Sink) -> Answer {
     loop {
         job.wait(after).await;

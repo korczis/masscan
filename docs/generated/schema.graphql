@@ -170,6 +170,40 @@ enum BannerTypes {
 	isakmp
 }
 
+"""
+A rule of a running session and the handler generations it holds.
+"""
+type Binding {
+	"""
+	A capture session's id.
+	"""
+	session: String!
+	"""
+	A rule's name within its session.
+	"""
+	rule: String!
+	"""
+	The generation now active.
+	"""
+	generation: Long!
+	"""
+	The generation it replaced, which drains.
+	"""
+	previous: Long!
+	"""
+	The steps the new handler passed, in order.
+	"""
+	steps: [String!]!
+	"""
+	Generations no work names any more, gone now.
+	"""
+	retired: [Long!]!
+	"""
+	The handler, its revision and digest.
+	"""
+	bound: JSON!
+}
+
 input BpfDeriveInput {
 	"""
 	Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
@@ -665,6 +699,130 @@ enum Capture {
 	ticketbleed
 }
 
+type CaptureListResult {
+	"""
+	Oldest first.
+	"""
+	captures: [CaptureSession!]!
+}
+
+"""
+What a capture would run: the operator's filter, each rule's handler and input, and the typed graph of stages that serves them.
+"""
+type CapturePlan {
+	"""
+	The operator's filter, applied before every rule's own.
+	"""
+	filter: String
+	"""
+	Each rule as it would run.
+	"""
+	rules: [JSON!]!
+	"""
+	The stages and the edges between them; only what the handlers need.
+	"""
+	plan: JSON!
+	"""
+	Every bound the session would keep.
+	"""
+	limits: JSON!
+}
+
+"""
+One capture session.
+"""
+type CaptureSession {
+	"""
+	A capture session's id.
+	"""
+	session: String!
+	"""
+	Whether it still reads its source.
+	"""
+	state: CaptureSessionState!
+	"""
+	Why it ended.
+	"""
+	reason: String
+	"""
+	Where its packets come from.
+	"""
+	source: String
+	"""
+	Unix milliseconds.
+	"""
+	created: Long
+	"""
+	The operator's filter.
+	"""
+	filter: String
+	"""
+	Each rule with its active generation, what drains, and what it dropped.
+	"""
+	rules: [JSON!]!
+	"""
+	What each stage did; every packet not passed on is counted once.
+	"""
+	counters: JSON!
+	"""
+	The stages and edges it runs.
+	"""
+	plan: JSON
+	"""
+	Every bound it keeps.
+	"""
+	limits: JSON
+	"""
+	The first event held, the next one, and what the journal holds.
+	"""
+	stream: JSON!
+}
+
+enum CaptureSessionState {
+	"""
+	`running`
+	"""
+	running
+	"""
+	`ended`
+	"""
+	ended
+}
+
+"""
+A session that started, with what a reader needs to follow it. Nothing here changes while it runs.
+"""
+type CaptureStarted {
+	"""
+	A capture session's id.
+	"""
+	session: String!
+	"""
+	Where its packets come from.
+	"""
+	source: String!
+	"""
+	The operator's filter, applied before every rule's own.
+	"""
+	filter: String
+	"""
+	Each rule with the handler revision, digest and generation it started with.
+	"""
+	rules: [JSON!]!
+	"""
+	The stages and edges it runs.
+	"""
+	plan: JSON!
+	"""
+	Every bound it keeps.
+	"""
+	limits: JSON!
+	"""
+	How to read it - the first cursor, the operations that read it and what its journal keeps.
+	"""
+	stream: JSON!
+}
+
 input ConfigEchoInput {
 	"""
 	Ask for every setting (--echo-all).
@@ -1110,6 +1268,39 @@ enum EventType {
 }
 
 """
+One handler package with its revisions.
+"""
+type Extension {
+	"""
+	A handler package's id, as its manifest says.
+	"""
+	id: String!
+	"""
+	The revision new rules get.
+	"""
+	active: Long
+	"""
+	Each kept revision with its digest and manifest.
+	"""
+	revisions: [JSON!]!
+	"""
+	The revision of every activation, oldest first.
+	"""
+	activations: [Long!]
+}
+
+type ExtensionsListResult {
+	"""
+	By id.
+	"""
+	extensions: [Extension!]!
+	"""
+	Packages in the operator's folder that were not taken, each with its file, line and reason.
+	"""
+	refused: [String!]!
+}
+
+"""
 A scan that ended, with its records.
 """
 type Finished {
@@ -1467,6 +1658,100 @@ type Mutation {
 		"""
 		deadlineSeconds: Int
 	): Ran!
+	"""
+	Start a capture. Reads an uploaded pcap through the operator's filter, each rule's filter and its handler, and keeps what the handlers say as a stream. Answers at once; the session goes on without the caller.
+	"""
+	captureStart(
+		"""
+		Base64 of a pcap file. pcapng is refused; convert it with editcap -F pcap.
+		"""
+		data: String!,
+		"""
+		A filter as tcpdump takes it, such as tcp src port 80.
+		"""
+		filter: String,
+		"""
+		A handler's id, which stands for its active revision, or id@revision.
+		"""
+		handler: String,
+		"""
+		Settings for the handler; its manifest's config schema judges them.
+		"""
+		config: JSON,
+		"""
+		Rules, each with its own filter and handler; instead of handler and config.
+		"""
+		rules: [RulesInput!],
+		"""
+		What the session's stream keeps at most; less than the server allows is taken, more is cut to it.
+		"""
+		retention: RetentionInput
+	): CaptureStarted!
+	"""
+	Stop a capture. Stops reading the source; what was read is still handled. A reader that leaves never stops a session; this does.
+	"""
+	captureStop(
+		"""
+		A capture session's id.
+		"""
+		session: String!
+	): CaptureSession!
+	"""
+	Replace a rule's handler. Prepares a handler (validate, compile, instantiate, warm on its own fixtures) away from the capture and makes it the rule's next generation if the active one is still the one the caller saw. A failure changes nothing.
+	"""
+	bindingsUpsert(
+		"""
+		A capture session's id.
+		"""
+		session: String!,
+		"""
+		A rule's name within its session.
+		"""
+		rule: String!,
+		"""
+		A handler's id, which stands for its active revision, or id@revision.
+		"""
+		handler: String!,
+		"""
+		Settings for the handler; its manifest's config schema judges them.
+		"""
+		config: JSON,
+		"""
+		The generation the caller saw active. Another one active now is a conflict.
+		"""
+		expectedGeneration: Long!
+	): Binding!
+	"""
+	Install a handler package. Checks a package as extensions.validate does and keeps it as the next revision of its id, without making it active. Needs --allow-handlers.
+	"""
+	extensionsInstall(
+		"""
+		The id of a package in the operator's folder, or base64 of a package as extend::package::pack writes it.
+		"""
+		package: String!
+	): Extension!
+	"""
+	Activate a handler revision. Makes a kept revision the one new rules get. Rules that run keep theirs until bindings.upsert replaces it.
+	"""
+	extensionsActivate(
+		"""
+		A handler package's id, as its manifest says.
+		"""
+		id: String!,
+		"""
+		The revision to activate.
+		"""
+		revision: Long!
+	): Extension!
+	"""
+	Roll a handler back. Activates the revision that was active before the current one, as a new activation. Nothing a handler already said is undone.
+	"""
+	extensionsRollback(
+		"""
+		A handler package's id, as its manifest says.
+		"""
+		id: String!
+	): Extension!
 }
 
 enum OutputFormat {
@@ -1897,6 +2182,86 @@ type Query {
 	"""
 	scriptLibrary: ScriptLibraryResult!
 	"""
+	Plan a capture. Resolves handlers to revisions and filters to programs, and shows the graph of stages and the limits a capture would run with. Nothing is read or started.
+	"""
+	capturePlan(
+		"""
+		A filter as tcpdump takes it, such as tcp src port 80.
+		"""
+		filter: String,
+		"""
+		A handler's id, which stands for its active revision, or id@revision.
+		"""
+		handler: String,
+		"""
+		Settings for the handler; its manifest's config schema judges them.
+		"""
+		config: JSON,
+		"""
+		Rules, each with its own filter and handler; instead of handler and config.
+		"""
+		rules: [RulesInput!],
+		"""
+		What the session's stream keeps at most; less than the server allows is taken, more is cut to it.
+		"""
+		retention: RetentionInput
+	): CapturePlan!
+	"""
+	List captures. Every session this server keeps, running or ended, newest last.
+	"""
+	captureList: CaptureListResult!
+	"""
+	Show a capture. One session with its plan, what each stage did, each rule's generation, what was dropped and where its stream stands.
+	"""
+	captureStatus(
+		"""
+		A capture session's id.
+		"""
+		session: String!
+	): CaptureSession!
+	"""
+	Read a capture's stream. The events of a session from a cursor on, bounded by count and bytes; with wait-ms the answer is held until there is one. Events the journal no longer holds are a gap of exact size.
+	"""
+	streamRead(
+		"""
+		A capture session's id.
+		"""
+		session: String!,
+		"""
+		The next event not yet read; 1 is the first.
+		"""
+		cursor: Long = 1,
+		"""
+		Most events to answer.
+		"""
+		limit: Int = 200,
+		"""
+		Most bytes of events to answer; the first event always comes.
+		"""
+		maxBytes: Int = 1048576,
+		"""
+		Longest time to hold the answer.
+		"""
+		waitMs: Int = 0,
+		"""
+		The cursor an earlier answer gave this reader, when it resumes behind it; the events before it come marked duplicate. 0 holds nothing.
+		"""
+		held: Long = 0
+	): StreamPage!
+	"""
+	List handlers. Every handler package this server has, with its revisions, the active one and its manifest.
+	"""
+	extensionsList: ExtensionsListResult!
+	"""
+	Check a handler package. Reads a package, checks its manifest and code, and runs it on its own fixtures. Nothing is kept.
+	"""
+	extensionsValidate(
+		"""
+		The id of a package in the operator's folder, or base64 of a package as extend::package::pack writes it.
+		"""
+		package: String!
+	): Validation!
+	"""
 	Describe the options. Every name masscan's command line knows, and how it is reached here.
 	"""
 	contractOptions(
@@ -2121,6 +2486,36 @@ input ResultsConvertInput {
 	Only these banner protocols.
 	"""
 	bannerTypes: [BannerTypes!]
+}
+
+input RetentionInput {
+	"""
+	Events kept.
+	"""
+	events: Long
+	"""
+	Bytes of events kept.
+	"""
+	bytes: Long
+}
+
+input RulesInput {
+	"""
+	A rule's name within its session.
+	"""
+	name: String
+	"""
+	A handler's id, which stands for its active revision, or id@revision.
+	"""
+	handler: String!
+	"""
+	A filter as tcpdump takes it, such as tcp src port 80.
+	"""
+	filter: String
+	"""
+	Settings for the handler; its manifest's config schema judges them.
+	"""
+	config: JSON
 }
 
 input ScanPlanInput {
@@ -3794,6 +4189,18 @@ type StatusPolicy {
 	"""
 	allowScripts: Boolean!
 	"""
+	Whether a caller may send a handler package; the operator's own install either way.
+	"""
+	allowHandlers: Boolean!
+	"""
+	Whether the operator named a folder of handler packages, installed at start.
+	"""
+	handlers: Boolean!
+	"""
+	The rights a handler may have if its manifest asks for them (extend::rights).
+	"""
+	handlerRights: [String!]!
+	"""
 	A bearer token is required.
 	"""
 	token: Boolean!
@@ -3881,6 +4288,146 @@ type StatusWorker {
 	how: String!
 }
 
+"""
+One event of a session's stream, envelope masscan.event/v1. kind masscan.* is the runtime's own (session, reload, fault, gap); any other kind is what a handler said, and its fields are untrusted text.
+"""
+type StreamEvent {
+	"""
+	Its place in the journal; a reader that sees one twice after a reconnect knows it is a repeat.
+	"""
+	seq: Long
+	"""
+	Milliseconds since 1970 when the journal kept it.
+	"""
+	time: Long
+	"""
+	What happened; masscan.* is the runtime's own, anything else a handler's word.
+	"""
+	kind: String!
+	"""
+	How much it matters, as the handler or the runtime judged it.
+	"""
+	severity: StreamEventSeverity!
+	"""
+	The rule whose handler said it.
+	"""
+	rule: String
+	"""
+	The handler generation the work was admitted under.
+	"""
+	generation: Long
+	"""
+	The capture's loss epoch when it was said; it grows each time the source reported loss it cannot attribute.
+	"""
+	epoch: Long
+	"""
+	The record within the batch the handler was given.
+	"""
+	record: Long
+	"""
+	The capture's number of that record's packet (for a message, its last packet), the same however the capture was cut into batches.
+	"""
+	packet: Long
+	"""
+	What was said, as fields; a handler's are untrusted text, bounded by the event's size.
+	"""
+	fields: JSON!
+	"""
+	Present and true on what a handler said.
+	"""
+	untrusted: Boolean
+	"""
+	Present and true on an event the reader said it already holds (stream.read held).
+	"""
+	duplicate: Boolean
+}
+
+enum StreamEventSeverity {
+	"""
+	`info`
+	"""
+	info
+	"""
+	`notice`
+	"""
+	notice
+	"""
+	`warning`
+	"""
+	warning
+	"""
+	`alert`
+	"""
+	alert
+}
+
+type StreamFollowUpdate {
+	"""
+	One step of a job or of a script.
+	"""
+	event: Event
+	"""
+	Where the follow window stopped; the session goes on until capture.stop.
+	"""
+	done: StreamFollowUpdateDone
+}
+
+"""
+Where the follow window stopped; the session goes on until capture.stop.
+"""
+type StreamFollowUpdateDone {
+	"""
+	A capture session's id.
+	"""
+	session: String!
+	"""
+	Pass as cursor next time.
+	"""
+	cursor: Long!
+	"""
+	Events streamed.
+	"""
+	events: Long!
+	"""
+	Events between the cursor asked for and the first one streamed that the journal no longer held.
+	"""
+	gap: Long!
+	"""
+	The session still reads its source.
+	"""
+	running: Boolean!
+}
+
+"""
+One read of a session's stream: events from the cursor on, where to go on, and what the journal no longer holds.
+"""
+type StreamPage {
+	"""
+	A capture session's id.
+	"""
+	session: String!
+	"""
+	Oldest first. Fields that came from a handler are untrusted text.
+	"""
+	events: [StreamEvent!]!
+	"""
+	Pass as cursor next time.
+	"""
+	cursor: Long!
+	"""
+	Events after the cursor asked for that the journal no longer holds.
+	"""
+	gap: Long!
+	"""
+	Events after these are there already.
+	"""
+	more: Boolean!
+	"""
+	The session still reads its source.
+	"""
+	running: Boolean!
+}
+
 type Subscription {
 	"""
 	Scan and stream. Runs one scan and streams its events while it runs. Closing the stream cancels the scan.
@@ -3921,6 +4468,23 @@ type Subscription {
 		"""
 		deadlineSeconds: Int
 	): ScriptStreamUpdate!
+	"""
+	Follow a capture's stream. Streams a session's events from a cursor for at most a window of time, then answers where it stopped. Closing the stream detaches the reader; the session goes on.
+	"""
+	streamFollow(
+		"""
+		A capture session's id.
+		"""
+		session: String!,
+		"""
+		The next event not yet read; 1 is the first.
+		"""
+		cursor: Long = 1,
+		"""
+		Longest time to follow.
+		"""
+		seconds: Int = 30
+	): StreamFollowUpdate!
 }
 
 type SystemAdaptersResult {
@@ -5102,6 +5666,28 @@ enum Use {
 	`inert`
 	"""
 	inert
+}
+
+"""
+What a handler package's trial said: whether it passed, each fixture's outcome and the steps it went through.
+"""
+type Validation {
+	"""
+	A handler package's id, as its manifest says.
+	"""
+	id: String!
+	"""
+	SHA-256 of the package's code.
+	"""
+	digest: String!
+	"""
+	It compiled and its fixtures said what they expect.
+	"""
+	passed: Boolean!
+	"""
+	Each fixture's outcome.
+	"""
+	trial: JSON!
 }
 
 enum Vuln {

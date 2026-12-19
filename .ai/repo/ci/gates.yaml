@@ -16,6 +16,21 @@ gates:
     always: true
     runs: make surfaces && bin/masscand closure && bin/masscand generate --check
     summary: the contract names everything masscan parses, and the derived documents are current
+  - id: rust
+    job: rust
+    always: true
+    runs: cargo llvm-cov --manifest-path rust/Cargo.toml --locked --fail-uncovered-lines 0
+    summary: lints and every test of the Rust workspace, property tests included, with no line of it left out
+  - id: proofs
+    job: proofs
+    always: true
+    runs: make proofs
+    summary: the Lean proofs build with their axiom audit, and the Rust cores and differential vectors are exactly what they emit
+  - id: handlers
+    job: surfaces
+    always: true
+    runs: make handlers
+    summary: every shipped handler package's recording and expectation is what handlers/fixtures.mjs writes from the bytes it put in
   - id: docs
     job: surfaces
     always: true

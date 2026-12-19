@@ -1,0 +1,33 @@
+schema: masscan.extension/v1
+kind: packet-handler
+id: "null"
+version: 1.0.0
+title: Says nothing about any batch
+description: The baseline of the sandbox. It answers an empty list, so what it costs is the cost of calling a handler at all.
+runtime: wasm
+abi: 1
+entry: handler.wasm
+sha256: 664e3d2aa567c45338ae16808f6115f5c2334440ecfee67ad8861a9945f0cfc2
+input: packet
+links: [ethernet, raw, sll, sll2, "null"]
+prefilter: ""
+state: none
+rights: []
+config:
+  type: object
+  additionalProperties: false
+output:
+  type: object
+  additionalProperties: false
+budget:
+  fuel: 100000
+  memory-pages: 32
+  batch-records: 4096
+  batch-bytes: 1048576
+  output-bytes: 1024
+  queue-batches: 16
+fixtures:
+  - pcap: quiet.pcap
+    expect: quiet.json
+bench: quiet.pcap
+proofs: [read]
