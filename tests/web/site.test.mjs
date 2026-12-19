@@ -731,6 +731,9 @@ test('Swagger UI and GraphiQL show the published contract and send nothing', asy
   await shot(page, 'site-swagger');
   await page.goto(`${base}graphiql/`);
   await page.locator('#tool[data-ready]').waitFor();
+  // Ready means the query editor holds its query: on production a click on Execute right after
+  // readiness ran nothing, because GraphiQL's editors are drawn after render() returns.
+  assert.match(await page.evaluate(() => document.querySelector('.graphiql-query-editor .CodeMirror-code')?.textContent ?? ''), /systemStatus/);
   await page.getByRole('button', { name: /^Execute query/ }).click();
   await page.locator('.result-window').getByText('This page has no server').waitFor();
   await page.getByRole('button', { name: 'Show Documentation Explorer' }).click();
