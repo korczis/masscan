@@ -117,8 +117,8 @@ export const capture = {
             a.click();
             URL.revokeObjectURL(a.href);
           })));
-      rules.replaceChildren(ui.table('Rules', ['Rule', 'Input', 'Filter', 'Generation', 'Draining', 'Handler', 'Dropped', 'Faults', 'Said', 'Replace'], s.rules.map((r) => [
-        r.rule, r.input, r.filter ?? '', `g${r.generation}`, r.draining.join(' '),
+      rules.replaceChildren(ui.table('Rules', ['Rule', 'Input', 'Filter', 'Generation', 'Draining', 'Pinned flows', 'Handler', 'Dropped', 'Faults', 'Said', 'Replace'], s.rules.map((r) => [
+        r.rule, r.input, r.filter ?? '', `g${r.generation}`, r.draining.join(' '), String(r.pinned),
         r.bound && ui.link(`#/handlers/${r.bound.handler}`, `${r.bound.handler} r${r.bound.revision}`),
         String(r.dropped), String(r.faults), String(r.observations), running ? replace(r) : ''])));
       const now = JSON.stringify([s.plan, s.rules.map((r) => [r.rule, r.generation, r.bound?.handler])]);

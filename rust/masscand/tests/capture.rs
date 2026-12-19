@@ -979,3 +979,27 @@ async fn a_rule_without_a_handler_too_many_rules_and_an_unknown_handler_are_refu
     let fault = refused(&e, "extensions.rollback", json!({"id": "nosuch"})).await;
     assert_eq!((fault.code.name(), fault.message.as_str()), ("not_found", "no handler nosuch"));
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_flow_handler_gets_each_flow_s_start_and_end_and_its_pin_ends_with_it() {
+    let (_dir, e) = runtime(|p| p.allow_handlers = true).await;
+    let mut flows = slow_with("flows", "input: packet", "input: flow");
+    let manifest = String::from_utf8(flows["manifest.yaml"].clone()).unwrap();
+    flows.insert(
+        "manifest.yaml".into(),
+        manifest.replace("state: none", "state: flow").into_bytes(),
+    );
+    call(&e, "extensions.install", json!({"package": sent(&flows)})).await;
+    let start = json!({"data": BASE64.encode(file("packet-meta/mixed.pcap")), "handler": "flows"});
+    let session = call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+    let view = ended(&e, &session).await;
+    let said = events(&e, &session, 1000).await;
+    let flows = view["counters"]["flows"].as_u64().unwrap();
+    assert!(flows > 0, "{view}");
+    // One record when a flow starts and one when it ends: every pin is released at its end.
+    let records = said.iter().filter(|x| x["kind"] == "w").count() as u64;
+    assert_eq!(records, 2 * flows, "{view}");
+    let rules = &view["rules"][0];
+    assert_eq!(rules["pinned"], 0, "{rules}");
+    assert_eq!(rules["observations"], 2 * flows, "{rules}");
+}

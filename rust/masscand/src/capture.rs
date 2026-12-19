@@ -625,6 +625,7 @@ impl Session {
             let handler = active.as_ref().map(|a| json!({"handler": a.id, "revision": a.revision, "digest": a.digest}));
             json!({"rule": b.name, "input": b.input.name(), "filter": b.filter, "generation": slot.active(),
                    "draining": slot.held().into_iter().filter(|g| *g != slot.active()).collect::<Vec<_>>(),
+                   "pinned": slot.held().into_iter().filter_map(|g| slot.counts(g)).map(|(_, flows)| flows).sum::<u64>(),
                    "bound": handler, "dropped": b.dropped.load(Ordering::Relaxed), "faults": b.faults.load(Ordering::Relaxed),
                    "observations": b.observations.load(Ordering::Relaxed)})
         }).collect();

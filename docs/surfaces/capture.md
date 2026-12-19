@@ -66,7 +66,8 @@ the running generation as it was (proof *reload*). Work is admitted under the ge
 when the handler thread takes it from the queue, and runs on that generation's instance (proof
 *generation*). A handler that keeps state per flow (`state: flow`, only on flow input) keeps a
 flow on the generation that met it first until the flow ends (proof *pinning*); an old generation
-is dropped only when no work and no flow names it (proof *retire*).
+is dropped only when no work and no flow names it (proof *retire*). A session's view shows, per
+rule, the generations that drain and how many flows are pinned.
 
 A replacement asks for its rights as a first handler does, and it runs with the payload bytes the
 rule was started with: one that would need others is refused, and a capture for it is started
