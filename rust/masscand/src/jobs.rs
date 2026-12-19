@@ -6,7 +6,7 @@ use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, VecDeque};
 use std::fs::{self, File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
-use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -265,6 +265,11 @@ impl Drop for Workspace {
 
 type Key = (String, String, String);
 
+/// The numbers of the directories beside the usual one, and the file that says masscand made one.
+/// Whoever names a directory themselves may call it the same, and that one is left alone.
+const NUMBERS: std::ops::RangeInclusive<usize> = 2..=32;
+const MARK: &str = "made-beside-another";
+
 pub struct Store {
     root: PathBuf,
     keep: usize,
@@ -273,6 +278,13 @@ pub struct Store {
     creating: Mutex<()>,
     /// Held while this process owns the directory.
     lock: File,
+    /// The usual directory, when another process holds that one.
+    other: Option<PathBuf>,
+}
+
+/// What a job's directory says of it, when it can be read.
+fn read(dir: &Path) -> Option<Value> {
+    serde_json::from_str(&fs::read_to_string(dir.join("job.json")).ok()?).ok()
 }
 
 impl Drop for Store {
@@ -295,10 +307,19 @@ impl Store {
             .truncate(false)
             .mode(0o600)
             .open(&path)?;
-        if lock.try_lock().is_err() {
+        // Between opening and locking it, the holder of the usual directory may have removed this one.
+        let same = |now: fs::Metadata| lock.metadata().is_ok_and(|own| own.ino() == now.ino());
+        if lock.try_lock().is_err() || !fs::metadata(&path).is_ok_and(same) {
             let owner = fs::read_to_string(&path).unwrap_or_default();
-            return Err(Fault::new(Code::Conflict, format!("{} is in use", root.display()))
-                .with(vec![owner]));
+            let root = root.display();
+            let why = match owner.as_str() {
+                "" => format!("{root} is in use; give this one another --state-dir"),
+                url => format!(
+                    "{root} is in use by the service at {url}; use that one, or give this one another --state-dir"
+                ),
+            };
+            let named = Some(owner).filter(|url| !url.is_empty());
+            return Err(Fault::new(Code::Conflict, why).with(named.into_iter().collect()));
         }
         lock.set_len(0)?;
         let _ = fs::remove_dir_all(root.join("tmp"));
@@ -309,9 +330,76 @@ impl Store {
             keys: Mutex::default(),
             creating: Mutex::default(),
             lock,
+            other: None,
         };
         store.recover()?;
         Ok(store)
+    }
+
+    /// The directories masscand may have made beside `usual`, and their numbers' marks.
+    fn numbered(usual: &Path) -> impl Iterator<Item = (PathBuf, PathBuf)> {
+        let name = usual.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        let dirs = NUMBERS.map(move |n| usual.with_file_name(format!("{name}-{n}")));
+        dirs.map(|dir| (dir.join(MARK), dir))
+    }
+
+    /// Opens the first free directory beside `usual`, which another process holds.
+    pub fn beside(usual: &Path, keep: usize) -> Result<Option<Self>, Fault> {
+        for (mark, dir) in Self::numbered(usual) {
+            if !mark.exists() {
+                if dir.exists() {
+                    continue;
+                }
+                private_dir(&dir)?;
+                private_file(&mark, b"masscand made this directory and may remove it\n")?;
+            }
+            match Self::open(&dir, keep) {
+                Ok(mut store) => {
+                    store.other = Some(usual.to_owned());
+                    return Ok(Some(store));
+                }
+                // Held, or removed at this very moment by the holder of the usual one.
+                Err(f) if f.code == Code::Conflict || !mark.exists() => {}
+                Err(f) => return Err(f),
+            }
+        }
+        Ok(None)
+    }
+
+    /// Takes the jobs of every process that worked beside this directory and is gone, and then the
+    /// directory it left. One whose jobs could not all be read here stays as it is.
+    pub fn take_over(&self) -> Result<(), Fault> {
+        for (mark, dir) in Self::numbered(&self.root) {
+            if !mark.exists() {
+                continue;
+            }
+            let Ok(left) = OpenOptions::new().write(true).open(dir.join("lock")) else { continue };
+            if left.try_lock().is_err() {
+                continue;
+            }
+            for entry in fs::read_dir(dir.join("jobs"))? {
+                let entry = entry?;
+                let here = self.root.join("jobs").join(entry.file_name());
+                if read(&entry.path()).is_some() && !here.exists() {
+                    fs::rename(entry.path(), &here)?;
+                    self.restore(here)?;
+                }
+            }
+            if fs::read_dir(dir.join("jobs"))?.next().is_none() {
+                fs::remove_dir_all(&dir)?;
+            }
+        }
+        self.prune();
+        Ok(())
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    /// The usual directory, when another process holds it and this one works beside.
+    pub fn other(&self) -> Option<&Path> {
+        self.other.as_deref()
     }
 
     /// Says where the owner of the directory answers, for a command line that finds it locked.
@@ -323,24 +411,28 @@ impl Store {
     fn recover(&self) -> std::io::Result<()> {
         for entry in fs::read_dir(self.root.join("jobs"))? {
             let dir = entry?.path();
-            let saved = fs::read_to_string(dir.join("job.json")).unwrap_or_default();
-            let Ok(mut saved) = serde_json::from_str::<Value>(&saved) else {
+            if !self.restore(dir.clone())? {
                 fs::remove_dir_all(&dir)?;
-                continue;
-            };
-            let records = fs::read_to_string(dir.join("records.ndjson")).unwrap_or_default();
-            let mut view = saved["job"].take();
-            view["records"] = json!(records.lines().count());
-            let input = saved["input"].as_object().cloned().unwrap_or_default();
-            let job = Job::new(dir, input, crate::contract::text(&saved["asked"]), view);
-            let reason = "the server stopped while the job was under way";
-            let resumable = job.work().join("paused.conf").exists();
-            let end = json!({"reason": reason, "partial": true, "finished": now_ms(), "resumable": resumable});
-            job.change("interrupted", end)?;
-            self.remember(&job);
-            lock(&self.jobs).insert(job.id.clone(), Arc::new(job));
+            }
         }
         Ok(())
+    }
+
+    /// Reads one job back, or says that there is none to read.
+    fn restore(&self, dir: PathBuf) -> std::io::Result<bool> {
+        let Some(mut saved) = read(&dir) else { return Ok(false) };
+        let records = fs::read_to_string(dir.join("records.ndjson")).unwrap_or_default();
+        let mut view = saved["job"].take();
+        view["records"] = json!(records.lines().count());
+        let input = saved["input"].as_object().cloned().unwrap_or_default();
+        let job = Job::new(dir, input, crate::contract::text(&saved["asked"]), view);
+        let reason = "the server stopped while the job was under way";
+        let resumable = job.work().join("paused.conf").exists();
+        let end = json!({"reason": reason, "partial": true, "finished": now_ms(), "resumable": resumable});
+        job.change("interrupted", end)?;
+        self.remember(&job);
+        lock(&self.jobs).insert(job.id.clone(), Arc::new(job));
+        Ok(true)
     }
 
     fn remember(&self, job: &Job) {

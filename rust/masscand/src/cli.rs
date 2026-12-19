@@ -11,7 +11,7 @@ use crate::service::{Service, Settings, version};
 use crate::systemd::{Manager, notify};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use serde_json::{Map, Value, json};
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -65,6 +65,12 @@ fn outlives_its_terminal() -> bool {
         let asks = ["-c", "trap 'exit 1' HUP; kill -HUP $$"];
         std::process::Command::new("/bin/sh").args(asks).status().is_ok_and(|s| s.success())
     }
+}
+
+/// An address of the same host that is free now, as the words a person can paste.
+fn free_beside(taken: std::net::SocketAddr) -> String {
+    let free = std::net::TcpListener::bind((taken.ip(), 0)).and_then(|l| l.local_addr());
+    free.map_or_else(|_| String::new(), |a| format!(", and this one is free: --listen {a}"))
 }
 
 /// Does the work until it ends, or until a signal ends it with `stopped`. No scan is left behind.
@@ -153,7 +159,11 @@ pub async fn main(args: Vec<String>, out: &mut (dyn Write + Send)) -> i32 {
     match run(args, out).await {
         Ok(()) => 0,
         Err(f) => {
-            eprintln!("{:#}", f.json());
+            // A person gets a sentence. A program reads the same fault as on every other surface.
+            match std::io::stderr().is_terminal() {
+                true => eprintln!("{f}"),
+                false => eprintln!("{:#}", f.json()),
+            }
             f.code.exit()
         }
     }
@@ -235,7 +245,7 @@ async fn start(args: Vec<String>, out: &mut (dyn Write + Send)) -> Result<(), Fa
     if !stdio {
         return serve(&settings, out).await;
     }
-    let engine = settings.engine().await?;
+    let engine = settings.engine(true).await?;
     engine.serving.get_or_init(|| Serving { surfaces: vec!["mcp"], address: None });
     let talk =
         async { Ok(mcp::stdio(engine.clone(), tokio::io::stdin(), tokio::io::stdout()).await?) };
@@ -294,17 +304,16 @@ async fn serve(settings: &Settings, out: &mut (dyn Write + Send)) -> Result<(), 
         let told = notify(supervisor.as_deref(), state);
         told.unwrap_or_else(|e| eprintln!("the service manager was not told {state}: {e}"));
     };
-    let engine = settings.engine().await?;
+    let engine = settings.engine(false).await?;
     let Service { surfaces, listen, hosts, stop: limit } = service;
     let listener = tokio::net::TcpListener::bind(listen).await.map_err(|e| {
         let (code, then) = match e.kind() {
-            std::io::ErrorKind::AddrInUse => (
-                Code::Conflict,
-                "; another program answers there, so give --listen another port, or port 0 for any free one",
-            ),
+            std::io::ErrorKind::AddrInUse => {
+                (Code::Conflict, format!("; another program answers there{}", free_beside(listen)))
+            }
             // It may belong to a network that is not up yet, so a supervisor should try again.
-            std::io::ErrorKind::AddrNotAvailable => (Code::Failed, ""),
-            _ => (Code::InvalidInput, ""),
+            std::io::ErrorKind::AddrNotAvailable => (Code::Failed, String::new()),
+            _ => (Code::InvalidInput, String::new()),
         };
         Fault::new(code, format!("--listen {listen}: {e}{then}"))
     })?;
@@ -539,13 +548,13 @@ async fn operate(
     if let Some(url) = server {
         return remote(op, &url, input, &settings, out);
     }
-    let engine = match settings.engine().await {
+    let engine = match settings.engine(false).await {
         Ok(engine) => engine,
         // A running server owns the jobs and the budgets, so it does the work.
-        Err(f) if f.code == Code::Conflict && f.details[0].starts_with("http") => {
-            return remote(op, &f.details[0], input, &settings, out);
-        }
-        Err(f) => return Err(f),
+        Err(f) => match f.details.first().filter(|_| f.code == Code::Conflict) {
+            Some(url) => return remote(op, url, input, &settings, out),
+            None => return Err(f),
+        },
     };
     if op.mode == Mode::Job {
         return Err(Fault::new(

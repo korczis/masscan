@@ -13,6 +13,7 @@ send nothing are in `.ai/repo/knowledge/curated/running-without-sending-packets.
 ```sh
 make -j4                  # builds bin/masscan; needs only a C compiler
 make test                 # bin/masscan --selftest, the whole test suite of the C code
+make doctor               # what is built, what is stale and what to run next; .envrc runs it on entry
 make clean                # needed after changing CFLAGS, which make does not track
 bin/masscan -p80 10.0.0.0/30 --echo       # parse options and print them as a config file
 bin/masscan -sL 10.0.0.0/29 --seed 1      # list targets in scan order, sends nothing
