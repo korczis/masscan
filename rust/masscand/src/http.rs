@@ -299,6 +299,7 @@ async fn operate(
     request: Request,
 ) -> Result<Response, Fault> {
     let caller = caller(request.headers());
+    let resumed = resumed(op, request.headers());
     // This way in is made for the page: another site's page cannot set that header. It is not a
     // wall against a program, which can say what it likes; whoever may come in at all was decided
     // by the address, the token and the policy, and they are the same here.
@@ -321,6 +322,10 @@ async fn operate(
     };
     if let Some(input) = input.as_object_mut() {
         input.extend(path.iter().map(|(k, v)| (k.to_owned(), json!(v))));
+        // A cursor the request names itself wins over the one its client kept.
+        if let Some((name, at)) = resumed {
+            input.entry(name).or_insert(json!(at));
+        }
     }
     let engine = site.engine.clone();
     if op.mode == Mode::Stream {
@@ -349,6 +354,24 @@ async fn operate(
             .insert(header::LOCATION, HeaderValue::from_str(&location).expect("a job id is ASCII"));
     }
     Ok(response)
+}
+
+/// Where a client that lost a stream was, from the `Last-Event-ID` it sends again (EventSource does
+/// so on its own when it reconnects), as the input the operation reads it from: the last id seen is
+/// a job's `after`, and the one after it a session's `cursor`. A stream nothing resumes, or an id
+/// that is no number, names nothing, and the stream starts where its input says.
+fn resumed(op: &Operation, headers: &HeaderMap) -> Option<(String, u64)> {
+    if op.mode != Mode::Stream {
+        return None;
+    }
+    let seen: u64 = headers.get("last-event-id")?.to_str().ok()?.trim().parse().ok()?;
+    if op.input.contains_key("after") {
+        Some(("after".to_owned(), seen))
+    } else if op.input.contains_key("cursor") {
+        Some(("cursor".to_owned(), seen + 1))
+    } else {
+        None
+    }
 }
 
 /// One server-sent event.

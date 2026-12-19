@@ -154,6 +154,58 @@ test('a running job moves on the page as its stream says, not only when it ends'
   await close();
 });
 
+test('a job\'s stream that breaks goes on where it broke, nothing twice; one that keeps breaking says so', async () => {
+  const { page, faults, close } = await open(chrome, `${server.url}/#/jobs`);
+  await ready(page);
+  const id = await page.evaluate(async () => {
+    const body = JSON.stringify({ range: ['198.18.0.0/23'], ports: '80', offline: true, rate: 100, wait: 0 });
+    return (await (await fetch('/api/v1/scans', { method: 'POST', body, headers: { 'content-type': 'application/json' } })).json()).id;
+  });
+  // The network, between the page and the real server: the first answer ends cleanly too soon, as
+  // a proxy that closes a quiet stream does; the second breaks while it is read, as a connection
+  // that went; every later one is the server's own. Each request's Last-Event-ID is kept.
+  await page.evaluate((job) => {
+    const real = window.fetch;
+    const frame = (seq, type, data) => `id: ${seq}\nevent: ${type}\ndata: ${JSON.stringify({ seq, time: Date.now(), type, data })}\n\n`;
+    // The text is read first; the break, when there is one, comes at the next read.
+    const answer = (text, broken) => {
+      let given = false;
+      return new Response(new ReadableStream({
+        pull(c) {
+          if (!given) { given = true; c.enqueue(new TextEncoder().encode(text)); } else if (broken) c.error(new TypeError('network error')); else c.close();
+        },
+      }), { headers: { 'content-type': 'text/event-stream' } });
+    };
+    window.asked = [];
+    window.fetch = (url, init = {}) => {
+      if (!String(url).endsWith(`/jobs/${job}/stream`)) return real(url, init);
+      window.asked.push(init.headers['last-event-id'] ?? null);
+      if (window.asked.length === 1) return Promise.resolve(answer(frame(1, 'state', { state: 'queued', reason: null, partial: false }) + frame(2, 'state', { state: 'running', reason: null, partial: false })));
+      if (window.asked.length === 2) return Promise.resolve(answer(frame(3, 'log', { line: 'Starting masscan, as the broken stream said' }), true));
+      return real(url, init);
+    };
+  }, id);
+  await visit(page, `#/jobs/${id}`);
+  await page.locator('#state', { hasText: 'succeeded' }).waitFor({ timeout: 30000 });
+  assert.deepEqual(await page.evaluate(() => window.asked), [null, '2', '3']);
+  // The server went on after the third event: its own third, the same line, is not there twice.
+  assert.equal(await page.locator('#events li', { hasText: 'Starting masscan' }).count(), 1);
+  assert.equal(await page.locator('#job-probes').textContent(), '512 of 512 probes, listening');
+  assert.deepEqual(faults, []);
+
+  // A stream that ends too soon every time is tried again a few times, then the page says so.
+  await page.evaluate((job) => {
+    const real = window.fetch;
+    window.fetch = (url, init) => (String(url).endsWith(`/jobs/${job}/stream`)
+      ? Promise.resolve(new Response('id: 1\nevent: state\ndata: {"seq":1,"type":"state","data":{"state":"queued"}}\n\n', { headers: { 'content-type': 'text/event-stream' } }))
+      : real(url, init));
+  }, id);
+  await page.evaluate(() => { location.hash = '#/jobs'; });
+  await visit(page, `#/jobs/${id}`);
+  await page.getByRole('alert').filter({ hasText: 'the stream ended early' }).waitFor({ timeout: 15000 });
+  await close();
+});
+
 test('the events of a job read as a timeline: in words, progress folded, what a host sent as text', async () => {
   const { page, faults, close } = await open(chrome, server.url);
   await ready(page);

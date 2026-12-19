@@ -43,26 +43,49 @@ export async function* messages(body) {
     held = parts.pop();
     for (const part of parts.filter((p) => !p.startsWith(':'))) {
       const field = (name) => part.split('\n').find((l) => l.startsWith(`${name}: `))?.slice(name.length + 2);
-      yield { event: field('event'), data: JSON.parse(field('data') || 'null') };
+      yield { id: field('id'), event: field('event'), data: JSON.parse(field('data') || 'null') };
     }
   }
 }
 
-/** Carries out one operation. Aborting `signal` closes the request, which cancels its own scan. */
+/** How often a stream that can be resumed is opened again after it broke, each time after twice the pause. */
+export const RESUMES = 3;
+export const PAUSE_MS = 500;
+
+/**
+ * Carries out one operation. Aborting `signal` closes the request, which cancels its own scan.
+ *
+ * A stream that reads from a cursor (a job's `after`, a session's `cursor`) and breaks before its
+ * end, because a proxy closed it or the connection went, is opened again with the last id it
+ * carried as `Last-Event-ID`, so it goes on where it broke, nothing twice and nothing lost. A
+ * stream that starts something new is never opened twice: that would start it again.
+ */
 export async function call(tool, input, { signal, onEvent = () => {}, surface = 'web' } = {}) {
   const { url, method, body } = request(tool, input, 'page');
   const headers = { 'x-masscan-surface': surface };
   if (body) headers['content-type'] = 'application/json';
   if (token.get()) headers.authorization = `Bearer ${token.get()}`;
-  const response = await fetch(url, { method, body, headers, signal });
-  if (!response.ok) throw new Refused((await response.json()).error);
-  if (tool.route.mode !== 'stream') return response.json();
-  for await (const { event, data } of messages(response.body)) {
-    if (event === 'done') return data;
-    if (event === 'error') throw new Refused(data.error);
-    onEvent(data);
+  const resumable = ['after', 'cursor'].some((name) => name in (tool.inputSchema?.properties ?? {}));
+  let seen;
+  for (let broke = 0; ; broke += 1) {
+    if (seen) headers['last-event-id'] = seen;
+    const response = await fetch(url, { method, body, headers, signal });
+    if (!response.ok) throw new Refused((await response.json()).error);
+    if (tool.route.mode !== 'stream') return response.json();
+    try {
+      for await (const { id, event, data } of messages(response.body)) {
+        seen = id ?? seen;
+        if (event === 'done') return data;
+        if (event === 'error') throw new Refused(data.error);
+        onEvent(data);
+      }
+    } catch (error) {
+      // The server's refusal and the reader's own stop end it; a connection that went does not.
+      if (error instanceof Refused || signal?.aborted) throw error;
+    }
+    if (!resumable || broke === RESUMES) throw new Refused({ code: 'failed', message: 'the stream ended early', retry: true, details: [] });
+    await new Promise((go) => setTimeout(go, PAUSE_MS * 2 ** broke));
   }
-  throw new Refused({ code: 'failed', message: 'the stream ended early', retry: true, details: [] });
 }
 
 /**

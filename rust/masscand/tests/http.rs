@@ -68,6 +68,30 @@ async fn a_started_job_is_followed_read_and_deleted() {
     let events = s.call("jobs.stream", json!({"job": id, "after": after})).await.events();
     assert_eq!(events.len(), 1);
 
+    // A client that lost the stream sends the last id it saw, as EventSource does when it
+    // reconnects, and gets what came after it; a cursor in the address wins over the header.
+    let path = format!("/api/v1/jobs/{id}/stream");
+    let resumed = s.raw("GET", &path, &[("Last-Event-ID", "2")], "").await.events();
+    assert_eq!(resumed.len() as u64, after - 2 + 1, "{resumed:?}");
+    assert_eq!(resumed[0].1["seq"], 3);
+    let named = s.raw("GET", &format!("{path}?after=1"), &[("Last-Event-ID", "2")], "").await;
+    assert_eq!(named.events()[0].1["seq"], 2);
+    for nonsense in ["", "two"] {
+        let all = s.raw("GET", &path, &[("Last-Event-ID", nonsense)], "").await.events();
+        assert_eq!(all.len() as u64, after + 1, "an id that is no number resumes nothing");
+    }
+    // A stream that starts something new has nothing to resume: the header changes nothing.
+    let fresh = s
+        .raw(
+            "POST",
+            "/api/v1/scans/stream",
+            &[JSON, ("Last-Event-ID", "5")],
+            &offline(0).to_string(),
+        )
+        .await
+        .events();
+    assert_eq!(fresh[0].1["seq"], 1);
+
     assert_eq!(s.call("jobs.delete", json!({"job": id})).await.json()["deleted"], id);
     assert_eq!(s.call("jobs.get", json!({"job": id})).await.status, 404);
 }
@@ -123,6 +147,11 @@ async fn a_capture_is_followed_as_named_frames_and_ends_with_where_it_stopped() 
     let seqs: Vec<u64> = rest.iter().map(|(_, e)| e["seq"].as_u64().unwrap()).collect();
     assert_eq!(seqs, (1..=rest.len() as u64).collect::<Vec<_>>(), "in order, none missing");
     assert!(r.body.starts_with("id: 1\nevent: event\n"), "{}", r.body);
+
+    // A reader that reconnects with the last id it saw reads on from the next one.
+    let follow = format!("/api/v1/captures/{session}/follow");
+    let again = s.raw("POST", &follow, &[JSON, ("Last-Event-ID", "2")], r#"{"seconds":5}"#).await;
+    assert_eq!(again.events()[0].1["seq"], 3, "{again:?}");
 }
 
 #[tokio::test(flavor = "multi_thread")]

@@ -38,6 +38,12 @@ none. Every other end has a `reason` and `partial: true`; the records found unti
 
 Each event has a sequence number. Pass the last one you saw as `after` and you get the rest, also
 after a lost connection.
+Over server-sent events each frame carries that number as its `id`. A client that reconnects with
+`Last-Event-ID` (EventSource does so by itself) gets the events after it, as if it had passed `after`;
+an `after` in the address wins over the header. The web page does the same when a job's stream
+breaks before its end: it opens it again up to three times, half a second, one and two seconds
+apart, and says so only when the stream still ends too soon. A stream that starts a scan
+(`scan.stream`, `script.stream`) is never opened twice, since that would start it again.
 
 | Type | Carries |
 |---|---|
