@@ -846,3 +846,57 @@ fn a_broken_package_in_the_operator_s_folder_stops_the_start() {
     assert!(Nobody.hold(&[(1, 2)]).unwrap_err().message.contains("1 bytes"));
     assert_eq!(Nobody.hold(&[(1, 1)]).unwrap(), 1);
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn after_a_trap_the_same_generation_goes_on_with_a_fresh_instance() {
+    let (_dir, e) = runtime(|p| p.allow_handlers = true).await;
+    // Counts its batches in the capture's state and fails on the second: a fresh instance after
+    // the trap starts counting again.
+    let code = "fn handle(records) { let n = (state.n ?? 0) + 1; state.n = n; if n == 2 { throw \"second\"; } [#{ kind: \"count\", record: 0, fields: #{ n: n } }] }";
+    let mut files = slow_with("counter", "state: none", "state: capture");
+    let manifest = String::from_utf8(files["manifest.yaml"].clone()).unwrap();
+    let old = manifest.lines().find(|l| l.starts_with("sha256:")).unwrap().to_owned();
+    let manifest = manifest.replace(&old, &format!("sha256: {}", extend::sha256(code.as_bytes())));
+    files.insert("manifest.yaml".into(), manifest.into_bytes());
+    files.insert("handler.rhai".into(), code.as_bytes().to_vec());
+    call(&e, "extensions.install", json!({"package": sent(&files)})).await;
+    let start = json!({"data": BASE64.encode(many(3)), "handler": "counter"});
+    let session = call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+    ended(&e, &session).await;
+    let all = events(&e, &session, 100).await;
+    let counts: Vec<&Value> =
+        all.iter().filter(|x| x["kind"] == "count").map(|x| &x["fields"]["n"]).collect();
+    assert_eq!(counts, [&json!(1), &json!(1)], "{all:?}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_damaged_recording_ends_its_capture_and_a_damaged_package_is_named() {
+    let (_dir, e) = runtime(|p| p.allow_handlers = true).await;
+    let mut cut = file("packet-meta/mixed.pcap");
+    cut.truncate(cut.len() - 5);
+    let start = json!({"data": BASE64.encode(&cut), "handler": "packet-meta"});
+    let session = call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+    let view = ended(&e, &session).await;
+    assert!(view["reason"].as_str().unwrap().starts_with("the capture is damaged: "), "{view}");
+    // A fixture recording that is cut short fails the package's own check.
+    let mut files = slow("cutfixture", "w");
+    files.insert("none.pcap".into(), cut);
+    let checked = call(&e, "extensions.validate", json!({"package": sent(&files)})).await;
+    assert_eq!(checked["passed"], false, "{checked}");
+    // A module that is no WebAssembly does not compile, and the refusal names its file.
+    let mut junk: BTreeMap<String, Vec<u8>> = ["manifest.yaml", "quiet.pcap", "quiet.json"]
+        .iter()
+        .map(|name| (name.to_string(), file(&format!("null/{name}"))))
+        .collect();
+    let module = b"\0asm\x01\0\0\0 not a module".to_vec();
+    let manifest = String::from_utf8(junk["manifest.yaml"].clone()).unwrap();
+    let old = manifest.lines().find(|l| l.starts_with("sha256:")).unwrap().to_owned();
+    let manifest = manifest
+        .replace(&old, &format!("sha256: {}", extend::sha256(&module)))
+        .replace("id: null", "id: junk");
+    junk.insert("manifest.yaml".into(), manifest.into_bytes());
+    junk.insert("handler.wasm".into(), module);
+    let fault = refused(&e, "extensions.validate", json!({"package": sent(&junk)})).await;
+    assert_eq!(fault.code.name(), "invalid_input");
+    assert!(fault.message.starts_with("handler.wasm: "), "{fault:?}");
+}
