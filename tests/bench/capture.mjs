@@ -91,7 +91,9 @@ export async function capture(url, { quick = false, times = quick ? 1 : 5 } = {}
     for (let i = 0; i < times; i += 1) {
       const begun = performance.now();
       const { session } = await ask('/api/v1/captures', { data: encoded, handler });
+      const end = performance.now() + 120_000;
       for (;;) {
+        if (performance.now() > end) throw new Error(`${name}: the capture did not end in 120 s`);
         view = await (await fetch(`${url}/api/v1/captures/${session}`)).json();
         if (view.state === 'ended') break;
         await new Promise((resolve) => setTimeout(resolve, 2));

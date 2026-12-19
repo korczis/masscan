@@ -1086,7 +1086,8 @@ async fn a_replacement_past_the_generations_that_may_drain_is_refused() {
         view["rules"][0]["pinned"].as_u64().unwrap()
     };
     let (mut generation, mut seen) = (1, 0);
-    let busy = loop {
+    let mut refused = None;
+    for _ in 0..8 {
         // Work is admitted a batch at a time, as the handler takes it: the generation that runs
         // takes a batch of new flows, and pins them, before it is replaced.
         for _ in 0..6000 {
@@ -1100,10 +1101,13 @@ async fn a_replacement_past_the_generations_that_may_drain_is_refused() {
         let next = json!({"session": session, "rule": "r", "handler": handler, "expected-generation": generation});
         match e.call("bindings.upsert", next, "test", None).await {
             Ok(bound) => generation = bound["generation"].as_u64().unwrap(),
-            Err(fault) => break fault,
+            Err(fault) => {
+                refused = Some(fault);
+                break;
+            }
         }
-        assert!(generation <= 8, "a replacement is refused before the eighth generation");
-    };
+    }
+    let busy = refused.expect("a replacement is refused before the eighth generation");
     assert_eq!(busy.code.name(), "conflict");
     assert_eq!(busy.message, "as many generations drain as may; try again when they are done");
     let view = call(&e, "capture.status", json!({"session": session})).await;
