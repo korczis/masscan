@@ -247,8 +247,9 @@ async function agent(input) {
     tool = (await document.modelContext.getTools()).find(({ name }) => name === 'masscan_scan_stream');
   }
   const answer = await document.modelContext.executeTool(tool, input, { signal: AbortSignal.timeout(60_000) });
-  const { job, error } = JSON.parse(answer);
-  return { tool: tool.name, state: job?.state ?? error.code };
+  // A streaming tool answers what it saw on the way (`events`, `missed`) and the end (`result`).
+  const { events, result, error } = JSON.parse(answer);
+  return { tool: tool.name, events: events?.length, state: result?.job?.state ?? error.code };
 }
 
 const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-features=WebMCP'] });

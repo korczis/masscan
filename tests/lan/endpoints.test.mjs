@@ -19,6 +19,7 @@ import { connect } from 'node:net';
 import { execFileSync } from 'node:child_process';
 import { listen, packets, decode, pcap } from '../net/wire.mjs';
 import { doors, left, tool, tools } from '../surfaces/doors.mjs';
+import { rhai } from '../web/packages.mjs';
 
 const { LAN: range, LAN_FREE_IP: free, LAN_HOST: own } = process.env;
 const skip = range && free ? false : 'LAN and LAN_FREE_IP name no network';
@@ -67,7 +68,8 @@ async function fakeRedis(address) {
 before(async () => {
   if (skip) return;
   const interfaces = Object.entries(networkInterfaces()).flatMap(([name, all]) => all.map((a) => ({ name, ...a })));
-  server = await serve('--allow', range, '--allow', 'fd77::/64', '--allow-scripts', '--max-rate', '2000', '--max-jobs', '6', '--max-packets', '100000');
+  server = await serve('--allow', range, '--allow', 'fd77::/64', '--allow-scripts', '--max-rate', '2000', '--max-jobs', '6', '--max-packets', '100000',
+    '--handlers', join(root, 'handlers'), '--allow-handlers');
   const args = ['--allow', range, '--masscan', join(root, 'bin/masscan'), '--state-dir', join(server.dir, 'stdio')];
   open = await doors(server, { standard: args });
   const { targets } = await open.surfaces.http(tool('targets.list'), { range: [range], ports: '1', limit: 4096, exclude: interfaces.filter((a) => a.family === 'IPv4').map((a) => a.address) });
@@ -468,6 +470,39 @@ for (const surface of journeys) {
         assert.deepEqual([ran.state, ran.value, ran.output, ran.calls.map((c) => [c.operation, c.ok])], ['succeeded', [80], ['1 open'], [['scan.run', true]]], JSON.stringify(ran.error));
       }
       assert.equal((await ask('script.run', { source: 'sleep(60000)', 'deadline-seconds': 1 })).state, 'interrupted');
+    });
+    await step(['extensions.validate', 'extensions.install', 'extensions.activate', 'extensions.rollback', 'extensions.list'], async () => {
+      // A handler of this journey, in two versions: kept as two revisions, switched and rolled back.
+      const id = `journey-${surface}`;
+      const [one, two] = ['1.0.0', '2.0.0'].map((version) => rhai(id, `fn handle(records) { [] } // ${version}\n`, { version }));
+      assert.equal((await ask('extensions.validate', { package: one })).passed, true);
+      assert.equal((await ask('extensions.install', { package: one })).active, 1);
+      assert.equal((await ask('extensions.install', { package: two })).active, 2);
+      assert.equal((await ask('extensions.install', { package: two })).active, 2, 'the same package twice is one revision');
+      const back = await ask('extensions.activate', { id, revision: 1 });
+      assert.deepEqual([back.active, back.activations], [1, [1, 2, 1]]);
+      assert.equal((await ask('extensions.rollback', { id })).active, 2);
+      const listed = (await ask('extensions.list')).extensions.find((e) => e.id === id);
+      assert.deepEqual([listed.active, listed.revisions.map((r) => r.number)], [2, [1, 2]]);
+    });
+    await step(['capture.plan', 'capture.start', 'capture.status', 'capture.list', 'stream.read', 'stream.follow', 'bindings.upsert', 'capture.stop'], async () => {
+      // The contract's own replay: a recording of DNS lookups, read by the shipped dns-observer.
+      const input = tool('capture.start').inputSchema.examples[0];
+      const planned = await ask('capture.plan', { filter: input.filter, handler: input.rules[0].handler });
+      assert.equal(planned.rules[0].handler, input.rules[0].handler);
+      const { session, source } = await ask('capture.start', input);
+      assert.equal(source, 'replay');
+      await until(`capture ${session} ends`, async () => (await ask('capture.status', { session })).state === 'ended');
+      assert.ok((await ask('capture.list')).captures.some((c) => c.session === session));
+      const { events } = await ask('stream.read', { session });
+      assert.deepEqual(events.map((e) => e.seq), events.map((_, i) => i + 1));
+      assert.ok(events.some((e) => e.kind === 'dns-query'), JSON.stringify(events.map((e) => e.kind)));
+      const followed = await ask('stream.follow', { session, seconds: 1 });
+      assert.deepEqual([followed.session, followed.gap, followed.running], [session, 0, false]);
+      const rule = input.rules[0].name;
+      const kept = await ask('bindings.upsert', { session, rule, handler: input.rules[0].handler, 'expected-generation': 1 });
+      assert.deepEqual([kept.generation, kept.steps], [1, ['unchanged']]);
+      assert.equal((await ask('capture.stop', { session })).state, 'ended');
     });
     await step(['contract.options', 'contract.operations'], async () => {
       assert.deepEqual((await ask('contract.options', { name: 'rate' })).options.map((o) => o.name), ['rate']);

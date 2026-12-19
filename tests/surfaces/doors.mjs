@@ -76,10 +76,19 @@ export async function doors(server, { standard } = {}) {
       return route.mode !== 'stream' || !response.ok ? response.json() : ended(await response.text());
     },
     mcp: overMcp(client),
-    webmcp: ({ name }, input) => page.evaluate(async ([n, i]) => {
-      const found = (await document.modelContext.getTools()).find((t) => t.name === n);
-      return JSON.parse(await document.modelContext.executeTool(found, i));
-    }, [name, input]),
+    async webmcp({ name, route }, input) {
+      const answer = await page.evaluate(async ([n, i]) => {
+        const found = (await document.modelContext.getTools()).find((t) => t.name === n);
+        return JSON.parse(await document.modelContext.executeTool(found, i));
+      }, [name, input]);
+      if (route.mode !== 'stream' || answer.error) return answer;
+      // A streaming tool tells an agent what it saw on the way, then the end; the end is what the
+      // other surfaces answer. What it saw is in order and whole, or says how much it missed.
+      const seqs = answer.events.map((e) => e.seq);
+      if (seqs.some((seq, i) => i > 0 && seq !== seqs[i - 1] + 1)) throw new Error(`${name}: events out of order: ${seqs}`);
+      if (answer.missed < 0 || (answer.missed === 0 && seqs.length && seqs[0] !== 1 && !('after' in input || 'cursor' in input))) throw new Error(`${name}: events lost: ${seqs}`);
+      return answer.result;
+    },
     async graphql(of, input) {
       const stream = of.route.mode === 'stream';
       const response = await fetch(`${server.url}/graphql`, { method: 'POST', headers: { ...json, accept: stream ? 'text/event-stream' : 'application/json' }, body: JSON.stringify(graphql(of, input)) });
