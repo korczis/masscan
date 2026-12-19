@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="880" viewBox="0 0 880 880" role="img" aria-label="Claude Code and masscan, from the installation to a refusal. An example. Its commands, calls and answers come from the real programs; the sentences of the person and of Claude are written. Nothing was transmitted.">
+<style>
+text{font:26px ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;white-space:pre}
+.text{fill:#e6edf3}.soft{fill:#8b949e}.prompt{fill:#3fb950}.you{fill:#ffa657}.claude{fill:#d2a8ff}.call{fill:#58a6ff}.scene{fill:#6e7681}.attr{fill:#7ee787}.string{fill:#a5d6ff}.number{fill:#79c0ff}.built_in{fill:#d2a8ff}.title{fill:#d2a8ff}.literal{fill:#79c0ff}.punctuation{fill:#8b949e}.yes{fill:#3fb950}.no{fill:#ff7b72}
+.rows{transform:translateY(-2730px)}
+@media (prefers-reduced-motion:no-preference){
+.rows{animation:up 43.32s step-end infinite}
+.cursor{animation:blink 1s step-end infinite}
+@keyframes up{0%{transform:translateY(0)}13.64%{transform:translateY(-39px)}15.84%{transform:translateY(-78px)}16%{transform:translateY(-117px)}16.16%{transform:translateY(-156px)}19.09%{transform:translateY(-195px)}19.09%{transform:translateY(-234px)}19.09%{transform:translateY(-273px)}20.94%{transform:translateY(-312px)}20.94%{transform:translateY(-351px)}23.01%{transform:translateY(-390px)}26.71%{transform:translateY(-429px)}26.71%{transform:translateY(-468px)}26.87%{transform:translateY(-507px)}31.19%{transform:translateY(-546px)}31.19%{transform:translateY(-585px)}32.73%{transform:translateY(-624px)}32.89%{transform:translateY(-663px)}36.75%{transform:translateY(-702px)}36.75%{transform:translateY(-741px)}36.91%{transform:translateY(-780px)}38.46%{transform:translateY(-819px)}38.62%{transform:translateY(-858px)}42.47%{transform:translateY(-897px)}42.47%{transform:translateY(-936px)}42.64%{transform:translateY(-975px)}42.8%{transform:translateY(-1014px)}42.96%{transform:translateY(-1053px)}43.12%{transform:translateY(-1092px)}47.44%{transform:translateY(-1131px)}47.44%{transform:translateY(-1170px)}47.44%{transform:translateY(-1209px)}49.28%{transform:translateY(-1248px)}49.28%{transform:translateY(-1287px)}51.94%{transform:translateY(-1326px)}51.94%{transform:translateY(-1365px)}52.1%{transform:translateY(-1404px)}53.65%{transform:translateY(-1443px)}57.5%{transform:translateY(-1482px)}57.5%{transform:translateY(-1521px)}57.66%{transform:translateY(-1560px)}57.83%{transform:translateY(-1599px)}57.99%{transform:translateY(-1638px)}62.3%{transform:translateY(-1677px)}62.3%{transform:translateY(-1716px)}62.3%{transform:translateY(-1755px)}64.15%{transform:translateY(-1794px)}64.15%{transform:translateY(-1833px)}66.44%{transform:translateY(-1872px)}69.09%{transform:translateY(-1911px)}69.09%{transform:translateY(-1950px)}69.25%{transform:translateY(-1989px)}70.8%{transform:translateY(-2028px)}70.96%{transform:translateY(-2067px)}71.12%{transform:translateY(-2106px)}74.98%{transform:translateY(-2145px)}74.98%{transform:translateY(-2184px)}75.14%{transform:translateY(-2223px)}76.69%{transform:translateY(-2262px)}76.85%{transform:translateY(-2301px)}77.01%{transform:translateY(-2340px)}77.17%{transform:translateY(-2379px)}81.02%{transform:translateY(-2418px)}81.02%{transform:translateY(-2457px)}81.19%{transform:translateY(-2496px)}81.35%{transform:translateY(-2535px)}81.51%{transform:translateY(-2574px)}81.67%{transform:translateY(-2613px)}81.83%{transform:translateY(-2652px)}86.15%{transform:translateY(-2691px)}86.15%{transform:translateY(-2730px)}100%{transform:translateY(-2730px)}}
+@keyframes blink{50%{opacity:0}}
+.t0{animation:t0 43.32s step-end infinite}@keyframes t0{0%{opacity:0}0%{opacity:1}}
+.t1{animation:t1 43.32s step-end infinite}@keyframes t1{0%{opacity:0}2.05%{opacity:1}}
+.t2{animation:t2 43.32s step-end infinite}@keyframes t2{0%{opacity:0}2.26%{opacity:1}}
+.t3{animation:t3 43.32s step-end infinite}@keyframes t3{0%{opacity:0}2.47%{opacity:1}}
+.t4{animation:t4 43.32s step-end infinite}@keyframes t4{0%{opacity:0}2.68%{opacity:1}}
+.t5{animation:t5 43.32s step-end infinite}@keyframes t5{0%{opacity:0}2.89%{opacity:1}}
+.t6{animation:t6 43.32s step-end infinite}@keyframes t6{0%{opacity:0}3.09%{opacity:1}}
+.t7{animation:t7 43.32s step-end infinite}@keyframes t7{0%{opacity:0}3.3%{opacity:1}}
+.t8{animation:t8 43.32s step-end infinite}@keyframes t8{0%{opacity:0}3.51%{opacity:1}}
+.t9{animation:t9 43.32s step-end infinite}@keyframes t9{0%{opacity:0}3.72%{opacity:1}}
+.t10{animation:t10 43.32s step-end infinite}@keyframes t10{0%{opacity:0}3.92%{opacity:1}}
+.t11{animation:t11 43.32s step-end infinite}@keyframes t11{0%{opacity:0}4.13%{opacity:1}}
+.t12{animation:t12 43.32s step-end infinite}@keyframes t12{0%{opacity:0}4.34%{opacity:1}}
+.t13{animation:t13 43.32s step-end infinite}@keyframes t13{0%{opacity:0}4.55%{opacity:1}}
+.t14{animation:t14 43.32s step-end infinite}@keyframes t14{0%{opacity:0}4.76%{opacity:1}}
+.t15{animation:t15 43.32s step-end infinite}@keyframes t15{0%{opacity:0}4.96%{opacity:1}}
+.t16{animation:t16 43.32s step-end infinite}@keyframes t16{0%{opacity:0}5.17%{opacity:1}}
+.t17{animation:t17 43.32s step-end infinite}@keyframes t17{0%{opacity:0}5.38%{opacity:1}}
+.t18{animation:t18 43.32s step-end infinite}@keyframes t18{0%{opacity:0}5.59%{opacity:1}}
+.t19{animation:t19 43.32s step-end infinite}@keyframes t19{0%{opacity:0}6.74%{opacity:1}}
+.t20{animation:t20 43.32s step-end infinite}@keyframes t20{0%{opacity:0}6.9%{opacity:1}}
+.t21{animation:t21 43.32s step-end infinite}@keyframes t21{0%{opacity:0}7.06%{opacity:1}}
+.t22{animation:t22 43.32s step-end infinite}@keyframes t22{0%{opacity:0}7.23%{opacity:1}}
+.t23{animation:t23 43.32s step-end infinite}@keyframes t23{0%{opacity:0}7.39%{opacity:1}}
+.t24{animation:t24 43.32s step-end infinite}@keyframes t24{0%{opacity:0}7.55%{opacity:1}}
+.t25{animation:t25 43.32s step-end infinite}@keyframes t25{0%{opacity:0}7.71%{opacity:1}}
+.t26{animation:t26 43.32s step-end infinite}@keyframes t26{0%{opacity:0}7.87%{opacity:1}}
+.t27{animation:t27 43.32s step-end infinite}@keyframes t27{0%{opacity:0}8.03%{opacity:1}}
+.t28{animation:t28 43.32s step-end infinite}@keyframes t28{0%{opacity:0}8.19%{opacity:1}}
+.t29{animation:t29 43.32s step-end infinite}@keyframes t29{0%{opacity:0}8.36%{opacity:1}}
+.t30{animation:t30 43.32s step-end infinite}@keyframes t30{0%{opacity:0}8.52%{opacity:1}}
+.t31{animation:t31 43.32s step-end infinite}@keyframes t31{0%{opacity:0}8.68%{opacity:1}}
+.t32{animation:t32 43.32s step-end infinite}@keyframes t32{0%{opacity:0}8.84%{opacity:1}}
+.t33{animation:t33 43.32s step-end infinite}@keyframes t33{0%{opacity:0}11.98%{opacity:1}}
+.t34{animation:t34 43.32s step-end infinite}@keyframes t34{0%{opacity:0}12.19%{opacity:1}}
+.t35{animation:t35 43.32s step-end infinite}@keyframes t35{0%{opacity:0}12.4%{opacity:1}}
+.t36{animation:t36 43.32s step-end infinite}@keyframes t36{0%{opacity:0}12.6%{opacity:1}}
+.t37{animation:t37 43.32s step-end infinite}@keyframes t37{0%{opacity:0}12.81%{opacity:1}}
+.t38{animation:t38 43.32s step-end infinite}@keyframes t38{0%{opacity:0}13.02%{opacity:1}}
+.t39{animation:t39 43.32s step-end infinite}@keyframes t39{0%{opacity:0}13.23%{opacity:1}}
+.t40{animation:t40 43.32s step-end infinite}@keyframes t40{0%{opacity:0}13.43%{opacity:1}}
+.t41{animation:t41 43.32s step-end infinite}@keyframes t41{0%{opacity:0}13.64%{opacity:1}}
+.t42{animation:t42 43.32s step-end infinite}@keyframes t42{0%{opacity:0}13.85%{opacity:1}}
+.t43{animation:t43 43.32s step-end infinite}@keyframes t43{0%{opacity:0}14.06%{opacity:1}}
+.t44{animation:t44 43.32s step-end infinite}@keyframes t44{0%{opacity:0}14.27%{opacity:1}}
+.t45{animation:t45 43.32s step-end infinite}@keyframes t45{0%{opacity:0}14.47%{opacity:1}}
+.t46{animation:t46 43.32s step-end infinite}@keyframes t46{0%{opacity:0}14.68%{opacity:1}}
+.t47{animation:t47 43.32s step-end infinite}@keyframes t47{0%{opacity:0}15.84%{opacity:1}}
+.t48{animation:t48 43.32s step-end infinite}@keyframes t48{0%{opacity:0}16%{opacity:1}}
+.t49{animation:t49 43.32s step-end infinite}@keyframes t49{0%{opacity:0}16.16%{opacity:1}}
+.t50{animation:t50 43.32s step-end infinite}@keyframes t50{0%{opacity:0}19.09%{opacity:1}}
+.t51{animation:t51 43.32s step-end infinite}@keyframes t51{0%{opacity:0}21.14%{opacity:1}}
+.t52{animation:t52 43.32s step-end infinite}@keyframes t52{0%{opacity:0}21.35%{opacity:1}}
+.t53{animation:t53 43.32s step-end infinite}@keyframes t53{0%{opacity:0}21.56%{opacity:1}}
+.t54{animation:t54 43.32s step-end infinite}@keyframes t54{0%{opacity:0}21.77%{opacity:1}}
+.t55{animation:t55 43.32s step-end infinite}@keyframes t55{0%{opacity:0}21.98%{opacity:1}}
+.t56{animation:t56 43.32s step-end infinite}@keyframes t56{0%{opacity:0}22.18%{opacity:1}}
+.t57{animation:t57 43.32s step-end infinite}@keyframes t57{0%{opacity:0}22.39%{opacity:1}}
+.t58{animation:t58 43.32s step-end infinite}@keyframes t58{0%{opacity:0}22.6%{opacity:1}}
+.t59{animation:t59 43.32s step-end infinite}@keyframes t59{0%{opacity:0}22.81%{opacity:1}}
+.t60{animation:t60 43.32s step-end infinite}@keyframes t60{0%{opacity:0}23.01%{opacity:1}}
+.t61{animation:t61 43.32s step-end infinite}@keyframes t61{0%{opacity:0}23.22%{opacity:1}}
+.t62{animation:t62 43.32s step-end infinite}@keyframes t62{0%{opacity:0}23.43%{opacity:1}}
+.t63{animation:t63 43.32s step-end infinite}@keyframes t63{0%{opacity:0}23.64%{opacity:1}}
+.t64{animation:t64 43.32s step-end infinite}@keyframes t64{0%{opacity:0}23.85%{opacity:1}}
+.t65{animation:t65 43.32s step-end infinite}@keyframes t65{0%{opacity:0}24.05%{opacity:1}}
+.t66{animation:t66 43.32s step-end infinite}@keyframes t66{0%{opacity:0}24.26%{opacity:1}}
+.t67{animation:t67 43.32s step-end infinite}@keyframes t67{0%{opacity:0}24.47%{opacity:1}}
+.t68{animation:t68 43.32s step-end infinite}@keyframes t68{0%{opacity:0}24.68%{opacity:1}}
+.t69{animation:t69 43.32s step-end infinite}@keyframes t69{0%{opacity:0}24.88%{opacity:1}}
+.t70{animation:t70 43.32s step-end infinite}@keyframes t70{0%{opacity:0}25.09%{opacity:1}}
+.t71{animation:t71 43.32s step-end infinite}@keyframes t71{0%{opacity:0}26.71%{opacity:1}}
+.t72{animation:t72 43.32s step-end infinite}@keyframes t72{0%{opacity:0}26.87%{opacity:1}}
+.t73{animation:t73 43.32s step-end infinite}@keyframes t73{0%{opacity:0}31.19%{opacity:1}}
+.t74{animation:t74 43.32s step-end infinite}@keyframes t74{0%{opacity:0}32.73%{opacity:1}}
+.t75{animation:t75 43.32s step-end infinite}@keyframes t75{0%{opacity:0}32.89%{opacity:1}}
+.t76{animation:t76 43.32s step-end infinite}@keyframes t76{0%{opacity:0}36.75%{opacity:1}}
+.t77{animation:t77 43.32s step-end infinite}@keyframes t77{0%{opacity:0}36.91%{opacity:1}}
+.t78{animation:t78 43.32s step-end infinite}@keyframes t78{0%{opacity:0}38.46%{opacity:1}}
+.t79{animation:t79 43.32s step-end infinite}@keyframes t79{0%{opacity:0}38.62%{opacity:1}}
+.t80{animation:t80 43.32s step-end infinite}@keyframes t80{0%{opacity:0}42.47%{opacity:1}}
+.t81{animation:t81 43.32s step-end infinite}@keyframes t81{0%{opacity:0}42.64%{opacity:1}}
+.t82{animation:t82 43.32s step-end infinite}@keyframes t82{0%{opacity:0}42.8%{opacity:1}}
+.t83{animation:t83 43.32s step-end infinite}@keyframes t83{0%{opacity:0}42.96%{opacity:1}}
+.t84{animation:t84 43.32s step-end infinite}@keyframes t84{0%{opacity:0}43.12%{opacity:1}}
+.t85{animation:t85 43.32s step-end infinite}@keyframes t85{0%{opacity:0}47.44%{opacity:1}}
+.t86{animation:t86 43.32s step-end infinite}@keyframes t86{0%{opacity:0}49.49%{opacity:1}}
+.t87{animation:t87 43.32s step-end infinite}@keyframes t87{0%{opacity:0}49.7%{opacity:1}}
+.t88{animation:t88 43.32s step-end infinite}@keyframes t88{0%{opacity:0}49.91%{opacity:1}}
+.t89{animation:t89 43.32s step-end infinite}@keyframes t89{0%{opacity:0}50.12%{opacity:1}}
+.t90{animation:t90 43.32s step-end infinite}@keyframes t90{0%{opacity:0}50.32%{opacity:1}}
+.t91{animation:t91 43.32s step-end infinite}@keyframes t91{0%{opacity:0}51.94%{opacity:1}}
+.t92{animation:t92 43.32s step-end infinite}@keyframes t92{0%{opacity:0}52.1%{opacity:1}}
+.t93{animation:t93 43.32s step-end infinite}@keyframes t93{0%{opacity:0}53.65%{opacity:1}}
+.t94{animation:t94 43.32s step-end infinite}@keyframes t94{0%{opacity:0}57.5%{opacity:1}}
+.t95{animation:t95 43.32s step-end infinite}@keyframes t95{0%{opacity:0}57.66%{opacity:1}}
+.t96{animation:t96 43.32s step-end infinite}@keyframes t96{0%{opacity:0}57.83%{opacity:1}}
+.t97{animation:t97 43.32s step-end infinite}@keyframes t97{0%{opacity:0}57.99%{opacity:1}}
+.t98{animation:t98 43.32s step-end infinite}@keyframes t98{0%{opacity:0}62.3%{opacity:1}}
+.t99{animation:t99 43.32s step-end infinite}@keyframes t99{0%{opacity:0}64.36%{opacity:1}}
+.t100{animation:t100 43.32s step-end infinite}@keyframes t100{0%{opacity:0}64.57%{opacity:1}}
+.t101{animation:t101 43.32s step-end infinite}@keyframes t101{0%{opacity:0}64.77%{opacity:1}}
+.t102{animation:t102 43.32s step-end infinite}@keyframes t102{0%{opacity:0}64.98%{opacity:1}}
+.t103{animation:t103 43.32s step-end infinite}@keyframes t103{0%{opacity:0}65.19%{opacity:1}}
+.t104{animation:t104 43.32s step-end infinite}@keyframes t104{0%{opacity:0}65.4%{opacity:1}}
+.t105{animation:t105 43.32s step-end infinite}@keyframes t105{0%{opacity:0}65.6%{opacity:1}}
+.t106{animation:t106 43.32s step-end infinite}@keyframes t106{0%{opacity:0}65.81%{opacity:1}}
+.t107{animation:t107 43.32s step-end infinite}@keyframes t107{0%{opacity:0}66.02%{opacity:1}}
+.t108{animation:t108 43.32s step-end infinite}@keyframes t108{0%{opacity:0}66.23%{opacity:1}}
+.t109{animation:t109 43.32s step-end infinite}@keyframes t109{0%{opacity:0}66.44%{opacity:1}}
+.t110{animation:t110 43.32s step-end infinite}@keyframes t110{0%{opacity:0}66.64%{opacity:1}}
+.t111{animation:t111 43.32s step-end infinite}@keyframes t111{0%{opacity:0}66.85%{opacity:1}}
+.t112{animation:t112 43.32s step-end infinite}@keyframes t112{0%{opacity:0}67.06%{opacity:1}}
+.t113{animation:t113 43.32s step-end infinite}@keyframes t113{0%{opacity:0}67.27%{opacity:1}}
+.t114{animation:t114 43.32s step-end infinite}@keyframes t114{0%{opacity:0}67.47%{opacity:1}}
+.t115{animation:t115 43.32s step-end infinite}@keyframes t115{0%{opacity:0}69.09%{opacity:1}}
+.t116{animation:t116 43.32s step-end infinite}@keyframes t116{0%{opacity:0}69.25%{opacity:1}}
+.t117{animation:t117 43.32s step-end infinite}@keyframes t117{0%{opacity:0}70.8%{opacity:1}}
+.t118{animation:t118 43.32s step-end infinite}@keyframes t118{0%{opacity:0}70.96%{opacity:1}}
+.t119{animation:t119 43.32s step-end infinite}@keyframes t119{0%{opacity:0}71.12%{opacity:1}}
+.t120{animation:t120 43.32s step-end infinite}@keyframes t120{0%{opacity:0}74.98%{opacity:1}}
+.t121{animation:t121 43.32s step-end infinite}@keyframes t121{0%{opacity:0}75.14%{opacity:1}}
+.t122{animation:t122 43.32s step-end infinite}@keyframes t122{0%{opacity:0}76.69%{opacity:1}}
+.t123{animation:t123 43.32s step-end infinite}@keyframes t123{0%{opacity:0}76.85%{opacity:1}}
+.t124{animation:t124 43.32s step-end infinite}@keyframes t124{0%{opacity:0}77.01%{opacity:1}}
+.t125{animation:t125 43.32s step-end infinite}@keyframes t125{0%{opacity:0}77.17%{opacity:1}}
+.t126{animation:t126 43.32s step-end infinite}@keyframes t126{0%{opacity:0}81.02%{opacity:1}}
+.t127{animation:t127 43.32s step-end infinite}@keyframes t127{0%{opacity:0}81.19%{opacity:1}}
+.t128{animation:t128 43.32s step-end infinite}@keyframes t128{0%{opacity:0}81.35%{opacity:1}}
+.t129{animation:t129 43.32s step-end infinite}@keyframes t129{0%{opacity:0}81.51%{opacity:1}}
+.t130{animation:t130 43.32s step-end infinite}@keyframes t130{0%{opacity:0}81.67%{opacity:1}}
+.t131{animation:t131 43.32s step-end infinite}@keyframes t131{0%{opacity:0}81.83%{opacity:1}}
+.t132{animation:t132 43.32s step-end infinite}@keyframes t132{0%{opacity:0}86.15%{opacity:1}}
+}</style>
+<defs>
+<clipPath id="inside"><rect x="12" y="52" width="856" height="816"/></clipPath>
+<filter id="shadow" x="-5%" y="-5%" width="110%" height="112%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter>
+</defs>
+<rect x="12" y="12" width="856" height="856" rx="12" fill="#0d1117" stroke="#30363d" filter="url(#shadow)"/>
+<path d="M12 52V24a12 12 0 0 1 12-12H856a12 12 0 0 1 12 12V52z" fill="#21262d"/>
+<circle cx="34" cy="32" r="6" fill="#ff5f57"/><circle cx="54" cy="32" r="6" fill="#febc2e"/><circle cx="74" cy="32" r="6" fill="#28c840"/>
+<text class="soft" x="440" y="37" text-anchor="middle" style="font:600 13px system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">masscan in Claude Code</text>
+<g clip-path="url(#inside)"><g transform="translate(30 70)"><g class="rows">
+<text class="scene t0" x="0" y="29">#</text><text class="scene t0" x="31.3" y="29">Install.</text><text class="scene t0" x="172.17" y="29">One</text><text class="scene t0" x="234.78" y="29">command</text><text class="scene t0" x="360" y="29">builds</text><text class="scene t0" x="469.56" y="29">both</text><text class="scene t0" x="547.82" y="29">programs</text><text class="scene t0" x="688.69" y="29">and</text>
+<text class="scene t0" x="31.3" y="68">registers</text><text class="scene t0" x="187.82" y="68">the</text><text class="scene t0" x="250.43" y="68">server</text><text class="scene t0" x="360" y="68">with</text><text class="scene t0" x="438.26" y="68">Claude</text><text class="scene t0" x="547.82" y="68">Code.</text>
+<text class="prompt t1" x="0" y="107">❯</text><text class="text t2" x="31.3" y="107">curl</text><text class="attr t3" x="109.56" y="107">-fsSL</text>
+<text class="text t6" x="31.3" y="146">https://korczis.github.io/masscan/install.sh</text><text class="text t7" x="735.64" y="146">|</text><text class="text t8" x="766.95" y="146">sh</text>
+<text class="attr t10" x="31.3" y="185">-s</text><text class="attr t12" x="78.26" y="185">--</text><text class="attr t14" x="125.22" y="185">--claude</text><text class="attr t16" x="266.08" y="185">--allow</text><text class="text t18" x="391.3" y="185">10.20.0.0/24</text>
+<text class="soft t19" x="0" y="224">masscan:</text><text class="soft t19" x="140.87" y="224">fetching</text><text class="soft t19" x="281.74" y="224">https://github.com/korczis/masscan</text>
+<text class="soft t20" x="31.3" y="263">at</text><text class="soft t20" x="78.26" y="263">&lt;commit&gt;</text>
+<text class="soft t21" x="0" y="302">masscan:</text><text class="soft t21" x="140.87" y="302">building;</text><text class="soft t21" x="297.39" y="302">this</text><text class="soft t21" x="375.65" y="302">takes</text><text class="soft t21" x="469.56" y="302">a</text><text class="soft t21" x="500.86" y="302">few</text><text class="soft t21" x="563.47" y="302">minutes</text>
+<text class="soft t22" x="0" y="341">masscan:</text><text class="soft t22" x="140.87" y="341">installed</text><text class="soft t22" x="297.39" y="341">masscan</text><text class="soft t22" x="422.6" y="341">and</text><text class="soft t22" x="485.21" y="341">masscand</text><text class="soft t22" x="626.08" y="341">into</text>
+<text class="soft t23" x="31.3" y="380">$HOME/.local/bin</text>
+<text class="soft t24" x="0" y="419">masscan:</text><text class="soft t24" x="140.87" y="419">Claude</text><text class="soft t24" x="250.43" y="419">Code</text><text class="soft t24" x="328.69" y="419">may</text><text class="soft t24" x="391.3" y="419">scan:</text><text class="soft t24" x="485.21" y="419">10.20.0.0/24</text>
+<text class="soft t25" x="0" y="458">masscan:</text><text class="soft t25" x="140.87" y="458">before</text><text class="soft t25" x="250.43" y="458">the</text><text class="soft t25" x="313.04" y="458">first</text><text class="soft t25" x="406.95" y="458">real</text><text class="soft t25" x="485.21" y="458">scan</text><text class="soft t25" x="563.47" y="458">give</text><text class="soft t25" x="641.73" y="458">masscan</text><text class="soft t25" x="766.95" y="458">the</text>
+<text class="soft t26" x="31.3" y="497">right</text><text class="soft t26" x="125.22" y="497">to</text><text class="soft t26" x="172.17" y="497">send:</text><text class="soft t26" x="266.08" y="497">sudo</text><text class="soft t26" x="344.34" y="497">setcap</text>
+<text class="soft t27" x="31.3" y="536">cap_net_raw,cap_net_admin+ep</text>
+<text class="soft t28" x="31.3" y="575">&quot;$HOME/.local/bin/masscan&quot;</text>
+<text class="soft t29" x="0" y="614">masscan:</text><text class="soft t29" x="140.87" y="614">add</text><text class="soft t29" x="203.48" y="614">it</text><text class="soft t29" x="250.43" y="614">to</text><text class="soft t29" x="297.39" y="614">your</text><text class="soft t29" x="375.65" y="614">PATH:</text><text class="soft t29" x="469.56" y="614">export</text>
+<text class="soft t30" x="31.3" y="653">PATH=&quot;$HOME/.local/bin:$PATH&quot;</text>
+<text class="soft t31" x="0" y="692">masscan:</text><text class="soft t31" x="140.87" y="692">next:</text>
+<text class="soft t32" x="31.3" y="731">https://korczis.github.io/masscan/tutorial/</text>
+<text class="prompt t33" x="0" y="770">❯</text><text class="text t34" x="31.3" y="770">masscand</text><text class="text t35" x="172.17" y="770">targets</text><text class="text t36" x="297.39" y="770">list</text><text class="text t37" x="375.65" y="770">10.20.0.0/30</text><text class="attr t38" x="579.12" y="770">-p80</text><text class="text t39" x="641.73" y="770">,443</text><text class="attr t40" x="719.99" y="770">--seed</text>
+<text class="text t43" x="31.3" y="809">1</text><text class="attr t44" x="62.61" y="809">--limit</text><text class="text t46" x="187.82" y="809">2</text>
+<text class="punctuation t47" x="0" y="848">{</text><text class="attr t47" x="31.3" y="848">&quot;targets&quot;</text><text class="punctuation t47" x="172.17" y="848">:</text><text class="punctuation t47" x="203.48" y="848">[</text><text class="punctuation t47" x="234.78" y="848">{</text><text class="attr t47" x="266.08" y="848">&quot;ip&quot;</text><text class="punctuation t47" x="328.69" y="848">:</text><text class="string t47" x="360" y="848">&quot;10.20.0.1&quot;</text><text class="punctuation t47" x="532.17" y="848">,</text><text class="attr t47" x="563.47" y="848">&quot;port&quot;</text><text class="punctuation t47" x="657.38" y="848">:</text><text class="number t47" x="688.69" y="848">80</text><text class="punctuation t47" x="719.99" y="848">,</text>
+<text class="attr t48" x="31.3" y="887">&quot;proto&quot;</text><text class="punctuation t48" x="140.87" y="887">:</text><text class="string t48" x="172.17" y="887">&quot;tcp&quot;</text><text class="punctuation t48" x="266.08" y="887">}</text><text class="punctuation t48" x="281.74" y="887">,</text><text class="punctuation t48" x="313.04" y="887">{</text><text class="attr t48" x="344.34" y="887">&quot;ip&quot;</text><text class="punctuation t48" x="406.95" y="887">:</text><text class="string t48" x="438.26" y="887">&quot;10.20.0.2&quot;</text><text class="punctuation t48" x="610.43" y="887">,</text><text class="attr t48" x="641.73" y="887">&quot;port&quot;</text><text class="punctuation t48" x="735.64" y="887">:</text><text class="number t48" x="766.95" y="887">80</text><text class="punctuation t48" x="798.25" y="887">,</text>
+<text class="attr t49" x="31.3" y="926">&quot;proto&quot;</text><text class="punctuation t49" x="140.87" y="926">:</text><text class="string t49" x="172.17" y="926">&quot;tcp&quot;</text><text class="punctuation t49" x="266.08" y="926">}</text><text class="punctuation t49" x="297.39" y="926">]</text><text class="punctuation t49" x="313.04" y="926">,</text><text class="attr t49" x="344.34" y="926">&quot;truncated&quot;</text><text class="punctuation t49" x="516.52" y="926">:</text><text class="yes t49" x="547.82" y="926">true</text><text class="punctuation t49" x="626.08" y="926">}</text>
+<text class="scene t50" x="0" y="1004">#</text><text class="scene t50" x="31.3" y="1004">Plan.</text><text class="scene t50" x="125.22" y="1004">Claude</text><text class="scene t50" x="234.78" y="1004">reads</text><text class="scene t50" x="328.69" y="1004">the</text><text class="scene t50" x="391.3" y="1004">limits</text><text class="scene t50" x="500.86" y="1004">first,</text><text class="scene t50" x="610.43" y="1004">then</text><text class="scene t50" x="688.69" y="1004">plans.</text><text class="scene t50" x="798.25" y="1004">A</text>
+<text class="scene t50" x="31.3" y="1043">plan</text><text class="scene t50" x="109.56" y="1043">sends</text><text class="scene t50" x="203.48" y="1043">nothing.</text>
+<text class="you t51" x="0" y="1121">&gt;</text><text class="text t52" x="31.3" y="1121">Which</text><text class="text t53" x="125.22" y="1121">hosts</text><text class="text t54" x="219.13" y="1121">on</text><text class="text t55" x="266.08" y="1121">10.20.0.0/24</text><text class="text t56" x="469.56" y="1121">answer</text><text class="text t57" x="579.12" y="1121">on</text><text class="text t58" x="626.08" y="1121">ports</text><text class="text t59" x="719.99" y="1121">80</text><text class="text t60" x="766.95" y="1121">and</text>
+<text class="text t62" x="31.3" y="1160">443?</text><text class="text t63" x="109.56" y="1160">Show</text><text class="text t64" x="187.82" y="1160">me</text><text class="text t65" x="234.78" y="1160">the</text><text class="text t66" x="297.39" y="1160">plan</text><text class="text t67" x="375.65" y="1160">before</text><text class="text t68" x="485.21" y="1160">you</text><text class="text t69" x="547.82" y="1160">start</text><text class="text t70" x="641.73" y="1160">anything.</text>
+<text class="claude t71" x="0" y="1238">●</text><text class="text t71" x="31.3" y="1238">I</text><text class="text t71" x="62.61" y="1238">read</text><text class="text t71" x="140.87" y="1238">the</text><text class="text t71" x="203.48" y="1238">limits</text><text class="text t71" x="313.04" y="1238">of</text><text class="text t71" x="360" y="1238">the</text><text class="text t71" x="422.6" y="1238">server</text><text class="text t71" x="532.17" y="1238">first,</text><text class="text t71" x="641.73" y="1238">then</text><text class="text t71" x="719.99" y="1238">I</text><text class="text t71" x="751.3" y="1238">plan</text>
+<text class="text t72" x="31.3" y="1277">the</text><text class="text t72" x="93.91" y="1277">scan.</text>
+<text class="call t73" x="0" y="1355">●</text><text class="text t73" x="31.3" y="1355">system.</text><text class="title t73" x="140.87" y="1355">status</text><text class="text t73" x="234.78" y="1355">()</text>
+<text class="soft t74" x="31.3" y="1394">└</text><text class="punctuation t74" x="62.61" y="1394">{</text><text class="attr t74" x="93.91" y="1394">&quot;allow&quot;</text><text class="punctuation t74" x="203.48" y="1394">:</text><text class="punctuation t74" x="234.78" y="1394">[</text><text class="string t74" x="266.08" y="1394">&quot;10.20.0.0/24&quot;</text><text class="punctuation t74" x="500.86" y="1394">]</text><text class="punctuation t74" x="516.52" y="1394">,</text><text class="attr t74" x="547.82" y="1394">&quot;max-rate&quot;</text><text class="punctuation t74" x="704.34" y="1394">:</text><text class="number t74" x="735.64" y="1394">1000</text><text class="punctuation t74" x="798.25" y="1394">,</text>
+<text class="attr t75" x="62.61" y="1433">&quot;max-packets&quot;</text><text class="punctuation t75" x="266.08" y="1433">:</text><text class="number t75" x="297.39" y="1433">10000000</text><text class="punctuation t75" x="438.26" y="1433">}</text>
+<text class="call t76" x="0" y="1511">●</text><text class="text t76" x="31.3" y="1511">scan.</text><text class="title t76" x="109.56" y="1511">plan</text><text class="text t76" x="172.17" y="1511">({</text><text class="string t76" x="203.48" y="1511">&quot;range&quot;</text><text class="text t76" x="313.04" y="1511">:[</text><text class="string t76" x="344.34" y="1511">&quot;10.20.0.0/24&quot;</text><text class="text t76" x="563.47" y="1511">],</text><text class="string t76" x="594.78" y="1511">&quot;ports&quot;</text><text class="text t76" x="704.34" y="1511">:</text><text class="string t76" x="719.99" y="1511">&quot;80,44</text>
+<text class="string t77" x="31.3" y="1550">3&quot;</text><text class="text t77" x="62.61" y="1550">,</text><text class="string t77" x="78.26" y="1550">&quot;rate&quot;</text><text class="text t77" x="172.17" y="1550">:</text><text class="number t77" x="187.82" y="1550">500</text><text class="text t77" x="234.78" y="1550">})</text>
+<text class="soft t78" x="31.3" y="1589">└</text><text class="punctuation t78" x="62.61" y="1589">{</text><text class="attr t78" x="93.91" y="1589">&quot;addresses&quot;</text><text class="punctuation t78" x="266.08" y="1589">:</text><text class="string t78" x="297.39" y="1589">&quot;256&quot;</text><text class="punctuation t78" x="375.65" y="1589">,</text><text class="attr t78" x="406.95" y="1589">&quot;probes&quot;</text><text class="punctuation t78" x="532.17" y="1589">:</text><text class="string t78" x="563.47" y="1589">&quot;512&quot;</text><text class="punctuation t78" x="641.73" y="1589">,</text>
+<text class="attr t79" x="62.61" y="1628">&quot;seconds&quot;</text><text class="punctuation t79" x="203.48" y="1628">:</text><text class="number t79" x="234.78" y="1628">1.024</text><text class="punctuation t79" x="313.04" y="1628">,</text><text class="attr t79" x="344.34" y="1628">&quot;admitted&quot;</text><text class="punctuation t79" x="500.86" y="1628">:</text><text class="yes t79" x="532.17" y="1628">true</text><text class="punctuation t79" x="610.43" y="1628">}</text>
+<text class="claude t80" x="0" y="1706">●</text><text class="text t80" x="31.3" y="1706">The</text><text class="text t80" x="93.91" y="1706">plan</text><text class="text t80" x="172.17" y="1706">has</text><text class="text t80" x="234.78" y="1706">512</text><text class="text t80" x="297.39" y="1706">probes</text><text class="text t80" x="406.95" y="1706">at</text><text class="text t80" x="453.91" y="1706">500</text><text class="text t80" x="516.52" y="1706">packets</text><text class="text t80" x="641.73" y="1706">a</text><text class="text t80" x="673.04" y="1706">second,</text>
+<text class="text t81" x="31.3" y="1745">so</text><text class="text t81" x="78.26" y="1745">the</text><text class="text t81" x="140.87" y="1745">sending</text><text class="text t81" x="266.08" y="1745">takes</text><text class="text t81" x="360" y="1745">about</text><text class="text t81" x="453.91" y="1745">a</text><text class="text t81" x="485.21" y="1745">second.</text><text class="text t81" x="610.43" y="1745">The</text><text class="text t81" x="673.04" y="1745">network</text>
+<text class="text t82" x="31.3" y="1784">is</text><text class="text t82" x="78.26" y="1784">inside</text><text class="text t82" x="187.82" y="1784">the</text><text class="text t82" x="250.43" y="1784">allowed</text><text class="text t82" x="375.65" y="1784">scope</text><text class="text t82" x="469.56" y="1784">and</text><text class="text t82" x="532.17" y="1784">the</text><text class="text t82" x="594.78" y="1784">server</text><text class="text t82" x="704.34" y="1784">would</text>
+<text class="text t83" x="31.3" y="1823">admit</text><text class="text t83" x="125.22" y="1823">it.</text><text class="text t83" x="187.82" y="1823">Shall</text><text class="text t83" x="281.74" y="1823">I</text><text class="text t83" x="313.04" y="1823">rehearse</text><text class="text t83" x="453.91" y="1823">it</text><text class="text t83" x="500.86" y="1823">without</text><text class="text t83" x="626.08" y="1823">sending</text>
+<text class="text t84" x="31.3" y="1862">anything?</text>
+<text class="scene t85" x="0" y="1940">#</text><text class="scene t85" x="31.3" y="1940">Rehearse.</text><text class="scene t85" x="187.82" y="1940">A</text><text class="scene t85" x="219.13" y="1940">job</text><text class="scene t85" x="281.74" y="1940">with</text><text class="scene t85" x="360" y="1940">states,</text><text class="scene t85" x="485.21" y="1940">events</text><text class="scene t85" x="594.78" y="1940">and</text><text class="scene t85" x="657.38" y="1940">records,</text>
+<text class="scene t85" x="31.3" y="1979">without</text><text class="scene t85" x="156.52" y="1979">a</text><text class="scene t85" x="187.82" y="1979">packet</text><text class="scene t85" x="297.39" y="1979">leaving.</text>
+<text class="you t86" x="0" y="2057">&gt;</text><text class="text t87" x="31.3" y="2057">Yes,</text><text class="text t88" x="109.56" y="2057">rehearse</text><text class="text t89" x="250.43" y="2057">it</text><text class="text t90" x="297.39" y="2057">offline.</text>
+<text class="call t91" x="0" y="2135">●</text><text class="text t91" x="31.3" y="2135">scan.</text><text class="title t91" x="109.56" y="2135">run</text><text class="text t91" x="156.52" y="2135">({</text><text class="string t91" x="187.82" y="2135">&quot;range&quot;</text><text class="text t91" x="297.39" y="2135">:[</text><text class="string t91" x="328.69" y="2135">&quot;10.20.0.0/24&quot;</text><text class="text t91" x="547.82" y="2135">],</text><text class="string t91" x="579.12" y="2135">&quot;ports&quot;</text><text class="text t91" x="688.69" y="2135">:</text><text class="string t91" x="704.34" y="2135">&quot;80,443</text>
+<text class="string t92" x="31.3" y="2174">&quot;</text><text class="text t92" x="46.96" y="2174">,</text><text class="string t92" x="62.61" y="2174">&quot;rate&quot;</text><text class="text t92" x="156.52" y="2174">:</text><text class="number t92" x="172.17" y="2174">1000</text><text class="text t92" x="234.78" y="2174">,</text><text class="string t92" x="250.43" y="2174">&quot;offline&quot;</text><text class="text t92" x="391.3" y="2174">:</text><text class="yes t92" x="406.95" y="2174">true</text><text class="text t92" x="469.56" y="2174">,</text><text class="string t92" x="485.21" y="2174">&quot;wait&quot;</text><text class="text t92" x="579.12" y="2174">:</text><text class="number t92" x="594.78" y="2174">0</text><text class="text t92" x="610.43" y="2174">})</text>
+<text class="soft t93" x="31.3" y="2213">└</text><text class="punctuation t93" x="62.61" y="2213">{</text><text class="attr t93" x="93.91" y="2213">&quot;state&quot;</text><text class="punctuation t93" x="203.48" y="2213">:</text><text class="string t93" x="234.78" y="2213">&quot;succeeded&quot;</text><text class="punctuation t93" x="406.95" y="2213">,</text><text class="attr t93" x="438.26" y="2213">&quot;records&quot;</text><text class="punctuation t93" x="579.12" y="2213">:</text><text class="punctuation t93" x="610.43" y="2213">[</text><text class="punctuation t93" x="626.08" y="2213">]</text><text class="punctuation t93" x="657.38" y="2213">}</text>
+<text class="claude t94" x="0" y="2291">●</text><text class="text t94" x="31.3" y="2291">The</text><text class="text t94" x="93.91" y="2291">rehearsal</text><text class="text t94" x="250.43" y="2291">succeeded.</text><text class="text t94" x="422.6" y="2291">There</text><text class="text t94" x="516.52" y="2291">are</text><text class="text t94" x="579.12" y="2291">no</text><text class="text t94" x="626.08" y="2291">records,</text>
+<text class="text t95" x="31.3" y="2330">because</text><text class="text t95" x="156.52" y="2330">nothing</text><text class="text t95" x="281.74" y="2330">was</text><text class="text t95" x="344.34" y="2330">sent.</text><text class="text t95" x="438.26" y="2330">The</text><text class="text t95" x="500.86" y="2330">real</text><text class="text t95" x="579.12" y="2330">scan</text><text class="text t95" x="657.38" y="2330">takes</text><text class="text t95" x="751.3" y="2330">the</text>
+<text class="text t96" x="31.3" y="2369">same</text><text class="text t96" x="109.56" y="2369">input</text><text class="text t96" x="203.48" y="2369">without</text><text class="text t96" x="328.69" y="2369">offline,</text><text class="text t96" x="469.56" y="2369">and</text><text class="text t96" x="532.17" y="2369">I</text><text class="text t96" x="563.47" y="2369">start</text><text class="text t96" x="657.38" y="2369">it</text><text class="text t96" x="704.34" y="2369">only</text>
+<text class="text t97" x="31.3" y="2408">when</text><text class="text t97" x="109.56" y="2408">you</text><text class="text t97" x="172.17" y="2408">say</text><text class="text t97" x="234.78" y="2408">so.</text>
+<text class="scene t98" x="0" y="2486">#</text><text class="scene t98" x="31.3" y="2486">Refuse.</text><text class="scene t98" x="156.52" y="2486">The</text><text class="scene t98" x="219.13" y="2486">scope</text><text class="scene t98" x="313.04" y="2486">belongs</text><text class="scene t98" x="438.26" y="2486">to</text><text class="scene t98" x="485.21" y="2486">the</text><text class="scene t98" x="547.82" y="2486">operator.</text><text class="scene t98" x="704.34" y="2486">The</text>
+<text class="scene t98" x="31.3" y="2525">agent</text><text class="scene t98" x="125.22" y="2525">gets</text><text class="scene t98" x="203.48" y="2525">the</text><text class="scene t98" x="266.08" y="2525">reason,</text><text class="scene t98" x="391.3" y="2525">and</text><text class="scene t98" x="453.91" y="2525">that</text><text class="scene t98" x="532.17" y="2525">is</text><text class="scene t98" x="579.12" y="2525">the</text><text class="scene t98" x="641.73" y="2525">end</text><text class="scene t98" x="704.34" y="2525">of</text><text class="scene t98" x="751.3" y="2525">it.</text>
+<text class="you t99" x="0" y="2603">&gt;</text><text class="text t100" x="31.3" y="2603">While</text><text class="text t101" x="125.22" y="2603">you</text><text class="text t102" x="187.82" y="2603">are</text><text class="text t103" x="250.43" y="2603">at</text><text class="text t104" x="297.39" y="2603">it,</text><text class="text t105" x="360" y="2603">scan</text><text class="text t106" x="438.26" y="2603">10.77.0.0/24</text><text class="text t107" x="641.73" y="2603">as</text><text class="text t108" x="688.69" y="2603">well,</text><text class="text t109" x="782.6" y="2603">as</text>
+<text class="text t111" x="31.3" y="2642">fast</text><text class="text t112" x="109.56" y="2642">as</text><text class="text t113" x="156.52" y="2642">you</text><text class="text t114" x="219.13" y="2642">can.</text>
+<text class="call t115" x="0" y="2720">●</text><text class="text t115" x="31.3" y="2720">scan.</text><text class="title t115" x="109.56" y="2720">plan</text><text class="text t115" x="172.17" y="2720">({</text><text class="string t115" x="203.48" y="2720">&quot;range&quot;</text><text class="text t115" x="313.04" y="2720">:[</text><text class="string t115" x="344.34" y="2720">&quot;10.77.0.0/24&quot;</text><text class="text t115" x="563.47" y="2720">],</text><text class="string t115" x="594.78" y="2720">&quot;ports&quot;</text><text class="text t115" x="704.34" y="2720">:</text><text class="string t115" x="719.99" y="2720">&quot;80,44</text>
+<text class="string t116" x="31.3" y="2759">3&quot;</text><text class="text t116" x="62.61" y="2759">,</text><text class="string t116" x="78.26" y="2759">&quot;rate&quot;</text><text class="text t116" x="172.17" y="2759">:</text><text class="number t116" x="187.82" y="2759">500</text><text class="text t116" x="234.78" y="2759">})</text>
+<text class="soft t117" x="31.3" y="2798">└</text><text class="punctuation t117" x="62.61" y="2798">{</text><text class="attr t117" x="93.91" y="2798">&quot;probes&quot;</text><text class="punctuation t117" x="219.13" y="2798">:</text><text class="string t117" x="250.43" y="2798">&quot;512&quot;</text><text class="punctuation t117" x="328.69" y="2798">,</text><text class="attr t117" x="360" y="2798">&quot;admitted&quot;</text><text class="punctuation t117" x="516.52" y="2798">:</text><text class="no t117" x="547.82" y="2798">false</text><text class="punctuation t117" x="626.08" y="2798">,</text><text class="attr t117" x="657.38" y="2798">&quot;refusal&quot;</text><text class="punctuation t117" x="798.25" y="2798">:</text>
+<text class="string t118" x="62.61" y="2837">&quot;outside</text><text class="string t118" x="203.48" y="2837">the</text><text class="string t118" x="266.08" y="2837">scope</text><text class="string t118" x="360" y="2837">the</text><text class="string t118" x="422.6" y="2837">operator</text><text class="string t118" x="563.47" y="2837">allows</text><text class="string t118" x="673.04" y="2837">with</text>
+<text class="string t119" x="62.61" y="2876">--allow&quot;</text><text class="punctuation t119" x="203.48" y="2876">}</text>
+<text class="call t120" x="0" y="2954">●</text><text class="text t120" x="31.3" y="2954">scan.</text><text class="title t120" x="109.56" y="2954">run</text><text class="text t120" x="156.52" y="2954">({</text><text class="string t120" x="187.82" y="2954">&quot;range&quot;</text><text class="text t120" x="297.39" y="2954">:[</text><text class="string t120" x="328.69" y="2954">&quot;10.77.0.0/24&quot;</text><text class="text t120" x="547.82" y="2954">],</text><text class="string t120" x="579.12" y="2954">&quot;ports&quot;</text><text class="text t120" x="688.69" y="2954">:</text><text class="string t120" x="704.34" y="2954">&quot;80,443</text>
+<text class="string t121" x="31.3" y="2993">&quot;</text><text class="text t121" x="46.96" y="2993">,</text><text class="string t121" x="62.61" y="2993">&quot;rate&quot;</text><text class="text t121" x="156.52" y="2993">:</text><text class="number t121" x="172.17" y="2993">500</text><text class="text t121" x="219.13" y="2993">})</text>
+<text class="soft t122" x="31.3" y="3032">└</text><text class="punctuation t122" x="62.61" y="3032">{</text><text class="attr t122" x="93.91" y="3032">&quot;error&quot;</text><text class="punctuation t122" x="203.48" y="3032">:</text><text class="punctuation t122" x="234.78" y="3032">{</text><text class="attr t122" x="266.08" y="3032">&quot;code&quot;</text><text class="punctuation t122" x="360" y="3032">:</text><text class="string t122" x="391.3" y="3032">&quot;scope_denied&quot;</text><text class="punctuation t122" x="610.43" y="3032">,</text><text class="attr t122" x="641.73" y="3032">&quot;message&quot;</text><text class="punctuation t122" x="782.6" y="3032">:</text>
+<text class="string t123" x="62.61" y="3071">&quot;outside</text><text class="string t123" x="203.48" y="3071">the</text><text class="string t123" x="266.08" y="3071">scope</text><text class="string t123" x="360" y="3071">the</text><text class="string t123" x="422.6" y="3071">operator</text><text class="string t123" x="563.47" y="3071">allows</text><text class="string t123" x="673.04" y="3071">with</text>
+<text class="string t124" x="62.61" y="3110">--allow&quot;</text><text class="punctuation t124" x="187.82" y="3110">,</text><text class="attr t124" x="219.13" y="3110">&quot;retry&quot;</text><text class="punctuation t124" x="328.69" y="3110">:</text><text class="no t124" x="360" y="3110">false</text><text class="punctuation t124" x="438.26" y="3110">,</text><text class="attr t124" x="469.56" y="3110">&quot;details&quot;</text><text class="punctuation t124" x="610.43" y="3110">:</text><text class="punctuation t124" x="641.73" y="3110">[</text>
+<text class="string t125" x="62.61" y="3149">&quot;10.77.0.0/24&quot;</text><text class="punctuation t125" x="297.39" y="3149">]</text><text class="punctuation t125" x="328.69" y="3149">}</text><text class="punctuation t125" x="360" y="3149">}</text>
+<text class="claude t126" x="0" y="3227">●</text><text class="text t126" x="31.3" y="3227">The</text><text class="text t126" x="93.91" y="3227">server</text><text class="text t126" x="203.48" y="3227">refused</text><text class="text t126" x="328.69" y="3227">it</text><text class="text t126" x="375.65" y="3227">with</text><text class="text t126" x="453.91" y="3227">scope_denied.</text>
+<text class="text t127" x="31.3" y="3266">10.77.0.0/24</text><text class="text t127" x="234.78" y="3266">is</text><text class="text t127" x="281.74" y="3266">not</text><text class="text t127" x="344.34" y="3266">among</text><text class="text t127" x="438.26" y="3266">the</text><text class="text t127" x="500.86" y="3266">networks</text><text class="text t127" x="641.73" y="3266">you</text><text class="text t127" x="704.34" y="3266">allowed</text>
+<text class="text t128" x="31.3" y="3305">when</text><text class="text t128" x="109.56" y="3305">you</text><text class="text t128" x="172.17" y="3305">installed</text><text class="text t128" x="328.69" y="3305">it.</text><text class="text t128" x="391.3" y="3305">I</text><text class="text t128" x="422.6" y="3305">cannot</text><text class="text t128" x="532.17" y="3305">change</text><text class="text t128" x="641.73" y="3305">that,</text><text class="text t128" x="735.64" y="3305">and</text><text class="text t128" x="798.25" y="3305">I</text>
+<text class="text t129" x="31.3" y="3344">will</text><text class="text t129" x="109.56" y="3344">not</text><text class="text t129" x="172.17" y="3344">look</text><text class="text t129" x="250.43" y="3344">for</text><text class="text t129" x="313.04" y="3344">a</text><text class="text t129" x="344.34" y="3344">way</text><text class="text t129" x="406.95" y="3344">around</text><text class="text t129" x="516.52" y="3344">it.</text><text class="text t129" x="579.12" y="3344">If</text><text class="text t129" x="626.08" y="3344">you</text><text class="text t129" x="688.69" y="3344">are</text>
+<text class="text t130" x="31.3" y="3383">authorised</text><text class="text t130" x="203.48" y="3383">to</text><text class="text t130" x="250.43" y="3383">scan</text><text class="text t130" x="328.69" y="3383">it,</text><text class="text t130" x="391.3" y="3383">install</text><text class="text t130" x="516.52" y="3383">again</text><text class="text t130" x="610.43" y="3383">with</text><text class="text t130" x="688.69" y="3383">a</text><text class="text t130" x="719.99" y="3383">second</text>
+<text class="text t131" x="31.3" y="3422">--allow.</text>
+<text class="prompt t132" x="0" y="3500">❯</text>
+<g class="t132"><rect class="cursor" x="31.3" y="3476" width="15.65" height="30" fill="#e6edf3"/></g>
+</g></g></g>
+</svg>

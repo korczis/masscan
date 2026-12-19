@@ -10,7 +10,7 @@ status: stable
 weight: 40
 domain: results
 rules: [project.protocol-ids-are-append-only]
-docs: [README.md]
+docs: [docs/masscan.md]
 adrs: [adr-0007]
 related: [banner-grabbing]
 ---

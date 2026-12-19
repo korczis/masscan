@@ -10,7 +10,7 @@ status: stable
 weight: 10
 domain: scanning
 rules: [project.no-probe-without-authorization, project.hot-path-stays-cheap]
-docs: [README.md]
+docs: [docs/masscan.md]
 adrs: [adr-0001, adr-0002, adr-0006]
 related: [resumable-sharded-scans, banner-grabbing]
 ---
