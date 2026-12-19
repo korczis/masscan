@@ -257,6 +257,7 @@
   <url><loc>https://korczis.github.io/masscan/tests/lan/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/page/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/parity/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/readme/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/rust/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/site/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/systemd/</loc></url>

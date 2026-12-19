@@ -16,7 +16,7 @@
 
 ## Coverage
 
-- [Coverage](https://korczis.github.io/masscan/coverage/): 4,832 of 4,832 lines of the fork's own code were run by a test (100 %).
+- [Coverage](https://korczis.github.io/masscan/coverage/): 4,838 of 4,838 lines of the fork's own code were run by a test (100 %).
 
 ## Machine-readable
 
@@ -309,7 +309,7 @@
 
 ## Test results
 
-- [Test results](https://korczis.github.io/masscan/tests/): 253 of 253 tests passed, 0 failed and 0 were skipped, on 2026-12-19.
+- [Test results](https://korczis.github.io/masscan/tests/): 264 of 264 tests passed, 0 failed and 0 were skipped, on 2026-12-19.
 - [The results themselves](https://korczis.github.io/masscan/tests/evidence/): What this site says of tests and coverage is what the tools said: a failed or skipped test stays one, and a line counts once.
 - [The examples](https://korczis.github.io/masscan/tests/examples/): Each example of the documentation runs as it is printed.
 - [Public functions of the C code](https://korczis.github.io/masscan/tests/functions/): Each public function is reached by masscan's command line, and so by every surface, or is listed with the reason it is not.
@@ -318,6 +318,7 @@
 - [A real network](https://korczis.github.io/masscan/tests/lan/): A real scan finds the open ports that ordinary TCP connections find, and no other.
 - [The web page and native WebMCP](https://korczis.github.io/masscan/tests/page/): The server's page works in a real Chrome, by mouse, keyboard and phone, and registers every tool with the browser itself.
 - [One answer on every surface](https://korczis.github.io/masscan/tests/parity/): Every operation and every option, sent through HTTP, the official MCP client, native WebMCP, GraphQL and the command line, gives one answer.
+- [The README and the wiki](https://korczis.github.io/masscan/tests/readme/): The banner, the terminal and the map lose nothing of the data they are drawn from, move in a real Chrome and stand still for whoever asked for less motion, and every…
 - [Server, contract and protocols](https://korczis.github.io/masscan/tests/rust/): The contract closes over masscan's C source, and the engine, HTTP, MCP, GraphQL and the command line behave, refusals included.
 - [This site](https://korczis.github.io/masscan/tests/site/): Every kind of page works in a real Chrome, nothing is missing or leaked, and the order of probes is masscan's own.
 - [A real systemd service](https://korczis.github.io/masscan/tests/systemd/): The service installs, starts, scans, stops in the middle of a scan, recovers from a kill and is removed, under a real systemd, for the machine and for a user.
