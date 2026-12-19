@@ -297,6 +297,24 @@ and replay:
 </table>
 <!-- end live -->
 
+### The server's own page
+
+What `masscan --api --mcp --webmcp` serves on its address, photographed by the browser tests of the
+commit you read, in the theme your system asks for. A scan, planned before anything is sent:
+
+<!-- begin screen app-scan -->
+<!-- end screen app-scan -->
+
+A job as it runs: its numbers and progress move with the stream, and its events read as a timeline:
+
+<!-- begin screen app-job -->
+<!-- end screen app-job -->
+
+A capture replaying a recording through its rules, each with the handler generation it runs:
+
+<!-- begin screen app-capture -->
+<!-- end screen app-capture -->
+
 ## Build on it
 
 *Seven examples, from one request to a streamed scan. A test runs each as it stands.*

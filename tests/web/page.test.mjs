@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { browser, closeAll, coverage, load, misfits, open, root, save, serve, shot, until } from './harness.mjs';
+import { browser, closeAll, coverage, load, misfits, open, pair, root, save, serve, shot, until } from './harness.mjs';
 
 const contract = JSON.parse(readFileSync(join(root, 'docs/generated/webmcp.json'), 'utf8'));
 // Options that take a switch or a word, one given each way.
@@ -108,6 +108,7 @@ test('a form becomes a plan, a job, progress and events', async () => {
   await shot(page, 'scan');
   await page.getByRole('button', { name: 'Plan' }).click();
   await page.getByText('nothing is transmitted').waitFor();
+  await pair(page, 'app-scan');
   await page.getByLabel('offline').selectOption('');
   await page.getByRole('button', { name: 'Plan' }).click();
   await page.getByText('outside the scope').first().waitFor();
@@ -228,6 +229,7 @@ test('records are tabled and charted; the chart is fetched only then', async () 
   await page.getByText('<img src=x onerror=alert(1)>').waitFor();
   assert.equal(await page.locator('#main img').count(), 0, 'a banner is text, never markup');
   assert.ok(asked.includes('/echarts.js'));
+  await pair(page, 'app-job');
   await page.setViewportSize({ width: 800, height: 900 });
   await shot(page, 'job');
   assert.deepEqual(faults, []);

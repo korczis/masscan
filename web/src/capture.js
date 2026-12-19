@@ -126,10 +126,11 @@ export const capture = {
             name: name.replace(/_/g, ' '), value: value.toLocaleString('en-US'), about: counted[name] ?? '', tone: value > 0 && name in wrong ? 'warn' : 'none',
           }))),
         // What the source lost names no packet: what it cannot know reads 'unknown', never 0.
-        h('dl', { className: 'mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3', id: 'loss', ariaLabel: 'What the source lost' },
-          Object.entries(s.loss).map(([name, value]) => h('div', { className: 'rounded-base border border-default p-3' },
-            h('dt', { className: 'text-sm text-body' }, name === 'received' ? 'received by the system' : `dropped by the ${name}`),
-            h('dd', { className: 'text-lg font-semibold text-heading tabular-nums' }, value === null ? 'unknown' : value.toLocaleString('en-US'))))),
+        ui.stats({ id: 'loss', ariaLabel: 'What the source lost', className: 'mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3' },
+          Object.entries(s.loss).map(([name, value]) => ({
+            name: name === 'received' ? 'received by the system' : `dropped by the ${name}`, value: value === null ? 'unknown' : value.toLocaleString('en-US'),
+            about: 'What the system said about the source; a recording cannot know it',
+          }))),
         h('div', { className: 'mt-4 flex flex-wrap gap-3' },
           running ? ui.button('Stop the capture', () => attempt(notice, async () => { await ask('capture.stop', { session: id }); await draw(); }), 'danger') : null,
           running ? ui.button(paused ? 'Go on reading' : 'Pause reading', () => { paused = !paused; if (!paused) resume?.(); drawEvents(); draw(); }) : null,

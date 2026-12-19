@@ -206,6 +206,29 @@ export function shot(page, name) {
   return page.screenshot({ path: join(dir, `${name}.png`) });
 }
 
+/**
+ * The page as a reader sees it in light and in dark, as `<name>-light.png` and `<name>-dark.png`:
+ * the screens the README and the site show. The theme is switched the way the page's own button
+ * switches it, and put back after.
+ */
+export async function pair(page, name) {
+  const dir = process.env.SHOTS;
+  if (!dir) return;
+  mkdirSync(dir, { recursive: true });
+  const paint = (dark) => page.evaluate((on) => { for (const c of ['dark', 'dark-mode']) document.documentElement.classList.toggle(c, on); }, dark);
+  const was = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+  await page.evaluate(() => scrollTo(0, 0));
+  for (const mode of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme: mode });
+    await paint(mode === 'dark');
+    // A chart takes the theme's colours when the class changes; give it one frame and its animation.
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: join(dir, `${name}-${mode}.png`) });
+  }
+  await page.emulateMedia({ colorScheme: null });
+  await paint(was);
+}
+
 /** Keeps what a suite found. It is published, so it may hold nothing private; said here, where it arises. */
 export function save(name, value) {
   const text = `${JSON.stringify(value, null, 2)}\n`;

@@ -40,7 +40,15 @@ function put(path, content) {
 
 /** What the tests of the editor photographed, for readers who have no server at hand. */
 const screens = { script: 'The editor with a script: its calls over time, its answer and what each call took', filter: 'The editor with a packet filter: the program as a graph, its instructions and the way of one packet' };
-const shots = Object.keys(screens).flatMap((view) => ['light', 'dark'].map((mode) => `editor-${view}-${mode}.png`));
+/** What the tests of the web page photographed, in light and dark: the screens the README and the hub show. */
+const pages = {
+  'app-scan': 'A scan in the web page: its options by group and the plan masscan understood, with nothing transmitted',
+  'app-job': 'A job: what it scanned in numbers, its progress, the records by port and its events as a timeline',
+  'app-capture': 'A capture of a recording: its counters, the rules with the handler generation each runs, and its plan as a graph',
+};
+/** Every screen by its file name without the mode, with what it shows. */
+const gallery = { ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`editor-${view}`, alt])), ...pages };
+const shots = Object.keys(gallery).flatMap((name) => ['light', 'dark'].map((mode) => `${name}-${mode}.png`));
 const matrix = json('docs/generated/matrix.json');
 const at = process.argv.indexOf('--evidence');
 if (at > 0) {
@@ -53,6 +61,8 @@ if (at > 0) {
   const suites = Object.fromEntries(Object.keys(json('web/suites.json')).map((id) => [id, ready(id) ? read(`suite-${id}.json`) : before[id]]));
   for (const id of ['page', 'ide', 'site'].filter(ready)) suites[id].coverage = read(`coverage-${id}.json`);
   for (const name of shots) put(`docs/figures/${name}`, readFileSync(join(from, 'shots', name)));
+  // The list other sites read to show the screens: each file served beside it, in both modes.
+  put('docs/figures/screens.json', `${JSON.stringify({ schema: 'masscan-screens/v1', screens: Object.entries(gallery).map(([name, alt]) => ({ name, alt, light: `${name}-light.png`, dark: `${name}-dark.png` })) }, null, 1)}\n`);
   const ran = (id) => suites[id].tests.filter((t) => t.state === 'passed').length;
   put('docs/generated/tests.json', `${JSON.stringify(suites, null, 1)}\n`);
   put('docs/generated/verified.json', `${JSON.stringify({
@@ -221,6 +231,7 @@ const regions = {
   features: () => table(['Feature', 'What it gives you'], features.map((f) => [`[${f.title}](${site}features/${f.id}/)`, f.about])),
   ...Object.fromEntries(Object.keys(figures).map((name) => [`figure ${name}`, figure(name)])),
   ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, themed((mode) => `editor-${view}-${mode}.png`, alt)])),
+  ...Object.fromEntries(Object.entries(pages).map(([name, alt]) => [`screen ${name}`, themed((mode) => `${name}-${mode}.png`, alt)])),
   ...Object.fromEntries(Object.keys(pictures).map((name) => [`picture ${name}`, picture(name)])),
   live: () => `<table>\n${live.flatMap((_, i) => (i % 3 ? [] : [`<tr>\n${live.slice(i, i + 3).map((l) => `<td width="33%" valign="top"><a href="${site}${l.route}"><img src="${l.card}" alt="${l.name}" width="100%"><br><b>${l.name}</b></a><br><sub>${l.uses.join(', ')}</sub></td>`).join('\n')}\n</tr>`])).join('\n')}\n</table>`,
   coverage: (from) => {

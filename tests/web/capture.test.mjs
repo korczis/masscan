@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { browser, closeAll, coverage, misfits, open, root, save, serve, shot } from './harness.mjs';
+import { browser, closeAll, coverage, misfits, open, pair, root, save, serve, shot } from './harness.mjs';
 
 let server;
 let chrome;
@@ -108,6 +108,7 @@ test('a capture is planned as a graph, started, and read once it ended', async (
   const lost = await page.locator('#loss > div').evaluateAll((els) => Object.fromEntries(els.map((e) => [e.querySelector('dt').textContent, e.querySelector('dd').textContent])));
   assert.deepEqual(lost, { 'received by the system': 'unknown', 'dropped by the kernel': 'unknown', 'dropped by the interface': 'unknown' });
   await shot(page, 'capture-ended');
+  await pair(page, 'app-capture');
   // The list leads back to it.
   await page.getByRole('link', { name: 'Captures', exact: true }).click();
   await page.getByRole('region', { name: 'Captures' }).getByRole('link').first().waitFor();
