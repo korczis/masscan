@@ -43,7 +43,7 @@ const pages = readdirSync(site, { recursive: true }).filter((file) => file.endsW
   .map((file) => ({ where: `/${file.replace(/index\.html$/, '')}`, html: readFileSync(join(site, file), 'utf8') }));
 const onPages = pages.flatMap(({ where, html }) => [...html.matchAll(/<pre[^>]*>([^]*?)<\/pre>/g)].map(([, inner]) => plain(inner).trim())
   .filter((text) => starts.test(text)).map((text) => ({ where, text })));
-const markdown = ['README.md', ...readdirSync(join(root, 'docs/surfaces')).map((file) => `docs/surfaces/${file}`), ...readdirSync(join(root, 'examples')).map((dir) => `examples/${dir}/README.md`)]
+const markdown = ['README.md', 'docs/masscan.md', ...readdirSync(join(root, 'docs/surfaces')).map((file) => `docs/surfaces/${file}`), ...readdirSync(join(root, 'examples')).map((dir) => `examples/${dir}/README.md`)]
   .filter((file) => file.endsWith('.md') && existsSync(join(root, file)));
 const inMarkdown = markdown.flatMap((where) => [...readFileSync(join(root, where), 'utf8').matchAll(/^```(?:sh|bash|shell)\n([^]*?)^```/gm)].map(([, text]) => ({ where, text: text.trim() })));
 
