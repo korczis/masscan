@@ -174,7 +174,12 @@ test('every figure of the README is a picture a browser shows', async () => {
     return image.decode().then(() => image.naturalWidth, () => 0);
   }, src);
   const files = readdirSync(join(root, 'docs/figures'));
-  for (const file of files) assert.equal(await width(`${base}figures/${file}`), 880, file);
+  // A chart is drawn 880 wide; a screenshot of the editor keeps the width it was taken at.
+  for (const file of files) {
+    const drawn = await width(`${base}figures/${file}`);
+    if (file.endsWith('.svg')) assert.equal(drawn, 880, file);
+    else assert.ok(drawn >= 880, `${file} is ${drawn} wide`);
+  }
   const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.svg)/g)].map(([, file]) => file);
   assert.ok(named.length > 0);
   for (const file of named) assert.ok(files.includes(file), `the README shows ${file}, which does not exist`);

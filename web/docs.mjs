@@ -129,6 +129,8 @@ const regions = {
   ...Object.fromEntries(Object.keys(figures).map((name) => [`figure ${name}`, figure(name)])),
   ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, picture((mode) => `editor-${view}-${mode}.png`, alt)])),
   coverage: (from) => {
+    // The results of the endpoints suite come only from a CI run with its network: say so, rather than fail on them.
+    if (!verified.endpoints) throw new Error(`${from}: docs/generated/verified.json has no results of the endpoints suite; commit the documents of a CI run (its artifact "documents"), or run node web/docs.mjs --evidence with them`);
     const rows = Object.values(verified.endpoints.operations).map(({ parameters, surfaces: s }) => ({ parameters, least: Math.min(s.http, s.mcp, s.webmcp) }));
     const sum = (key) => rows.reduce((n, r) => n + r[key], 0);
     const effects = Object.entries(verified.endpoints.effects);
