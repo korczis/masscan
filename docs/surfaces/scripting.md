@@ -17,7 +17,7 @@ plan.admitted
 The value of the last expression is the answer. `params` holds what the caller sent along.
 
 ```sh
-masscan --call script run --server http://127.0.0.1:8080 \
+masscand script run --server http://127.0.0.1:8642 \
   --json '{"source": "scan_plan(#{ range: params.range, ports: \"80\" }).probes", "params": {"range": ["10.0.0.0/30"]}}'
 ```
 
