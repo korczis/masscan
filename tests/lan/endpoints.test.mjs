@@ -308,6 +308,8 @@ test('every option reaches every other operation that takes it', { skip }, async
       const job = answer.job ?? answer;
       const { finished } = await (async function wait(after) {
         const page = await surfaces.http(tool('jobs.events'), { job: job.id, after, 'wait-ms': 10_000 });
+        // A page that is an error has no cursor: asking again would ask the same until the time limit.
+        assert.ok(!page.error, `${job.id}: ${JSON.stringify(page.error)}`);
         return page.finished ? page : wait(page.cursor);
       }(0));
       assert.ok(finished);
@@ -325,6 +327,7 @@ async function follow(ask, job) {
   const events = [];
   for (let after = 0; ;) {
     const page = await ask('jobs.events', { job, after, limit: 50, 'wait-ms': 5000 });
+    assert.ok(!page.error, `${job}: ${JSON.stringify(page.error)}`);
     events.push(...page.events);
     after = page.cursor;
     if (page.finished) return events;
