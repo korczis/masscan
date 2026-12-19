@@ -270,6 +270,8 @@ impl Handle for Opened<'_> {
             let header: &Header = &*header;
             (header, std::slice::from_raw_parts(data, header.caplen as usize))
         };
+        // suseconds_t is i32 on macOS and i64 on Linux: the conversion is needed on one of them.
+        #[allow(clippy::useless_conversion)]
         let fraction = i64::from(header.ts.tv_usec);
         Next::Packet(Packet { seconds: header.ts.tv_sec, fraction, wire: header.len, data })
     }
