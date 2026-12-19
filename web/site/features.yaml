@@ -361,6 +361,63 @@
   documents: [bpf]
   source: [rust/masscand/src/bpf/lang.rs, rust/masscand/src/bpf/gen.rs, rust/masscand/src/bpf/machine.rs]
 
+- id: packet-runtime
+  group: control
+  icon: records
+  title: Packet runtime
+  claim: Read a capture as typed records, not as bytes.
+  about: The server reads a pcap recording, decodes it, follows flows and streams, and hands each rule's handler only what it asked for; what they say is a journal read by cursor.
+  problem: A capture was a file of bytes to open in another program. Asking it a question meant writing a dissector, and its answers had no place to go.
+  answer:
+    - '`capture.plan` shows the stages a capture would run as a graph: source, prefilter, decode, flow, stream, DNS or HTTP, each rule and the journal. `capture.start` runs it over a recording, with a filter the server compiles itself.'
+    - 'What handlers say goes to a journal bounded by events and bytes. `stream.read` and `stream.follow` read it by cursor and epoch, and say how many events were dropped before they were read.'
+    - '`bindings.upsert` replaces a rule''s handler while the capture runs: the new generation is validated, compiled, warmed and published, and a flow stays on the generation that met it first until it ends.'
+  points:
+    - [Bounded, every session sets aside its queue, buffers and journal before it starts]
+    - [Replaceable, a handler changes while the capture runs and a stale choice is refused]
+    - [Measured, each handler over its own recording, with floors CI enforces]
+  flow: |
+    flowchart LR
+      P["pcap recording"] -->|"capture.start"| D["decode<br>link, IP, TCP, UDP"]
+      D --> F["flows<br>65,536 a session"]
+      F --> S["streams<br>DNS, HTTP"]
+      S --> H["handlers<br>one per rule"]
+      H --> J["journal<br>by cursor"]
+      J -->|"stream.read"| C["callers"]
+      U["bindings.upsert"] -.->|"next generation"| H
+  figure: compose
+  operations: [capture.plan, capture.start, capture.list, capture.status, capture.stop, stream.read, stream.follow, bindings.upsert]
+  documents: [capture]
+  source: [rust/packet/src/pipeline.rs, rust/packet/src/flow.rs, rust/masscand/src/capture.rs]
+
+- id: packet-handlers
+  group: trust
+  icon: shield
+  title: Packet handlers
+  claim: Code that reads packets, in a box it cannot leave.
+  about: A handler is a package of Rhai or WebAssembly with a manifest of what it reads, may keep and may say; the server checks it against its own recordings before it runs.
+  problem: Code that reads traffic sees what the traffic carries. Running somebody's script over it gave that script the machine.
+  answer:
+    - 'A handler runs in a WebAssembly sandbox with fuel, memory and an output budget, and can only answer with observations. Its manifest names its input, the link types it reads, its state and its rights; payload bytes need a right the operator grants with `--handler-rights`.'
+    - '`extensions.validate` and `extensions.install` run the package''s fixtures: its own recordings and what it must say about them. The store keeps 16 revisions of each id; `extensions.activate` and `extensions.rollback` choose among them.'
+    - 'The operator loads handlers from a folder with `--handlers`, and a handler sent by a caller runs only with `--allow-handlers`.'
+  points:
+    - [Sandboxed, fuel, memory and output are bounded]
+    - [Checked, against its own recordings before it runs]
+    - [Kept, revisions with a rollback]
+  flow: |
+    flowchart LR
+      K["package<br>manifest, code, fixtures"] -->|"extensions.validate"| V["checked<br>fixtures pass"]
+      V -->|"extensions.install"| R["revision<br>16 kept"]
+      R -->|"extensions.activate"| A["active"]
+      A -->|"extensions.rollback"| R
+      A --> X["sandbox<br>fuel, memory, output"]
+  figure: compose
+  operations: [extensions.list, extensions.validate, extensions.install, extensions.activate, extensions.rollback]
+  switches: [handlers, allow-handlers, handler-rights]
+  documents: [handlers]
+  source: [rust/extend/src/sandbox.rs, rust/extend/src/store.rs, rust/extend/src/manifest.rs]
+
 - id: editor
   group: start
   icon: edit
