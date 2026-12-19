@@ -24,6 +24,8 @@ const ui = {
   button: (label, onclick, kind = 'plain') => h('button', { type: 'button', onclick, className: `inline-flex min-h-11 items-center rounded-base px-5 py-2.5 text-sm font-medium focus:ring-4 ${{
     brand: 'bg-brand text-white hover:bg-brand-strong focus:ring-brand-medium',
     danger: 'bg-danger text-white hover:bg-danger-strong focus:ring-danger-medium',
+    // What ends something that has already ended (a finished job's record) need not shout.
+    quiet: 'border border-danger-subtle bg-neutral-primary-soft text-fg-danger-strong hover:bg-danger-soft focus:ring-danger-medium',
     plain: 'border border-default bg-neutral-primary-soft text-heading hover:bg-neutral-tertiary focus:ring-neutral-tertiary',
   }[kind]}` }, label),
   badge: (label, kind) => h('span', { className: `rounded-sm px-2 py-0.5 text-sm font-medium ${{
@@ -168,7 +170,10 @@ function control(name, schema, required, asFile) {
     else input.value = texts.join('\n');
   };
   input.setAttribute('aria-describedby', `${id}-about`);
-  const el = h('div', {}, h('label', { htmlFor: id, className: 'mb-2 block text-sm font-medium text-heading' }, name, required ? ' (required)' : ''),
+  // The label is the option's own name, as an agent and the API spell it; it is shown as one.
+  const el = h('div', {}, h('label', { htmlFor: id, className: 'mb-2 flex items-center gap-2 text-sm font-medium text-heading' },
+    h('code', { className: 'rounded-sm bg-neutral-tertiary px-1.5 py-0.5 font-mono text-[0.8125rem] text-heading' }, name),
+    required ? h('span', { className: 'text-xs font-normal text-fg-danger-strong' }, ' (required)') : ''),
     input, h('p', { id: `${id}-about`, className: 'mt-1 text-sm text-body' }, schema.description ?? ''));
   return { name, el, read, set };
 }
@@ -298,12 +303,20 @@ async function portChart(box, records) {
   for (const r of records) counts.set(`${r.proto}/${r.port}`, (counts.get(`${r.proto}/${r.port}`) ?? 0) + 1);
   const top = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 15).reverse();
   const ink = getComputedStyle(box).color;
+  // The theme's own brand colour and border, read from the page, so the chart is of a piece with it.
+  const style = getComputedStyle(document.documentElement);
+  const brand = style.getPropertyValue('--color-brand').trim();
+  const rule = style.getPropertyValue('--color-neutral-tertiary').trim();
+  // As tall as its bars need: two ports are a short chart, fifteen a long one.
+  box.style.height = `${top.length * 40 + 56}px`;
   box.chart ??= ecInit(box);
+  box.chart.resize();
   box.chart.setOption({
-    animation: !matchMedia('(prefers-reduced-motion: reduce)').matches, aria: { enabled: true, label: { description: `Records per port: ${top.map(([k, n]) => `${k} ${n}`).join(', ')}` } }, color: ['#2a78d6'], textStyle: { color: ink },
-    grid: { left: 80, right: 24, top: 8, bottom: 32 }, tooltip: {},
-    xAxis: { type: 'value', minInterval: 1, axisLabel: { color: ink } }, yAxis: { type: 'category', data: top.map(([k]) => k), axisLabel: { color: ink } },
-    series: [{ type: 'bar', name: 'records', data: top.map(([, n]) => n), barMaxWidth: 22 }],
+    animation: !matchMedia('(prefers-reduced-motion: reduce)').matches, aria: { enabled: true, label: { description: `Records per port: ${top.map(([k, n]) => `${k} ${n}`).join(', ')}` } }, color: [brand], textStyle: { color: ink, fontSize: 13 },
+    grid: { left: 8, right: 40, top: 8, bottom: 8, containLabel: true }, tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    xAxis: { type: 'value', minInterval: 1, axisLabel: { color: ink }, splitLine: { lineStyle: { color: rule, type: 'dashed' } } },
+    yAxis: { type: 'category', data: top.map(([k]) => k), axisLabel: { color: ink, fontFamily: 'ui-monospace, monospace' }, axisTick: { show: false }, axisLine: { show: false } },
+    series: [{ type: 'bar', name: 'records', data: top.map(([, n]) => n), barMaxWidth: 24, itemStyle: { borderRadius: [0, 6, 6, 0] }, label: { show: true, position: 'right', color: ink, fontWeight: 600 } }],
   });
 }
 
@@ -319,7 +332,7 @@ async function job(id) {
   const title = h('span', {}, `Job ${id}`);
   const head = h('div');
   const notice = h('div', { ariaLive: 'polite' });
-  const chart = h('div', { className: 'h-72 text-heading', role: 'img', ariaLabel: 'Records per port' });
+  const chart = h('div', { className: 'text-heading', role: 'img', ariaLabel: 'Records per port' });
   const found = h('div');
   const opened = h('div');
   const timeline = h('ol', { id: 'events', className: 'relative ms-3 border-s border-default' });
@@ -339,9 +352,15 @@ async function job(id) {
     if (now === drawn) return;
     drawn = now;
     title.textContent = j.label || `Scan of ${j.plan.ranges.join(', ')}, ports ${j.plan.ports}`;
+    const actions = h('div', { className: 'flex flex-wrap gap-3' },
+      over ? ui.button('Delete', act('jobs.delete', () => { location.hash = '#/jobs'; }), 'quiet') : ui.button('Cancel', act('jobs.cancel', draw), 'danger'),
+      j.resumable ? ui.button('Resume', act('scan.resume', (next) => { location.hash = `#/jobs/${next.id}`; }), 'brand') : null, j.artifacts.map(file));
     head.replaceChildren(
-      h('p', { className: 'mb-1', id: 'state' }, ui.badge(j.state, kinds[j.state]), j.reason ? ` ${j.reason}` : '', j.partial ? ' (partial)' : ''),
-      h('p', { className: 'mb-4 text-sm text-body' }, `Job ${id}, asked by ${j.caller}, created ${time(j.created)}`),
+      h('div', { className: 'mb-4 flex flex-wrap items-start justify-between gap-3' },
+        h('div', {},
+          h('p', { className: 'mb-1', id: 'state' }, ui.badge(j.state, kinds[j.state]), j.reason ? ` ${j.reason}` : '', j.partial ? ' (partial)' : ''),
+          h('p', { className: 'text-sm text-body' }, `Job ${id}, asked by ${j.caller}, created ${time(j.created)}`)),
+        actions),
       ui.stats({ id: 'job-stats', ariaLabel: 'The scan in numbers', className: 'mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4' }, [
         { name: 'probes planned', value: j.plan.probes, about: 'Probes the plan sends, address by port' },
         { name: 'found', value: String(j.progress.found), id: 'job-found', about: 'Ports that answered so far' },
@@ -349,10 +368,7 @@ async function job(id) {
         { name: 'records', value: String(total), about: 'Records the job wrote' },
       ]),
       h('div', { className: 'mb-1 flex justify-between text-sm font-medium text-heading' }, h('span', { id: 'job-probes' }, `${j.progress.sent} of ${j.progress.total} probes, ${j.progress.phase}`), h('span', { id: 'job-percent' }, `${j.progress.percent} %`)),
-      ui.progress(j.progress.percent, 'Progress'),
-      h('div', { className: 'mt-4 flex flex-wrap gap-3' },
-        over ? ui.button('Delete', act('jobs.delete', () => { location.hash = '#/jobs'; }), 'danger') : ui.button('Cancel', act('jobs.cancel', draw), 'danger'),
-        j.resumable ? ui.button('Resume', act('scan.resume', (next) => { location.hash = `#/jobs/${next.id}`; }), 'brand') : null, j.artifacts.map(file)));
+      ui.progress(j.progress.percent, 'Progress'));
     found.replaceChildren(ui.card(`Records (${total})`, total ? ui.table('Records', ['Address', 'Port', 'What', 'Detail'], records.map((r) => [
       r.ip, `${r.proto}/${r.port}`, r.status ?? r.service, r.banner ?? `${r.reason}, ttl ${r.ttl}`])) : h('p', {}, over ? 'Nothing answered.' : 'Nothing yet.')));
     chart.parentElement.hidden = !total;

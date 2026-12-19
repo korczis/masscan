@@ -353,6 +353,11 @@ test('records are tabled and charted; the chart is fetched only then', async () 
   await page.getByText('<img src=x onerror=alert(1)>').waitFor();
   assert.equal(await page.locator('#main img').count(), 0, 'a banner is text, never markup');
   assert.ok(asked.includes('/echarts.js'));
+  // Each bar says its count at its end, and the chart is as tall as its two bars need.
+  const texts = await page.locator('[aria-label^="Records per port"] svg text').allTextContents();
+  // Once as a tick of the axis, once at the end of its bar.
+  for (const n of ['1', '2']) assert.equal(texts.filter((t) => t === n).length, 2, JSON.stringify(texts));
+  assert.equal(await page.locator('[aria-label^="Records per port"]').evaluate((box) => box.style.height), '136px');
   // The chart's words follow the theme the reader switches to, as the page's own text does.
   const label = page.locator('[aria-label^="Records per port"] svg text', { hasText: 'tcp/80' });
   const words = async () => page.evaluate(() => {
