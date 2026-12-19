@@ -7,7 +7,7 @@ description: For every batch it says how many records it held, how many bytes th
 runtime: wasm
 abi: 1
 entry: handler.wasm
-sha256: 964ded0cb0eab3c8da38ed3742fb655e6f3d3b41cdf25af9ebf4c42b3c77cb12
+sha256: 4ebbcc2d45c5913106968e44cf5717abd90acf52bf45a02c8be607973e2ed1b2
 input: packet
 links: [ethernet, raw, sll, sll2, "null"]
 prefilter: ""
