@@ -131,6 +131,10 @@ surfaces: bin/masscan
 	$(CARGO) build --release --locked --manifest-path rust/Cargo.toml --target-dir rust/target
 	cp rust/target/release/masscand bin/masscand
 
+# What of this checkout is built, and what to run next. It changes nothing.
+doctor:
+	@sh scripts/doctor.sh
+
 # The git hooks of this fork: what .ai/repo enforces, on every commit and push.
 hooks:
 	git config core.hooksPath .githooks

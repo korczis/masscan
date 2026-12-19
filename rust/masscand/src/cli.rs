@@ -11,7 +11,7 @@ use crate::service::{Service, Settings, version};
 use crate::systemd::{Manager, notify};
 use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64};
 use serde_json::{Map, Value, json};
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, IsTerminal, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
@@ -153,7 +153,11 @@ pub async fn main(args: Vec<String>, out: &mut (dyn Write + Send)) -> i32 {
     match run(args, out).await {
         Ok(()) => 0,
         Err(f) => {
-            eprintln!("{:#}", f.json());
+            // A person gets a sentence. A program reads the same fault as on every other surface.
+            match std::io::stderr().is_terminal() {
+                true => eprintln!("{f}"),
+                false => eprintln!("{:#}", f.json()),
+            }
             f.code.exit()
         }
     }
@@ -235,7 +239,7 @@ async fn start(args: Vec<String>, out: &mut (dyn Write + Send)) -> Result<(), Fa
     if !stdio {
         return serve(&settings, out).await;
     }
-    let engine = settings.engine().await?;
+    let engine = settings.engine(true).await?;
     engine.serving.get_or_init(|| Serving { surfaces: vec!["mcp"], address: None });
     let talk =
         async { Ok(mcp::stdio(engine.clone(), tokio::io::stdin(), tokio::io::stdout()).await?) };
@@ -294,7 +298,7 @@ async fn serve(settings: &Settings, out: &mut (dyn Write + Send)) -> Result<(), 
         let told = notify(supervisor.as_deref(), state);
         told.unwrap_or_else(|e| eprintln!("the service manager was not told {state}: {e}"));
     };
-    let engine = settings.engine().await?;
+    let engine = settings.engine(false).await?;
     let Service { surfaces, listen, hosts, stop: limit } = service;
     let listener = tokio::net::TcpListener::bind(listen).await.map_err(|e| {
         let (code, then) = match e.kind() {
@@ -539,13 +543,13 @@ async fn operate(
     if let Some(url) = server {
         return remote(op, &url, input, &settings, out);
     }
-    let engine = match settings.engine().await {
+    let engine = match settings.engine(false).await {
         Ok(engine) => engine,
         // A running server owns the jobs and the budgets, so it does the work.
-        Err(f) if f.code == Code::Conflict && f.details[0].starts_with("http") => {
-            return remote(op, &f.details[0], input, &settings, out);
-        }
-        Err(f) => return Err(f),
+        Err(f) => match f.details.first().filter(|_| f.code == Code::Conflict) {
+            Some(url) => return remote(op, url, input, &settings, out),
+            None => return Err(f),
+        },
     };
     if op.mode == Mode::Job {
         return Err(Fault::new(

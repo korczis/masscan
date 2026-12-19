@@ -316,6 +316,11 @@ or `clang`).
 	make
 
 This puts the program in the `masscan/bin` subdirectory. 
+`make doctor` says what is built, what is older than its source, and what to run next. With
+[direnv](https://direnv.net), run `direnv allow` once: inside the checkout `masscan` is then the one
+built here, whatever else is installed, and entering says the same as `make doctor`. Your own settings
+go into `.envrc.local`, which git ignores.
+
 To install it (on Linux) run:
 
     make install

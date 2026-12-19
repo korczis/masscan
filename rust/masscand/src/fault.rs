@@ -74,6 +74,16 @@ impl Fault {
     }
 }
 
+/// The same for a person: what is wrong, and below it whatever else is known.
+impl std::fmt::Display for Fault {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "masscan: {}", self.message)?;
+        // An address the message already names is not said twice.
+        let more = self.details.iter().filter(|d| !self.message.contains(d.as_str()));
+        more.into_iter().try_for_each(|detail| write!(f, "\n  {detail}"))
+    }
+}
+
 impl From<std::io::Error> for Fault {
     fn from(e: std::io::Error) -> Self {
         Self::new(Code::Internal, e.to_string())
