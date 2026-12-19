@@ -2,6 +2,7 @@
 
 use crate::contract::sha256;
 use crate::fault::{Code, Fault};
+use packet::proved;
 use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, VecDeque};
 use std::fs::{self, File, OpenOptions};
@@ -215,8 +216,12 @@ impl Job {
     pub fn events(&self, after: u64, limit: usize) -> (Vec<Value>, u64, u64, bool) {
         let inner = lock(&self.inner);
         let first = inner.seq - inner.events.len() as u64;
-        let missed = first.saturating_sub(after);
-        let skip = after.saturating_sub(first) as usize;
+        // The job holds the events after `first`, up to `inner.seq`; a caller that has seen `after`
+        // reads on from the one after it. Where it starts and how much it missed is decided by the
+        // proved core (claim cursor, `resume_is_honest`), as the capture journal's reads are.
+        let at = proved::resume(first + 1, inner.seq + 1, after.saturating_add(1));
+        let missed = at.gap;
+        let skip = (at.start - (first + 1)) as usize;
         let page: Vec<Value> = inner.events.iter().skip(skip).take(limit).cloned().collect();
         let cursor = page.last().and_then(|e| e["seq"].as_u64()).unwrap_or(after.max(first));
         let done =

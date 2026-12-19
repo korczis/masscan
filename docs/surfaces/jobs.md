@@ -37,7 +37,10 @@ none. Every other end has a `reason` and `partial: true`; the records found unti
 ## Events
 
 Each event has a sequence number. Pass the last one you saw as `after` and you get the rest, also
-after a lost connection.
+after a lost connection. Where the rest starts, and how many events it says you `missed`, is decided
+by the same proved core as a capture's stream (`proved::resume`, claim *cursor* in
+[proofs/linkage.json](../../proofs/linkage.json)); the property tests in
+`rust/masscand/tests/ws_properties.rs` break a stream at any points and read it back as one.
 Over server-sent events each frame carries that number as its `id`. A client that reconnects with
 `Last-Event-ID` (EventSource does so by itself) gets the events after it, as if it had passed `after`;
 an `after` in the address wins over the header. The web page does the same when a job's stream

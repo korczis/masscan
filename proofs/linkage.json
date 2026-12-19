@@ -22,7 +22,7 @@
     {"id": "pinning", "theorems": ["flow_keeps_its_generation"],
      "cores": {"stamp": ["rust/extend/src/slot.rs"]}},
     {"id": "cursor", "theorems": ["resume_is_honest", "duplicates_are_recognised"],
-     "cores": {"resume": ["rust/packet/src/journal.rs"], "seen": ["rust/masscand/src/capture.rs"]}},
+     "cores": {"resume": ["rust/packet/src/journal.rs", "rust/masscand/src/jobs.rs"], "seen": ["rust/masscand/src/capture.rs"]}},
     {"id": "effect", "theorems": ["effect_needs_both"],
      "cores": {"effect": ["rust/extend/src/rights.rs", "rust/masscand/src/extensions.rs", "rust/masscand/src/capture.rs"]}},
     {"id": "budget", "theorems": ["retained_state_is_bounded"],
