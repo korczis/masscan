@@ -1003,3 +1003,99 @@ async fn a_flow_handler_gets_each_flow_s_start_and_end_and_its_pin_ends_with_it(
     assert_eq!(rules["pinned"], 0, "{rules}");
     assert_eq!(rules["observations"], 2 * flows, "{rules}");
 }
+
+/// What is left when the server stopped between keeping a revision and activating it: an id with
+/// revisions and none active. Its name alone is refused; a named revision runs.
+#[tokio::test(flavor = "multi_thread")]
+async fn an_id_whose_activation_was_never_written_runs_only_by_its_revision() {
+    let dir = Dir::new();
+    let mut p = policy(&[]);
+    p.allow_handlers = true;
+    let e = engine(&dir, real(), p.clone()).await;
+    call(&e, "extensions.install", json!({"package": sent(&slow("halfway", "w"))})).await;
+    drop(e);
+    let file = dir.0.join("state/extensions/ids/halfway.json");
+    let signed: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    let mut record = signed["record"].clone();
+    record["activations"] = json!([]);
+    let sum = extend::sha256(record.to_string().as_bytes());
+    std::fs::write(&file, json!({"sum": sum, "record": record}).to_string()).unwrap();
+    let e = engine(&dir, real(), p).await;
+    let fault = refused(&e, "capture.plan", json!({"handler": "halfway"})).await;
+    assert_eq!(
+        (fault.code.name(), fault.message.as_str()),
+        ("not_found", "halfway has no active revision")
+    );
+    let plan = call(&e, "capture.plan", json!({"handler": "halfway@1"})).await;
+    assert_eq!(plan["rules"][0]["revision"], 1, "{plan}");
+}
+
+/// `count` UDP datagrams of one host, each from its own source port: as many flows.
+fn ports(count: u16) -> Vec<u8> {
+    let mixed = file("packet-meta/mixed.pcap");
+    let (mut at, mut frames) = (24, Vec::new());
+    while at + 16 <= mixed.len() {
+        let length = u32::from_le_bytes(mixed[at + 8..at + 12].try_into().unwrap()) as usize;
+        frames.push(&mixed[at..at + 16 + length]);
+        at += 16 + length;
+    }
+    let udp = frames.iter().find(|f| f.len() > 16 + 23 && f[16 + 23] == 17).unwrap();
+    let mut out = mixed[..24].to_vec();
+    for port in 0..count {
+        let mut frame = udp.to_vec();
+        frame[16 + 34..16 + 36].copy_from_slice(&(10_000 + port).to_be_bytes());
+        frame[16 + 40..16 + 42].copy_from_slice(&[0, 0]); // no UDP checksum, as IPv4 allows
+        // A microsecond apart: no flow goes idle while the recording lasts.
+        frame[4..8].copy_from_slice(&u32::from(port).to_le_bytes());
+        out.extend(frame);
+    }
+    out
+}
+
+/// Each generation pins the flows it met first, and holds on while they last. At most so many
+/// generations drain at once; a replacement past them is refused, and the active one stays.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_replacement_past_the_generations_that_may_drain_is_refused() {
+    let (_dir, e) = runtime(|p| p.allow_handlers = true).await;
+    for id in ["pin-a", "pin-b"] {
+        let mut files = slow_with(id, "input: packet", "input: flow");
+        let manifest = String::from_utf8(files["manifest.yaml"].clone()).unwrap();
+        files.insert(
+            "manifest.yaml".into(),
+            manifest.replace("state: none", "state: flow").into_bytes(),
+        );
+        call(&e, "extensions.install", json!({"package": sent(&files)})).await;
+    }
+    let rules = json!([{"name": "r", "handler": "pin-a"}]);
+    let start = json!({"data": BASE64.encode(ports(12_000)), "rules": rules});
+    let session = call(&e, "capture.start", start).await["session"].as_str().unwrap().to_owned();
+    let pinned = async || {
+        let view = call(&e, "capture.status", json!({"session": session})).await;
+        view["rules"][0]["pinned"].as_u64().unwrap()
+    };
+    let (mut generation, mut seen) = (1, 0);
+    let busy = loop {
+        // Work is admitted a batch at a time, as the handler takes it: the generation that runs
+        // takes a batch of new flows, and pins them, before it is replaced.
+        for _ in 0..6000 {
+            if pinned().await > seen {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        seen = pinned().await;
+        let handler = ["pin-a", "pin-b"][generation as usize % 2];
+        let next = json!({"session": session, "rule": "r", "handler": handler, "expected-generation": generation});
+        match e.call("bindings.upsert", next, "test", None).await {
+            Ok(bound) => generation = bound["generation"].as_u64().unwrap(),
+            Err(fault) => break fault,
+        }
+        assert!(generation <= 8, "a replacement is refused before the eighth generation");
+    };
+    assert_eq!(busy.code.name(), "conflict");
+    assert_eq!(busy.message, "as many generations drain as may; try again when they are done");
+    let view = call(&e, "capture.status", json!({"session": session})).await;
+    assert_eq!(view["rules"][0]["generation"], generation, "the active one stays");
+    assert!(view["rules"][0]["pinned"].as_u64().unwrap() > 0, "{view}");
+    call(&e, "capture.stop", json!({"session": session})).await;
+}
