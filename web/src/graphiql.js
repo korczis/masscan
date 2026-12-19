@@ -1,7 +1,8 @@
-// GraphiQL over /graphql. A subscription comes as server-sent events; stopping it closes the
-// request, which cancels the scan it started. `#query=...` opens the editor with that text.
+// GraphiQL over /graphql: queries and mutations as a POST, a subscription over a WebSocket that
+// speaks graphql-transport-ws. Stopping it closes the connection, which cancels the scan it
+// started. `#query=...` opens the editor with that text.
 import { GraphiQL, createElement, createRoot, parse } from '/graphiql-ui.js';
-import { messages, token } from '/webmcp.js';
+import { bearer, socketAt, token } from '/webmcp.js';
 
 async function ask(body, accept, signal) {
   const headers = { 'content-type': 'application/json', accept };
@@ -9,10 +10,35 @@ async function ask(body, accept, signal) {
   return fetch('/graphql', { method: 'POST', headers, body: JSON.stringify(body), signal });
 }
 
+/** The answers of one subscription: a connection of its own, `connection_init`, `subscribe`, each `next`. */
 async function* answers(body, signal) {
-  const response = await ask(body, 'text/event-stream', signal);
-  if (!response.ok) yield response.json();
-  else for await (const { event, data } of messages(response.body)) if (event === 'next') yield data;
+  const ws = new WebSocket(socketAt('/graphql'), ['graphql-transport-ws', ...bearer()]);
+  const said = [];
+  let opened = false;
+  let wake = () => {};
+  const hear = (message) => { said.push(message); wake(); };
+  ws.addEventListener('open', () => { opened = true; ws.send(JSON.stringify({ type: 'connection_init' })); });
+  ws.addEventListener('message', ({ data }) => {
+    const message = JSON.parse(data);
+    if (message.type === 'connection_ack') ws.send(JSON.stringify({ type: 'subscribe', id: '1', payload: body }));
+    else hear(message);
+  });
+  ws.addEventListener('close', ({ code, reason }) => hear({ type: 'closed', code, reason, opened }));
+  signal.addEventListener('abort', () => ws.close());
+  try {
+    for (;;) {
+      while (!said.length) await new Promise((go) => { wake = go; });
+      const message = said.shift();
+      if (message.type === 'next') yield message.payload;
+      else if (message.type === 'error') return yield { errors: message.payload };
+      else if (message.type === 'complete') return;
+      // A browser is not told why a connection was refused (a token, the host); HTTP says it.
+      else if (!message.opened) return yield (await ask(body, 'application/json', signal)).json();
+      else throw new Error(`the connection closed: ${message.code} ${message.reason}`);
+    }
+  } finally {
+    ws.close();
+  }
 }
 
 /** What GraphiQL iterates over; its stop button calls `return`, also while an answer is awaited. */

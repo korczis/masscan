@@ -140,7 +140,7 @@
     - A refusal carries the same code, retry and details as over HTTP.
   points:
     - [GraphiQL, an editor that knows the schema]
-    - [Subscriptions, over server-sent events]
+    - [Subscriptions, over graphql-transport-ws or server-sent events]
     - [One schema file, to generate clients from]
   flow: |
     flowchart LR
@@ -222,12 +222,13 @@
     - [Idempotency keys, the same request twice is one scan]
     - [Cancel and resume, from the next probe]
     - [Records on disk, complete and read page by page]
+    - [One WebSocket for every call, taken up again from the last event]
   figure: job
   operations: [scan.start, scan.stream, scan.resume, jobs.list, jobs.get, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel, jobs.delete]
   switches: [state-dir, keep-jobs]
-  documents: [jobs]
+  documents: [jobs, websocket]
   examples: ['03-job', '04-events', '05-stream']
-  source: [rust/masscand/src/jobs.rs]
+  source: [rust/masscand/src/jobs.rs, rust/masscand/src/ws.rs]
 
 - id: results
   group: control

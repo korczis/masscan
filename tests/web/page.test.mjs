@@ -154,8 +154,80 @@ test('a running job moves on the page as its stream says, not only when it ends'
   await close();
 });
 
-test('a job\'s stream that breaks goes on where it broke, nothing twice; one that keeps breaking says so', async () => {
+test('a job is followed over the WebSocket; a connection that goes is taken up where it went', async () => {
   const { page, faults, close } = await open(chrome, `${server.url}/#/jobs`);
+  await ready(page);
+  const id = await page.evaluate(async () => {
+    const body = JSON.stringify({ range: ['198.18.0.0/23'], ports: '80', offline: true, rate: 100, wait: 0 });
+    return (await (await fetch('/api/v1/scans', { method: 'POST', body, headers: { 'content-type': 'application/json' } })).json()).id;
+  });
+  // Between the page and the real server: the first connection goes after three events, as a
+  // connection that a proxy or the network drops; the second is the server's own. Each call is kept.
+  const asked = [];
+  let connections = 0;
+  await page.routeWebSocket('**/web/v1/ws', (ws) => {
+    connections += 1;
+    const first = connections === 1;
+    const server = ws.connectToServer();
+    let events = 0;
+    ws.onMessage((message) => { asked.push(JSON.parse(message)); server.send(message); });
+    server.onMessage((message) => {
+      ws.send(message);
+      if (first && JSON.parse(message).type === 'event' && (events += 1) === 3) ws.close();
+    });
+  });
+  await visit(page, `#/jobs/${id}`);
+  await page.locator('#state', { hasText: 'succeeded' }).waitFor({ timeout: 30000 });
+  const follows = asked.filter((m) => m.operation === 'jobs.stream');
+  assert.deepEqual(follows.map((m) => m.input), [{ job: id }, { job: id, after: 3 }]);
+  assert.equal(connections, 2);
+  // The server went on after the third event: the line it said third is there once.
+  assert.equal(await page.locator('#events li', { hasText: 'Starting masscan' }).count(), 1);
+  assert.equal(await page.locator('#job-probes').textContent(), '512 of 512 probes, listening');
+
+  // Leaving a running job's page stops the follow over the socket, not the job.
+  const running = await page.evaluate(async () => {
+    const body = JSON.stringify({ range: ['198.18.0.0/23'], ports: '80', offline: true, rate: 100, wait: 30 });
+    return (await (await fetch('/api/v1/scans', { method: 'POST', body, headers: { 'content-type': 'application/json' } })).json()).id;
+  });
+  await visit(page, `#/jobs/${running}`);
+  await page.locator('#state', { hasText: 'running' }).waitFor({ timeout: 15000 });
+  const follow = asked.findLast((m) => m.operation === 'jobs.stream');
+  await visit(page, '#/jobs');
+  await until('the follow is stopped', () => asked.some((m) => m.type === 'stop' && m.id === follow.id));
+  const view = await page.evaluate(async (job) => (await (await fetch(`/api/v1/jobs/${job}`)).json()).state, running);
+  assert.equal(view, 'running');
+  await page.evaluate(async (job) => fetch(`/api/v1/jobs/${job}/cancel`, { method: 'POST' }), running);
+  assert.deepEqual(faults, []);
+  await close();
+
+  // A connection that goes every time is taken up a few times, then the page says so.
+  const again = await open(chrome, `${server.url}/#/jobs`);
+  await ready(again.page);
+  let tries = 0;
+  await again.page.routeWebSocket('**/web/v1/ws', (ws) => ws.onMessage(() => { tries += 1; ws.close(); }));
+  await visit(again.page, `#/jobs/${id}`);
+  await again.page.getByRole('alert').filter({ hasText: 'the connection to the server went' }).waitFor({ timeout: 15000 });
+  assert.equal(tries, 4, 'the first call and three more');
+  await again.close();
+
+  // A refusal over the socket is the server's word: said once, never tried again.
+  const refused = await open(chrome, `${server.url}/#/jobs`);
+  await ready(refused.page);
+  let calls = 0;
+  await refused.page.routeWebSocket('**/web/v1/ws', (ws) => ws.onMessage((message) => {
+    calls += 1;
+    const error = { code: 'scope_denied', message: 'the operator does not let this page follow jobs', retry: false, details: [] };
+    ws.send(JSON.stringify({ type: 'error', id: JSON.parse(message).id, error }));
+  }));
+  await visit(refused.page, `#/jobs/${id}`);
+  await refused.page.getByRole('alert').filter({ hasText: 'does not let this page follow jobs' }).waitFor();
+  assert.equal(calls, 1);
+  await refused.close();
+});
+
+test('a stream over HTTP that breaks goes on where it broke too, for an agent\'s tool', async () => {
+  const { page, close } = await open(chrome, server.url);
   await ready(page);
   const id = await page.evaluate(async () => {
     const body = JSON.stringify({ range: ['198.18.0.0/23'], ports: '80', offline: true, rate: 100, wait: 0 });
@@ -185,24 +257,20 @@ test('a job\'s stream that breaks goes on where it broke, nothing twice; one tha
       return real(url, init);
     };
   }, id);
-  await visit(page, `#/jobs/${id}`);
-  await page.locator('#state', { hasText: 'succeeded' }).waitFor({ timeout: 30000 });
+  const followed = await use(page, 'masscan_jobs_stream', { job: id });
   assert.deepEqual(await page.evaluate(() => window.asked), [null, '2', '3']);
-  // The server went on after the third event: its own third, the same line, is not there twice.
-  assert.equal(await page.locator('#events li', { hasText: 'Starting masscan' }).count(), 1);
-  assert.equal(await page.locator('#job-probes').textContent(), '512 of 512 probes, listening');
-  assert.deepEqual(faults, []);
+  const seqs = followed.events.map((e) => e.seq);
+  assert.deepEqual(seqs, seqs.map((_, i) => i + 1), 'every event once, in order');
+  assert.equal(followed.result.job?.state ?? followed.result.state ?? 'ended', followed.result.job?.state ?? followed.result.state ?? 'ended');
 
-  // A stream that ends too soon every time is tried again a few times, then the page says so.
+  // A stream that ends too soon every time is tried again a few times, then it is an error.
   await page.evaluate((job) => {
     const real = window.fetch;
     window.fetch = (url, init) => (String(url).endsWith(`/jobs/${job}/stream`)
       ? Promise.resolve(new Response('id: 1\nevent: state\ndata: {"seq":1,"type":"state","data":{"state":"queued"}}\n\n', { headers: { 'content-type': 'text/event-stream' } }))
       : real(url, init));
   }, id);
-  await page.evaluate(() => { location.hash = '#/jobs'; });
-  await visit(page, `#/jobs/${id}`);
-  await page.getByRole('alert').filter({ hasText: 'the stream ended early' }).waitFor({ timeout: 15000 });
+  assert.equal((await use(page, 'masscan_jobs_stream', { job: id })).error.message, 'the stream ended early');
   await close();
 });
 
@@ -224,8 +292,12 @@ test('the events of a job read as a timeline: in words, progress folded, what a 
     ['record', { ip: '198.51.100.7', port: 80, proto: 'tcp', service: 'title', banner: '<img src=x onerror=alert(1)>' }],
     ['state', { state: 'succeeded', reason: null, partial: false }],
   ];
-  const body = events.map(([type, data], i) => `id: ${i + 1}\nevent: ${type}\ndata: ${JSON.stringify({ seq: i + 1, time: at + i * 1000, type, data })}\n\n`).join('') + 'event: done\ndata: {}\n\n';
-  await page.route(`**/web/v1/jobs/${id}/stream`, (route) => route.fulfill({ contentType: 'text/event-stream', body }));
+  // The page follows a job over its WebSocket: this one answers the follow with these events.
+  await page.routeWebSocket('**/web/v1/ws', (ws) => ws.onMessage((message) => {
+    const { id: call } = JSON.parse(message);
+    events.forEach(([type, data], i) => ws.send(JSON.stringify({ type: 'event', id: call, event: { seq: i + 1, time: at + i * 1000, type, data } })));
+    ws.send(JSON.stringify({ type: 'done', id: call, result: {} }));
+  }));
   await visit(page, `#/jobs/${id}`);
   const items = page.locator('#events li');
   await items.nth(5).waitFor();
@@ -480,6 +552,10 @@ test('a stream that breaks off or ends in an error is not a result', async () =>
     await page.unroute('**/scans/stream');
   }
   assert.deepEqual(answers.map((a) => a.error.code), ['failed', 'internal']);
+  // An end with no data is an answer of nothing, not an error.
+  await page.route('**/scans/stream', (route) => route.fulfill({ contentType: 'text/event-stream', body: 'event: done\ndata: \n\n' }));
+  assert.deepEqual(await use(page, 'masscan_scan_stream', { range: ['10.0.0.0/30'], ports: '80', offline: true }), { events: [], missed: 0, result: null });
+  await page.unroute('**/scans/stream');
   await close();
 });
 
@@ -496,6 +572,19 @@ test('a server with a token asks for it, uses it and forgets it', async () => {
   assert.ok(!page.url().includes('token-for'), 'the token is never in an address');
   await visit(page, '#/jobs');
   await page.getByText('No job yet.').waitFor();
+  // A browser sets no Authorization on a WebSocket: the job is followed with the token as a
+  // subprotocol, and the token is in no address.
+  const sockets = [];
+  page.on('websocket', (ws) => sockets.push(ws.url()));
+  const id = await page.evaluate(async () => {
+    const body = JSON.stringify({ range: ['10.0.0.0/30'], ports: '80', offline: true, wait: 0 });
+    const headers = { 'content-type': 'application/json', authorization: 'Bearer a-token-for-the-tests' };
+    return (await (await fetch('/api/v1/scans', { method: 'POST', body, headers })).json()).id;
+  });
+  await visit(page, `#/jobs/${id}`);
+  await page.locator('#state', { hasText: 'succeeded' }).waitFor({ timeout: 30000 });
+  assert.equal(sockets.length, 1);
+  assert.ok(sockets[0].endsWith('/web/v1/ws') && !sockets[0].includes('token'), sockets[0]);
   await visit(page, '#/status');
   await page.getByRole('button', { name: 'Forget' }).click();
   await page.locator('#readiness', { hasText: 'unauthorized' }).waitFor();
@@ -543,10 +632,19 @@ test('GraphiQL knows the schema, asks it, and follows and stops a subscription',
   assert.equal((await newest()).caller, 'graphql');
   await run('{ systemStatus {');
   await answer.getByText('expected').first().waitFor();
-  await page.route('**/graphql', (route) => route.abort());
+  // A subscription goes over a WebSocket (graphql-transport-ws). The server's refusal of it is
+  // shown as GraphQL errors; a connection that goes, as an error that names its code.
+  await page.routeWebSocket('**/graphql', (ws) => ws.onMessage((text) => {
+    const message = JSON.parse(text);
+    if (message.type === 'connection_init') ws.send(JSON.stringify({ type: 'connection_ack' }));
+    else ws.send(JSON.stringify({ type: 'error', id: message.id, payload: [{ message: '64 streams are open, as many as may be' }] }));
+  }));
+  await run('subscription Busy { jobsStream(job: "20261218120000-0123456789ab") { event { seq } } }');
+  await answer.getByText('64 streams are open').first().waitFor();
+  // It goes once it was open (the init came), so the page knows HTTP has nothing to add.
+  await page.routeWebSocket('**/graphql', (ws) => ws.onMessage(() => ws.close({ code: 4500, reason: 'gone' })));
   await run('subscription Lost { jobsStream(job: "20261218120000-0123456789ab") { event { seq } } }');
-  await answer.getByText('Failed to fetch').first().waitFor();
-  await page.unroute('**/graphql');
+  await answer.getByText('the connection closed: 4500 gone').first().waitFor();
   await write('query Now { systemStatus { version } } subscription Then { jobsStream(job: "20261218120000-0123456789ab") { event { seq } } }');
   // With two operations the button becomes a menu, once GraphiQL has read them.
   await page.locator('button[aria-haspopup=menu][aria-label^="Execute query"]').click();

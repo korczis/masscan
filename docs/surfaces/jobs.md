@@ -44,6 +44,8 @@ an `after` in the address wins over the header. The web page does the same when 
 breaks before its end: it opens it again up to three times, half a second, one and two seconds
 apart, and says so only when the stream still ends too soon. A stream that starts a scan
 (`scan.stream`, `script.stream`) is never opened twice, since that would start it again.
+Over a [WebSocket](websocket.md) the page follows a job the same way: when the connection goes, it
+calls `jobs.stream` again with `after` set to the last event it showed.
 
 | Type | Carries |
 |---|---|

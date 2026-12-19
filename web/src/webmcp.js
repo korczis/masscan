@@ -61,11 +61,13 @@ export const PAUSE_MS = 500;
  * stream that starts something new is never opened twice: that would start it again.
  */
 export async function call(tool, input, { signal, onEvent = () => {}, surface = 'web' } = {}) {
+  const cursor = ['after', 'cursor'].find((name) => name in (tool.inputSchema?.properties ?? {}));
+  if (cursor === 'after' && surface === 'web' && tool.route.mode === 'stream') return socketed(tool.route.id, input, signal, onEvent);
   const { url, method, body } = request(tool, input, 'page');
   const headers = { 'x-masscan-surface': surface };
   if (body) headers['content-type'] = 'application/json';
   if (token.get()) headers.authorization = `Bearer ${token.get()}`;
-  const resumable = ['after', 'cursor'].some((name) => name in (tool.inputSchema?.properties ?? {}));
+  const resumable = Boolean(cursor);
   let seen;
   for (let broke = 0; ; broke += 1) {
     if (seen) headers['last-event-id'] = seen;
@@ -84,6 +86,67 @@ export async function call(tool, input, { signal, onEvent = () => {}, surface = 
       if (error instanceof Refused || signal?.aborted) throw error;
     }
     if (!resumable || broke === RESUMES) throw new Refused({ code: 'failed', message: 'the stream ended early', retry: true, details: [] });
+    await new Promise((go) => setTimeout(go, PAUSE_MS * 2 ** broke));
+  }
+}
+
+/** The page's WebSocket (`/web/v1/ws`, `masscan.v1`): one connection, opened when a stream first needs it. */
+let socket = null;
+/** Who listens for the messages of each call on it, by the call's id. */
+const listening = new Map();
+let calls = 0;
+const gone = () => Object.assign(new Refused({ code: 'failed', message: 'the connection to the server went', retry: true, details: [] }), { gone: true });
+
+/** A browser sets no Authorization on a WebSocket: the token goes as a subprotocol, in base64url. */
+export const bearer = () => (token.get() ? [`bearer.${btoa(token.get()).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}`] : []);
+/** The WebSocket address of a path of this server: ws: beside http:, wss: beside https:. */
+export const socketAt = (path) => new URL(path, location.href).href.replace(/^http/, 'ws');
+
+function opened() {
+  socket ??= new Promise((open, failed) => {
+    const ws = new WebSocket(socketAt('/web/v1/ws'), ['masscan.v1', ...bearer()]);
+    ws.addEventListener('open', () => open(ws));
+    ws.addEventListener('message', ({ data }) => { const said = JSON.parse(data); listening.get(said.id)?.(said); });
+    ws.addEventListener('close', () => {
+      socket = null;
+      failed(gone());
+      for (const tell of [...listening.values()]) tell({ type: 'closed' });
+    });
+  });
+  return socket;
+}
+
+/** One call over the socket: its events, then its answer or its refusal. Aborting `signal` stops it. */
+async function once(operation, input, signal, onEvent) {
+  const ws = await opened();
+  const id = String(calls += 1);
+  return new Promise((done, failed) => {
+    const stop = () => { listening.delete(id); ws.send(JSON.stringify({ type: 'stop', id })); failed(signal.reason); };
+    signal.addEventListener('abort', stop, { once: true });
+    listening.set(id, (said) => {
+      if (said.type === 'event') return onEvent(said.event);
+      listening.delete(id);
+      signal.removeEventListener('abort', stop);
+      if (said.type === 'done') done(said.result);
+      else failed(said.type === 'error' ? new Refused(said.error) : gone());
+    });
+    ws.send(JSON.stringify({ type: 'call', id, operation, input }));
+  });
+}
+
+/**
+ * A stream that reads after a cursor (a job's events), over the socket. When the connection goes, it is called again
+ * from the last event it carried, so nothing comes twice and nothing is lost; a refusal is final.
+ */
+async function socketed(operation, input, signal, onEvent) {
+  let seen;
+  for (let broke = 0; ; broke += 1) {
+    const from = seen === undefined ? input : { ...input, after: seen };
+    try {
+      return await once(operation, from, signal, (event) => { seen = event.seq; onEvent(event); });
+    } catch (error) {
+      if (!error.gone || broke === RESUMES) throw error;
+    }
     await new Promise((go) => setTimeout(go, PAUSE_MS * 2 ** broke));
   }
 }

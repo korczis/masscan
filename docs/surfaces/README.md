@@ -18,6 +18,7 @@ doors are derived from it.
 | [service.md](service.md) | choose what it serves, keep it running with systemd, stop it |
 | [operate.md](operate.md) | allow a scope, set limits, give masscan its rights, find out what is wrong |
 | [jobs.md](jobs.md) | follow a scan: states, events, cursors, cancelling, resuming, errors |
+| [websocket.md](websocket.md) | call every operation, and subscribe in GraphQL, over a WebSocket |
 | [scripting.md](scripting.md) | do several steps in one request, and use the editor |
 | [bpf.md](bpf.md) | keep packets that are no answer out of a scan |
 | [capture.md](capture.md) | watch traffic without sending any: replay, filters, stages, the event stream, replacing a handler while it runs |
