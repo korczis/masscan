@@ -1,3 +1,11 @@
+---
+# Derived by web/docs.mjs from this text and web/site/features.yaml.
+title: "Scripts and the editor"
+description: "Some questions take more than one call: look for open ports, then ask only those hosts for banners; compare three rates; go through a network block by block and note what was refused. A script does that next to the server, in one request."
+features: [scripts, editor]
+operations: [scan.plan, script.run, script.stream, script.check, script.functions, script.library]
+---
+
 # Scripts and the editor
 
 Some questions take more than one call: look for open ports, then ask only those hosts for banners;
@@ -81,6 +89,13 @@ A script that fails answers with `state: "failed"` and the line and column. One 
 ## The library
 
 <!-- begin scripts -->
+| Script | What it does |
+|---|---|
+| [Block by block](../../examples/scripts/block-by-block.rhai) | Splits the targets into CIDR blocks and scans one after another. A refused block is noted and the others go on. |
+| [Compare rates](../../examples/scripts/compare-rates.rhai) | Plans the same scan at several rates and says how long each would take. Nothing is sent. |
+| [The filter for a scan](../../examples/scripts/filter-for-a-scan.rhai) | Derives the filter that lets only a scan's answers through, and scans with it. |
+| [Follow a job](../../examples/scripts/follow-a-job.rhai) | Starts a scan that goes on by itself, reads its events until it ends, then its records. |
+| [Scan in two steps](../../examples/scripts/two-steps.rhai) | Looks for open ports first, then asks only the hosts that answered for their banners. |
 <!-- end scripts -->
 
 Each is a file in [`examples/scripts/`](../../examples/scripts/README.md), and a test runs it as it stands.

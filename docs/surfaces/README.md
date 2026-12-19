@@ -2,6 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "masscan over HTTP, MCP, WebMCP, GraphQL and one command line"
 description: "masscand is the server this fork adds. It runs masscan as a separate process and gives every function of its command line five more doors. One contract describes the functions; the doors are derived from it."
+operations: [script.run]
 ---
 
 # masscan over HTTP, MCP, WebMCP, GraphQL and one command line

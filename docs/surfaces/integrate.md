@@ -3,7 +3,7 @@
 title: "Integrate"
 description: "Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:"
 features: [http-api, mcp, webmcp, graphql]
-operations: [scan.start, scan.plan, jobs.list, system.status]
+operations: [scan.start, scan.plan, jobs.list, system.status, script.check]
 ---
 
 # Integrate

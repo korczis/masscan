@@ -5,6 +5,13 @@ runs it as it stands. [docs/surfaces/scripting.md](../../docs/surfaces/scripting
 and what a script may do.
 
 <!-- begin scripts -->
+| Script | What it does |
+|---|---|
+| [Block by block](block-by-block.rhai) | Splits the targets into CIDR blocks and scans one after another. A refused block is noted and the others go on. |
+| [Compare rates](compare-rates.rhai) | Plans the same scan at several rates and says how long each would take. Nothing is sent. |
+| [The filter for a scan](filter-for-a-scan.rhai) | Derives the filter that lets only a scan's answers through, and scans with it. |
+| [Follow a job](follow-a-job.rhai) | Starts a scan that goes on by itself, reads its events until it ends, then its records. |
+| [Scan in two steps](two-steps.rhai) | Looks for open ports first, then asks only the hosts that answered for their banners. |
 <!-- end scripts -->
 
 Start a server, and run one through it:

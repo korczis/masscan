@@ -99,6 +99,9 @@ flowchart LR
 | [Typed results](https://korczis.github.io/masscan/features/results/) | Findings arrive as typed records, and a saved scan converts to each of masscan's own formats. |
 | [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets. |
 | [One service](https://korczis.github.io/masscan/features/service/) | One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit. |
+| [Scripts](https://korczis.github.io/masscan/features/scripts/) | Work of several steps runs in one request, in a small language whose functions are the operations. |
+| [Packet filters](https://korczis.github.io/masscan/features/packet-filters/) | The server writes the filter that lets only the answers to a scan through, shows what it does to a packet, and masscan applies it. |
+| [The editor](https://korczis.github.io/masscan/features/editor/) | The server's page has an editor for scripts and packet filters, which completes what is typed, marks mistakes and draws what happened. |
 | [One kind of error](https://korczis.github.io/masscan/features/errors/) | Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details. |
 | [Proof, not promises](https://korczis.github.io/masscan/features/proof/) | Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all. |
 <!-- end features -->

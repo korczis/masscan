@@ -3,7 +3,7 @@
 title: "Operate"
 description: "Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right to it."
 features: [scope, plans, separation, service]
-operations: [system.status]
+operations: [system.status, bpf.compile, bpf.derive, script.run]
 ---
 
 # Operate

@@ -3,7 +3,7 @@
 title: "Jobs, events and errors"
 description: "A scan is a job, whichever way it was asked for. What differs is who waits."
 features: [jobs, results, errors]
-operations: [scan.run, scan.start, scan.stream, scan.resume, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel]
+operations: [scan.run, scan.start, scan.stream, scan.resume, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel, script.stream]
 ---
 
 # Jobs, events and errors
