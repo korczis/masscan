@@ -131,6 +131,18 @@ test('the helper that waits ends by itself, and says what did not come', async (
   await assert.rejects(until('the answer', () => false, 0.2), { cause: undefined });
 });
 
+test('the timer alone ends a wait, so a look that answered never reads as one that hung', async () => {
+  // libuv can fire a timer before performance.now() reaches the same instant. A clock that
+  // falls 50 ms behind after its first read lets a second clock start a look after the timer
+  // fired, which is what a loaded CI runner did.
+  const now = performance.now.bind(performance);
+  let reads = 0;
+  performance.now = () => now() - (reads++ === 0 ? 0 : 50);
+  try {
+    await assert.rejects(until('the answer', () => false, 0.2), { cause: undefined });
+  } finally { performance.now = now; }
+});
+
 test('a job of CI without a limit is seen', () => {
   assert.deepEqual(jobsWithoutLimit('jobs:\n  a:\n    timeout-minutes: 5\n  b:\n    steps: []\n'), ['b']);
 });
