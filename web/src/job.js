@@ -107,6 +107,8 @@ function facets(h, count, chosen, onchange) {
     more.hidden = shown.length === entries.length;
     // Only what changed its place is moved, so a button stays under the pointer.
     [...shown.map(([name]) => rows.get(name).el), more].forEach((button, i) => { if (el.children[i] !== button) el.insertBefore(button, el.children[i] ?? null); });
+    // One that others have overtaken is no longer among the first.
+    while (el.children.length > shown.length + 1) el.lastChild.remove();
   };
   return { el, draw };
 }
@@ -351,8 +353,11 @@ export async function job({ h, ui, ask, attempt, state, main, count, kinds, time
     const plan = [...names, says, other, order()].join();
     if (head.dataset.plan !== plan) {
       head.dataset.plan = plan;
+      // What the names of the ports take in pixels, in a wide font; what has no room beside the others stands upright.
+      const need = names.length * (8 * largest(names.map((name) => short(name).length)) + 8);
+      head.className = need > 340 ? 'many crowded' : need > 200 ? 'many' : '';
       const plain = (label, className) => h('th', { scope: 'col', role: 'columnheader', className }, label);
-      head.replaceChildren(sorted('address', 'Address', 'lead'), ...names.map((name) => plain(short(name), 'port')), ...(other ? [plain('Other ports', 'other')] : []), sorted('open', 'Open', 'n'), ...(says ? [plain('Says', 'cut')] : []), sorted('seen', 'First seen', 'n'));
+      head.replaceChildren(sorted('address', 'Address', 'lead'), ...names.map((name) => plain(short(name), 'port')), ...(other ? [plain('Other ports', 'other')] : []), sorted('open', 'Open', 'n'), ...(says ? [plain('Says', 'cut')] : []), sorted('seen', 'First seen', 'n seen'));
     }
     // One block says no more than the title; more of them are a level of their own.
     const blocks = Map.groupBy(found, (x) => block(x.ip));

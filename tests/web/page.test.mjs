@@ -556,6 +556,19 @@ test('a scan of days with thousands of events is drawn while it runs', async () 
   assert.deepEqual(await misfits(page), []);
   await page.getByRole('tab', { name: /^Events/ }).click();
   assert.equal((await page.getByRole('tabpanel').locator('pre').innerText()).trim().split('\n').length, 200, 'the last of them');
+  // Sixteen names of four figures have no room beside each other, so they stand upright and none meets the next.
+  over.kept[job.id] = Array.from({ length: 600 }, (_, i) => ({ ...record(i), port: 8001 + (i % 30) }));
+  events.length = 1;
+  await visit(page, '#/status');
+  await visit(page, `#/jobs/${job.id}`);
+  await page.locator('tr.crowded').waitFor({ state: 'attached' });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  assert.equal(await page.locator('th.port', { hasText: '8001' }).evaluate((e) => getComputedStyle(e).writingMode), 'vertical-rl');
+  assert.deepEqual(await misfits(page), []);
+  // A port that answers now takes the place of one of the first; that one is under the button, not behind it.
+  await page.getByRole('button', { name: 'Show all 31' }).waitFor();
+  assert.deepEqual(await page.locator('.ui-facets > *').evaluateAll((all) => [all.length, all.at(-1).textContent]), [17, 'Show all 31']);
+  await shot(page, 'many-ports');
   // Nothing has happened yet, and it says so.
   events.length = 0;
   state = { ...job, state: 'queued', started: null };

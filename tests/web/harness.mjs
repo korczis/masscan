@@ -164,16 +164,19 @@ const widths = [360, 390, 768, 1024, 1280, 1568, 1920];
 
 /**
  * What does not fit the window at any width from a phone to a wide screen: a page wider than it, a box
- * that scrolls sideways, a bar for a pixel or two, and a button that lies over text.
+ * that scrolls sideways, a bar for a pixel or two, and a button that lies over text. Each width is seen in
+ * the font of this system and in a wide one, because a page in the font of the system is as wide as that is:
+ * what fits on a Mac ran out of its column on Linux.
  */
 export async function misfits(page) {
   const before = page.viewportSize();
   const found = [];
-  for (const width of widths) {
+  for (const [width, font] of widths.flatMap((w) => [[w, ''], [w, 'Verdana, "DejaVu Sans"']])) {
     await page.setViewportSize({ width, height: 900 });
-    found.push(...await page.evaluate(async (w) => {
+    found.push(...await page.evaluate(async ([w, font]) => {
+      document.documentElement.style.fontFamily = font;
       await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
-      const name = (e) => `${w}: ${e.tagName.toLowerCase()} "${(e.ariaLabel ?? e.textContent).trim().slice(0, 40)}"`;
+      const name = (e) => `${w}${font && ' in a wide font'}: ${e.tagName.toLowerCase()} "${(e.ariaLabel ?? e.textContent).trim().slice(0, 40)}"`;
       const bars = (e, axis) => /auto|scroll/.test(getComputedStyle(e)[`overflow${axis}`]);
       const shown = [...document.querySelectorAll('main, main *')].filter((e) => e.checkVisibility());
       const inside = (text, button) => [...text.getClientRects()].some((r) => r.right > button.left && r.left < button.right && r.bottom > button.top && r.top < button.bottom);
@@ -202,14 +205,15 @@ export async function misfits(page) {
         ...(document.documentElement.scrollWidth > innerWidth ? [`${w}: the page is ${document.documentElement.scrollWidth} wide`] : []),
         ...shown.filter((e) => bars(e, 'X') && e.scrollWidth > e.clientWidth).map((e) => `${name(e)} scrolls sideways`),
         ...shown.filter((e) => bars(e, 'Y') && e.scrollHeight > e.clientHeight && e.scrollHeight - e.clientHeight < 8).map((e) => `${name(e)} scrolls for nothing`),
-        // A state, a number and a time are read at one glance: none is broken in two, and no head runs into the next.
-        ...shown.filter((e) => e.matches('td.n, td .ui-badge') && broken(e)).map((e) => `${name(e)} is broken in two`),
+        // A state, a number, a time and the name of a network are read at one glance: none is broken in two, and no head runs into the next.
+        ...shown.filter((e) => (e.matches('td.n, td .ui-badge') || (e.matches('.branch > :not(.more, button)') && !e.textContent.includes(':'))) && broken(e)).map((e) => `${name(e)} is broken in two`),
         ...shown.filter((e) => e.matches('th') && !e.closest('thead').matches('.sr-only') && wide(e)).map((e) => `${name(e)} is wider than its column`),
         ...shown.filter((e) => e.matches('thead') && getComputedStyle(e).position !== 'absolute' && lines(e).some((r) => r.height && r.bottom > e.getBoundingClientRect().bottom + 1)).map((e) => `${name(e)} is higher than its line`),
         ...shown.filter((e) => e.tagName === 'BUTTON' && covered(e)).map((e) => `${name(e)} lies over text`),
       ];
-    }, width));
+    }, [width, font]));
   }
+  await page.evaluate(() => { document.documentElement.style.fontFamily = ''; });
   await page.setViewportSize(before);
   return found;
 }
