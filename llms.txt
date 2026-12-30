@@ -313,7 +313,7 @@
 
 ## Test results
 
-- [Test results](https://korczis.github.io/masscan/tests/): 289 of 289 tests passed, 0 failed and 0 were skipped, on 2026-12-30.
+- [Test results](https://korczis.github.io/masscan/tests/): 290 of 290 tests passed, 0 failed and 0 were skipped, on 2026-12-30.
 - [A checkout to work in](https://korczis.github.io/masscan/tests/checkout/): Entering the checkout puts its own masscan first, and make doctor says what is missing or stale and what to run next.
 - [The results themselves](https://korczis.github.io/masscan/tests/evidence/): What this site says of tests and coverage is what the tools said: a failed or skipped test stays one, and a line counts once.
 - [The examples](https://korczis.github.io/masscan/tests/examples/): Each example of the documentation runs as it is printed.
