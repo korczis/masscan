@@ -1,9 +1,10 @@
 // The advanced table over rows that are already in the page: words, facets, sorting, columns, pages
 // and export. What the reader chose is in the address.
-import { give, query } from './address.mjs';
+import { give, lang, query } from './address.mjs';
+import { say } from './say.mjs';
 
 /** Numbers by size, everything else as a person would sort it. */
-const order = (a, b) => (a !== '' && b !== '' && !Number.isNaN(a - b) ? a - b : a.localeCompare(b, 'en', { numeric: true }));
+const order = (a, b) => (a !== '' && b !== '' && !Number.isNaN(a - b) ? a - b : a.localeCompare(b, lang, { numeric: true }));
 const quoted = (s) => (/[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s);
 
 export function grid(size, file) {
@@ -36,7 +37,7 @@ export function grid(size, file) {
       const here = new Set(shown.slice(from, from + this.size));
       for (const row of rows) row.el.hidden = !here.has(row);
       this.$root.querySelector('table').append(...shown.map((row) => row.el));
-      this.says = shown.length ? `${from + 1} to ${from + here.size} of ${shown.length}${shown.length < rows.length ? `, from ${rows.length} in all` : ''}` : `None of ${rows.length} rows fits`;
+      this.says = shown.length ? shown.length < rows.length ? say('{1} to {2} of {3}, from {4} in all', from + 1, from + here.size, shown.length, rows.length) : say('{1} to {2} of {3}', from + 1, from + here.size, shown.length) : say('None of {1} rows fits', rows.length);
     },
     /** The pages to offer: the first, the last, the ones beside this one, and a gap where some are left out. */
     get near() {

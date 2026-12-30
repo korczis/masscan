@@ -133,7 +133,7 @@ const canvas = (nodes, group) => ({
   drag(event) { this.drawn.drag(event); },
   touch(event) { this.drawn.touch(event, this.full); },
 });
-Alpine.data('graph', () => canvas(() => data('graph.json'), query.get('group', 'scan')));
+Alpine.data('graph', () => canvas(() => data(lang === 'en' ? 'graph.json' : `graph.${lang}.json`), query.get('group', 'scan')));
 Alpine.data('flow', () => canvas(function () { return JSON.parse(this.$refs.parts.textContent); }, ''));
 
 Alpine.data('order', () => ({
@@ -171,15 +171,15 @@ Alpine.data('plan', () => ({
   paint() { const { probes } = this.said; if (probes) this.chart.show({ probes, rate: this.rate, maxRate: this.maxRate }, dark()); },
   get said() {
     try {
-      if (!(this.rate > 0)) throw new Error('the rate must be above 0');
+      if (!(this.rate > 0)) throw new Error(say('the rate must be above 0'));
       return judge(this, this);
     } catch ({ message }) { return { fault: message }; }
   },
   get facts() {
     const { ranges, addresses, probes, seconds } = this.said;
-    return ranges ? [['Addresses', addresses.toLocaleString('en-US')], ['Probes', probes.toLocaleString('en-US')], ['Least time', time(seconds)]] : [];
+    return ranges ? [[say('Addresses'), addresses.toLocaleString(lang)], [say('Probes'), probes.toLocaleString(lang)], [say('Least time'), time(seconds)]] : [];
   },
-  get outside() { return (this.said.outside ?? []).map((ends) => ends.map(address).join(' to ')).join(', '); },
+  get outside() { return (this.said.outside ?? []).map((ends) => say('{1} to {2}', ...ends.map(address))).join(', '); },
 }));
 
 Alpine.data('job', () => ({
@@ -213,6 +213,7 @@ Alpine.data('compose', (first) => ({
   get fields() { return this.tool ? this.parts.fields(this.tool, this.input) : []; },
   get more() { return this.tool ? Object.keys(this.tool.inputSchema.properties ?? {}).filter((name) => !(name in this.input)) : []; },
   get words() { return this.tool ? this.parts.said(this.tool, this.input, this.$store.server.address) : []; },
+  called: (name) => (name === alone ? say('Command line') : name),
   get needs() { return this.surface !== alone || Boolean(this.tool && this.parts.needs(this.tool, this.input)); },
   get word() { return this.words.find(([name]) => name === this.surface) ?? ['', '', '']; },
   example() { this.input = JSON.parse(JSON.stringify(this.tool.inputSchema.examples[0])); },
@@ -229,7 +230,7 @@ Alpine.data('compose', (first) => ({
 /** The configurations of every client, for the reader's own network. */
 Alpine.data('setup', (usual, tools) => ({
   ...usual, allow: usual.allow.join(', '), chosen: 'claude-code', done: false,
-  get fault() { return /[^\d.,/\s:a-f-]/i.test(this.allow) ? 'Write addresses, CIDR or first-last ranges, with commas between them.' : ''; },
+  get fault() { return /[^\d.,/\s:a-f-]/i.test(this.allow) ? say('Write addresses, CIDR or first-last ranges, with commas between them.') : ''; },
   get files() { return clients({ command: this.command, url: `http://${this.$store.server.address}/mcp`, rate: this.rate, http: this.http, allow: this.fault ? [] : this.allow.split(/[\s,]+/).filter(Boolean) }, tools); },
   get file() { return this.files.find((f) => f.id === this.chosen); },
   copy() { return copied(this, this.file.text); },

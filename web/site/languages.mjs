@@ -62,8 +62,22 @@ export function offer(document, own, versions) {
   }
 }
 
+/** The nodes and edges of a drawing, in the words of a language. A label of two lines is, in the text
+ *  version beside it, one text with a colon, and has that translation; what names a thing stays. */
+export function drawing(parts, say, to) {
+  const name = (n) => n.group || n.id === `answer ${n.label}`;
+  const lines = (label) => { const text = say(label.replaceAll('\n', ': ')); return label.split('\n').slice(1).reduce((all) => all.replace(': ', '\n'), text); };
+  return { ...parts,
+    nodes: parts.nodes.map((n) => {
+      const label = name(n) ? n.label : lines(n.label);
+      const rest = (text) => text.split('\n').slice(1).join(' ');
+      return { ...n, label, ...(n.about ? { about: n.about === rest(n.label) ? rest(label) : say(n.about) } : {}), ...(n.href ? { href: to(n.href) } : {}) };
+    }),
+    edges: parts.edges.map((e) => (e.label ? { ...e, label: say(e.label) } : e)) };
+}
+
 /** The pages of one language, from the finished English ones: [{ route, kind, title, lead, html }]. */
-export function speak(language, pages, { client }) {
+export function speak(language, pages, { client, graph }) {
   const { id, words, pending } = language;
   const kinds = new Set(pages.map((p) => p.kind));
   const faults = [...words.faults, ...pending.filter((kind) => !kinds.has(kind)).map((kind) => `languages.yaml: no page is of the kind ${kind}, so take it off the list`)];
@@ -72,6 +86,8 @@ export function speak(language, pages, { client }) {
   const all = new Set(pages.map((p) => p.route));
   const lost = new Set();
   const say = (text) => { const found = said(words, text); if (found === undefined) lost.add(`no translation of "${text}"`); return found ?? text; };
+  // Where a script leads, as seen from the folder of the language.
+  const to = (href) => (has.has(href.replace(/[?#].*$/, '')) ? href : `../${href}`);
   const phrases = new Set([...client, ...own.flatMap((p) => spoken(p.html.replaceAll('&apos;', "'").replaceAll('&#39;', "'")))]);
   const script = JSON.stringify(Object.fromEntries([...phrases].map((text) => [text, say(marked(text))]))).replaceAll('<', '\\u003c');
   const made = own.map((p) => {
@@ -81,6 +97,10 @@ export function speak(language, pages, { client }) {
     set(html, 'lang', id);
     set(html, 'data-files', `../${named(html, 'data-root').replace(/^\.\//, '')}`);
     relink(document, p.route, { pages: all, has });
+    for (const parts of find(document, (n) => n.tagName === 'script' && named(n, 'x-ref') === 'parts')) {
+      const [text] = inside(parts);
+      text.value = JSON.stringify(drawing(JSON.parse(text.value), say, to)).replaceAll('<', '\\u003c');
+    }
     const words_ = make('script', { type: 'application/json', id: 'words' });
     within(words_, { nodeName: '#text', value: script });
     within(find(document, (n) => n.tagName === 'body')[0], words_);
@@ -90,5 +110,7 @@ export function speak(language, pages, { client }) {
   const called = new Map();
   for (const { route, document } of made) each(document, (n) => { if (n.tagName === 'a' && named(n, 'hreflang') === 'en') { const to = posix.join(`${id}/${route}`, named(n, 'href').replace(/[?#].*$/, '')); called.set(to, new Set([...called.get(to) ?? [], written(n)])); } });
   const search = pages.filter((p) => p.route).map(({ route, title, lead }) => (has.has(route) ? { route, title: say(title), lead: say(lead) } : { route: `../${route}`, title, lead, lang: 'en', also: [...called.get(route) ?? []].join(' ') }));
-  return { made, has, search, faults: [...faults, ...lost, ...orphans(words)] };
+  // The page of the contract asks for its graph; until there is one, nobody needs its words.
+  const contract = has.has('graph/') ? drawing(graph, say, to) : undefined;
+  return { made, has, search, contract, faults: [...faults, ...lost, ...orphans(words)] };
 }

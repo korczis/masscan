@@ -5,7 +5,9 @@ import { MarkAreaComponent, MarkLineComponent, VisualMapComponent } from 'echart
 import { use } from 'echarts/core';
 import { ecInit } from '../../src/echarts.mjs';
 import { themes } from '../../figures.mjs';
+import { lang } from './address.mjs';
 import { time } from './judge.mjs';
+import { say } from './say.mjs';
 
 use([HeatmapChart, LineChart, SankeyChart, TreemapChart, MarkAreaComponent, MarkLineComponent, VisualMapComponent]);
 
@@ -47,14 +49,14 @@ const draw = {
     const rates = Array.from({ length: 49 }, (_, i) => 10 ** (1 + i / 8));
     const line = { silent: true, symbol: 'none' };
     return {
-      tooltip: { ...tip(t), trigger: 'axis', formatter: ([{ value }]) => `${Math.round(value[0]).toLocaleString('en-US')} a second<br>${time(value[1])}` },
+      tooltip: { ...tip(t), trigger: 'axis', formatter: ([{ value }]) => `${say('{1} a second', Math.round(value[0]).toLocaleString(lang))}<br>${time(value[1])}` },
       grid: { left: 0, right: 24, top: 30, bottom: 30, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
-      xAxis: { type: 'log', min: 10, max: 1e7, name: 'packets a second', nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: t.soft }, axisLabel: { color: t.soft, formatter: (v) => ({ 1e3: '1k', 1e4: '10k', 1e5: '100k', 1e6: '1M', 1e7: '10M' })[v] ?? v }, splitLine: { show: false } },
+      xAxis: { type: 'log', min: 10, max: 1e7, name: say('packets a second'), nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: t.soft }, axisLabel: { color: t.soft, formatter: (v) => ({ 1e3: '1k', 1e4: '10k', 1e5: '100k', 1e6: '1M', 1e7: '10M' })[v] ?? v }, splitLine: { show: false } },
       yAxis: { type: 'log', axisLabel: { color: t.soft, formatter: time }, splitLine: { lineStyle: { color: t.line } } },
       series: [{
         type: 'line', showSymbol: false, data: rates.map((r) => [r, probes / r]), lineStyle: { width: 3, color: t.hue[0] }, itemStyle: { color: t.hue[0] },
-        markLine: { ...line, data: [{ xAxis: rate, lineStyle: { color: t.ink, type: 'solid' }, label: { formatter: 'this scan', color: t.ink } }] },
-        markArea: { ...line, itemStyle: { color: t.hue[1], opacity: 0.12 }, label: { color: t.ink, position: 'insideTop' }, data: [[{ name: 'refused', xAxis: Math.min(maxRate, 1e7) }, { xAxis: 1e7 }]] },
+        markLine: { ...line, data: [{ xAxis: rate, lineStyle: { color: t.ink, type: 'solid' }, label: { formatter: say('this scan'), color: t.ink } }] },
+        markArea: { ...line, itemStyle: { color: t.hue[1], opacity: 0.12 }, label: { color: t.ink, position: 'insideTop' }, data: [[{ name: say('refused'), xAxis: Math.min(maxRate, 1e7) }, { xAxis: 1e7 }]] },
       }],
     };
   },

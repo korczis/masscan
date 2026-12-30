@@ -141,7 +141,7 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
     lost.push(...short(p.route, p.html));
   }
   const client = readdirSync(join(here, 'client')).flatMap((file) => spoken(readFileSync(join(here, 'client', file), 'utf8')));
-  const others = languages().map((language) => ({ ...language, ...speak(language, pages, { client }) }));
+  const others = languages().map((language) => ({ ...language, ...speak(language, pages, { client, graph: JSON.parse(data.data['graph.json'][1]) }) }));
   lost.push(...others.flatMap(({ faults: found }) => found));
   for (const p of pages) {
     const { site } = data.config;
@@ -157,7 +157,10 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   if (lost.length) throw new Error(lost.join('\n'));
   for (const [name, [, content]] of Object.entries(data.data)) put(`data/${name}`, content);
   put('data/search.json', JSON.stringify(pages.filter((p) => p.route).map(({ route, title, lead }) => ({ route, title, lead }))));
-  for (const { id, search } of others) put(`data/search.${id}.json`, JSON.stringify(search));
+  for (const { id, search, contract } of others) {
+    put(`data/search.${id}.json`, JSON.stringify(search));
+    if (contract) put(`data/graph.${id}.json`, JSON.stringify(contract));
+  }
   // The installer builds the commit this site was built from, and the configurations are files too.
   put('install.sh', installer(text('scripts/install.sh'), data.build.commit));
   for (const { name, text: content } of clients(usual, data.matrix.operations)) put(`configs/${name}`, content);

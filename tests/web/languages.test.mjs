@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { cached } from '../../web/site/kit/og.mjs';
 import { catalogue, parse, serialize } from '../../web/site/i18n.mjs';
 import './i18n.test.mjs';
-import { languages, offer, relink, speak, spoken, unsaid } from '../../web/site/languages.mjs';
+import { drawing, languages, offer, relink, speak, spoken, unsaid } from '../../web/site/languages.mjs';
 
 const page = (body, up = './') => `<!DOCTYPE html><html lang="en" data-root="${up}"><head><title>x</title></head><body>${body}</body></html>`;
 const pages = [
@@ -17,7 +17,7 @@ const pages = [
   { route: 'docs/', kind: 'documents', title: 'Docs', lead: 'All of them', html: page('<p>Untranslated</p>', '../') },
 ];
 const words = (more = []) => catalogue([['cs/x.yaml', [['Docs', 'Dokumentace'], ['Home', 'Domů'], ['Why', 'Proč'], ['Reasons', 'Důvody'], ...more].map(([en, cs]) => (en === cs ? { en, cs, same: true } : { en, cs }))]]);
-const czech = (change = {}) => speak({ id: 'cs', pending: ['documents'], words: words(change.more) }, change.pages ?? pages, { client: change.client ?? [] });
+const czech = (change = {}) => speak({ id: 'cs', pending: ['documents'], words: words(change.more) }, change.pages ?? pages, { client: change.client ?? [], graph: change.graph });
 
 test('a language has the pages that are not pending, and its search leads to the English rest', () => {
   const { made, has, search, faults } = czech();
@@ -73,6 +73,22 @@ test('what a script says is translated with the page, and words it only binds ar
   assert.equal(JSON.parse(script)['{1} of {2}'], '<n1/> z <n2/>');
   assert.ok(!script.includes('<'), 'no word ends the script');
   assert.deepEqual(unsaid(parse(page(`<b x-text="on ? 'Bound words' : $say('Said')" :title="'after='"></b><i class="x">'Text'</i>`))), ['the words "Bound words" are bound and not said']);
+});
+
+test('a drawing speaks the language of its text version, and what names a thing stays', () => {
+  const said = { 'job: may send': 'úloha: smí vysílat', 'One engine': 'Jedno jádro', 'One policy.': 'Jedna politika.', no: 'ne' };
+  const parts = { direction: 'FLOW', nodes: [
+    { id: 'J', label: 'job\nmay send', about: 'may send', href: 'why/' }, { id: 'engine', label: 'One engine', about: 'One policy.', href: 'docs/?a=1' },
+    { id: 'scan.plan', label: 'scan.plan', group: 'scan' }, { id: 'answer Text', label: 'Text' }], edges: [{ from: 'J', to: 'engine', label: 'no' }, { from: 'J', to: 'answer Text' }] };
+  const drawn = drawing(parts, (text) => said[text] ?? assert.fail(text), (href) => (href === 'why/' ? href : `../${href}`));
+  assert.deepEqual(drawn, { direction: 'FLOW', nodes: [
+    { id: 'J', label: 'úloha\nsmí vysílat', about: 'smí vysílat', href: 'why/' }, { id: 'engine', label: 'Jedno jádro', about: 'Jedna politika.', href: '../docs/?a=1' },
+    { id: 'scan.plan', label: 'scan.plan', group: 'scan' }, { id: 'answer Text', label: 'Text' }], edges: [{ from: 'J', to: 'engine', label: 'ne' }, { from: 'J', to: 'answer Text' }] });
+  const flow = `<script type="application/json" x-ref="parts">${JSON.stringify({ nodes: [{ id: 'a', label: 'Why', href: 'docs/' }], edges: [] })}</script>`;
+  const { made, faults, contract } = czech({ pages: [pages[0], { ...pages[1], html: page(`<p>Why</p>${flow}`, '../') }, pages[2], { route: 'graph/', kind: 'simulator', title: 'Why', lead: 'Reasons', html: page('', '../') }], graph: parts, more: Object.entries(said) });
+  assert.deepEqual(faults, []);
+  assert.match(serialize(made[1].document), /"label":"Proč","href":"\.\.\/docs\/"/);
+  assert.equal(contract.nodes[1].label, 'Jedno jádro');
 });
 
 test('a card is drawn once for each picture, and a broken file is drawn again', async () => {
