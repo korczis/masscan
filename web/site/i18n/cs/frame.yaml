@@ -1,0 +1,66 @@
+# What stands around every page: the menu, the search, the footer, and what the scripts write.
+Skip to the content: Přeskočit na obsah
+Main: Hlavní
+masscan: { same: true }
+Search, Ctrl or Cmd with K: Hledat, Ctrl nebo Cmd a K
+Dark mode: Tmavý režim
+GitHub: { same: true }
+Open the main menu: Otevřít hlavní nabídku
+Features: Funkce
+Ways in: Cesty dovnitř
+Control: Kontrola
+Trust: Důvěra
+Try it: Vyzkoušejte
+Compose a call: Složte si volání
+Would it run?: Prošlo by to?
+Follow a job: Sledujte úlohu
+The order of probes: Pořadí sond
+The contract as a graph: Kontrakt jako graf
+All features: Všechny funkce
+Why: Proč
+Tutorial: Průvodce
+Claude: { same: true }
+Operations: Operace
+Docs: Dokumentace
+Evidence: Důkazy
+Search: Hledání
+Close: Zavřít
+Search every page: Hledat na všech stránkách
+masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, all derived from one contract.: masscan s HTTP API, MCP, WebMCP, GraphQL a jednou příkazovou řádkou, všechno odvozené z jednoho kontraktu.
+Start: Začněte
+Start from your work: Vyjděte ze své práce
+Questions: Otázky
+Learn: Poznejte
+The words: Slovníček
+Documents: Dokumenty
+What the fork changes: Co fork mění
+Examples: Příklady
+Prompts: Zadání pro agenta
+An example session: Ukázková relace
+Try: Zkuste
+Reference: Přehledy
+Options: Volby
+Switches: Přepínače
+Swagger UI: { same: true }
+GraphiQL: { same: true }
+Machine-readable: Pro stroje
+Claims and their tests: Tvrzení a jejich testy
+Test results: Výsledky testů
+Coverage: Pokrytí
+What exists where: Co je kde
+What it costs: Co to stojí
+The paper: Odborný článek
+A fork of <t1>masscan</t1>.: Fork projektu <t1>masscan</t1>.
+AGPL-3.0. Built from <t1><t2/></t1> on <n1/>.: AGPL-3.0. Sestaveno z <t1><t2/></t1> dne <n1/>.
+# Written by scripts
+Copy: Kopírovat
+Copied: Zkopírováno
+Copied to the clipboard: Zkopírováno do schránky
+Another program has this port? Choose a free one, and every command on this site follows.: Tento port používá jiný program? Zvolte volný a všechny příkazy na tomto webu se přizpůsobí.
+Write a host and a port, as in <n1/>.: Napište počítač a port, například <n1/>.
+Full screen: Na celou obrazovku
+Play: Přehrát
+Pause: Pozastavit
+<n1/> of <n2/>: <n1/> z <n2/>
+<n1/> of <n2/> pages: <n1/> z <n2/> stránek
+<n1/> pages to search: { one: <n1/> stránka k prohledání, few: <n1/> stránky k prohledání, many: <n1/> stránky k prohledání, other: <n1/> stránek k prohledání }

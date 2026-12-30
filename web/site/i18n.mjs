@@ -14,6 +14,8 @@ const closed = new Set(['br', 'canvas', 'code', 'data', 'img', 'kbd', 'pre', 'sc
 const spoken = ['alt', 'aria-label', 'data-label', 'placeholder', 'title'];
 const described = new Set(['description']);
 const number = /(?<![\w.,/:-])\d+(?:[.,:-]\d+)*(?![\w/]|[.,:-]\w)/g;
+/** What the title of a page adds to its name. */
+const ending = /^([^]*) - masscan, derived$/;
 const words = /\p{L}{2,}/u;
 
 const apart = (node) => closed.has(node.tagName) || named(node, 'translate') === 'no' || (named(node, 'lang') ?? 'en') !== 'en';
@@ -58,7 +60,9 @@ export function texts(document) {
   };
   const visit = (node) => {
     if (element(node)) {
+      if (node.tagName === 'script' && named(node, 'type') === 'application/ld+json') facts(node);
       if (node.tagName !== 'html' && apart(node) && node.tagName !== 'textarea') { if (node.tagName !== 'img') return; }
+      if (node.tagName === 'title') { const [name] = inside(node); const [, own] = name.value.match(ending) ?? []; const unit = read([{ nodeName: '#text', value: own ?? name.value }]); if (speaks(unit)) found.push({ ...unit, attribute: { set value(text) { name.value = own === undefined ? text : name.value.replace(own, () => text); } } }); return; }
       for (const attribute of node.attrs) {
         if (!spoken.includes(attribute.name) && !(node.tagName === 'meta' && attribute.name === 'content' && described.has(named(node, 'name')))) continue;
         const unit = read([{ nodeName: '#text', value: attribute.value }]);
@@ -77,6 +81,20 @@ export function texts(document) {
     if (open.length) run(node.content ?? node, open);
     // What a run holds may have names of its own, such as the label of a link.
     for (const child of children) if (flows(child)) labels(child);
+  };
+  // What the page tells a search engine about itself says the same as the page.
+  const facts = (node) => {
+    const [source] = inside(node);
+    const all = JSON.parse(source.value);
+    const look = (one) => {
+      for (const [name, value] of Object.entries(one)) {
+        if (value && typeof value === 'object') look(value);
+        if (!['name', 'text', 'description'].includes(name) || typeof value !== 'string') continue;
+        const unit = read([{ nodeName: '#text', value }]);
+        if (speaks(unit)) found.push({ ...unit, attribute: { set value(text) { one[name] = text; source.value = JSON.stringify(all).replaceAll('<', '\\u003c'); } } });
+      }
+    };
+    look(all);
   };
   const labels = (node) => {
     if (!element(node) || (apart(node) && node.tagName !== 'img')) return;
@@ -134,11 +152,14 @@ export const orphans = ({ known }) => [...known.values()].filter((e) => !e.used)
 
 const distance = (a, b) => { const of = (s) => new Set(s.toLowerCase().match(/\p{L}+/gu)); const [x, y] = [of(a), of(b)]; return [...x].filter((w) => y.has(w)).length / Math.max(x.size, y.size, 1); };
 
+/** A number as the language writes it; a date, a year or an address stays. */
+const local = (n, language) => (/^\d+(,\d{3})*(\.\d+)?$/.test(n) ? new Intl.NumberFormat(language, { minimumFractionDigits: n.split('.')[1]?.length ?? 0, maximumFractionDigits: 20, useGrouping: n.includes(',') ? 'always' : false }).format(Number(n.replaceAll(',', ''))) : n);
+const form = (cs, numbers, language) => (typeof cs === 'string' ? cs : cs[new Intl.PluralRules(language).select(Number(numbers[0].replaceAll(',', '')))]);
+const fill = (cs, numbers, language) => form(cs, numbers, language).replace(/<n(\d+)\/>/g, (_, at) => local(numbers[at - 1], language));
+
 /** Replaces the texts of a page in place and returns those it has no translation for. */
 export function translate(document, { language, known }) {
   const lost = [];
-  const plural = new Intl.PluralRules(language);
-  const local = (n) => (/^\d+(,\d{3})*(\.\d+)?$/.test(n) ? new Intl.NumberFormat(language, { minimumFractionDigits: n.split('.')[1]?.length ?? 0, maximumFractionDigits: 20, useGrouping: n.includes(',') ? 'always' : false }).format(Number(n.replaceAll(',', ''))) : n);
   for (const unit of texts(document)) {
     const found = known.get(unit.key);
     if (!found) {
@@ -148,9 +169,8 @@ export function translate(document, { language, known }) {
     }
     found.used = true;
     const { cs } = found;
-    const said = typeof cs === 'string' ? cs : cs[plural.select(Number(unit.numbers[0].replaceAll(',', '')))];
-    const value = (token) => local(unit.numbers[Number(token.match(/\d+/)[0]) - 1]);
-    if (unit.attribute) { unit.attribute.value = tokens(said).map((x) => (x.startsWith('<n') ? value(x) : x)).join(''); continue; }
+    if (unit.attribute) { unit.attribute.value = fill(cs, unit.numbers, language); continue; }
+    const said = form(cs, unit.numbers, language);
     const top = { childNodes: [] };
     const open = [top];
     const put = (node) => { node.parentNode = open.at(-1); (open.at(-1).childNodes).push(node); };
@@ -159,7 +179,7 @@ export function translate(document, { language, known }) {
     for (const token of tokens(said)) {
       const [, closes, kind, at, alone] = token.match(/^<(\/?)([tn])(\d+)(\/?)>$/) ?? [];
       if (!kind) write(token);
-      else if (kind === 'n') write(value(token));
+      else if (kind === 'n') write(local(unit.numbers[at - 1], language));
       else if (closes) open.pop();
       else { const node = unit.marks[at - 1]; put(node); if (!alone) { node.childNodes = []; open.push(node); } }
     }
@@ -169,6 +189,17 @@ export function translate(document, { language, known }) {
     for (const node of unit.parent.childNodes) node.parentNode = unit.parent;
   }
   return lost;
+}
+
+/** One text on its own, such as the title of a page in the search, or nothing without a translation. */
+export function said({ language, known }, text) {
+  const unit = read([{ nodeName: '#text', value: text }]);
+  if (!speaks(unit)) return text;
+  const found = known.get(/<n\d\/>/.test(text) ? text : unit.key);
+  if (!found) return undefined;
+  found.used = true;
+  if (/<n\d\/>/.test(text)) return found.cs;
+  return fill(found.cs, unit.numbers, language);
 }
 
 export { parse, serialize };

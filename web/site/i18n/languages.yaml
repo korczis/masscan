@@ -1,0 +1,7 @@
+# The languages of the site besides English. A kind of page listed under `pending` has no page in that
+# language yet, and says so by having no switch. The list may only shrink: a kind is taken off when
+# every text of its pages has a translation, and the build refuses a page that has a gap.
+cs:
+  name: Čeština
+  short: CS
+  pending: [features, feature, tutorial, claude, simulator, tool, operations, operation, options, option, switches, switch, examples, example, documents, document, results, suite, claims, coverage, matrix, data, topics, word, question, claim, part, step, prompts, prompt, session, scene, search]

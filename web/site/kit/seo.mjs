@@ -23,7 +23,7 @@ import {
   h1sOf, hasType, headOf, humanize, keyOf, ldNodes, ldOf, length, linksOf, metaOf, metas,
   noindex, refuse, robotsOf, setAttr, strip, textOf, titlesOf, urlOf,
 } from './core.mjs';
-import { card, cardName, format, render } from './og.mjs';
+import { card, cached, cardName, format } from './og.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SEP = ' · ';
@@ -54,9 +54,17 @@ export function baseTitle(title, name) {
   return flat(title).replace(new RegExp(`\\s+[·|–—:-]\\s+${quoted}$`), '') || name;
 }
 
+/** The folder of the language a page stands in, `cs/`, or '' for the site's own. */
+export const folderOf = (cfg, route) => {
+  const id = Object.keys(cfg.languages).find((l) => route.startsWith(`${l}/`));
+  return id ? `${id}/` : '';
+};
+export const langOf = (cfg, route) => folderOf(cfg, route).slice(0, -1) || cfg.lang;
+
 /** The schema.org type of a page: the first matching config pattern, else the default. */
 export const typeOf = (cfg, page) =>
-  cfg.types.find((t) => t.re.test(page.file))?.type ?? (page.route ? 'WebPage' : '');
+  cfg.types.find((t) => t.re.test(page.file.slice(folderOf(cfg, page.route).length)))?.type ??
+    (page.route ? 'WebPage' : '');
 
 /** `TechArticle` is `Tech article`. */
 export const typeLabel = (type) =>
@@ -206,7 +214,7 @@ export function graph(info, cfg, byRoute) {
       url,
       name: info.label,
       description: info.description,
-      inLanguage: cfg.lang,
+      inLanguage: langOf(cfg, info.route),
       isPartOf: { '@id': `${cfg.site}#website` },
     };
     if (ARTICLES.has(info.type)) node.headline = clip(info.base, 110);
@@ -243,7 +251,7 @@ export function additions(info, cfg, byRoute, image) {
   const alt = `${info.base}, ${cfg.name}`;
   add('property', 'og:type', ogType);
   add('property', 'og:site_name', cfg.name);
-  add('property', 'og:locale', cfg.locale);
+  add('property', 'og:locale', cfg.languages[langOf(cfg, info.route)] ?? cfg.locale);
   add('property', 'og:title', info.title);
   add('property', 'og:description', info.description);
   add('property', 'og:url', url);
@@ -309,10 +317,14 @@ export function sitemap(infos, cfg, previous = '') {
     const modified = metaOf(i.list, 'article:modified_time')[0]?.content?.slice(0, 10);
     const lastmod = modified || kept.get(loc);
     const mod = lastmod ? `<lastmod>${esc(lastmod)}</lastmod>` : '';
-    return `  <url><loc>${esc(loc)}</loc>${mod}</url>`;
+    // The versions of a page in other languages, as its own head names them.
+    const others = linksOf(i.head, 'alternate').filter((l) => l.hreflang)
+      .map((l) => `<xhtml:link rel="alternate" hreflang="${esc(l.hreflang)}" href="${esc(l.href)}"/>`);
+    return `  <url><loc>${esc(loc)}</loc>${mod}${others.join('')}</url>`;
   });
   return ['<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls, '</urlset>', '']
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${urls.some((u) =>
+      u.includes('<xhtml:')) ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ''}>`, ...urls, '</urlset>', '']
     .join('\n');
 }
 
@@ -325,9 +337,11 @@ export function robots(cfg, previous) {
   return `${previous.replace(/\s*$/, '')}\n\nSitemap: ${map}\n`;
 }
 
+const byLanguage = (infos, l) => infos.find((i) => i.indexable && i.route === `${l}/`);
+
 /** llms.txt: the site, then every indexable page by section, from titles and descriptions. */
 export function llms(infos, cfg) {
-  const pages = infos.filter((i) => i.indexable);
+  const pages = infos.filter((i) => i.indexable && !folderOf(cfg, i.route));
   const sections = new Map();
   for (const i of pages) {
     const top = i.route.includes('/') ? i.route.split('/')[0] : '';
@@ -346,6 +360,11 @@ export function llms(infos, cfg) {
     }
     lines.push('');
   }
+  const landings = Object.keys(cfg.languages).map((l) => byLanguage(infos, l)).filter(Boolean);
+  if (landings.length) {
+    lines.push('## In other languages', '', ...landings.map((i) =>
+      `- [${i.base}](${urlOf(cfg, i.route)}): ${i.description}`), '');
+  }
   lines.push('## Optional', '', `- [Sitemap](${cfg.site}sitemap.xml)`, '', LLMS_MARK, '');
   return lines.join('\n');
 }
@@ -353,7 +372,7 @@ export function llms(infos, cfg) {
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 /** Brings the built site at `dir` to the bar; with `write: false` it only reports. */
-export function apply(dir, cfg, { write = true } = {}) {
+export async function apply(dir, cfg, { write = true } = {}) {
   if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory()) refuse(`no directory ${dir}`);
   const out = new Map();
   const at = (f) => path.join(dir, f);
@@ -417,19 +436,24 @@ export function apply(dir, cfg, { write = true } = {}) {
       fs.mkdirSync(path.dirname(at(f)), { recursive: true });
       fs.writeFileSync(at(f), out.get(f));
     }
-    for (const c of renders) {
-      fs.writeFileSync(at(`${cfg.og.dir}/${c.name}.png`), render(c.svg, cfg.og.renderer, c.name));
-    }
+    // A build of the same commit draws the same cards, and drawing them is most of its time.
+    const draw = cached(path.join(HERE, '../../node_modules/.cache/og'), cfg.og.renderer);
+    // Four at a time: each is a process of its own, and one after another they mostly wait.
+    await Promise.all(Array.from({ length: 4 }, async () => {
+      for (let c = renders.pop(); c; c = renders.pop()) {
+        fs.writeFileSync(at(`${cfg.og.dir}/${c.name}.png`), await draw(c.svg, c.name));
+      }
+    }));
   }
   return { pages: infos.length, skipped, changed: changed.sort(), format: fmt, cards: cards.length,
     warnings, indexable: infos.filter((i) => i.indexable).length };
 }
 
 /** The command line; returns the exit code. */
-export function main(argv, out = process.stdout, err = process.stderr) {
+export async function main(argv, out = process.stdout, err = process.stderr) {
   try {
     const { dir, cfg, values } = cli(argv, { check: { type: 'boolean' } });
-    const r = apply(dir, cfg, { write: !values.check });
+    const r = await apply(dir, cfg, { write: !values.check });
     for (const s of r.skipped) out.write(`  skipped ${s.file}: ${s.why}\n`);
     for (const w of r.warnings) err.write(`  warning ${w}\n`);
     for (const f of r.changed) out.write(`  ${values.check ? 'would change' : 'wrote'} ${f}\n`);
@@ -446,4 +470,4 @@ export function main(argv, out = process.stdout, err = process.stderr) {
   }
 }
 
-if (import.meta.main) process.exitCode = main(process.argv.slice(2));
+if (import.meta.main) process.exitCode = await main(process.argv.slice(2));

@@ -3081,6 +3081,194 @@
    }
   ]
  },
+ "languages": {
+  "tests": [
+   {
+    "name": "a text ends where a block does, and what stands in it is a mark",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 19,
+    "ms": 6,
+    "state": "passed"
+   },
+   {
+    "name": "what is wrapped around a text is no part of it",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 25,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "an icon beside a text stays where it was, and one between words is a mark",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 30,
+    "ms": 2,
+    "state": "passed"
+   },
+   {
+    "name": "code, pictures, scripts, marked words and other languages are no texts",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 35,
+    "ms": 2,
+    "state": "passed"
+   },
+   {
+    "name": "what is read out is a text as well: names, pictures, the description of the page",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 39,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a template of the page is read too",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 44,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a number is a mark, and a version, an address or a name with digits is not",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 48,
+    "ms": 5,
+    "state": "passed"
+   },
+   {
+    "name": "a translation may move the marks, and keeps what they stand for",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 53,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "the space beside a text stays, and so do its neighbours",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 58,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a number is written as the language does, and a date, a year and an address as they were",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 62,
+    "ms": 170,
+    "state": "passed"
+   },
+   {
+    "name": "the number chooses the form",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 68,
+    "ms": 10,
+    "state": "passed"
+   },
+   {
+    "name": "an attribute is translated, with its numbers",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 73,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a text without a translation is a finding, with the entry it probably was",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 77,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a catalogue that is wrong is refused, for each reason",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 84,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "what a page tells a search engine is said as the page says it, and the name of the site stays in a title",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 98,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "one text on its own has a translation, is no text, or is missing",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 109,
+    "ms": 0,
+    "state": "passed"
+   },
+   {
+    "name": "a language has the pages that are not pending, and its search leads to the English rest",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 22,
+    "ms": 101,
+    "state": "passed"
+   },
+   {
+    "name": "a missing, an unused and a left-over entry each stop the build",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 31,
+    "ms": 21,
+    "state": "passed"
+   },
+   {
+    "name": "a link stays among the pages of its language, and one step up is the rest",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 37,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "the versions of a page name each other, and a page with one version offers none",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 53,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "what a script says is translated with the page, and words it only binds are refused",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 67,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a card is drawn once for each picture, and a broken file is drawn again",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 78,
+    "ms": 569,
+    "state": "passed"
+   },
+   {
+    "name": "the catalogues of the site can be read, and none has a fault",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 99,
+    "ms": 10,
+    "state": "passed"
+   }
+  ]
+ },
  "readme": {
   "tests": [
    {

@@ -83,7 +83,7 @@ test('every entity of the contract has its page, and every page its entity', () 
 test('a page of each kind is drawn without an error, in light and dark, and axe finds nothing', async () => {
   const axe = readFileSync(load.resolve('axe-core/axe.min.js'), 'utf8');
   const at = new Map(routes({ ...data, existence: [] }).map((p) => [p.route, p]));
-  const kinds = ['', 'features/', ...data.features.map((f) => `features/${f.id}/`), 'tutorial/', 'claude/', 'compose/', 'plan/', 'job/', 'operations/', 'operations/scan.run/', 'operations/system.adapter_check/', 'options/', 'options/rate/', 'options/selftest/', 'switches/', 'switches/allow/', 'examples/', 'examples/05-stream/', 'docs/', 'docs/fork/', 'docs/verification/', 'docs/paper/', 'graph/', 'order/', 'tests/', 'tests/rust/', 'coverage/', 'matrix/', 'data/', 'search/'].filter((r) => existsSync(join(dir, r, 'index.html')));
+  const kinds = ['', 'cs/', 'features/', ...data.features.map((f) => `features/${f.id}/`), 'tutorial/', 'claude/', 'compose/', 'plan/', 'job/', 'operations/', 'operations/scan.run/', 'operations/system.adapter_check/', 'options/', 'options/rate/', 'options/selftest/', 'switches/', 'switches/allow/', 'examples/', 'examples/05-stream/', 'docs/', 'docs/fork/', 'docs/verification/', 'docs/paper/', 'graph/', 'order/', 'tests/', 'tests/rust/', 'coverage/', 'matrix/', 'data/', 'search/'].filter((r) => existsSync(join(dir, r, 'index.html')));
   // One page of each kind at least: a kind that is added is looked at without anybody naming it here.
   for (const kind of Object.keys(mastheads)) if (!kinds.some((route) => at.get(route).kind === kind)) kinds.push([...at.values()].find((p) => p.kind === kind).route);
   // What the audit allows, with its reason, is no news here: the markup of Swagger UI and GraphiQL.
@@ -599,6 +599,41 @@ test('every claim leads to the test that proves it, and to its result', async ()
   await page.locator(`main a[href$="${to}"]`).first().click();
   await page.waitForURL(base + to);
   assert.deepEqual(faults, []);
+  await close();
+});
+
+test('a page changes its language, keeps its place, and speaks that language to the end', async () => {
+  const { page, faults, asked, go, close } = await visit('?x=1#main');
+  const change = page.locator('[data-language]').filter({ visible: true });
+  await page.waitForFunction(() => globalThis.Alpine);
+  await change.click();
+  await page.waitForURL(`${base}cs/?x=1#main`);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'cs');
+  await page.waitForFunction(() => globalThis.Alpine);
+  // The surface is chosen by what it is, so the choice holds in both languages.
+  await page.getByRole('tab', { name: 'Příkazová řádka' }).or(page.getByRole('combobox')).first().waitFor();
+  await page.evaluate(() => localStorage.setItem('surface', 'MCP'));
+  await page.reload();
+  await page.waitForFunction(() => [...document.querySelectorAll('[role=tab]')].some((tab) => tab.dataset.name === 'MCP' && tab.ariaSelected === 'true'));
+  await page.locator('[x-data=copy] button').filter({ visible: true }).first().click();
+  await page.getByText('Zkopírováno do schránky').first().waitFor({ state: 'attached' });
+  // Without háčky, and also a page that is still English, by its name in the menu.
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('searchbox').fill('pruvodce');
+  await dialog.getByText(/^\d+ z \d+ stránek$/).waitFor();
+  const hit = dialog.locator('a[hreflang=en]').first();
+  assert.match(await hit.getAttribute('href'), /tutorial\/$/);
+  await hit.click();
+  await page.waitForURL(`${base}tutorial/`);
+  assert.equal(await change.count(), 0, 'a page without a translation offers none');
+  await go('cs/');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Otevřít hlavní nabídku' }).click();
+  await change.click();
+  await page.waitForURL(base);
+  assert.deepEqual(faults, []);
+  assert.deepEqual(asked.filter((url) => !url.startsWith(base) && !/^(data|blob):/.test(url)), []);
   await close();
 });
 

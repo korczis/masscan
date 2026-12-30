@@ -57,9 +57,9 @@ ${body}</table></div>
 export function tabs(label, parts, before = '') {
   made += 1;
   const id = `tabs-${made}`;
-  return `<div class="@container my-4" x-data="choice"><label class="mb-3 block @min-[40rem]:hidden"><span class="sr-only">${esc(label)}</span><select x-model="chosen" @change="show()" class="${css.field}">${parts.map(([name]) => `<option>${esc(name)}</option>`).join('')}</select></label>
+  return `<div class="@container my-4" x-data="choice"><label class="mb-3 block @min-[40rem]:hidden"><span class="sr-only">${esc(label)}</span><select x-model="chosen" @change="show()" class="${css.field}">${parts.map(([name]) => `<option value="${esc(name)}">${esc(name)}</option>`).join('')}</select></label>
 <div class="mb-4 hidden border-b border-default @min-[40rem]:block"><ul class="-mb-px flex flex-wrap text-center text-base font-medium" id="${id}" role="tablist" aria-label="${esc(label)}" data-tabs-toggle="#${id}-panels" data-tabs-active-classes="text-fg-brand border-brand" data-tabs-inactive-classes="text-body border-transparent hover:text-heading hover:border-default-medium">
-${parts.map(([name], i) => `<li role="presentation"><button type="button" class="inline-flex min-h-11 items-center border-b-2 px-4" id="${id}-tab-${i}" data-tabs-target="#${id}-${i}" role="tab" aria-controls="${id}-${i}" aria-selected="${!i}" @click="keep('${esc(name)}')">${esc(name)}</button></li>`).join('')}</ul></div>
+${parts.map(([name], i) => `<li role="presentation"><button type="button" class="inline-flex min-h-11 items-center border-b-2 px-4" id="${id}-tab-${i}" data-tabs-target="#${id}-${i}" role="tab" aria-controls="${id}-${i}" aria-selected="${!i}" data-name="${esc(name)}" @click="keep('${esc(name)}')">${esc(name)}</button></li>`).join('')}</ul></div>
 ${before}<div id="${id}-panels" class="[&>div>:first-child]:mt-0 [&>div>:last-child]:mb-0">${parts.map(([name, html], i) => `<div id="${id}-${i}" role="tabpanel" aria-label="${esc(name)}"${i ? ' class="hidden"' : ''}>${html}</div>`).join('\n')}</div></div>`;
 }
 

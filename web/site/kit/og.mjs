@@ -4,7 +4,10 @@
 // an SVG (og.format "auto"), which the gate and the audit accept as image/svg+xml; og.format "png"
 // refuses to fall back. Adapted from the sig site's card (scripts/og.mjs there); nothing on a card
 // is typed per page.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { esc, flat, refuse } from './core.mjs';
 
 export const WIDTH = 1200;
@@ -113,13 +116,37 @@ export function format(og) {
   return 'svg';
 }
 
+/** `render`, once for each card: a card already drawn from the same SVG by the same version of the
+ * renderer is read from `dir`. A file there that is no PNG of a card's size is drawn again. */
+export function cached(dir, renderer) {
+  const version = String(spawnSync(renderer, ['--version']).stdout);
+  return async (svg, name) => {
+    const key = createHash('sha256').update(`${version}\0${WIDTH}x${HEIGHT}\0${svg}`).digest('hex');
+    const file = path.join(dir, `${key}.png`);
+    const old = fs.existsSync(file) ? fs.readFileSync(file) : undefined;
+    if (old && pngSize(old)?.width === WIDTH) return old;
+    const png = await render(svg, renderer, name);
+    fs.mkdirSync(dir, { recursive: true });
+    // Two builds at once may write the same card, so it appears whole or not at all.
+    fs.writeFileSync(`${file}.${process.pid}`, png);
+    fs.renameSync(`${file}.${process.pid}`, file);
+    return png;
+  };
+}
+
 /** The PNG bytes of an SVG card, rendered by `renderer`. */
-export function render(svg, renderer, name) {
-  const r = spawnSync(renderer, ['-w', String(WIDTH), '-h', String(HEIGHT), '-f', 'png'],
-    { input: svg, maxBuffer: 64 * 1024 * 1024 });
-  if (r.status !== 0 || !pngSize(r.stdout)) {
-    refuse(`og: ${renderer} refused the card '${name}' (exit ${r.status}): ` +
-      `${String(r.stderr).trim()}`);
+export async function render(svg, renderer, name) {
+  const child = spawn(renderer, ['-w', String(WIDTH), '-h', String(HEIGHT), '-f', 'png']);
+  const said = { stdout: [], stderr: [] };
+  for (const [stream, parts] of Object.entries(said)) child[stream].on('data', (d) => parts.push(d));
+  // A renderer that ends before it has read the card is judged by its exit, not by the pipe.
+  child.stdin.on('error', () => {});
+  child.stdin.end(svg);
+  const status = await new Promise((done, failed) => { child.on('error', failed); child.on('close', done); });
+  const png = Buffer.concat(said.stdout);
+  if (status !== 0 || !pngSize(png)) {
+    refuse(`og: ${renderer} refused the card '${name}' (exit ${status}): ` +
+      `${Buffer.concat(said.stderr).toString().trim()}`);
   }
-  return r.stdout;
+  return png;
 }

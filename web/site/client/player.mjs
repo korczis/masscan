@@ -1,6 +1,7 @@
 // The cinema: an example session, played back line by line. What it plays is docs/generated/demo.json,
 // and its text version stands under the player.
 import { data, frame, query, still } from './address.mjs';
+import { say } from './say.mjs';
 
 export const player = () => {
   let timer;
@@ -19,7 +20,7 @@ export const player = () => {
     get stage() {
       return this.steps.slice(0, this.at + 1).filter((_, i) => i < this.at || this.letters).map((step, i) => ({ ...step, i, text: i < this.at ? step.text : step.text.slice(0, this.letters) }));
     },
-    get says() { return `${Math.min(this.at + 1, this.steps.length)} of ${this.steps.length}`; },
+    get says() { return say('{1} of {2}', Math.min(this.at + 1, this.steps.length), this.steps.length); },
     run() {
       clearTimeout(timer);
       if (!this.playing) return;

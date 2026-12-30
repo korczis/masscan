@@ -2,12 +2,12 @@
 // takes for a text, what it puts in its place, and everything a catalogue may get wrong.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { catalogue, orphans, parse, serialize, texts, translate } from '../../web/site/i18n.mjs';
+import { catalogue, orphans, parse, said, serialize, texts, translate } from '../../web/site/i18n.mjs';
 
 const page = (body, head = '') => `<!DOCTYPE html><html lang="en"><head>${head}</head><body>${body}</body></html>`;
 const keys = (body, head) => texts(parse(page(body, head))).map((u) => u.key);
 const body = (document) => serialize(document).match(/<body>([^]*)<\/body>/)[1];
-const said = (html, entries) => {
+const put = (html, entries) => {
   const words = catalogue([['test.yaml', entries]]);
   assert.deepEqual(words.faults, []);
   const document = parse(page(html));
@@ -29,7 +29,7 @@ test('what is wrapped around a text is no part of it', () => {
 
 test('an icon beside a text stays where it was, and one between words is a mark', () => {
   assert.deepEqual(keys('<p><svg></svg> Copy <span><svg></svg></span></p><p>From <svg></svg> to</p>'), ['Copy', 'From <t1/> to']);
-  assert.equal(said('<p><svg></svg> Copy</p>', [{ en: 'Copy', cs: 'Kopírovat' }]), '<p><svg></svg> Kopírovat</p>');
+  assert.equal(put('<p><svg></svg> Copy</p>', [{ en: 'Copy', cs: 'Kopírovat' }]), '<p><svg></svg> Kopírovat</p>');
 });
 
 test('code, pictures, scripts, marked words and other languages are no texts', () => {
@@ -51,27 +51,27 @@ test('a number is a mark, and a version, an address or a name with digits is not
 });
 
 test('a translation may move the marks, and keeps what they stand for', () => {
-  assert.equal(said('<p>Ask <a href="x">the server</a> for <code>--rate</code> now.</p>', [{ en: 'Ask <t1>the server</t1> for <t2/> now.', cs: 'O <t2/> teď požádejte <t1>server</t1>.' }]),
+  assert.equal(put('<p>Ask <a href="x">the server</a> for <code>--rate</code> now.</p>', [{ en: 'Ask <t1>the server</t1> for <t2/> now.', cs: 'O <t2/> teď požádejte <t1>server</t1>.' }]),
     '<p>O <code>--rate</code> teď požádejte <a href="x">server</a>.</p>');
 });
 
 test('the space beside a text stays, and so do its neighbours', () => {
-  assert.equal(said('<div>Before <p>Inside</p> after</div>', [{ en: 'Before', cs: 'Před' }, { en: 'Inside', cs: 'Uvnitř' }, { en: 'after', cs: 'po' }]), '<div>Před <p>Uvnitř</p> po</div>');
+  assert.equal(put('<div>Before <p>Inside</p> after</div>', [{ en: 'Before', cs: 'Před' }, { en: 'Inside', cs: 'Uvnitř' }, { en: 'after', cs: 'po' }]), '<div>Před <p>Uvnitř</p> po</div>');
 });
 
 test('a number is written as the language does, and a date, a year and an address as they were', () => {
   const nbsp = '\u00a0';
-  assert.equal(said('<p>1,490 options, 2.50 ms, 2026 and 2026-12-30.</p>', [{ en: '<n1/> options, <n2/> ms, <n3/> and <n4/>.', cs: '<n1/> voleb, <n2/> ms, <n3/> a <n4/>.' }]),
+  assert.equal(put('<p>1,490 options, 2.50 ms, 2026 and 2026-12-30.</p>', [{ en: '<n1/> options, <n2/> ms, <n3/> and <n4/>.', cs: '<n1/> voleb, <n2/> ms, <n3/> a <n4/>.' }]),
     `<p>1&nbsp;490 voleb, 2,50 ms, 2026 a 2026-12-30.</p>`.replace(nbsp, '&nbsp;'));
 });
 
 test('the number chooses the form', () => {
   const forms = [{ en: '<n1/> options', cs: { one: '<n1/> volba', few: '<n1/> volby', many: '<n1/> volby', other: '<n1/> voleb' } }];
-  for (const [n, word] of [['1', '1 volba'], ['3', '3 volby'], ['1.5', '1,5 volby'], ['149', '149 voleb']]) assert.equal(said(`<p>${n} options</p>`, forms), `<p>${word}</p>`);
+  for (const [n, word] of [['1', '1 volba'], ['3', '3 volby'], ['1.5', '1,5 volby'], ['149', '149 voleb']]) assert.equal(put(`<p>${n} options</p>`, forms), `<p>${word}</p>`);
 });
 
 test('an attribute is translated, with its numbers', () => {
-  assert.equal(said('<img alt="A drawing of 1,000 probes">', [{ en: 'A drawing of <n1/> probes', cs: 'Kresba <n1/> sond' }]), '<img alt="Kresba 1&nbsp;000 sond">');
+  assert.equal(put('<img alt="A drawing of 1,000 probes">', [{ en: 'A drawing of <n1/> probes', cs: 'Kresba <n1/> sond' }]), '<img alt="Kresba 1&nbsp;000 sond">');
 });
 
 test('a text without a translation is a finding, with the entry it probably was', () => {
@@ -93,4 +93,20 @@ test('a catalogue that is wrong is refused, for each reason', () => {
   assert.deepEqual(wrong({ en: '<n1/> options', cs: { one: '<n1/> volba', other: '<n1/> voleb' } }), ['a.yaml: "<n1/> options" lacks the form few, many']);
   assert.deepEqual(wrong({ en: 'Options', cs: { one: 'a', few: 'b', many: 'c', other: 'd' } }), ['a.yaml: "Options" has forms and no number']);
   assert.deepEqual(catalogue([['a.yaml', [{ en: 'One', cs: 'Jedna' }]], ['b.yaml', [{ en: 'One', cs: 'Jeden' }]]]).faults, ['b.yaml: "One" is translated in a.yaml already']);
+});
+
+test('what a page tells a search engine is said as the page says it, and the name of the site stays in a title', () => {
+  const ld = '<script type="application/ld+json">{"@type":"FAQPage","mainEntity":[{"name":"Why?","acceptedAnswer":{"text":"Because \\u003cb>.","url":"Why?"}}]}</script>';
+  const document = parse(page(ld, '<title>Why? - masscan, derived</title>'));
+  assert.deepEqual(translate(document, catalogue([['a.yaml', [{ en: 'Why?', cs: 'Proč?' }, { en: 'Because <b>.', cs: 'Protože <b>.' }]]])), []);
+  const html = serialize(document);
+  assert.match(html, /<title>Proč\? - masscan, derived<\/title>/);
+  const [, said] = html.match(/ld\+json">(.*?)<\/script>/);
+  assert.deepEqual(JSON.parse(said).mainEntity, [{ name: 'Proč?', acceptedAnswer: { text: 'Protože <b>.', url: 'Why?' } }]);
+  assert.ok(!said.includes('<'));
+});
+
+test('one text on its own has a translation, is no text, or is missing', () => {
+  const known = catalogue([['a.yaml', [{ en: 'Plan', cs: 'Plán' }, { en: '<n1/> of <n2/>', cs: '<n1/> z <n2/>' }]]]);
+  assert.deepEqual(['Plan', '3 of 1,500', '<n1/> of <n2/>', '...', 'None'].map((text) => said(known, text)), ['Plán', '3 z 1\u00a0500', '<n1/> z <n2/>', '...', undefined]);
 });

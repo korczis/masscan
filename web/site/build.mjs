@@ -16,6 +16,7 @@ import { figures } from '../figures.mjs';
 import { clients, usual } from './clients.mjs';
 import { background, maps } from './maps.mjs';
 import { installer } from './installer.mjs';
+import { languages, offer, speak, spoken } from './languages.mjs';
 import { leaks } from './leaks.mjs';
 import { routes } from './pages.mjs';
 import { unknown } from './showcase.mjs';
@@ -135,13 +136,28 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   const put = (path, content) => { mkdirSync(dirname(join(out, path)), { recursive: true }); writeFileSync(join(out, path), content); };
   const lost = [];
   for (const p of pages) {
-    const html = serialize(p.render(lost));
-    lost.push(...short(p.route, html));
-    put(`${p.route}index.html`, html);
+    p.document = p.render(lost);
+    p.html = serialize(p.document);
+    lost.push(...short(p.route, p.html));
+  }
+  const client = readdirSync(join(here, 'client')).flatMap((file) => spoken(readFileSync(join(here, 'client', file), 'utf8')));
+  const others = languages().map((language) => ({ ...language, ...speak(language, pages, { client }) }));
+  lost.push(...others.flatMap(({ faults: found }) => found));
+  for (const p of pages) {
+    const { site } = data.config;
+    const back = '../'.repeat(p.route.split('/').length - 1);
+    const versions = [{ id: 'en', name: 'English', short: 'EN', folder: '' }, ...others.filter(({ has }) => has.has(p.route)).map((o) => ({ id: o.id, name: o.name, short: o.short, folder: `${o.id}/` }))];
+    for (const own of versions) {
+      const up = back + (own.folder && '../');
+      const document = own.folder ? others.find(({ id }) => id === own.id).made.find(({ route }) => route === p.route).document : p.document;
+      offer(document, own.id, versions.map((v) => ({ ...v, url: site + v.folder + p.route, href: `${up}${v.folder}${p.route}` || './' })));
+      put(`${own.folder}${p.route}index.html`, serialize(document));
+    }
   }
   if (lost.length) throw new Error(lost.join('\n'));
   for (const [name, [, content]] of Object.entries(data.data)) put(`data/${name}`, content);
   put('data/search.json', JSON.stringify(pages.filter((p) => p.route).map(({ route, title, lead }) => ({ route, title, lead }))));
+  for (const { id, search } of others) put(`data/search.${id}.json`, JSON.stringify(search));
   // The installer builds the commit this site was built from, and the configurations are files too.
   put('install.sh', installer(text('scripts/install.sh'), data.build.commit));
   for (const { name, text: content } of clients(usual, data.matrix.operations)) put(`configs/${name}`, content);

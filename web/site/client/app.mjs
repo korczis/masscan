@@ -5,10 +5,11 @@ import Alpine from 'alpinejs';
 import { boot } from '../kit/ui/theme.mjs';
 import { alone, listens, usual as ours } from '../calls.mjs';
 import { clients } from '../clients.mjs';
-import { dark, data, frame, query, root, still } from './address.mjs';
+import { dark, data, files, frame, lang, query, root, still } from './address.mjs';
 import { address, judge, time } from './judge.mjs';
 import { model } from './job.mjs';
 import { player } from './player.mjs';
+import { say } from './say.mjs';
 import { grid } from './table.mjs';
 
 const go = (href) => { location.href = root + href; };
@@ -19,6 +20,10 @@ const copied = (self, text) => {
   return navigator.clipboard.writeText(text);
 };
 
+Alpine.magic('say', () => say);
+// The same page in another language, as it is shown now: with its filters, its figure and its place.
+for (const link of document.querySelectorAll('[data-language]')) { const { href } = link; link.addEventListener('click', () => { link.href = href + location.search + location.hash; }); }
+
 Alpine.data('copy', () => ({ done: false, copy() { return copied(this, this.$refs.text.textContent); } }));
 
 /** Which surface the calls are shown for, on this page and the next. Flowbite's tabs do the showing. */
@@ -26,11 +31,11 @@ Alpine.data('choice', () => ({
   chosen: '',
   init() {
     const said = localStorage.getItem('surface');
-    this.chosen = this.tabs.some((tab) => tab.textContent === said) ? said : this.tabs[0].textContent;
+    this.chosen = this.tabs.some((tab) => tab.dataset.name === said) ? said : this.tabs[0].dataset.name;
     if (document.readyState === 'complete') this.show(); else addEventListener('load', () => this.show());
   },
   get tabs() { return [...this.$root.querySelectorAll('[role=tab]')]; },
-  show() { this.tabs.find((tab) => tab.textContent === this.chosen).click(); },
+  show() { this.tabs.find((tab) => tab.dataset.name === this.chosen).click(); },
   keep(name) { this.chosen = name; localStorage.setItem('surface', name); },
 }));
 
@@ -48,21 +53,24 @@ Alpine.data('server', () => ({
 
 Alpine.data('grid', grid);
 
+/** Words as a reader may type them: without capitals, accents or háčky. */
+const folded = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+
 /** The search page keeps the words in its address; the dialog waits until it is opened. */
 Alpine.data('search', (page) => ({
   root, all: [], want: page ? query.get('q', '') : '',
   init() { if (page) { this.$watch('want', (want) => query.set('q', want)); this.load(); } },
   async load() {
-    if (!this.all.length) this.all = await data('search.json');
+    if (!this.all.length) this.all = await data(lang === 'en' ? 'search.json' : `search.${lang}.json`);
     this.$nextTick(() => this.$refs.words.focus());
   },
   get found() {
-    const words = this.want.toLowerCase().split(/\s+/).filter(Boolean);
-    const rank = (p) => words.filter((w) => p.title.toLowerCase().includes(w)).length;
-    return words.length ? this.all.filter((p) => words.every((w) => `${p.title} ${p.lead} ${p.route}`.toLowerCase().includes(w))).sort((a, b) => rank(b) - rank(a)) : [];
+    const words = folded(this.want).split(/\s+/).filter(Boolean);
+    const rank = (p) => words.filter((w) => folded(p.title).includes(w)).length;
+    return words.length ? this.all.filter((p) => words.every((w) => folded(`${p.title} ${p.lead} ${p.route} ${p.also ?? ''}`).includes(w))).sort((a, b) => rank(b) - rank(a)) : [];
   },
   get hits() { return this.found.slice(0, 30); },
-  get says() { return this.want ? `${this.found.length} of ${this.all.length} pages` : `${this.all.length} pages to search`; },
+  get says() { return this.want ? say('{1} of {2} pages', this.found.length, this.all.length) : say('{1} pages to search', this.all.length); },
 }));
 
 Alpine.data('steps', () => ({
@@ -110,7 +118,7 @@ const canvas = (nodes, group) => ({
     this.start(async () => {
       if (!this.drawn) {
         const [{ open }, parts] = await Promise.all([import('./graph.mjs'), nodes.call(this)]);
-        this.drawn = Object.assign(open(this.$refs.box, parts, `${root}assets/elk-worker.js`, (node) => { this.chosen = node; }), { __v_skip: true });
+        this.drawn = Object.assign(open(this.$refs.box, parts, `${files}assets/elk-worker.js`, (node) => { this.chosen = node; }), { __v_skip: true });
         this.$watch('group', (chosen) => { query.set('group', chosen); this.drawn.draw(chosen); });
       }
       this.drawn.paint();
@@ -236,7 +244,7 @@ boot(Alpine, window);
 Alpine.effect(() => { const { address } = Alpine.store('server'); for (const name of document.querySelectorAll('[data-server]')) name.textContent = address; });
 
 const tool = document.getElementById('tool');
-if (tool) import('./tools.mjs').then(({ open }) => open(tool, root, dark));
+if (tool) import('./tools.mjs').then(({ open }) => open(tool, files, dark));
 
 // The table of contents says where the reader is: at the last heading that has passed the top, or at
 // the last of all when the page has no more to scroll.
