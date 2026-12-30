@@ -1,9 +1,12 @@
 // What every part of the site shares: the published data, the address, and the moment a figure
 // comes near.
-export const { root } = document.documentElement.dataset;
+// The pages stand under `root`, the files under `files`: a page of another language has its own
+// pages and shares the files.
+export const { root, files = root } = document.documentElement.dataset;
+export const { lang } = document.documentElement;
 export const dark = () => document.documentElement.classList.contains('dark');
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const data = async (name) => (await fetch(`${root}data/${name}`)).json();
+export const data = async (name) => (await fetch(`${files}data/${name}`)).json();
 export const near = (el, run) => new IntersectionObserver((seen, watch) => {
   if (seen.some((s) => s.isIntersecting)) { watch.disconnect(); run(); }
 }, { rootMargin: '300px' }).observe(el);

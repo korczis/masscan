@@ -10,15 +10,17 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { languages } from './languages.mjs';
 import { serve } from './serve.mjs';
 
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 
 /** What speaks against a site: findings nobody allowed, allowances nobody needs, and a cut audit. */
-export function judge(report, allowed) {
+export function judge(report, allowed, folders = languages().map(({ id }) => `/${id}`)) {
   const findings = report.checks.filter((c) => ['FAIL', 'ERROR'].includes(c.status))
     .flatMap((c) => (c.evidence?.length ? c.evidence : [c.summary]).map((line) => ({ check: c.id, line })));
-  const fits = (a, f) => a.check === f.check && f.line.startsWith(`${a.page}: ${a.rule} `);
+  // The same foreign markup stands on the page of every language.
+  const fits = (a, f) => a.check === f.check && ['', ...folders].some((l) => f.line.startsWith(`${l}${a.page}: ${a.rule} `));
   return [
     ...findings.filter((f) => !allowed.some((a) => fits(a, f))).map((f) => `${f.check} ${f.line}`),
     ...allowed.filter((a) => !findings.some((f) => fits(a, f))).map((a) => `${a.check} ${a.page}: ${a.rule} passes now, so take it off the list`),

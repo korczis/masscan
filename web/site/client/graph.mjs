@@ -24,7 +24,7 @@ function style() {
     { selector: 'edge.bent', style: { 'curve-style': 'segments', 'edge-distances': 'endpoints', 'segment-weights': 'data(weights)', 'segment-distances': 'data(distances)' } },
     { selector: 'edge.options', style: { 'line-style': 'dashed', 'line-color': color('fg-purple'), 'target-arrow-color': color('fg-purple') } },
     { selector: 'edge.no', style: { 'line-style': 'dashed' } },
-    { selector: 'edge[label]', style: { label: 'data(label)', color: color('heading'), 'font-family': font, 'font-size': 11, 'text-background-color': color('neutral-primary-soft'), 'text-background-opacity': 1, 'text-background-padding': 2 } },
+    { selector: 'node.said', style: { 'border-width': 0, 'background-color': color('neutral-primary-soft'), 'font-size': 11, 'font-weight': 400, events: 'no' } },
     { selector: '.dim', style: { opacity: 0.25 } },
     { selector: 'node.on', style: { 'border-width': 3 } },
     { selector: 'edge.on', style: { width: 3, 'line-color': brand, 'target-arrow-color': brand } },
@@ -55,12 +55,12 @@ export function open(box, contract, workerUrl, choose) {
     id: 'all',
     layoutOptions: { 'elk.algorithm': 'layered', 'elk.direction': direction, 'elk.edgeRouting': 'ORTHOGONAL', 'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES', 'elk.layered.cycleBreaking.strategy': told ? 'MODEL_ORDER' : 'GREEDY', 'elk.spacing.nodeNode': '16', 'elk.layered.spacing.nodeNodeBetweenLayers': narrow ? '30' : '56', 'elk.padding': '[top=12,left=12,bottom=12,right=12]' },
     children: nodes.map((n) => ({ id: n.id, width: width(n.label), height: height(n.label) })),
-    edges: edges.map((e, i) => ({ id: String(i), sources: [e.from], targets: [e.to], labels: e.label ? [{ text: e.label, width: width(e.label, 11) - 20, height: 18 }] : [] })),
+    edges: edges.map((e, i) => ({ id: String(i), sources: [e.from], targets: [e.to], labels: e.label ? [{ text: e.label, width: width(e.label, 11) - 20, height: 18, layoutOptions: { 'elk.edgeLabels.inline': 'true' } }] : [] })),
   });
 
   const light = (node) => {
     cy.elements().removeClass('dim on');
-    if (node) { const lit = node.union(node.predecessors()).union(node.successors()); cy.elements().not(lit).addClass('dim'); lit.addClass('on'); }
+    if (node) { const lit = node.union(node.predecessors()).union(node.successors()); const told = cy.nodes('.said').filter((n) => lit.edges().some((e) => `label of ${e.id()}` === n.id())); cy.elements().not(lit).not(told).addClass('dim'); lit.addClass('on'); }
     choose(node ? contract.nodes.find((n) => n.id === node.id()) : null);
     box.dataset.chosen = node ? node.id() : '';
   };
@@ -88,11 +88,13 @@ export function open(box, contract, workerUrl, choose) {
       box.style.height = box.parentElement.classList.contains('fixed') ? '' : `${Math.max(240, Math.ceil(laid.height * Math.min(1, box.clientWidth / laid.width)) + 8)}px`;
       cy.elements().remove();
       cy.add([...nodes.map((n) => ({ data: { id: n.id, label: n.label, w: at.get(n.id).w, h: at.get(n.id).h }, position: at.get(n.id), classes: n.kind })),
+        // What an edge says stands where the layout kept a place for it, and so on no card.
+        ...laid.edges.flatMap((e) => (e.labels ?? []).map((l) => ({ data: { id: `label of edge ${e.id}`, label: l.text, w: l.width, h: l.height }, position: { x: l.x + l.width / 2, y: l.y + l.height / 2 }, classes: 'said' }))),
         ...laid.edges.map((e) => {
-          const { from: source, to: target, label, kind = '' } = edges[e.id];
+          const { from: source, to: target, kind = '' } = edges[e.id];
           const [line] = e.sections;
           const [a, b] = [at.get(source), at.get(target)];
-          return { data: { id: `edge ${e.id}`, source, target, ...(label ? { label } : {}), ...bends(line), start: `${line.startPoint.x - a.x}px ${line.startPoint.y - a.y}px`, end: `${line.endPoint.x - b.x}px ${line.endPoint.y - b.y}px` }, classes: `${line.bendPoints ? 'bent' : ''} ${source} ${kind}` };
+          return { data: { id: `edge ${e.id}`, source, target, ...bends(line), start: `${line.startPoint.x - a.x}px ${line.startPoint.y - a.y}px`, end: `${line.endPoint.x - b.x}px ${line.endPoint.y - b.y}px` }, classes: `${line.bendPoints ? 'bent' : ''} ${source} ${kind}` };
         })]);
       cy.resize();
       self.fit();

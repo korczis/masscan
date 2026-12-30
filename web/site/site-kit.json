@@ -4,6 +4,7 @@
   "description": "masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.",
   "lang": "en",
   "locale": "en_US",
+  "languages": { "cs": "cs_CZ" },
   "types": [
     { "match": "docs/**", "type": "TechArticle" },
     { "match": "examples/*/**", "type": "HowTo" },

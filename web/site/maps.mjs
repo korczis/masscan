@@ -11,8 +11,8 @@ export function maps({ matrix, suites, bench }) {
   const across = ['http', 'mcp', 'webmcp', 'graphql'];
   const ways = Object.entries(reach);
   return {
-    options: { what: 'options', groups: groups(matrix.options, (o) => o.group).map(([name, all]) => ({ name, children: all.map((o) => ({ name: o.name, value: 1, kind: kinds[o.use], says: o.summary ?? o.reason ?? summary.get(o.operation), href: `options/${o.name}/` })) })) },
-    coverage: { what: 'files', groups: suites.filter((s) => s.coverage?.length).map((s) => ({ name: s.name, children: s.coverage.filter((f) => f.lines).map((f) => ({ name: f.file.split('/').pop(), value: f.lines, kind: f.covered === f.lines ? 'good' : f.covered / f.lines >= 0.9 ? 'warn' : 'bad', says: `${f.covered} of ${f.lines} lines run`, href: `coverage/?filter=${encodeURIComponent(f.file)}` })) })) },
+    options: { groups: groups(matrix.options, (o) => o.group).map(([name, all]) => ({ name, says: `${all.length} options`, children: all.map((o) => ({ name: o.name, value: 1, kind: kinds[o.use], says: o.summary ?? o.reason ?? summary.get(o.operation), href: `options/${o.name}/` })) })) },
+    coverage: { groups: suites.filter((s) => s.coverage?.length).map((s) => ({ name: s.name, says: `${s.coverage.filter((f) => f.lines).length} files`, children: s.coverage.filter((f) => f.lines).map((f) => ({ name: f.file.split('/').pop(), value: f.lines, kind: f.covered === f.lines ? 'good' : f.covered / f.lines >= 0.9 ? 'warn' : 'bad', says: `${f.covered} of ${f.lines} lines run`, href: `coverage/?filter=${encodeURIComponent(f.file)}` })) })) },
     costs: { across: across.map((s) => surfaces[s]), down, cells: down.flatMap((id, y) => across.map((s, x) => { const ms = bench.operations[id][s].p50; return { value: [x, y, ms, Math.log10(Math.max(ms, 0.01))], href: `operations/${id}/` }; })) },
     flow: {
       nodes: [...groups(matrix.options, (o) => o.group).map(([name]) => ({ name })), ...ways.map(([name, [use]]) => ({ name, kind: kinds[use] }))],

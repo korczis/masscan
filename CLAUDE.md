@@ -77,7 +77,8 @@ program, `machine.rs` runs it). `src/main-surfaces.c` only execs masscand. The b
 data (its model is proved in `proofs/`), `job.js` draws it as a tree and `found.js` has the pages of a network, an
 address and a port; `web/src/ide.js` is the editor page; CodeMirror, Cytoscape and
 ECharts are bundled by `web/build.mjs` and fetched on use. `web/docs.mjs` writes the figures and the derived regions of
-the Markdown, and `web/site/` builds the GitHub Pages site from the same files and the test results.
+the Markdown, and `web/site/` builds the GitHub Pages site from the same files and the test results. `web/site/i18n.mjs` and `languages.mjs` make the Czech pages under `/cs/` out
+of the English ones and the catalogues in `web/site/i18n/`.
 
 ## Where the rest is
 

@@ -16,7 +16,7 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export const css = {
   link: 'font-medium text-fg-brand underline underline-offset-2 hover:no-underline',
   row: 'inline-flex min-h-11 min-w-11 items-center gap-1.5 font-medium text-fg-brand hover:underline',
-  lead: 'group/lead -my-3 inline-block py-3 underline-offset-4 hover:text-fg-brand hover:underline focus:outline-none focus-visible:rounded-base focus-visible:ring-4 focus-visible:ring-brand-medium',
+  lead: 'group/lead -my-3 inline-block min-w-11 py-3 underline-offset-4 hover:text-fg-brand hover:underline focus:outline-none focus-visible:rounded-base focus-visible:ring-4 focus-visible:ring-brand-medium',
   stat: 'inline-flex min-h-11 items-start font-medium text-fg-brand hover:underline',
   card: 'rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6',
   h2: 'mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading',
@@ -72,14 +72,14 @@ const aliases = { rhai: 'rust', mjs: 'js', sh: 'bash', py: 'python', text: 'plai
 const spoken = { rhai: 'Rhai', sh: 'Shell', bash: 'Shell', js: 'JavaScript', mjs: 'JavaScript', python: 'Python', py: 'Python', json: 'JSON', yaml: 'YAML', graphql: 'GraphQL', ini: 'TOML', http: 'HTTP' };
 
 /** Text to take away: a bar with what it is and a button, and the text under it, its long lines wrapped. */
-export const block = (name, inner, attributes = '') => `<div class="not-format my-4 overflow-hidden rounded-base border border-default bg-neutral-secondary-soft" ${attributes}><div class="flex items-center justify-between gap-3 border-b border-default ps-4 pe-1"><span class="text-sm font-medium text-body">${name}</span><button type="button" @click="copy()" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-base px-3 text-sm font-medium text-heading hover:bg-neutral-tertiary focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-medium">${icon('copy', 'size-4')}<span x-text="done ? 'Copied' : 'Copy'">Copy</span></button><span role="status" class="sr-only" x-text="done ? 'Copied to the clipboard' : ''"></span></div><pre class="whitespace-pre-wrap wrap-anywhere p-4 text-sm leading-6 text-heading">${inner}</pre></div>`;
+export const block = (name, inner, attributes = '') => `<div class="not-format my-4 overflow-hidden rounded-base border border-default bg-neutral-secondary-soft" ${attributes}><div class="flex items-center justify-between gap-3 border-b border-default ps-4 pe-1"><span class="text-sm font-medium text-body">${name}</span><button type="button" @click="copy()" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-base px-3 text-sm font-medium text-heading hover:bg-neutral-tertiary focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-brand-medium">${icon('copy', 'size-4')}<span x-text="done ? $say('Copied') : $say('Copy')">Copy</span></button><span role="status" class="sr-only" x-text="done ? $say('Copied to the clipboard') : ''"></span></div><pre class="whitespace-pre-wrap wrap-anywhere p-4 text-sm leading-6 text-heading">${inner}</pre></div>`;
 
 /** Code, highlighted when the site is built, with a button that copies it. Where it names the server, it follows the reader's. */
 export const code = (text, language = '') => block(spoken[language] ?? 'Text', `<code x-ref="text">${hljs.highlight(text, { language: aliases[language] ?? language }).value.replaceAll(usual, `<span data-server>${usual}</span>`)}</code>`, 'x-data="copy"');
 
 /** What a call over the network needs first: a server, at an address the reader can change. `when` says in the page's script whether it is needed. */
 export const serving = (when, next = '', more = '') => `<div data-serving x-data="server" x-show="${when}" x-cloak class="my-4"><p class="font-medium text-heading">Start the server in another terminal</p>${code(more ? `${starts} ${more}` : starts, 'sh')}
-<div class="flex flex-wrap items-center gap-x-4 gap-y-2"><label class="inline-flex items-center gap-3"><span class="font-medium text-heading">Address</span><input type="text" x-model="said" spellcheck="false" autocomplete="off" :aria-invalid="String(!fits)" class="${css.field} w-48 font-mono"></label><p class="min-w-60 flex-1" role="status" x-text="fits ? 'Another program has this port? Choose a free one, and every command on this site follows.' : 'Write a host and a port, as in 127.0.0.1:8090.'"></p></div>${next && `<p class="mt-5 font-medium text-heading">${next}</p>`}</div>`;
+<div class="flex flex-wrap items-center gap-x-4 gap-y-2"><label class="inline-flex items-center gap-3"><span class="font-medium text-heading">Address</span><input type="text" x-model="said" spellcheck="false" autocomplete="off" :aria-invalid="String(!fits)" class="${css.field} w-48 font-mono"></label><p class="min-w-60 flex-1" role="status" x-text="fits ? $say('Another program has this port? Choose a free one, and every command on this site follows.') : $say('Write a host and a port, as in 127.0.0.1:8090.')"></p></div>${next && `<p class="mt-5 font-medium text-heading">${next}</p>`}</div>`;
 
 /** A schema in words: `integer, 0 to 65535`. */
 export function type(schema) {
@@ -107,7 +107,7 @@ export function properties(schema, named = (name) => mono(name), path = '') {
 export function figure({ id, component, name, about = '', controls = '', inner, under = '' }) {
   return `<figure id="${id}" x-data="${component}" class="not-format my-6" :class="full ? 'fixed inset-0 z-50 m-0! flex flex-col overflow-auto bg-neutral-primary p-4' : ''" @keydown.escape.window="full && toggle()">
 <div class="mb-3 flex flex-wrap items-end gap-3"><figcaption class="min-w-0 flex-1 basis-full md:basis-64"><span class="block text-lg font-semibold text-heading">${esc(name)}</span><span class="block text-base text-body">${about}</span></figcaption>${controls}
-<button type="button" @click="toggle()" :aria-pressed="String(full)" class="${css.button}" x-text="full ? 'Close' : 'Full screen'">Full screen</button></div>
+<button type="button" @click="toggle()" :aria-pressed="String(full)" class="${css.button}" x-text="full ? $say('Close') : $say('Full screen')">Full screen</button></div>
 ${inner}${under}</figure>`;
 }
 export const chart = (name, { height, head, sub, alt }, root) => figure({
@@ -192,7 +192,7 @@ const mega = (root, features, groups, here) => `<li><button type="button" id="fe
 <div id="features-menu" class="z-50 hidden max-h-[75vh] w-[calc(100vw-2rem)] max-w-5xl overflow-y-auto rounded-base border border-default bg-neutral-primary-medium p-5 shadow-lg"><div class="grid gap-6 md:grid-cols-2 lg:grid-cols-4" aria-labelledby="features-button">${[...Object.entries(groups).map(([id, [title]]) => [title, features.filter((f) => f.group === id).map((f) => [`features/${f.id}/`, f.title, f.icon])]), ['Try it', columns.Try.map(([to, text]) => [to, text, 'play'])]].map(([title, links]) => `<div><p class="mb-2 text-sm font-semibold uppercase tracking-wide text-heading">${title}</p><ul>${links.map(([to, text, name]) => `<li><a href="${root}${to}" class="flex min-h-11 items-center gap-3 rounded-base px-2 text-base text-body hover:bg-neutral-tertiary hover:text-heading"><span class="text-fg-brand">${icon(name)}</span>${esc(text)}</a></li>`).join('')}</ul></div>`).join('')}</div><p class="mt-4 border-t border-default pt-2">${a(`${root}features/`, 'All features', 'row')}</p></div></li>`;
 
 /** The search over every page. On its own page it keeps the words in the address. */
-export const search = (own) => `<label class="mb-4 block"><span class="mb-1 block text-base font-medium text-heading">Search every page</span><input type="search" x-ref="words" x-model="want" class="${css.field}"></label><p role="status" class="mb-3" x-text="says"></p><ul class="${own ? 'space-y-4' : 'max-h-[50vh] space-y-2 overflow-y-auto'}"><template x-for="hit in hits" :key="hit.route"><li class="${own ? css.card : 'rounded-base border border-default p-3'}"><a class="${css.row}" :href="root + hit.route" x-text="hit.title"></a><p x-text="hit.lead"></p></li></template></ul>`;
+export const search = (own) => `<label class="mb-4 block"><span class="mb-1 block text-base font-medium text-heading">Search every page</span><input type="search" x-ref="words" x-model="want" class="${css.field}"></label><p role="status" class="mb-3" x-text="says"></p><ul class="${own ? 'space-y-4' : 'max-h-[50vh] space-y-2 overflow-y-auto'}"><template x-for="hit in hits" :key="hit.route"><li class="${own ? css.card : 'rounded-base border border-default p-3'}"><a class="${css.row}" :href="root + hit.route" :hreflang="hit.lang" :lang="hit.lang" x-text="hit.title"></a><p :lang="hit.lang" x-text="hit.lead"></p></li></template></ul>`;
 const finder = `<div id="find" tabindex="-1" aria-hidden="true" aria-label="Search" class="fixed inset-0 z-50 hidden h-full max-h-full w-full items-start justify-center overflow-y-auto overflow-x-hidden p-4"><div class="relative mt-12 w-full max-w-2xl rounded-base border border-default bg-neutral-primary-soft p-5 shadow-lg" x-data="search(false)" @find.window="load()"><div class="mb-4 flex items-center justify-between border-b border-default pb-3"><h2 class="text-xl font-semibold text-heading">Search</h2><button type="button" data-modal-hide="find" class="inline-flex size-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium">${icon('cross')}<span class="sr-only">Close</span></button></div>${search(false)}</div></div>`;
 
 /** What a long page holds, beside it on a wide screen: read from its own headings. */
@@ -207,7 +207,7 @@ export function page({ route, title, lead, html, trail = [], wide = false, toc =
   const body = html(root);
   const parts = toc ? contents(body) : [];
   const beside = parts.length > 2 ? `<div class="gap-10 xl:grid xl:grid-cols-[minmax(0,1fr)_15rem]"><div class="min-w-0 [&>h2:first-child]:mt-0">${body}</div><aside class="hidden xl:block"><nav data-toc aria-label="On this page" class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto border-s border-default ps-4"><p class="mb-2 text-sm font-semibold uppercase tracking-wide text-heading">On this page</p><ul>${parts.map(([id, text]) => `<li><a href="#${id}" class="flex min-h-11 items-center text-base text-body hover:text-heading data-here:font-medium data-here:text-fg-brand">${text}</a></li>`).join('')}</ul></nav></aside></div>` : body;
-  const tools = `<button type="button" x-data @click="$dispatch('find')" data-find data-modal-target="find" data-modal-toggle="find" class="${bar} min-w-11 justify-center px-2 text-body">${icon('search')}<span class="sr-only">Search, Ctrl or Cmd with K</span></button>${fill('theme-toggle', { label: 'Dark mode' })}`;
+  const tools = `<span class="max-lg:hidden" data-languages="${bar} min-w-11 justify-center px-2 text-body"></span><button type="button" x-data @click="$dispatch('find')" data-find data-modal-target="find" data-modal-toggle="find" class="${bar} min-w-11 justify-center px-2 text-body">${icon('search')}<span class="sr-only">Search, Ctrl or Cmd with K</span></button>${fill('theme-toggle', { label: 'Dark mode' })}`;
   const column = ([name, links]) => fill('footer-column', { title: name, links: each('footer-link', links.map(([href, text]) => ({ href: root + href, text }))) });
   return `<!doctype html>
 <html lang="en" data-root="${root}">
@@ -219,13 +219,13 @@ ${facts ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'ht
 </head>
 <body class="bg-neutral-primary font-sans text-base text-body antialiased">
 ${fill('skip-link', { text: 'Skip to the content' })}
-${fill('navbar', { home: root, mark: 'm', name: 'masscan', nav_items: mega(root, features, groups, route.startsWith('features/')) + each('nav-item', nav), theme_toggle: tools, actions: `<span class="max-lg:hidden">${fill('nav-cta', { href: repository, text: 'GitHub' })}</span>`, menu_label: 'Open the main menu' })}
+${fill('navbar', { home: root, mark: 'm', name: 'masscan', nav_items: mega(root, features, groups, route.startsWith('features/')) + each('nav-item', nav) + `<li class="lg:hidden" data-languages="${bar} w-full px-3 text-heading md:px-0"></li>`, theme_toggle: tools, actions: `<span class="max-lg:hidden">${fill('nav-cta', { href: repository, text: 'GitHub' })}</span>`, menu_label: 'Open the main menu' })}
 <main id="main" class="overflow-x-clip pt-16"><div class="mx-auto ${wide ? 'max-w-screen-2xl' : 'max-w-screen-xl'} px-4 ${route ? 'py-8 lg:py-12' : ''} lg:px-6">
 ${route ? header(root, crumbs) : ''}
 ${beside}${after}
 </div></main>
 ${finder}
-${fill('footer', { home: root, mark: 'm', name: 'masscan', about, columns: Object.entries(columns).map(column).join('\n'), legal: `AGPL-3.0. Built from ${a(`${repository}/commit/${commit}`, commit.slice(0, 7))} on ${date}.`, credits: `A fork of ${a('https://github.com/robertdavidgraham/masscan', 'masscan')}.` })}
+${fill('footer', { home: root, mark: 'm', name: 'masscan', about, columns: Object.entries(columns).map(column).join('\n'), legal: `AGPL-3.0. Built from ${a(`${repository}/commit/${commit}`, mono(commit.slice(0, 7)))} on ${date}.`, credits: `A fork of ${a('https://github.com/robertdavidgraham/masscan', 'masscan')}.` })}
 ${fill('scripts', { flowbite_js: `${root}assets/flowbite.js`, app_js: `${root}assets/app.js` })}
 </body>
 </html>

@@ -40,6 +40,8 @@ each file holds.
 
    A gap, a failed test or results of another contract stop it. Then audit it:
    `node web/site/audit.mjs web/public`.
+   A text that is new or changed on a page that exists in Czech needs its translation in
+   `web/site/i18n/cs/`; the build names it (rule `project.a-page-speaks-one-language`).
 9. After the merge, `node web/site/published.mjs` says whether production serves the commit and
    passed its tests. Until it does, the work is not done (rule `project.the-public-site-is-live`).
 

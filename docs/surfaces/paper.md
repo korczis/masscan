@@ -148,7 +148,7 @@ Measured on 2026-12-30. Answered with a refusal, the same on every surface: `sca
 ### 4.2 Cost
 
 <!-- begin machine -->
-Measured on 2026-12-30: Apple M5 Pro, 18 cores, 64 GiB, Darwin arm64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 119 before and 166 after, so read the figures as an upper bound.
+Measured on 2026-12-30: `Apple M5 Pro`, 18 cores, 64 GiB, `Darwin arm64`, Node `v22.20.0`, Chrome 159. The machine was shared: its load average was 119 before and 166 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 <!-- begin figure latency -->
