@@ -1086,13 +1086,14 @@ static int SET_arpscan(struct Masscan *masscan, const char *name, const char *va
     struct Range range;
 
     UNUSEDPARM(name);
-    UNUSEDPARM(value);
 
     if (masscan->echo) {
         if (masscan->scan_type.arp || masscan->echo_all)
             fprintf(masscan->echo, "arpscan = %s\n", masscan->scan_type.arp?"true":"false");
         return 0;
     }
+    if (!parseBoolean(value))
+        return CONF_OK;
     range.begin = Templ_ARP;
     range.end = Templ_ARP;
     rangelist_add_range(&masscan->targets.ports, range.begin, range.end);
@@ -4017,6 +4018,24 @@ mainconf_selftest()
 
         if (!masscan_conf_contains("--readscan", argc, argv))
             goto failure;
+    }
+
+    /* A switch that is off changes nothing: "--echo" of everything prints
+     * "arpscan = false", and that file must not start an ARP scan */
+    {
+        struct Masscan *masscan = CALLOC(1, sizeof(*masscan));
+        int is_off, is_on;
+
+        masscan_set_parameter(masscan, "arpscan", "false");
+        is_off = !masscan->scan_type.arp && masscan->targets.ports.count == 0;
+        masscan_set_parameter(masscan, "arpscan", "true");
+        is_on = masscan->scan_type.arp && masscan->targets.ports.count == 1;
+        rangelist_remove_all(&masscan->targets.ports);
+        free(masscan);
+        if (!is_off || !is_on) {
+            fprintf(stderr, "[-] arpscan: off=%d on=%d\n", is_off, is_on);
+            goto failure;
+        }
     }
 
     /* Every setting must be echoed once, so that it can be read back */
