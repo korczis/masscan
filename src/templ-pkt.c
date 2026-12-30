@@ -1317,7 +1317,8 @@ _template_init(
     /*
      * Overwrite the MAC and IP addresses
      */
-    memcpy(px+0, router_mac_ipv4.addr, 6);
+    if (parsed.found != FOUND_ARP) /* an ARP request stays a broadcast */
+        memcpy(px+0, router_mac_ipv4.addr, 6);
     memcpy(px+6, source_mac.addr, 6);
     memset((void*)parsed._ip_src, 0, 4);
     memset((void*)parsed._ip_dst, 0, 4);
@@ -1614,7 +1615,14 @@ template_selftest(void)
     //failures += tmplset->pkts[Proto_SCTP].proto != Proto_SCTP;
     failures += tmplset->pkts[Proto_ICMP_ping].proto != Proto_ICMP_ping;
     //failures += tmplset->pkts[Proto_ICMP_timestamp].proto != Proto_ICMP_timestamp;
-    //failures += tmplset->pkts[Proto_ARP].proto  != Proto_ARP;
+    failures += tmplset->pkts[Proto_ARP].proto  != Proto_ARP;
+
+    /* An ARP request asks everybody, whatever the router's address is; the
+     * other packets go to the router */
+    failures += memcmp(tmplset->pkts[Proto_ARP].ipv4.packet,
+                       "\xff\xff\xff\xff\xff\xff\x00\x11\x22\x33\x44\x55", 12) != 0;
+    failures += memcmp(tmplset->pkts[Proto_TCP].ipv4.packet,
+                       "\x66\x55\x44\x33\x22\x11\x00\x11\x22\x33\x44\x55", 12) != 0;
 
     /* The same packets behind the header of a loopback or VPN interface,
      * which is also what "--offline" uses. Building them exits the program

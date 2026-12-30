@@ -141,7 +141,13 @@ const shows = {
   excludefile: { with: () => ({ range: [host, free], excludefile: `${free}\n` }), see: (r) => assert.deepEqual(probes(r).map((p) => p.dst), [host]) },
   'scan-types': { with: () => ({ ports: '9999', 'scan-types': ['udp'] }), see: (r) => assert.deepEqual(r.sent.map((p) => p.kind), ['udp']) },
   ping: { with: () => ({ ping: true }), kind: (p) => p.kind === 'icmp' && p.type === 8 && p.dst === host, see: (r) => { assert.equal(r.sent.length, 1); assert.ok(r.records.some((x) => x.proto === 'icmp')); } },
-  arpscan: { with: () => ({ ports: undefined, arpscan: true, 'router-ip': undefined, 'router-mac': ['02-00-00-00-00-77'] }), kind: (p) => p.kind === 'arp' && p.asks && p.dst === host, see: (r) => { assert.ok(r.sent.length > 0); assert.ok(r.records.some((x) => x.proto === 'arp' && x.status === 'up')); } },
+  arpscan: { with: () => ({ ports: undefined, arpscan: true, 'router-ip': undefined, 'router-mac': ['02-00-00-00-00-77'] }), kind: (p) => p.kind === 'arp' && p.asks && p.dst === host, see: (r) => {
+    // It asks everybody, not the router it was given: only then is the answer to its own question,
+    // and not to one of a scan beside it, what makes the record.
+    assert.ok(r.sent.length > 0);
+    assert.deepEqual(r.sent.filter((p) => p.to === '02-00-00-00-00-77'), [], 'asked the router alone');
+    assert.ok(r.records.some((x) => x.proto === 'arp' && x.status === 'up'));
+  } },
   vuln: { with: () => ({ ports: undefined, vuln: 'ntp-monlist' }), kind: (p) => p.kind === 'udp' && p.dport === 123, see: (r) => assert.equal(r.sent[0].payload[3], 42) },
   heartbleed: { with: () => ({ ...tls, heartbleed: true }), needs: 'host', see: asks(/^\x16\x03[^]*\x00\x0f\x00\x01\x01/) },
   ticketbleed: { with: () => ({ ...tls, ticketbleed: true }), needs: 'host', see: asks(/^\x16\x03[^]*\x00\x23/) },
