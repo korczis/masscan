@@ -137,6 +137,9 @@ export function open(box, contract, workerUrl, choose) {
   };
   box.graph = cy;
   // The direction and the size of the drawing follow the width, so another width draws it again.
-  new ResizeObserver(() => { if (wide && wide !== box.clientWidth) self.draw(box.dataset.group); }).observe(box);
+  const sized = new ResizeObserver(() => { if (wide && wide !== box.clientWidth) self.draw(box.dataset.group); });
+  sized.observe(box);
+  // A graph that is gone draws nothing more, also when its layout is still on the way.
+  cy.one('destroy', () => { turn += 1; sized.disconnect(); });
   return self;
 }

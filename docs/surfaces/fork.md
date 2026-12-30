@@ -96,6 +96,7 @@ flowchart LR
 | [Plans](https://korczis.github.io/masscan/features/plans/) | A plan says how many probes a scan sends, how long that takes at least and whether the server would admit it, without sending a packet. |
 | [Jobs and streams](https://korczis.github.io/masscan/features/jobs/) | A scan is a job with states, numbered events and records, which can be followed, cancelled and resumed over any surface. |
 | [Typed results](https://korczis.github.io/masscan/features/results/) | Findings arrive as typed records, and a saved scan converts to each of masscan's own formats. |
+| [Results you can walk](https://korczis.github.io/masscan/features/tree/) | The server's page shows what scans found as one tree, and every network, scan, address, port, operation and option in it leads to a page of its own. |
 | [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets. |
 | [One service](https://korczis.github.io/masscan/features/service/) | One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit. |
 | [Scripts](https://korczis.github.io/masscan/features/scripts/) | Work of several steps runs in one request, in a small language whose functions are the operations. |

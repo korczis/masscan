@@ -86,7 +86,7 @@ export const offered = (page, count) => page.evaluate(async (n) => {
   }
 }, count);
 
-const counted = ['app.js', 'ide.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js'];
+const counted = ['app.js', 'job.js', 'tree.js', 'found.js', 'ide.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js'];
 const ran = new Map(counted.map((name) => [name, null]));
 
 /** Marks the bytes one load ran. Ranges nest, and an inner one overrides the outer. */
@@ -182,10 +182,27 @@ export async function misfits(page) {
         range.selectNodeContents(pre);
         return inside(range, button.getBoundingClientRect());
       });
+      // Where the text of an element is seen; what is there for a screen reader alone is not.
+      const lines = (e) => {
+        const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+        const rects = [];
+        while (texts.nextNode()) {
+          if (texts.currentNode.parentElement.closest('.sr-only') || getComputedStyle(texts.currentNode.parentElement).position === 'absolute') continue;
+          const range = document.createRange();
+          range.selectNodeContents(texts.currentNode);
+          rects.push(...range.getClientRects());
+        }
+        return rects;
+      };
+      const broken = (e) => new Set(lines(e).map((r) => Math.round(r.top / 8))).size > 1 && lines(e).some((r, i, all) => r.top >= all[0].bottom);
+      const wide = (e) => getComputedStyle(e.closest('thead')).position !== 'absolute' && lines(e).some((r) => r.right > e.getBoundingClientRect().right + 1);
       return [
         ...(document.documentElement.scrollWidth > innerWidth ? [`${w}: the page is ${document.documentElement.scrollWidth} wide`] : []),
         ...shown.filter((e) => bars(e, 'X') && e.scrollWidth > e.clientWidth).map((e) => `${name(e)} scrolls sideways`),
         ...shown.filter((e) => bars(e, 'Y') && e.scrollHeight > e.clientHeight && e.scrollHeight - e.clientHeight < 8).map((e) => `${name(e)} scrolls for nothing`),
+        // A state, a number and a time are read at one glance: none is broken in two, and no head runs into the next.
+        ...shown.filter((e) => e.matches('td.n, td .ui-badge') && broken(e)).map((e) => `${name(e)} is broken in two`),
+        ...shown.filter((e) => e.matches('th') && !e.closest('thead').matches('.sr-only') && wide(e)).map((e) => `${name(e)} is wider than its column`),
         ...shown.filter((e) => e.tagName === 'BUTTON' && covered(e)).map((e) => `${name(e)} lies over text`),
       ];
     }, width));

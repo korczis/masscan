@@ -1,5 +1,5 @@
 {
-  "fingerprint": "a010ea6eea0d3cb57b3131b2f9828dca87ca2da86924a88190ae87205f4db90c",
+  "fingerprint": "a1e8f2482685a5cd39895dfe7490dc905a1d89891248341df9db7e386569e82b",
   "tools": [
     {
       "name": "masscan_scan_run",
@@ -1212,6 +1212,10 @@
                     "type": "boolean",
                     "description": "Whether packets would leave this host."
                   },
+                  "whole": {
+                    "type": "boolean",
+                    "description": "Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say."
+                  },
                   "admitted": {
                     "type": "boolean",
                     "description": "Whether this server would run it."
@@ -1338,7 +1342,7 @@
         "mode": "sync",
         "cli": "masscand scan run",
         "graphql": {
-          "query": "mutation ScanRun($input: ScanRunInput) { scanRun(input: $input) { job { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } records { ip port proto time kind status reason ttl service banner } truncated } }",
+          "query": "mutation ScanRun($input: ScanRunInput) { scanRun(input: $input) { job { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits whole admitted refusal fingerprint policy } artifacts events resumable } records { ip port proto time kind status reason ttl service banner } truncated } }",
           "wrapped": true
         }
       }
@@ -2549,6 +2553,10 @@
                 "type": "boolean",
                 "description": "Whether packets would leave this host."
               },
+              "whole": {
+                "type": "boolean",
+                "description": "Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say."
+              },
               "admitted": {
                 "type": "boolean",
                 "description": "Whether this server would run it."
@@ -2603,7 +2611,7 @@
         "mode": "job",
         "cli": "masscand scan start",
         "graphql": {
-          "query": "mutation ScanStart($input: ScanStartInput) { scanStart(input: $input) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } }",
+          "query": "mutation ScanStart($input: ScanStartInput) { scanStart(input: $input) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits whole admitted refusal fingerprint policy } artifacts events resumable } }",
           "wrapped": true
         }
       }
@@ -3819,6 +3827,10 @@
                     "type": "boolean",
                     "description": "Whether packets would leave this host."
                   },
+                  "whole": {
+                    "type": "boolean",
+                    "description": "Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say."
+                  },
                   "admitted": {
                     "type": "boolean",
                     "description": "Whether this server would run it."
@@ -3945,7 +3957,7 @@
         "mode": "stream",
         "cli": "masscand scan stream",
         "graphql": {
-          "query": "subscription ScanStream($input: ScanStreamInput) { scanStream(input: $input) { event { seq time type data } done { job { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } records { ip port proto time kind status reason ttl service banner } truncated } } }",
+          "query": "subscription ScanStream($input: ScanStreamInput) { scanStream(input: $input) { event { seq time type data } done { job { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits whole admitted refusal fingerprint policy } artifacts events resumable } records { ip port proto time kind status reason ttl service banner } truncated } } }",
           "wrapped": true
         }
       }
@@ -5014,6 +5026,10 @@
             "type": "boolean",
             "description": "Whether packets would leave this host."
           },
+          "whole": {
+            "type": "boolean",
+            "description": "Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say."
+          },
           "admitted": {
             "type": "boolean",
             "description": "Whether this server would run it."
@@ -5051,7 +5067,7 @@
         "mode": "sync",
         "cli": "masscand scan plan",
         "graphql": {
-          "query": "query ScanPlan($input: ScanPlanInput) { scanPlan(input: $input) { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } }",
+          "query": "query ScanPlan($input: ScanPlanInput) { scanPlan(input: $input) { ranges ports addresses probes rate seconds transmits whole admitted refusal fingerprint policy } }",
           "wrapped": true
         }
       }
@@ -5255,6 +5271,10 @@
                 "type": "boolean",
                 "description": "Whether packets would leave this host."
               },
+              "whole": {
+                "type": "boolean",
+                "description": "Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say."
+              },
               "admitted": {
                 "type": "boolean",
                 "description": "Whether this server would run it."
@@ -5309,7 +5329,7 @@
         "mode": "job",
         "cli": "masscand scan resume",
         "graphql": {
-          "query": "mutation ScanResume($job: String!) { scanResume(job: $job) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } }",
+          "query": "mutation ScanResume($job: String!) { scanResume(job: $job) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits whole admitted refusal fingerprint policy } artifacts events resumable } }",
           "wrapped": false
         }
       }
@@ -10113,6 +10133,10 @@
                       "type": "boolean",
                       "description": "Whether packets would leave this host."
                     },
+                    "whole": {
+                      "type": "boolean",
+                      "description": "Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say."
+                    },
                     "admitted": {
                       "type": "boolean",
                       "description": "Whether this server would run it."
@@ -10177,7 +10201,7 @@
         "mode": "sync",
         "cli": "masscand jobs list",
         "graphql": {
-          "query": "query JobsList($state: JobState, $limit: Int, $after: String) { jobsList(state: $state, limit: $limit, after: $after) { jobs { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } next } }",
+          "query": "query JobsList($state: JobState, $limit: Int, $after: String) { jobsList(state: $state, limit: $limit, after: $after) { jobs { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits whole admitted refusal fingerprint policy } artifacts events resumable } next } }",
           "wrapped": false
         }
       }
@@ -10381,6 +10405,10 @@
                 "type": "boolean",
                 "description": "Whether packets would leave this host."
               },
+              "whole": {
+                "type": "boolean",
+                "description": "Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say."
+              },
               "admitted": {
                 "type": "boolean",
                 "description": "Whether this server would run it."
@@ -10435,7 +10463,7 @@
         "mode": "sync",
         "cli": "masscand jobs get",
         "graphql": {
-          "query": "query JobsGet($job: String!) { jobsGet(job: $job) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } }",
+          "query": "query JobsGet($job: String!) { jobsGet(job: $job) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits whole admitted refusal fingerprint policy } artifacts events resumable } }",
           "wrapped": false
         }
       }
@@ -10944,6 +10972,10 @@
                     "type": "boolean",
                     "description": "Whether packets would leave this host."
                   },
+                  "whole": {
+                    "type": "boolean",
+                    "description": "Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say."
+                  },
                   "admitted": {
                     "type": "boolean",
                     "description": "Whether this server would run it."
@@ -11070,7 +11102,7 @@
         "mode": "stream",
         "cli": "masscand jobs stream",
         "graphql": {
-          "query": "subscription JobsStream($job: String!, $after: Long) { jobsStream(job: $job, after: $after) { event { seq time type data } done { job { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } records { ip port proto time kind status reason ttl service banner } truncated } } }",
+          "query": "subscription JobsStream($job: String!, $after: Long) { jobsStream(job: $job, after: $after) { event { seq time type data } done { job { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits whole admitted refusal fingerprint policy } artifacts events resumable } records { ip port proto time kind status reason ttl service banner } truncated } } }",
           "wrapped": false
         }
       }
@@ -11379,6 +11411,10 @@
                 "type": "boolean",
                 "description": "Whether packets would leave this host."
               },
+              "whole": {
+                "type": "boolean",
+                "description": "Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say."
+              },
               "admitted": {
                 "type": "boolean",
                 "description": "Whether this server would run it."
@@ -11433,7 +11469,7 @@
         "mode": "sync",
         "cli": "masscand jobs cancel",
         "graphql": {
-          "query": "mutation JobsCancel($job: String!) { jobsCancel(job: $job) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits admitted refusal fingerprint policy } artifacts events resumable } }",
+          "query": "mutation JobsCancel($job: String!) { jobsCancel(job: $job) { id operation state partial reason label caller created started finished records progress { percent sent total found pps phase } plan { ranges ports addresses probes rate seconds transmits whole admitted refusal fingerprint policy } artifacts events resumable } }",
           "wrapped": false
         }
       }

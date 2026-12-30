@@ -217,6 +217,8 @@ async fn a_plan_counts_the_probes_masscan_sends() {
         input.as_object_mut().unwrap().extend(change.as_object().unwrap().clone());
         let job = s.call("scan.run", input).await.json()["job"].clone();
         assert_eq!(job["plan"]["probes"], probes.to_string(), "{change}: {job}");
+        let part = ["resume-count", "resume-index", "shard"].iter().any(|k| change.get(k).is_some());
+        assert_eq!(job["plan"]["whole"], !part, "{change}: {job}");
         assert_eq!(job["progress"]["sent"], probes, "{change}: {job}");
     }
     let none = json!({"range": ["10.0.0.0/30"], "ports": "80", "offline": true, "shard": "9/9", "seed": 7});

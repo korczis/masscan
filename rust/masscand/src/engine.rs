@@ -541,6 +541,7 @@ impl Engine {
         let plan = json!({
             "ranges": ranges, "ports": ports, "addresses": addresses.to_string(), "probes": probes.to_string(),
             "rate": rate, "seconds": if rate > 0.0 { probes as f64 / rate } else { 0.0 }, "transmits": transmits,
+            "whole": places == whole,
             "admitted": refusal.is_none(), "refusal": refusal.as_ref().map(|f| &f.message),
             "fingerprint": sha256(&std::fs::read(ws.dir.join("scan.conf"))?), "policy": self.policy.json()["fingerprint"],
         });

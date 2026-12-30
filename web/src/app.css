@@ -1,6 +1,8 @@
 @import "tailwindcss" source(none);
 @import "flowbite/src/themes/default" theme(static);
 @plugin "flowbite/plugin";
+/* Rows of 28 px want corners smaller than the 12 px of the default theme. */
+@theme static { --radius-base: 0.5rem; }
 @source "./*.{html,js}";
 /* The classes Flowbite's script sets while it runs. */
 @source "../node_modules/flowbite/dist/flowbite.js";
@@ -14,42 +16,176 @@
 }
 @layer components {
   .variants { @apply @container; }
-  .variants-tabs { @apply mb-3 hidden flex-wrap gap-1; }
-  .variants-tabs button { @apply inline-flex min-h-11 items-center rounded-base px-3 text-sm font-medium text-body hover:bg-neutral-tertiary hover:text-heading lg:min-h-8 focus:outline-none focus:ring-4 focus:ring-brand-medium; }
+  .variants-tabs { @apply mb-2 hidden flex-wrap gap-1; }
+  .variants-tabs button { @apply inline-flex min-h-11 items-center rounded-base px-2.5 text-sm font-medium text-body hover:bg-neutral-tertiary hover:text-heading lg:min-h-7 lg:text-xs focus:outline-none focus:ring-4 focus:ring-brand-medium; }
   .variants-tabs button[aria-selected=true] { @apply bg-brand text-white; }
-  .variants-select { @apply mb-4; }
+  .variants-select { @apply mb-2; }
   @container (width >= 22rem) { .variants-tabs { display: flex; } .variants-select { display: none; } }
-  .ui-table { @apply @container relative rounded-base border border-default; }
-  .ui-table table { @apply w-full text-left text-sm; }
-  .ui-table thead { @apply bg-neutral-secondary-medium text-heading; }
-  .ui-table th { @apply whitespace-nowrap px-3 py-1.5 font-medium; }
-  .ui-table tbody tr { @apply border-t border-default; }
-  .ui-table td { @apply px-3 py-1.5 align-top tabular-nums wrap-anywhere; }
-  .ui-facts { @apply grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-x-4 gap-y-2; }
+  /* One box holds a title, its tools, a table and a foot; each of them owns its padding. */
+  .ui-card { @apply mb-2 min-w-0 overflow-clip rounded-base border border-default bg-neutral-primary-soft; }
+  .ui-head { @apply flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-default px-3 py-1.5 lg:min-h-10; }
+  .ui-head h2 { @apply text-sm font-semibold text-heading; }
+  .ui-body { @apply p-3; }
+  .ui-foot { @apply flex items-center gap-2 border-t border-default px-3 py-1.5; }
+  .ui-input { @apply min-h-11 rounded-base border border-default-medium bg-neutral-secondary-medium px-2.5 py-2 text-base text-heading focus:border-brand focus:ring-brand lg:min-h-0 lg:py-1 lg:text-sm; }
+  .ui-menu { @apply flex min-h-11 items-center rounded-base px-2.5 text-body hover:bg-neutral-tertiary lg:min-h-8; }
+  .ui-menu[aria-current] { @apply bg-neutral-tertiary font-semibold text-heading; }
+  .dot { @apply size-2 shrink-0 rounded-full bg-neutral-quaternary; }
+  .dot.good { @apply bg-success; }
+  .dot.bad { @apply bg-danger; }
+  .dot.busy { @apply bg-brand; }
+  .ui-tabs { @apply flex; }
+  .ui-tabs button { @apply min-h-11 border-b-2 border-transparent px-2.5 text-sm font-medium text-body hover:text-heading lg:min-h-9 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-medium; }
+  .ui-tabs button[aria-selected=true] { @apply border-brand text-fg-brand; }
+  .ui-segments { @apply flex flex-wrap gap-1 border-b border-default px-2 py-1; }
+  .ui-segments button { @apply inline-flex min-h-11 items-center gap-1.5 rounded-base px-2 text-xs font-medium text-body hover:text-heading lg:min-h-7; }
+  .ui-segments button > span { @apply tabular-nums; }
+  .ui-segments button[aria-pressed=true] { @apply bg-brand-softer text-fg-brand-strong; }
+  .ui-table { @apply @container relative; }
+  .ui-body .ui-table { @apply overflow-clip rounded-base border border-default; }
+  .ui-table table { @apply w-full text-left text-sm lg:text-[0.8125rem]; }
+  .ui-table thead { @apply bg-neutral-secondary-medium text-body; }
+  .ui-table th { @apply h-7 whitespace-nowrap px-2 text-xs font-medium first:ps-3 last:pe-3; }
+  .ui-table tbody tr { @apply border-t border-default hover:bg-neutral-secondary-medium; }
+  .ui-table tbody tr:first-child { @apply border-t-0; }
+  .ui-table td { @apply px-2 py-1 align-top tabular-nums wrap-anywhere first:ps-3 last:pe-3; }
+  .ui-table td .ui-badge { @apply whitespace-nowrap; }
+  .ui-figures { @apply flex flex-wrap gap-x-5 gap-y-1 py-1.5 lg:ms-auto; }
+  .ui-figures > div { @apply flex items-baseline gap-1.5; }
+  .ui-figures dt { @apply text-xs text-body; }
+  .ui-figures dd { @apply text-sm font-semibold tabular-nums text-heading; }
+  .ui-facts { @apply grid grid-cols-[repeat(auto-fit,minmax(6rem,1fr))] gap-x-4 gap-y-2; }
   .ui-facts dt { @apply text-xs text-body; }
-  .ui-facts dd { @apply font-semibold tabular-nums text-heading wrap-anywhere; }
-  .ui-fields { @apply grid items-start gap-3 sm:grid-cols-2 2xl:grid-cols-3; }
-  .ui-fold { @apply rounded-base border border-default px-3 py-2 open:col-span-full; }
-  .ui-fold > summary { @apply min-h-7 cursor-pointer py-0.5 text-sm font-medium text-heading; }
-  .ui-bar { @apply h-1.5 overflow-hidden rounded-full bg-neutral-tertiary; }
-  .ui-bar > div { @apply h-full rounded-full bg-brand transition-[width] duration-300 motion-reduce:transition-none; }
-  /* Every row keeps a place for every common port, so the same port stands under itself. */
-  .ports { @apply flex flex-wrap gap-1; }
-  .ports > span { @apply min-w-12 rounded-sm px-1 text-center text-xs leading-5; }
-  .ports > .open { @apply bg-success-soft font-medium text-fg-success-strong; }
-  .ports > .closed { @apply bg-neutral-tertiary text-body; }
-  .ports > .none { @apply hidden; }
-  @container (width >= 40rem) { .ports > .none { display: block; } .ports > .none::before { content: '\00b7'; } }
-  /* One square for each address of a block of 256; the more open ports, the stronger. */
-  .addresses { @apply grid grid-cols-32 gap-px sm:gap-0.5; }
-  .addresses > span { @apply aspect-square rounded-xs bg-neutral-tertiary; }
-  .addresses > .found { background: color-mix(in oklab, var(--color-brand) var(--much), var(--color-neutral-tertiary)); }
-  @container (width < 32rem) { .ui-table table { @apply ui-rows; } }
-  @container (width < 64rem) { .ui-table table.wide { @apply ui-rows; } }
+  .ui-facts dd { @apply text-lg leading-6 font-semibold tabular-nums text-heading wrap-anywhere; }
+  .ui-rows-of > div { @apply flex justify-between gap-4 border-b border-default px-3 py-1 text-xs last:border-b-0; }
+  .ui-rows-of dd { @apply text-right font-medium tabular-nums text-heading wrap-anywhere; }
+  .ui-fields { @apply grid items-start gap-x-3 gap-y-2 sm:grid-cols-2 2xl:grid-cols-3; }
+  .ui-fold { @apply mb-2 rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 open:col-span-full; }
+  .ui-fields + div > .ui-fold { @apply mb-0; }
+  .ui-fold > summary { @apply min-h-8 cursor-pointer py-1.5 text-sm font-medium text-heading lg:min-h-6 lg:py-0.5; }
+  .ui-bar { @apply block h-1 overflow-hidden bg-neutral-tertiary; }
+  .ui-bar > * { @apply block h-full bg-brand transition-[width] duration-300 motion-reduce:transition-none; }
+  /* A port and how many addresses answered on it: the bar compares, a press filters. */
+  .ui-facets { @apply grid grid-cols-1 gap-px p-1.5; }
+  .ui-facets button { @apply grid min-h-11 grid-cols-[5.5rem_1fr_3rem] items-center gap-2 rounded-base px-2 text-left text-xs text-heading hover:bg-neutral-tertiary lg:min-h-6; }
+  .ui-facets button[aria-pressed=true] { @apply bg-brand-softer font-semibold text-fg-brand-strong; }
+  .ui-facets .bar { @apply h-2 rounded-xs bg-brand; width: var(--much); }
+  .ui-facets .n { @apply text-right tabular-nums; }
+  .ui-facets .more { @apply block font-medium text-fg-brand; }
+  /* Addresses down, ports across. A strong mark is an answer; a pale one is a port of the plan without one, and says no more than that. */
+  .matrix .n { @apply text-right whitespace-nowrap; }
+  .matrix th button { @apply min-h-6 hover:text-heading; }
+  .matrix th[aria-sort$=ending] button { @apply font-semibold text-heading; }
+  .matrix th[aria-sort=ascending] button::after { content: ' \2191'; }
+  .matrix th[aria-sort=descending] button::after { content: ' \2193'; }
+  .matrix .port > span { @apply sr-only; }
+  .matrix .port > a { @apply inline-block align-bottom leading-4 whitespace-normal; }
+  .matrix .port > a > span { @apply block whitespace-nowrap; }
+  @container (width >= 40rem) {
+    .matrix { table-layout: fixed; }
+    .matrix th { @apply w-18; }
+    .matrix th.lead { @apply w-40; }
+    .matrix th.port { @apply w-auto px-0.5 text-center; }
+    .matrix th.cut { @apply w-1/8; }
+    .matrix th.other { @apply w-24; }
+    .history th.cut { @apply w-1/4; }
+    .matrix td.port { @apply px-0.5; }
+    .matrix td.port::after { @apply mx-auto block h-4 rounded-xs; content: ''; }
+    .matrix td.open::after { @apply bg-brand; }
+    .matrix td.closed::after { @apply border border-default-strong; }
+    .matrix td.up::after { @apply w-4 rounded-full bg-brand; }
+    .matrix td.says::after { background-image: radial-gradient(circle at center, var(--color-white) 2px, transparent 2.5px); }
+    .matrix td.planned::after { @apply bg-neutral-tertiary; }
+    .matrix td.none::after { content: none; }
+    /* A number and, behind it, how much that is of the most; all begin at one line, so they compare. */
+    .matrix td.sum::after { content: none; }
+    .matrix td.sum { background: linear-gradient(to right, var(--color-brand-soft) var(--much), var(--color-neutral-tertiary) 0) content-box; }
+    .matrix td.sum.none { background: none; }
+    .matrix td.sum > b { @apply block min-h-5 ps-1.5 text-xs leading-5 font-semibold text-heading; }
+    .matrix td.cut { @apply truncate text-xs; }
+  }
+  /* The ports come first; what is left over goes to the address and to what it says. */
+  @container (width >= 64rem) {
+    .matrix th.lead { @apply w-56; }
+    .matrix th.cut { @apply w-1/3; }
+  }
+  /* On a phone a row is its address and, under it, the ports that answered. */
+  @container (width < 40rem) {
+    .matrix, .matrix tbody { display: block; }
+    .matrix thead { @apply sr-only; }
+    .ui-table .matrix tr { @apply flex flex-wrap items-center gap-x-1.5 px-3 py-0.5; }
+    .ui-table .matrix td { @apply p-0; }
+    .matrix td:first-child { @apply basis-full; }
+    .matrix td.sum > b { @apply ms-1; }
+    .matrix td.sum { @apply bg-brand-softer text-fg-brand-strong; }
+    .matrix td.detail { @apply basis-full pb-2; }
+    .matrix td.detail::before { content: none; }
+    .matrix td.port { @apply mb-1.5 rounded-xs px-1.5 text-xs leading-5; }
+    .matrix td.port::before { content: attr(data-label); }
+    .matrix td.open { @apply bg-brand-softer font-medium text-fg-brand-strong; }
+    .matrix td.closed { @apply bg-neutral-tertiary line-through; }
+    .matrix td.none, .matrix td.planned, .matrix td.n { display: none; }
+    .matrix td.cut { @apply mb-1.5 basis-full truncate text-xs; }
+  }
+  /* A tree in a table: the indent and a line say the level, a button in the first cell opens it. */
+  .branch { @apply flex min-h-11 min-w-0 items-center gap-2 lg:min-h-6; }
+  .branch.depth-1 { @apply ps-5; }
+  .branch.depth-2 { @apply ps-10; }
+  .branch.depth-3 { @apply ps-15; }
+  .branch .toggle { @apply -ms-1 inline-flex min-h-11 min-w-11 items-center gap-1 rounded-sm pe-1 font-mono text-heading hover:text-fg-brand lg:min-h-6 lg:min-w-6; }
+  .branch .toggle svg { @apply size-4 shrink-0 text-body transition-transform motion-reduce:transition-none; }
+  .branch .toggle[aria-expanded=true] svg { @apply rotate-90; }
+  .branch .leaf { @apply font-mono text-xs empty:ms-4; }
+  .branch a { @apply inline-flex min-h-11 items-center font-medium whitespace-nowrap text-fg-brand hover:underline lg:min-h-6; }
+  .branch .more { @apply text-xs whitespace-nowrap text-body empty:hidden; }
+  .ui-table .tree td { @apply py-px align-middle; }
+  .ui-table tbody tr:hover .branch a { @apply text-fg-brand-strong; }
+  .tree .n { @apply text-right whitespace-nowrap; }
+  .tree tr:is([data-kind=network], [data-kind=block]) { @apply bg-neutral-secondary-medium; }
+  .tree tr:is([data-kind=network], [data-kind=block]) a { @apply font-mono font-semibold text-heading; }
+  .tree tr[data-kind=address] a { @apply font-mono text-xs; }
+  .ui-table tbody tr:has(td:first-child :is(a, button)) { @apply cursor-pointer; }
+  .ui-trail { @apply flex min-w-0 flex-wrap items-center gap-x-1 text-sm; }
+  .ui-trail a { @apply inline-flex min-h-11 items-center text-fg-brand hover:underline lg:min-h-6; }
+  .ui-trail a::after { @apply ms-1 text-body no-underline; content: '/'; }
+  .ui-leads { @apply max-h-96 overflow-y-auto py-1 text-xs; }
+  .ui-leads a { @apply flex min-h-11 items-center gap-3 px-3 text-heading hover:bg-neutral-secondary-medium hover:text-fg-brand lg:min-h-6; }
+  .chips a { @apply inline-flex min-h-11 items-center hover:underline lg:min-h-5; }
+  .chips { @apply flex flex-wrap items-center gap-1; }
+  .chips > span:not(.says) { @apply rounded-xs bg-brand-softer px-1.5 text-xs leading-5 font-medium text-fg-brand-strong; }
+  .chips b { @apply ms-1 font-normal; }
+  .chips .says { @apply line-clamp-1 text-xs; }
+  .detail { @apply text-xs; }
+  .detail > * { @apply me-3; }
+  .detail > .state { @apply font-medium text-heading; }
+  .detail > q { @apply block font-mono text-heading; quotes: none; }
+  .detail > a { @apply inline-flex min-h-11 items-center font-medium text-fg-brand hover:underline lg:min-h-6; }
+  /* One square for each address of a block of 256; what the plan leaves out is not drawn. */
+  .addresses { @apply grid grid-cols-32 gap-px; }
+  .addresses > span { @apply aspect-square rounded-[1px]; }
+  .addresses > .planned { @apply bg-neutral-tertiary; }
+  .addresses > .found { @apply bg-brand; }
+  .addresses > .silent { @apply border border-default-strong; }
+  @container (width < 32rem) { .ui-table table:not(.matrix, .jobs) { @apply ui-rows; } }
+  /* The tree of jobs in a narrow box: a name, and on the line under it what there is to say of it. */
+  @container (width < 56rem) {
+    .jobs, .jobs tbody { display: block; }
+    .jobs thead { @apply sr-only; }
+    .ui-table .jobs tr { @apply flex flex-wrap items-center gap-x-2 px-3 py-1; }
+    .ui-table .jobs td { @apply p-0 text-xs; }
+    .ui-table .jobs td:is(:empty, [data-label=Took], [data-label='Asked by']) { display: none; }
+    .jobs tr:not([data-kind=address]) td:first-child { @apply basis-full; }
+    .jobs td:is([data-label=Addresses], [data-label=Open])::after { content: ' ' attr(data-label); text-transform: lowercase; }
+    .jobs td[data-label=When] { @apply ms-auto; }
+    .jobs tr:not([data-kind=address]) td[data-label=Ports] { @apply order-last basis-full; }
+    .jobs tr[data-kind=address] td:is([data-label=Open], [data-label=When]) { display: none; }
+  }
+  @container (width < 56rem) { .ui-table table.wide { @apply ui-rows; } }
   /* It grows with its text, so a page has one thing that scrolls. */
   .ide-editor { @apply overflow-hidden rounded-base border border-default-medium; }
   .ide-graph { @apply w-full cursor-grab touch-pan-y overflow-hidden rounded-base border border-default bg-neutral-primary-soft focus:outline-none focus:ring-4 focus:ring-brand-medium; }
   .ide-full { @apply fixed inset-0 z-50 mb-0 flex flex-col overflow-auto rounded-none; }
+  .ide-full > .ui-body { @apply flex min-h-0 flex-1 flex-col; }
   .ide-full .ide-editor { @apply h-[65vh]; }
   .ide-full .ide-graph { @apply min-h-0 flex-1 touch-none; }
 }

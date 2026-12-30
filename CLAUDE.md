@@ -22,6 +22,7 @@ make surfaces             # bin/masscand, the HTTP/MCP/WebMCP/GraphQL server; ne
 bin/masscand --api --mcp --webmcp    # run it; sends nothing without --allow
 cargo test --manifest-path rust/Cargo.toml --test engine some_name    # one Rust test
 node --test tests/surfaces/parity.test.mjs    # all surfaces agree; needs yarn --cwd web install
+node --test tests/web/tree.test.mjs tests/surfaces/proofs.test.mjs    # the tree of results; needs Lean
 node web/site/build.mjs && node --test tests/web/site.test.mjs    # the public site, into web/public
 bin/masscand generate && node web/docs.mjs    # after a contract or docs change; --check in CI
 ```
@@ -72,7 +73,9 @@ which plans a scan, lets masscan `--echo` it, asks `policy.rs`, and runs masscan
 under a job (`jobs.rs`). `script.rs` runs Rhai scripts whose functions are the
 operations, through the same `Engine::call`; `bpf/` compiles packet filters (`lang.rs` to conditions, `gen.rs` to a
 program, `machine.rs` runs it). `src/main-surfaces.c` only execs masscand. The binary embeds `web/src` and
-`web/dist`, so rebuild it after changing the page. `web/src/ide.js` is the editor page; CodeMirror, Cytoscape and
+`web/dist`, so rebuild it after changing the page. `web/src/tree.js` is what scans found as
+data (its model is proved in `proofs/`), `job.js` draws it as a tree and `found.js` has the pages of a network, an
+address and a port; `web/src/ide.js` is the editor page; CodeMirror, Cytoscape and
 ECharts are bundled by `web/build.mjs` and fetched on use. `web/docs.mjs` writes the figures and the derived regions of
 the Markdown, and `web/site/` builds the GitHub Pages site from the same files and the test results.
 

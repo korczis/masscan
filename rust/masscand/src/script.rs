@@ -47,9 +47,10 @@ const BUILT_IN: [&str; 11] = [
 ];
 
 /// The scripts that come with the server, each a file a test runs.
-pub const LIBRARY: [(&str, &str); 5] = [
+pub const LIBRARY: [(&str, &str); 6] = [
     ("compare-rates", include_str!("../../../examples/scripts/compare-rates.rhai")),
     ("two-steps", include_str!("../../../examples/scripts/two-steps.rhai")),
+    ("what-changed", include_str!("../../../examples/scripts/what-changed.rhai")),
     ("follow-a-job", include_str!("../../../examples/scripts/follow-a-job.rhai")),
     ("filter-for-a-scan", include_str!("../../../examples/scripts/filter-for-a-scan.rhai")),
     ("block-by-block", include_str!("../../../examples/scripts/block-by-block.rhai")),

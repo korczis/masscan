@@ -39,8 +39,9 @@ function put(path, content) {
 }
 
 /** What the tests of the editor photographed, for readers who have no server at hand. */
-const screens = { script: 'The editor with a script: its calls over time, its answer and what each call took', filter: 'The editor with a packet filter: the program as a graph, its instructions and the way of one packet' };
-const shots = Object.keys(screens).flatMap((view) => ['light', 'dark'].map((mode) => `editor-${view}-${mode}.png`));
+const screens = { script: 'The editor with a script: its calls over time, its answer and what each call took', filter: 'The editor with a packet filter: the program as a graph, its instructions and the way of one packet', jobs: 'The jobs of the server as a tree: networks, the scans of each, and the addresses and ports the newest one found', network: 'The page of a network: the open ports of each address side by side over four scans, and what the last scan changed' };
+const screen = (view, mode) => `${['script', 'filter'].includes(view) ? 'editor' : 'page'}-${view}-${mode}.png`;
+const shots = Object.keys(screens).flatMap((view) => ['light', 'dark'].map((mode) => screen(view, mode)));
 const matrix = json('docs/generated/matrix.json');
 const at = process.argv.indexOf('--evidence');
 if (at > 0) {
@@ -220,7 +221,7 @@ const regions = {
   'use cases': () => table(['You want to know', 'What the agent does', 'It calls', 'Packets'], prompts.map((p) => [`**${p.title}**`, p.about, p.uses.map((id) => `[\`${id}\`](${site}operations/${id}/)`).join(' '), p.sends ? 'only after your yes' : 'none'])),
   features: () => table(['Feature', 'What it gives you'], features.map((f) => [`[${f.title}](${site}features/${f.id}/)`, f.about])),
   ...Object.fromEntries(Object.keys(figures).map((name) => [`figure ${name}`, figure(name)])),
-  ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, themed((mode) => `editor-${view}-${mode}.png`, alt)])),
+  ...Object.fromEntries(Object.entries(screens).map(([view, alt]) => [`screen ${view}`, themed((mode) => screen(view, mode), alt)])),
   ...Object.fromEntries(Object.keys(pictures).map((name) => [`picture ${name}`, picture(name)])),
   live: () => `<table>\n${live.flatMap((_, i) => (i % 3 ? [] : [`<tr>\n${live.slice(i, i + 3).map((l) => `<td width="33%" valign="top"><a href="${site}${l.route}"><img src="${l.card}" alt="${l.name}" width="100%"><br><b>${l.name}</b></a><br><sub>${l.uses.join(', ')}</sub></td>`).join('\n')}\n</tr>`])).join('\n')}\n</table>`,
   coverage: (from) => {
@@ -267,6 +268,7 @@ const regions = {
     `- The service answers ${number(bench.service.ready.p50)} ms after it was started. It ends ${number(bench.service.stop.p50)} ms after SIGTERM, and ${number(bench.service['stop-during-a-scan'].p50)} ms when a scan has to write down its place first.`,
     `- \`--check-server-config\` takes ${number(bench.service.check.p50)} ms and \`--systemd-unit\` ${number(bench.service.unit.p50)} ms.`,
     `- The install command takes ${duration(verified.install.ms)}, from \`curl\` to both programs in place: the median of ${verified.install.runs.length} builds from source on ${verified.install.cores} cores, ${verified.install.os}.`,
+    `- The page takes over ${number(bench.tree.records)} records of ${number(bench.tree.addresses)} addresses in ${number(bench.tree.findings.p50)} ms, counts their ports in ${number(bench.tree.ports.p50)} ms, finds a page of them in ${number(bench.tree.page.p50)} ms and compares two such scans in ${number(bench.tree.changes.p50)} ms; a browser's drawing is not in it.`,
     `- masscand is ${(bench.size['masscand-bytes'] / 1e6).toFixed(1)} MB and held ${Math.round(bench.size['resident-bytes'] / 1e6)} MB of memory after the run; the page loads ${Math.round(bench.size['first-load-bytes'] / 1000)} KB.`,
     `- The full tool list is ${Math.round(bench.size['tools-list-bytes'] / 1000)} KB of JSON, which an agent pays for in its context.`,
   ].join('\n'),

@@ -1,0 +1,10 @@
+name = "proofs"
+version = "0.1.0"
+defaultTargets = ["Tree", "vectors"]
+
+[[lean_lib]]
+name = "Tree"
+
+[[lean_exe]]
+name = "vectors"
+root = "Vectors"
