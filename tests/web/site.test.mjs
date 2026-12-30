@@ -11,6 +11,7 @@ import { after, before, test } from 'node:test';
 import { TraceMap, originalPositionFor } from '../../web/node_modules/@jridgewell/trace-mapping/dist/trace-mapping.mjs';
 import { answers, everywhere, gaps, naming, operations, options } from '../../web/existence.mjs';
 import { build, old, read, short } from '../../web/site/build.mjs';
+import { languages } from '../../web/site/languages.mjs';
 import { leaks } from '../../web/site/leaks.mjs';
 import { judge as audited } from '../../web/site/audit.mjs';
 import { model } from '../../web/site/client/job.mjs';
@@ -83,9 +84,11 @@ test('every entity of the contract has its page, and every page its entity', () 
 test('a page of each kind is drawn without an error, in light and dark, and axe finds nothing', async () => {
   const axe = readFileSync(load.resolve('axe-core/axe.min.js'), 'utf8');
   const at = new Map(routes({ ...data, existence: [] }).map((p) => [p.route, p]));
-  const kinds = ['', 'cs/', 'features/', ...data.features.map((f) => `features/${f.id}/`), 'tutorial/', 'claude/', 'compose/', 'plan/', 'job/', 'operations/', 'operations/scan.run/', 'operations/system.adapter_check/', 'options/', 'options/rate/', 'options/selftest/', 'switches/', 'switches/allow/', 'examples/', 'examples/05-stream/', 'docs/', 'docs/fork/', 'docs/verification/', 'docs/paper/', 'graph/', 'order/', 'tests/', 'tests/rust/', 'coverage/', 'matrix/', 'data/', 'search/'].filter((r) => existsSync(join(dir, r, 'index.html')));
+  const kinds = ['', 'features/', ...data.features.map((f) => `features/${f.id}/`), 'tutorial/', 'claude/', 'compose/', 'plan/', 'job/', 'operations/', 'operations/scan.run/', 'operations/system.adapter_check/', 'options/', 'options/rate/', 'options/selftest/', 'switches/', 'switches/allow/', 'examples/', 'examples/05-stream/', 'docs/', 'docs/fork/', 'docs/verification/', 'docs/paper/', 'graph/', 'order/', 'tests/', 'tests/rust/', 'coverage/', 'matrix/', 'data/', 'search/'].filter((r) => existsSync(join(dir, r, 'index.html')));
   // One page of each kind at least: a kind that is added is looked at without anybody naming it here.
   for (const kind of Object.keys(mastheads)) if (!kinds.some((route) => at.get(route).kind === kind)) kinds.push([...at.values()].find((p) => p.kind === kind).route);
+  // And one of each kind in every other language, whose words are longer or shorter.
+  for (const { id, pending } of languages()) kinds.push(...Object.keys(mastheads).filter((kind) => !pending.includes(kind)).map((kind) => `${id}/${[...at.values()].find((p) => p.kind === kind).route}`));
   // What the audit allows, with its reason, is no news here: the markup of Swagger UI and GraphiQL.
   const allowed = JSON.parse(readFileSync(join(root, 'web/site/allowed.json'), 'utf8'));
   const known = (scheme, route, rule) => allowed.some((a) => a.check === `a11y.axe-${scheme}` && a.page === `/${route}` && a.rule === rule);
