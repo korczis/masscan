@@ -124,7 +124,7 @@
       J --> A
       N --> A
   figure: compose
-  operations: [scan.stream, scan.plan, system.status]
+  operations: [scan.plan, scan.stream, system.status]
   documents: [integrate]
   examples: ['06-mcp']
   source: [rust/masscand/src/mcp.rs]

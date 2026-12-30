@@ -1078,8 +1078,8 @@ test('this fork publishes its site, and each part it would need to stop is notic
   const read = (path) => readFileSync(path, 'utf8');
   for (const [file, from, to, lacks] of [
     ['.github/workflows/surfaces.yml', 'push:\n    branches: [master]', 'push:\n    branches: [other]', /push to master/],
-    ['.github/workflows/surfaces.yml', 'needs: [rust, surfaces, network, install, bench]', 'needs: [rust, surfaces, install, bench]', /waits for the real scan/],
-    ['.github/workflows/surfaces.yml', 'needs: [rust, surfaces, network, install, bench]', 'needs: [rust, surfaces, network, bench]', /the real installation/],
+    ['.github/workflows/surfaces.yml', 'needs: [rust, surfaces, network, install, bench, proofs]', 'needs: [rust, surfaces, install, bench, proofs]', /waits for the real scan/],
+    ['.github/workflows/surfaces.yml', 'needs: [rust, surfaces, network, install, bench, proofs]', 'needs: [rust, surfaces, network, bench, proofs]', /the real installation/],
     ['.github/workflows/surfaces.yml', 'tests/web/reader.test.mjs', 'tests/web/page.test.mjs', /run as a reader runs it/],
     ['.github/workflows/surfaces.yml', 'sh tests/suites.sh install', 'true', /for real before it is published/],
     ['.github/workflows/surfaces.yml', 'INSTALL: 1\n', 'OTHER: 1\n', /for real before it is published/],
