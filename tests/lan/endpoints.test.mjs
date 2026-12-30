@@ -20,7 +20,7 @@ import { execFileSync } from 'node:child_process';
 import { listen, packets, decode, pcap } from '../net/wire.mjs';
 import { doors, left, tool, tools } from '../surfaces/doors.mjs';
 
-const { LAN: range, LAN_FREE_IP: free, LAN_HOST: own } = process.env;
+const { LAN: range, LAN_FREE_IP: free, LAN_QUIET_IP: quiet = free, LAN_HOST: own } = process.env;
 const skip = range && free ? false : 'LAN and LAN_FREE_IP name no network';
 const given = JSON.parse(process.env.LAN_OPTIONS ?? '{}');
 const main = ['http', 'mcp', 'webmcp'];
@@ -52,10 +52,12 @@ async function fakeRedis(address) {
   const sockets = new Set();
   const listener = createServer((socket) => {
     sockets.add(socket);
+    const connection = { began: Date.now(), text: '' };
+    told.push(connection);
     socket.on('error', () => {});
     socket.on('data', (data) => {
       const text = String(data);
-      told.push(text);
+      connection.text += text;
       const answers = { AUTH: '+OK\r\n', PING: '+PONG\r\n', SADD: ':1\r\n', QUIT: '+OK\r\n' };
       socket.write([...text.matchAll(/AUTH|PING|SADD|QUIT/g)].map(([word]) => answers[word]).join(''));
     });
@@ -141,9 +143,9 @@ const shows = {
   excludefile: { with: () => ({ range: [host, free], excludefile: `${free}\n` }), see: (r) => assert.deepEqual(probes(r).map((p) => p.dst), [host]) },
   'scan-types': { with: () => ({ ports: '9999', 'scan-types': ['udp'] }), see: (r) => assert.deepEqual(r.sent.map((p) => p.kind), ['udp']) },
   ping: { with: () => ({ ping: true }), kind: (p) => p.kind === 'icmp' && p.type === 8 && p.dst === host, see: (r) => { assert.equal(r.sent.length, 1); assert.ok(r.records.some((x) => x.proto === 'icmp')); } },
-  arpscan: { with: () => ({ ports: undefined, arpscan: true, 'router-ip': undefined, 'router-mac': ['02-00-00-00-00-77'] }), kind: (p) => p.kind === 'arp' && p.asks && p.dst === host, see: (r) => {
-    // It asks everybody, not the router it was given: only then is the answer to its own question,
-    // and not to one of a scan beside it, what makes the record.
+  arpscan: { with: () => ({ ports: undefined, arpscan: true, 'adapter-ip': [quiet], 'router-ip': undefined, 'router-mac': ['02-00-00-00-00-77'] }), kind: (p) => p.kind === 'arp' && p.asks && p.src === quiet && p.dst === host, see: (r) => {
+    // It asks everybody, not the router it was given, from an address no other scan has: the
+    // record comes from the answer to its own question, not to one of a scan beside it.
     assert.ok(r.sent.length > 0);
     assert.deepEqual(r.sent.filter((p) => p.to === '02-00-00-00-00-77'), [], 'asked the router alone');
     assert.ok(r.records.some((x) => x.proto === 'arp' && x.status === 'up'));
@@ -171,8 +173,8 @@ const shows = {
   rotate: { with: () => ({ 'output-format': 'list', rotate: '1', wait: 3 }), see: (r) => assert.ok(r.job.artifacts.some((f) => /^\d{6}-\d{6}-scan\.list$/.test(f)), String(r.job.artifacts)) },
   'rotate-offset': { with: () => ({ 'output-format': 'list', rotate: '4', 'rotate-offset': '1', wait: 5 }), see: (r) => assert.ok(r.job.artifacts.some((f) => /^\d{6}-\d{6}-scan\.list$/.test(f)), String(r.job.artifacts)) },
   'rotate-size': { with: () => ({ 'output-format': 'list', ports: '80,100-140', 'output-show': ['open', 'closed'], 'rotate-size': '200' }), see: (r) => assert.ok(r.job.artifacts.filter((f) => /^scan-\d{5}\.list$/.test(f)).length > 1, String(r.job.artifacts)) },
-  redis: { with: () => ({ redis: redis.at }), see: () => assert.ok(redis.told.some((t) => t.includes(`SADD\r\n$4\r\nhost\r\n$${host.length}\r\n${host}`)), String(redis.told)) },
-  'redis-pwd': { with: () => ({ redis: redis.at, 'redis-pwd': 'a-word-for-a-test' }), see: () => assert.ok(redis.told.some((t) => t.includes('AUTH\r\n$17\r\na-word-for-a-test'))) },
+  redis: { with: () => ({ redis: redis.at }), see: (r) => assert.ok(redis.told.some(({ began, text: t }) => began >= r.began && !t.includes('AUTH') && t.includes(`SADD\r\n$4\r\nhost\r\n$${host.length}\r\n${host}`)), JSON.stringify(redis.told)) },
+  'redis-pwd': { with: () => ({ redis: redis.at, 'redis-pwd': 'a-word-for-a-test' }), see: (r) => assert.ok(redis.told.some(({ began, text: t }) => began >= r.began && t.includes('AUTH\r\n$17\r\na-word-for-a-test'))) },
   banners: { with: () => http, see: (r) => assert.ok(banners(r).some((x) => /HTTP\/1/.test(x.banner))) },
   nobanners: { with: () => ({ ...http, banners: undefined, nobanners: true }), see: (r) => { assert.deepEqual([banners(r), said(r)], [[], '']); assert.deepEqual(opened(r), [80]); } },
   rawudp: { with: () => ({ ports: 'U:9999', banners: true, rawudp: true }), needs: 'host', see: (r) => assert.ok(banners(r).some((x) => /answer of a test host/.test(x.banner)), JSON.stringify(r.records)) },
