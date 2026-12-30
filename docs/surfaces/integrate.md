@@ -353,6 +353,14 @@ subscription {
 A refusal is an entry under `errors` with the same `code`, `retry` and `details` as over HTTP, in its
 `extensions`. `GET /schema.graphql` is the schema, and `/graphiql` an editor that knows it.
 
+## Programs that use it
+
+- [weapon](https://github.com/korczis/weapon) starts scans over MCP, only inside an engagement: the
+  targets, ports, rate and end date its operator wrote down. It also compares two jobs and says which
+  ports opened and closed between them.
+- [algoglyph](https://github.com/korczis/algoglyph) groups the hosts of such a comparison that answered
+  alike. weapon gives it the graph as numbers only, never an address or a banner.
+
 ## Typed clients
 
 Everything is typed at the source, so a client can be generated and need not be written:
