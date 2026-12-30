@@ -365,6 +365,12 @@ test('Swagger UI shows every operation with its example, and sends a real reques
   await brought.getByRole('button', { name: 'Try it out' }).click();
   await brought.getByRole('button', { name: 'Execute' }).click();
   await brought.locator('.live-responses-table .response-col_description', { hasText: '10.0.0.4/30' }).waitFor();
+  // The values of a call without a body are its parameters, and an address that holds no input changes nothing.
+  await page.goto(`${server.url}/swagger?call=jobs.results&input=${encodeURIComponent('{"limit":7}')}#/jobs/jobs.results`);
+  await page.locator('.opblock.is-open').getByRole('button', { name: 'Try it out' }).click();
+  assert.equal(await page.locator('.opblock.is-open tr[data-param-name="limit"] input').inputValue(), '7');
+  await page.goto(`${server.url}/swagger?call=targets.cidr&input=nonsense#/targets/targets.cidr`);
+  await brought.getByText('10.0.0.0').first().waitFor();
   assert.deepEqual(faults, []);
   await close();
 });
@@ -416,12 +422,16 @@ test('both tools use the token of the tab, and say so when it is missing', async
   await page.goto(`${guarded.url}/graphiql`);
   await page.getByRole('button', { name: /^Execute query/ }).click();
   await page.locator('.result-window').getByText('unauthorized').waitFor();
+  await page.goto(`${guarded.url}/swagger`);
+  await page.getByText('Failed to load API definition').waitFor();
   await page.evaluate(() => sessionStorage.setItem('masscand-token', 'a-token-for-the-tools'));
   await page.goto(`${guarded.url}/graphiql`);
   await page.getByRole('button', { name: /^Execute query/ }).click();
   await page.locator('.result-window').getByText('"masscand"').waitFor();
-  await page.goto(`${guarded.url}/swagger`);
-  await page.locator('.opblock').first().waitFor();
+  await page.goto(`${guarded.url}/swagger?call=targets.cidr#/targets/targets.cidr`);
+  await page.locator('.opblock.is-open').getByRole('button', { name: 'Try it out' }).click();
+  await page.locator('.opblock.is-open').getByRole('button', { name: 'Execute' }).click();
+  await page.locator('.live-responses-table .response-col_description', { hasText: '"ranges"' }).waitFor();
   await page.goto(`${guarded.url}/graphiql#query=${encodeURIComponent('subscription { jobsStream(job: "20261218120000-0123456789ab") { event { seq } } }')}`);
   await page.reload();
   await page.evaluate(() => sessionStorage.setItem('masscand-token', 'wrong'));
