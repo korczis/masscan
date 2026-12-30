@@ -6,11 +6,13 @@ import javascript from 'highlight.js/lib/languages/javascript';
 import json from 'highlight.js/lib/languages/json';
 import graphql from 'highlight.js/lib/languages/graphql';
 import { calls } from '../calls.mjs';
+import { say } from './say.mjs';
 
 export { needs } from '../calls.mjs';
 
 for (const [name, language] of Object.entries({ sh: bash, js: javascript, json, graphql })) hljs.registerLanguage(name, language);
 
+const types = { array: () => say('must be a list'), string: () => say('must be text'), number: () => say('must be a number'), boolean: () => say('must be a boolean'), object: () => say('must be an object') };
 const kinds = (schema) => (schema.anyOf ?? [schema]).flatMap((s) => s.type ?? typeof s.const);
 
 /** What a typed field shows for a value, and the value that its words stand for. */
@@ -25,17 +27,17 @@ export function meant(schema, text) {
 
 /** What is wrong with a value, in words, or nothing. The keywords are those the contract uses. */
 export function wrong(schema, value) {
-  if (schema.anyOf) { const all = schema.anyOf.map((s) => wrong(s, value)); return all.includes('') ? '' : all.join(', or '); }
-  if (schema.const !== undefined) return value === schema.const ? '' : `must be ${schema.const}`;
-  if (schema.enum) return schema.enum.includes(value) ? '' : `must be one of ${schema.enum.join(', ')}`;
+  if (schema.anyOf) { const all = schema.anyOf.map((s) => wrong(s, value)); return all.includes('') ? '' : all.reduce((one, other) => say('{1}, or {2}', one, other)); }
+  if (schema.const !== undefined) return value === schema.const ? '' : say('must be {1}', String(schema.const));
+  if (schema.enum) return schema.enum.includes(value) ? '' : say('must be one of {1}', schema.enum.join(', '));
   const is = Array.isArray(value) ? 'array' : typeof value;
   const want = schema.type === 'integer' ? 'number' : schema.type;
-  if (is !== want) return `must be ${want === 'array' ? 'a list' : want === 'string' ? 'text' : `a ${want}`}`;
-  if (is === 'array') return value.length < (schema.minItems ?? 0) ? 'needs at least one' : value.map((v) => wrong(schema.items, v)).find(Boolean) ?? '';
-  if (is === 'string') return schema.pattern && !new RegExp(schema.pattern, 'u').test(value) ? 'has a character it may not have' : '';
-  if (schema.type === 'integer' && !Number.isInteger(value)) return 'must be a whole number';
-  if (value < schema.minimum || value <= schema.exclusiveMinimum) return `must be ${schema.minimum === undefined ? `above ${schema.exclusiveMinimum}` : `${schema.minimum} or more`}`;
-  return value > schema.maximum ? `must be ${schema.maximum} or less` : '';
+  if (is !== want) return types[want]();
+  if (is === 'array') return value.length < (schema.minItems ?? 0) ? say('needs at least one') : value.map((v) => wrong(schema.items, v)).find(Boolean) ?? '';
+  if (is === 'string') return schema.pattern && !new RegExp(schema.pattern, 'u').test(value) ? say('has a character it may not have') : '';
+  if (schema.type === 'integer' && !Number.isInteger(value)) return say('must be a whole number');
+  if (value < schema.minimum || value <= schema.exclusiveMinimum) return schema.minimum === undefined ? say('must be above {1}', String(schema.exclusiveMinimum)) : say('must be {1} or more', String(schema.minimum));
+  return value > schema.maximum ? say('must be {1} or less', String(schema.maximum)) : '';
 }
 
 /** The input an address holds, as far as the operation knows it; nothing, if it is no input. */

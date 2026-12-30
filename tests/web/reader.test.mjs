@@ -155,7 +155,7 @@ test('a page that shows a request to the server shows first how to start it', ()
 
 test('a page shows commands as an installed masscan takes them, with nothing left to fill in', () => {
   const faults = [...shown].flatMap(([command, places]) => {
-    const here = places.filter((where) => where.startsWith('/') && !where.startsWith('/docs/'));
+    const here = places.filter((where) => /^\/(?!(?:\w\w\/)?docs\/)/.test(where)); // in every language
     const wrong = [[/(?:^|\s)bin\/masscan/, 'needs a checkout'], [/[=\s](?:RANGE|PATH|NAME|PPS|BYTES|SECONDS|ADDRESS|URL|N)(?:\s|$)/, 'has a word to fill in'], [/=\w+\|\w+/, 'is a pipe when it is pasted']].filter(([form]) => form.test(command));
     return here.length ? wrong.map(([, why]) => `${here[0]}: ${command} ${why}`) : [];
   });
