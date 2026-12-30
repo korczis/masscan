@@ -1217,6 +1217,41 @@ static void control_c_handler(int x)
 
 
 /***************************************************************************
+ * The first source port of a scan whose user named none. Scans that run at
+ * the same time must not share it: some answers are then lost, and both
+ * scans end as if nothing was missing. So it comes neither from the clock,
+ * nor from the seed, which shards have in common.
+ ***************************************************************************/
+static unsigned
+pick_source_port(void)
+{
+    return 40000 + (unsigned)(get_entropy() % 20000);
+}
+
+static int
+source_port_selftest(void)
+{
+    unsigned first = pick_source_port();
+    unsigned is_other = 0;
+    unsigned i;
+
+    for (i=0; i<100; i++) {
+        unsigned port = pick_source_port();
+
+        if (port < 40000 || port >= 60000) {
+            fprintf(stderr, "[-] source port %u is out of its range\n", port);
+            return 1;
+        }
+        is_other |= (port != first);
+    }
+    if (!is_other) {
+        fprintf(stderr, "[-] scans started at once share source port %u\n", first);
+        return 1;
+    }
+    return 0;
+}
+
+/***************************************************************************
  * Called from main() to initiate the scan.
  * Launches the 'transmit_thread()' and 'receive_thread()' and waits for
  * them to exit.
@@ -1373,7 +1408,7 @@ main_scan(struct Masscan *masscan)
          * Set the "source port" of everything we transmit.
          */
         if (masscan->nic[index].src.port.range == 0) {
-            unsigned port = 40000 + now % 20000;
+            unsigned port = pick_source_port();
             masscan->nic[index].src.port.first = port;
             masscan->nic[index].src.port.last = port + 16;
             masscan->nic[index].src.port.range = 16;
@@ -1919,6 +1954,7 @@ int main(int argc, char *argv[])
             x += icmp_selftest();
             x += tcpcon_selftest();
             x += http_fields_selftest();
+            x += source_port_selftest();
             x += status_selftest();
 
 
