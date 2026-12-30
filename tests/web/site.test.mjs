@@ -652,6 +652,7 @@ test('a page changes its language, keeps its place, and speaks that language to 
   }
   const about = (route) => JSON.parse(readFileSync(join(dir, route, 'index.html'), 'utf8').match(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/)[1])['@graph'];
   assert.ok(about('cs/').some((n) => n['@type'] === 'WebSite' && n.url.endsWith('/cs/') && n.inLanguage === 'cs'));
+  assert.deepEqual(about('cs/').find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((c) => c.item.split('/masscan/')[1]), ['cs/'], 'its path starts with itself');
   assert.deepEqual(about('cs/operations/scan.run/').find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((c) => c.item.split('/masscan/')[1]), ['cs/', 'cs/operations/', 'cs/operations/scan.run/']);
   await go('cs/');
   await page.setViewportSize({ width: 390, height: 844 });

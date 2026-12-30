@@ -225,7 +225,7 @@ export function graph(info, cfg, byRoute) {
     if (ARTICLES.has(info.type)) node.headline = clip(info.base, 110);
     out.push(node);
   }
-  if (!home && !nodes.some((n) => hasType(n, 'BreadcrumbList') &&
+  if (info.route && !nodes.some((n) => hasType(n, 'BreadcrumbList') &&
     Array.isArray(n.itemListElement) && n.itemListElement.length)) {
     out.push(breadcrumbs(info, cfg, byRoute));
   }

@@ -16,7 +16,7 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export const css = {
   link: 'font-medium text-fg-brand underline underline-offset-2 hover:no-underline',
   row: 'inline-flex min-h-11 min-w-11 items-center gap-1.5 font-medium text-fg-brand hover:underline',
-  lead: 'group/lead -my-3 inline-block py-3 underline-offset-4 hover:text-fg-brand hover:underline focus:outline-none focus-visible:rounded-base focus-visible:ring-4 focus-visible:ring-brand-medium',
+  lead: 'group/lead -my-3 inline-block min-w-11 py-3 underline-offset-4 hover:text-fg-brand hover:underline focus:outline-none focus-visible:rounded-base focus-visible:ring-4 focus-visible:ring-brand-medium',
   stat: 'inline-flex min-h-11 items-start font-medium text-fg-brand hover:underline',
   card: 'rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6',
   h2: 'mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading',

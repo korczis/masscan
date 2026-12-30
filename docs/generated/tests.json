@@ -3088,7 +3088,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 19,
-    "ms": 85,
+    "ms": 6,
     "state": "passed"
    },
    {
@@ -3096,7 +3096,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 25,
-    "ms": 177,
+    "ms": 1,
     "state": "passed"
    },
    {
@@ -3104,7 +3104,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 30,
-    "ms": 38,
+    "ms": 88,
     "state": "passed"
    },
    {
@@ -3112,7 +3112,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 35,
-    "ms": 9,
+    "ms": 78,
     "state": "passed"
    },
    {
@@ -3120,7 +3120,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 39,
-    "ms": 9,
+    "ms": 2,
     "state": "passed"
    },
    {
@@ -3128,7 +3128,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 44,
-    "ms": 3,
+    "ms": 1,
     "state": "passed"
    },
    {
@@ -3136,7 +3136,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 48,
-    "ms": 1,
+    "ms": 0,
     "state": "passed"
    },
    {
@@ -3144,7 +3144,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 53,
-    "ms": 1,
+    "ms": 2,
     "state": "passed"
    },
    {
@@ -3160,7 +3160,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 62,
-    "ms": 61,
+    "ms": 192,
     "state": "passed"
    },
    {
@@ -3168,7 +3168,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 68,
-    "ms": 1,
+    "ms": 5,
     "state": "passed"
    },
    {
@@ -3180,7 +3180,7 @@
     "state": "passed"
    },
    {
-    "name": "an attribute is translated, with its numbers",
+    "name": "one of a thing is found under many of it, and has no entry of its own",
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 80,
@@ -3188,18 +3188,26 @@
     "state": "passed"
    },
    {
+    "name": "an attribute is translated, with its numbers",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 86,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
     "name": "a text without a translation is a finding, with the entry it probably was",
     "part": false,
     "file": "tests/web/i18n.test.mjs",
-    "line": 84,
-    "ms": 0,
+    "line": 90,
+    "ms": 1,
     "state": "passed"
    },
    {
     "name": "a catalogue that is wrong is refused, for each reason",
     "part": false,
     "file": "tests/web/i18n.test.mjs",
-    "line": 91,
+    "line": 97,
     "ms": 0,
     "state": "passed"
    },
@@ -3207,7 +3215,7 @@
     "name": "what a page tells a search engine is said as the page says it, and the name of the site stays in a title",
     "part": false,
     "file": "tests/web/i18n.test.mjs",
-    "line": 105,
+    "line": 111,
     "ms": 1,
     "state": "passed"
    },
@@ -3215,7 +3223,7 @@
     "name": "one text on its own has a translation, is no text, or is missing",
     "part": false,
     "file": "tests/web/i18n.test.mjs",
-    "line": 116,
+    "line": 122,
     "ms": 0,
     "state": "passed"
    },
@@ -3256,7 +3264,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 69,
-    "ms": 58,
+    "ms": 26,
     "state": "passed"
    },
    {
@@ -3264,7 +3272,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 83,
-    "ms": 46,
+    "ms": 1,
     "state": "passed"
    },
    {
@@ -3272,7 +3280,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 99,
-    "ms": 465,
+    "ms": 1821,
     "state": "passed"
    },
    {
@@ -3280,7 +3288,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 120,
-    "ms": 154,
+    "ms": 348,
     "state": "passed"
    },
    {
@@ -3288,7 +3296,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 129,
-    "ms": 2,
+    "ms": 4,
     "state": "passed"
    },
    {
@@ -3296,7 +3304,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 141,
-    "ms": 0,
+    "ms": 1,
     "state": "passed"
    },
    {
@@ -3304,7 +3312,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 152,
-    "ms": 0,
+    "ms": 1,
     "state": "passed"
    }
   ]
