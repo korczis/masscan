@@ -2,7 +2,7 @@
 // reasons, the readers, the words and the questions; from the documents one page for each of their
 // parts; from the features one for each claim; from the tutorial, the prompts and the example session
 // one for each step, prompt and scene. Nothing here is listed twice: what is in the data has a page.
-import { a, badge, code, css, esc, mono, note, repository, rich, slug } from './html.mjs';
+import { a, badge, code, css, esc, mono, note, repository, rich, serving, slug } from './html.mjs';
 import { icon } from './icons.mjs';
 import { plain } from './parts.mjs';
 import * as play from './play.mjs';
@@ -70,7 +70,12 @@ ${t.proofs ? `<h2 class="${css.h2}" id="proof">Proof</h2><p class="max-w-3xl">Th
     const all = parts(doc);
     all.forEach((s) => add({
       kind: 'part', subject: s, route: s.to, title: s.title, lead: s.lead, trail: [['docs/', 'Docs'], [`docs/${doc.name}/`, doc.title]],
-      html: (root) => `${written(root, { path: doc.path, text: s.text, home: `docs/${doc.name}/`, name: s.title })}<p class="mt-8">${a(`${root}docs/${doc.name}/#${s.id}`, 'Read it in the whole document', 'row')}</p>`,
+      html: (root) => {
+        const said = written(root, { path: doc.path, text: s.text, home: `docs/${doc.name}/`, name: s.title });
+        // The part that starts the server is another page now, so a request brings the command along.
+        const alone = said.includes('data-server') && !/masscand --(api|server-config)/.test(said.replace(/<[^>]+>/g, ''));
+        return `${alone ? serving('true', 'Then call it') : ''}${said}<p class="mt-8">${a(`${root}docs/${doc.name}/#${s.id}`, 'Read it in the whole document', 'row')}</p>`;
+      },
     }));
   }
 
