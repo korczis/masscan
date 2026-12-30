@@ -3,8 +3,8 @@
 // built, which the deployment does with the files it is about to publish, and with SITE_URL as well
 // the browser reads that address, which is how production is tested.
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -1085,7 +1085,9 @@ test('this fork publishes its site, and each part it would need to stop is notic
     ['.github/workflows/surfaces.yml', 'INSTALL: 1\n', 'OTHER: 1\n', /for real before it is published/],
     ['.github/workflows/surfaces.yml', 'INSTALL="$SITE_URL" node', 'node', /verify installs/],
     ['.github/workflows/production.yml', 'INSTALL=https://korczis.github.io/masscan/ node', 'node', /installs with the published command every day/],
-    ['.github/workflows/surfaces.yml', 'sh web/site/deploy.sh web/public', 'true', /on the branch gh-pages/],
+    ['.github/workflows/surfaces.yml', 'uses: actions/deploy-pages@v4', 'run: "true"', /gives GitHub Pages the site/],
+    ['.github/workflows/surfaces.yml', 'upload-pages-artifact@v4\n        with:\n          path: web/public', 'upload-pages-artifact@v4\n        with:\n          path: web/src', /gives GitHub Pages the site/],
+    ['.github/workflows/surfaces.yml', 'test "$(cat web/public/revision.txt)" = "$GITHUB_SHA"', 'true', /of its own commit/],
     ['.github/workflows/surfaces.yml', 'node web/site/audit.mjs web/public', 'true', /the audited one/],
     ['.github/workflows/surfaces.yml', 'node web/site/audit.mjs "$SITE_URL"', 'true', /tests and audits production/],
     ['.github/workflows/surfaces.yml', 'needs: deploy\n', 'needs: deploy\n    continue-on-error: true\n', /fail unnoticed/],
@@ -1099,15 +1101,15 @@ test('this fork publishes its site, and each part it would need to stop is notic
     assert.equal(found.length, 1, `${from}: ${found.join('; ')}`);
     assert.match(found[0], lacks);
   }
-  const play = ({ ok = true, on = true, location = 'https://x/', fails = false, branch = 'a', script = '#!/bin/sh' } = {}) => pages({
+  const play = ({ ok = true, on = true, location = 'https://x/', fails = false, script = '#!/bin/sh' } = {}) => pages({
     ask: async (url) => {
       if (fails) throw new Error('no network');
       if (url.startsWith('https://api.github.com')) return { ok, status: 403, json: async () => ({ has_pages: on }) };
       if (url.endsWith('install.sh')) return { ok: Boolean(script), status: 404, text: async () => script };
-      return { headers: new Headers(location ? { location } : {}), text: async () => (url.includes('raw.githubusercontent.com') ? branch : 'a') };
+      return { headers: new Headers(location ? { location } : {}), };
     },
   });
-  for (const [change, code] of [[{}, 0], [{ on: false }, 10], [{ location: '' }, 10], [{ branch: 'b' }, 10], [{ script: '' }, 10], [{ script: '<!doctype html>' }, 10], [{ ok: false }, 12], [{ fails: true }, 12]]) assert.equal((await play(change))[0], code);
+  for (const [change, code] of [[{}, 0], [{ on: false }, 10], [{ location: '' }, 10], [{ script: '' }, 10], [{ script: '<!doctype html>' }, 10], [{ ok: false }, 12], [{ fails: true }, 12]]) assert.equal((await play(change))[0], code);
 });
 
 test('a map of a script names files of web/ and no folder of the machine that built it', () => {
@@ -1117,36 +1119,6 @@ test('a map of a script names files of web/ and no folder of the machine that bu
     const { sources } = JSON.parse(readFileSync(join(dir, 'assets', file), 'utf8'));
     assert.deepEqual(sources.filter((s) => /^(\.\.|\/)/.test(s)), [], file);
     for (const source of sources.filter((s) => s.startsWith('site/'))) assert.ok(existsSync(join(root, 'web', source)), `${file}: ${source}`);
-  }
-});
-
-test('a publication is a commit on top of the last one, and only a built site is one', () => {
-  const temporary = mkdtempSync(join(tmpdir(), 'masscan-deploy-'));
-  const git = (where, ...args) => execFileSync('git', ['-C', where, '-c', 'user.name=x', '-c', 'user.email=x@example.com', '-c', 'init.defaultBranch=gh-pages', ...args], { encoding: 'utf8' }).trim();
-  try {
-    const [origin, clone, site] = ['origin', 'clone', 'site'].map((name) => join(temporary, name));
-    for (const path of [origin, join(clone, 'web/site'), site]) mkdirSync(path, { recursive: true });
-    git(origin, 'init', '--quiet');
-    writeFileSync(join(origin, 'old.html'), 'from 2013');
-    git(origin, 'add', 'old.html');
-    git(origin, 'commit', '--quiet', '-m', 'old');
-    git(origin, 'checkout', '--quiet', '--detach');
-    git(clone, 'init', '--quiet');
-    git(clone, 'remote', 'add', 'origin', origin);
-    writeFileSync(join(clone, '.gitignore'), '*.txt\n');
-    cpSync(join(root, 'web/site/deploy.sh'), join(clone, 'web/site/deploy.sh'));
-    const who = Object.fromEntries(['AUTHOR', 'COMMITTER'].flatMap((role) => [[`GIT_${role}_NAME`, 'x'], [`GIT_${role}_EMAIL`, 'x@example.com']]));
-    const deploy = () => spawnSync('sh', [join(clone, 'web/site/deploy.sh'), site], { encoding: 'utf8', env: { ...process.env, ...who } });
-    writeFileSync(join(site, 'revision.txt'), 'one\n');
-    assert.match(deploy().stderr, /is no built site/);
-    for (const name of ['index.html', '404.html', '.nojekyll']) writeFileSync(join(site, name), name);
-    assert.match(deploy().stdout, /deploy: one is \w{40} on gh-pages/);
-    assert.equal(git(origin, 'ls-tree', '-r', '--name-only', 'gh-pages'), '.nojekyll\n404.html\nindex.html\nrevision.txt');
-    assert.equal(git(origin, 'log', '--format=%s', 'gh-pages'), 'site: one\nold');
-    assert.match(deploy().stdout, /holds this site already/);
-    assert.equal(git(origin, 'rev-list', '--count', 'gh-pages'), '2');
-  } finally {
-    rmSync(temporary, { recursive: true, force: true });
   }
 });
 

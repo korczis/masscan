@@ -73,9 +73,6 @@
 - starts: 'sh tests/suites.sh'
   because: every suite at once, which is what CI runs in its jobs
   by: .github/workflows/surfaces.yml
-- starts: 'sh web/site/deploy.sh'
-  because: it publishes the site; only the workflow runs it, on master, and its own test runs it against a repository of its own
-  by: tests/web/site.test.mjs
 - starts: 'export EVIDENCE='
   because: it only names the directory the suites write into
   by: tests/suites.sh
