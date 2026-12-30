@@ -3,7 +3,7 @@
 
 Every name masscan's command line and configuration file know.
 
-## Inputs of a scan (88)
+## Inputs of a scan (84)
 
 | Name | Also | Meaning | Type | Example |
 |---|---|---|---|---|
@@ -39,7 +39,6 @@ Every name masscan's command line and configuration file know.
 | `output-show` | `--output-status` `--show` | Port states to report. | array | `["open","closed"]` |
 | `output-noshow` | `--noshow` | Port states to leave out. | array | `["closed"]` |
 | `output-show-open` | `--open` `--open-only` | Report open ports only. | boolean | `true` |
-| `reason` | - | Keep the reason a port was judged open or closed. | boolean | `true` |
 | `stylesheet` | - | Stylesheet reference written into XML output. | string | `https://example.org/style.xsl` |
 | `no-stylesheet` | - | Write no stylesheet reference into XML output. | boolean | `false` |
 | `webxml` | - | Refer to nmap's public stylesheet in XML output. | boolean | `false` |
@@ -70,14 +69,12 @@ Every name masscan's command line and configuration file know.
 | `http-payload` | - | HTTP request body. | string | `q=1` |
 | `ttl` | - | IP time to live. | integer | `64` |
 | `badsum` | - | Send wrong checksums. | boolean | `false` |
-| `data-length` | - | Random bytes appended to each packet. | integer | `8` |
-| `min-packet` | `--min-pkt` | Smallest frame to send. | integer | `60` |
 | `tcp-mss` | `--tcpmss` | TCP MSS option: a value, or true/false to add or remove it. | integer or boolean | `1460` |
 | `tcp-wscale` | - | TCP window scale option: a value, or true/false. | integer or boolean | `3` |
 | `tcp-tsecho` | - | TCP timestamp option: a value, or true/false. | integer or boolean | `true` |
 | `tcp-sackok` | - | TCP SACK-permitted option. | boolean | `true` |
 | `noreset` | - | Do not reset connections after a SYN-ACK. | boolean | `false` |
-| `bpf` | - | BPF filter for PF_RING. | string | `tcp` |
+| `bpf` | - | BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING. | string | `tcp` |
 | `adapter` | `--if` `--interface` `-e` `-i` | Network interfaces to send from. | array | `["eth0"]` |
 | `adapter-ip` | `--source-ip` `--source-address` `--spoof-ip` `--spoof-address` `--src-ip` `-S` | Source addresses, one entry per adapter. | array | `["10.0.0.9"]` |
 | `adapter-port` | `--source-port` `--src-port` `--sourceport` `-g` | Source port or a power-of-two range, one entry per adapter. | array | `["40000"]` |
@@ -90,8 +87,6 @@ Every name masscan's command line and configuration file know.
 | `pfring` | - | Use the PF_RING driver. | boolean | `false` |
 | `sendq` | `--sendqueue` | Use the Windows send queue. | boolean | `false` |
 | `nmap-payloads` | `--nmap-payload` | The content of an nmap-payloads file. | string, file content | `udp 9999 "x"
-` |
-| `nmap-service-probes` | `--nmap-service-probe` | The content of an nmap-service-probes file. | string, file content | `Probe TCP NULL q\|\|
 ` |
 | `pcap-payloads` | `--pcap-payload` | Base64 of a capture whose UDP payloads are used. | string, file content | `1MOyoQIABAAAAAAAAAAAAP//AAABAAAA` |
 | `pcap-filename` | `--pcap` | Keep the received packets as the artifact capture.pcap. | boolean | `false` |
@@ -145,11 +140,15 @@ Every name masscan's command line and configuration file know.
 | `service-executable` | - | Names the program that a printed systemd unit starts. |
 | `call` | - | Carries out one operation from the command line, as the first argument of masscan. |
 
-## Accepted by masscan without effect (7)
+## Accepted by masscan without effect (11)
 
 | Name | Also | Why |
 |---|---|---|
 | `randomize-hosts` | - | The order is always randomised. |
+| `reason` | - | Always reported. |
+| `data-length` | - | Stored and never read; no bytes are appended. |
+| `min-packet` | `--min-pkt` | Stored and never read; the network pads short frames. |
+| `nmap-service-probes` | `--nmap-service-probe` | Read and never used for a scan. |
 | `datadir` | - | Stored and never read. |
 | `backtrace` | `--nobacktrace` | Only the crash handler looks at it. |
 | `send-eth` | - | Always the case. |

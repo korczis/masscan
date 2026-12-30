@@ -45,6 +45,9 @@ masscan [\fIoptions\fR] [<IP|RANGE>...  \-p \fIPORT\fR[,\fIPORT\fR...]]
 \fB\-\-adapter\-ip IP\fR: send packets using this IP address\. If not specified, then the first IP address bound to the network interface will be used\. Instead of a single IP address, a range may be specified\. NOTE: The size of the range must be an even power of 2, such as 1, 2, 4, 8, 16, 1024 etc\. addresses\.
 .
 .IP "\(bu" 4
+\fB\-\-bpf EXPRESSION\fR: receive only packets that match this filter, written as for \fBtcpdump\fR\. libpcap compiles it and the kernel applies it, which saves most of the receive work on a busy link\. It must let through ARP and the answers to the scan, or nothing will be found\. Not applied with PF_RING\.
+.
+.IP "\(bu" 4
 \fB\-\-adapter\-port PORT\fR: send packets using this port number as the source\. If not specified, a random port will be chosen in the range 40000 through 60000\. This port should be filtered by the host firewall (like iptables) to prevent the host network stack from interfering with arriving packets\. Instead of a single port, a range can be specified, like \fB40000\-40003\fR\. NOTE: The size of the range must be an even power of 2, such as the example above that has a total of 4 addresses\.
 .
 .IP "\(bu" 4
@@ -69,7 +72,7 @@ masscan [\fIoptions\fR] [<IP|RANGE>...  \-p \fIPORT\fR[,\fIPORT\fR...]]
 \fB\-\-iflist\fR: list the available network interfaces, and then exits\.
 .
 .IP "\(bu" 4
-\fB\-\-retries NUM\fR: the number of retries to send, at 1 second intervals\. Note that since this scanner is stateless, retries are sent regardless if replies have already been received\.
+\fB\-\-retries NUM\fR: the number of retries to send, at 1 second intervals, or spread over the scan where that is shorter\. Note that since this scanner is stateless, retries are sent regardless if replies have already been received\.
 .
 .IP "\(bu" 4
 \fB\-\-nmap\fR: print help about nmap\-compatibility alternatives for these options\.

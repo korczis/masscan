@@ -28,7 +28,7 @@ const VERSION = '2.1.1';
 const HOME = os.homedir();
 const CLI = require.main === module;
 const DEFAULT_NODE_MODULES = path.resolve(__dirname, '../../../node_modules');
-const HARD_PAGE_CAP = 400;
+const HARD_PAGE_CAP = 5000;
 const MAX_LINK_CHECKS = 2000;
 // Optional checks of named in-page functions (--require-functions). Off by default: they are
 // one site's features, not part of the generic bar.

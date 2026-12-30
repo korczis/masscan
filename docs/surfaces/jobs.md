@@ -2,8 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "Jobs, events and errors"
 description: "A scan is a job, whichever way it was asked for. What differs is who waits."
-features: [jobs, results, errors]
-operations: [scan.run, scan.start, scan.stream, scan.resume, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel]
+tags: [feature/jobs, feature/results, feature/errors, operation/scan.run, operation/scan.start, operation/scan.stream, operation/scan.resume, operation/jobs.results, operation/jobs.events, operation/jobs.stream, operation/jobs.artifact, operation/jobs.cancel, operation/script.stream]
 ---
 
 # Jobs, events and errors
@@ -46,6 +45,9 @@ after a lost connection.
 | `record` | one finding: an open port, or a banner |
 | `log` | a line masscan printed |
 | `missed` | how many events retention had already dropped |
+
+A script's stream (`script.stream`) has two types of its own: `print`, a line the script printed, and
+`call`, an operation it carried out with its time. [scripting.md](scripting.md) has the rest.
 
 - `jobs.events` answers a page. With `wait-ms` it waits until there is news.
 - `jobs.stream` sends them as server-sent events until the job ends. Closing it leaves the job alone.

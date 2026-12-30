@@ -90,8 +90,8 @@ export function examples(tool, input, origin, on = ['api', 'mcp', 'webmcp']) {
   const { query, variables } = graphql(tool, input);
   const quote = (s) => `'${s.replaceAll("'", "'\\''")}'`;
   const all = [
-    ['HTTP', 'sh', `curl -${tool.route.mode === 'stream' ? 'N' : 's'}X ${method} ${quote(origin + url)}${body ? ` \\\n  -H 'content-type: application/json' \\\n  -d ${quote(body)}` : ''}`],
-    ['Command line', 'sh', `${tool.route.cli} \\\n  --server ${origin} \\\n  --json ${quote(JSON.stringify(input))}`],
+    ['HTTP', 'sh', `curl -${tool.route.mode === 'stream' ? 'N' : 's'}X ${method} ${quote(origin + url)}${body ? ` \\\n  -H 'content-type: application/json' \\\n  -d ${quote(JSON.stringify(JSON.parse(body), null, 2))}` : ''}`],
+    ['Command line', 'sh', `${tool.route.cli} \\\n  --server ${origin} \\\n  --json ${quote(JSON.stringify(input, null, 2))}`],
     ['GraphQL', 'graphql', query],
     ['GraphQL variables', 'json', JSON.stringify(variables, null, 2)],
     ['MCP', 'json', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool.name, arguments: input } }, null, 2)],
@@ -137,4 +137,26 @@ export async function register(tools, { signal, onCall = () => {} }) {
     }
   }
   return { api, registered: tools.length - failed.length, failed };
+}
+
+/** The operation and the input that an address names, as `?call=ID&input=JSON`. */
+export function named(search) {
+  const asked = new URLSearchParams(search);
+  try { return { id: asked.get('call'), input: JSON.parse(asked.get('input') ?? '{}') ?? {} }; } catch { return { id: asked.get('call'), input: {} }; }
+}
+
+/** An OpenAPI document whose examples of one operation are the values an address gives. What the
+    operation does not know is left out, so an address can say nothing the contract does not have. */
+export function filled(spec, search) {
+  const { id, input } = named(search);
+  const operation = Object.values(spec.paths).flatMap((path) => Object.values(path)).find((o) => o.operationId === id);
+  if (!operation) return spec;
+  for (const parameter of operation.parameters ?? []) if (Object.hasOwn(input, parameter.name)) parameter.example = input[parameter.name];
+  const body = operation.requestBody?.content['application/json'];
+  const known = Object.entries(input).filter(([name]) => body && Object.hasOwn(body.schema.properties, name));
+  if (known.length) {
+    delete body.examples;
+    body.example = Object.fromEntries(known);
+  }
+  return spec;
 }

@@ -2,7 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "Install"
 description: "The short way builds both programs from source into ~/.local/bin, without an administrator:"
-features: [separation]
+tags: [feature/separation]
 ---
 
 # Install
@@ -23,7 +23,7 @@ end of this page.
 
 ## By hand
 
-masscan alone still needs only a C compiler. The surfaces need Rust 1.90 or newer as well; node is
+masscan alone still needs only a C compiler. The surfaces need Rust 1.100 or newer as well; node is
 needed only to change the web page or to run the browser tests.
 
 ```sh

@@ -4,6 +4,7 @@
 struct Adapter
 {
     struct pcap *pcap;
+    int poll_fd; /* to wait for packets on, or -1 where libpcap itself waits */
     struct pcap_send_queue *sendq;
     struct __pfring *ring;
     unsigned is_packet_trace:1; /* is --packet-trace option set? */

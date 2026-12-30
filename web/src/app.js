@@ -16,6 +16,8 @@ function h(tag, props = {}, ...children) {
   return el;
 }
 
+const colours = () => import('/highlight.js');
+
 const ui = {
   card: (title, ...body) => h('section', { className: 'mb-4 rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs sm:p-6' },
     h('h2', { className: 'mb-4 text-lg font-semibold text-heading' }, title), ...body),
@@ -28,12 +30,56 @@ const ui = {
     good: 'bg-success-soft text-fg-success-strong', bad: 'bg-danger-soft text-fg-danger-strong',
     busy: 'bg-brand-softer text-fg-brand-strong', none: 'bg-neutral-tertiary text-heading',
   }[kind]}` }, label),
-  code: (value) => h('pre', { tabIndex: 0, className: 'max-h-96 overflow-auto rounded-base bg-neutral-tertiary p-4 text-sm text-heading' },
-    typeof value === 'string' ? value : JSON.stringify(value, null, 2)),
-  table: (caption, head, rows) => h('div', { className: 'relative overflow-x-auto rounded-base border border-default', tabIndex: 0, role: 'region', ariaLabel: caption },
-    h('table', { className: 'w-full text-left text-sm' }, h('caption', { className: 'sr-only' }, caption),
-      h('thead', { className: 'bg-neutral-secondary-medium text-heading' }, h('tr', {}, head.map((c) => h('th', { scope: 'col', className: 'px-4 py-3 font-medium' }, c)))),
-      h('tbody', {}, rows.map((r) => h('tr', { className: 'border-t border-default' }, r.map((c) => h('td', { className: 'px-4 py-3 align-top' }, c))))))),
+  /** Text that wraps, with the button that copies it above it, never over it. What is no text is JSON. */
+  code(value, language = typeof value === 'string' ? '' : 'json') {
+    const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2);
+    const shown = h('code', {}, text);
+    // Colouring a long answer would hold the page up.
+    if (language && text.length < 100_000) colours().then(({ highlight }) => { shown.innerHTML = highlight(text, language); });
+    const copy = h('button', { type: 'button', className: 'inline-flex min-h-11 items-center px-4 text-sm font-medium text-heading hover:text-fg-brand focus:outline-none focus:ring-4 focus:ring-inset focus:ring-brand-medium', onclick: async () => {
+      await navigator.clipboard.writeText(text);
+      copy.textContent = 'Copied';
+      said.textContent = 'The code was copied';
+      setTimeout(() => { copy.textContent = 'Copy'; said.textContent = ''; }, 2000);
+    } }, 'Copy');
+    const said = h('span', { role: 'status', className: 'sr-only' });
+    return h('div', { className: 'overflow-hidden rounded-base border border-default bg-neutral-tertiary' }, h('div', { className: 'flex items-center justify-between border-b border-default ps-4 text-sm' }, h('span', {}, { sh: 'Shell', js: 'JavaScript', graphql: 'GraphQL', json: 'JSON' }[language] ?? 'Text'), said, copy),
+      h('pre', { tabIndex: 0, className: 'max-h-96 overflow-y-auto whitespace-pre-wrap wrap-anywhere p-4 text-sm leading-6 text-heading' }, shown));
+  },
+  /**
+   * A table as wide as its box. In a narrow box each row becomes a block that names its cells, so
+   * nothing scrolls sideways; the roles keep it a table for those who hear it.
+   */
+  table(caption, head, rows) {
+    const cell = (c, i) => { const td = h('td', { role: 'cell' }, c); td.dataset.label = head[i]; return td; };
+    return h('div', { className: 'ui-table', role: 'region', ariaLabel: caption },
+      h('table', { role: 'table', className: head.length > 4 ? 'wide' : '' }, h('caption', { className: 'sr-only' }, caption),
+        h('thead', { role: 'rowgroup' }, h('tr', { role: 'row' }, head.map((c) => h('th', { scope: 'col', role: 'columnheader' }, c)))),
+        h('tbody', { role: 'rowgroup' }, rows.map((r) => h('tr', { role: 'row' }, r.map(cell))))));
+  },
+  /**
+   * The same thing in several forms, one shown at a time: tabs where they fit, a select where they do
+   * not. The choice is kept for the next page. `parts` are [name, language, text].
+   */
+  variants(label, parts) {
+    const names = parts.map(([name]) => name);
+    const panel = h('div', { role: 'tabpanel', id: 'variant', ariaLabel: label });
+    const select = h('select', { ariaLabel: label, className: field, onchange: () => choose(select.value) }, names.map((name) => h('option', {}, name)));
+    const tabs = names.map((name) => h('button', { type: 'button', role: 'tab', onclick: () => choose(name), onkeydown: ({ key }) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[key];
+      if (step) choose(names.at((names.indexOf(name) + step) % names.length)).focus();
+    } }, name));
+    const choose = (wanted) => {
+      const at = Math.max(0, names.indexOf(wanted));
+      localStorage.setItem('surface', names[at]);
+      select.value = names[at];
+      tabs.forEach((tab, i) => { tab.ariaSelected = String(i === at); tab.tabIndex = i === at ? 0 : -1; tab.setAttribute('aria-controls', 'variant'); });
+      panel.replaceChildren(ui.code(parts[at][2], parts[at][1]));
+      return tabs[at];
+    };
+    choose(localStorage.getItem('surface'));
+    return h('div', { className: 'variants' }, h('div', { className: 'variants-select' }, select), h('div', { role: 'tablist', ariaLabel: label, className: 'variants-tabs' }, tabs), panel);
+  },
   link: (href, label) => h('a', { href, className: 'font-medium text-fg-brand underline' }, label),
   alert: (error) => h('div', { role: 'alert', className: 'mb-4 rounded-base bg-danger-soft p-4 text-sm text-fg-danger-strong' },
     h('p', { className: 'font-medium' }, `${error.code ?? 'error'}: ${error.message}`), h('ul', { className: 'list-inside list-disc' }, (error.details ?? []).map((d) => h('li', {}, d)))),
@@ -107,8 +153,10 @@ function control(name, schema, required, asFile) {
 }
 
 /** A whole form; options beyond the operation's own are folded by group. */
-function form(t) {
-  const { properties, required = [], examples: [start] = [{}] } = t.inputSchema;
+function form(t, query = new URLSearchParams()) {
+  const { properties, required = [], examples: [example] = [{}] } = t.inputSchema;
+  // What an address brings is typed in, never sent by itself.
+  const start = { ...example, ...Object.fromEntries([...query].filter(([name]) => name in properties)) };
   // What the example sets comes first, then the options by group, then what is about the request.
   const groups = new Map([['', []]]);
   const option = (name) => state.options.find((o) => o.name === name && o.use !== 'operation');
@@ -133,8 +181,8 @@ function form(t) {
 }
 
 const pages = {
-  async scan() {
-    const { el, read } = form(tool('scan.start'));
+  async scan(_, query) {
+    const { el, read } = form(tool('scan.start'), query);
     const notice = h('div', { ariaLive: 'polite' });
     const shown = h('div', { ariaLive: 'polite' });
     const plan = () => attempt(notice, async () => {
@@ -151,6 +199,13 @@ const pages = {
     main.append(ui.card('Jobs', jobs.length ? ui.table('Jobs', ['Job', 'State', 'Records', 'Asked by', 'Created'], jobs.map((j) => [
       ui.link(`#/jobs/${j.id}`, j.label || j.id), ui.badge(j.state, kinds[j.state]), String(j.records), j.caller, time(j.created)]))
       : h('p', {}, 'No job yet. ', ui.link('#/scan', 'Start a scan'), '.')));
+  },
+
+  /** Scripts and filters; the page is fetched when it is opened. */
+  async ide(view = 'script', query) {
+    const { ide } = await import('/ide.js');
+    if (!Object.hasOwn(ide, view)) throw new Refused({ code: 'not_found', message: `no editor ${view}`, details: [] });
+    await ide[view]({ h, ui, ask, attempt, control, tool, main, field, fileText, state }, query);
   },
 
   async operations(id) {
@@ -178,7 +233,7 @@ const pages = {
     main.append(
       ui.card('This server', h('ul', { className: 'mb-4 list-inside list-disc' }, s.missing.map((m) => h('li', {}, m))), ui.code(s)),
       ui.card('WebMCP', h('p', { id: 'webmcp' }, api === 'none' ? 'This browser has no WebMCP. The page, the HTTP API and MCP work without it.'
-        : `${registered} tools registered with ${api}, ${state.calls} calls.`), ui.code(failed.join('\n') || 'no registration failed')),
+        : `${registered} tools registered with ${api}, ${state.calls} calls.`), failed.length ? ui.code(failed.join('\n')) : h('p', {}, 'No registration failed.')),
       ui.card('Access', h('label', { htmlFor: 'token', className: 'mb-2 block text-sm font-medium text-heading' }, "The operator's token, kept in this tab"), secret,
         h('div', { className: 'mt-4 flex gap-3' }, ui.button('Use', () => { token.set(secret.value); boot(); }, 'brand'), ui.button('Forget', () => { token.set(''); boot(); }))));
   },
@@ -188,7 +243,7 @@ async function operation(t) {
   const { el, read } = form(t);
   const answer = h('div', { ariaLive: 'polite', id: 'answer' });
   const shown = h('div');
-  const draw = async () => shown.replaceChildren(...examples(t, await read(), location.origin, state.surfaces).flatMap(([name, , text]) => [h('h3', { className: 'my-2 font-medium text-heading' }, name), ui.code(text)]));
+  const draw = async () => shown.replaceChildren(ui.variants('The way to call it', examples(t, await read(), location.origin, state.surfaces)));
   const run = () => attempt(answer, async () => {
     const seen = [];
     const value = await ask(t.route.id, await read(), { onEvent: (e) => { seen.push(e); answer.replaceChildren(ui.code(seen)); } });
@@ -258,12 +313,13 @@ async function job(id) {
   await draw();
 }
 
-const menu = { scan: 'New scan', jobs: 'Jobs', operations: 'Operations', options: 'Options', status: 'Status' };
+const menu = { scan: 'New scan', jobs: 'Jobs', ide: 'Editor', operations: 'Operations', options: 'Options', status: 'Status' };
 
 async function route() {
   state.leave.abort();
   state.leave = new AbortController();
-  const [, page = 'scan', id] = (location.hash || '#/scan').split('/');
+  const [path, query] = (location.hash || '#/scan').split(/\?(.*)/s);
+  const [, page = 'scan', id] = path.split('/');
   main.replaceChildren();
   document.title = `${menu[page] ?? 'Not found'} - masscand`;
   document.getElementById('menu').replaceChildren(...Object.entries(menu).map(([key, label]) => h('li', {}, h('a', {
@@ -271,7 +327,7 @@ async function route() {
   }, label))));
   const box = h('div');
   main.append(box);
-  await attempt(box, () => (pages[page] ?? (() => { throw new Refused({ code: 'not_found', message: `no page ${page}`, details: [] }); }))(id));
+  await attempt(box, () => (pages[page] ?? (() => { throw new Refused({ code: 'not_found', message: `no page ${page}`, details: [] }); }))(id, new URLSearchParams(query)));
 }
 
 let registration = new AbortController();
@@ -281,7 +337,7 @@ async function boot() {
   registration.abort();
   registration = new AbortController();
   const badge = document.getElementById('readiness');
-  const show = (text, kind) => { badge.className = `ms-auto ${ui.badge('', kind).className}`; badge.textContent = text; };
+  const show = (text, kind) => { badge.className = `ms-auto shrink-0 whitespace-nowrap ${ui.badge('', kind).className}`; badge.textContent = text; };
   try {
     const { tools, surfaces } = await call({ route: { method: 'GET', path: '/webmcp.json', mode: 'sync' } }, {});
     for (const el of document.querySelectorAll('[data-surface]')) el.hidden = !surfaces.includes(el.dataset.surface);

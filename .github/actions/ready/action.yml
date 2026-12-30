@@ -5,10 +5,10 @@ description: Node, the packages of web/, and what the build job made
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v4
+    - uses: actions/setup-node@v7
       with:
         node-version-file: .node-version
-    - uses: actions/download-artifact@v4
+    - uses: actions/download-artifact@v8
       with:
         name: built
         path: ${{ runner.temp }}/built

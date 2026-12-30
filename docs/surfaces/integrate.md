@@ -2,8 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "Integrate"
 description: "Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:"
-features: [http-api, mcp, webmcp, graphql]
-operations: [scan.start, scan.plan, jobs.list, system.status]
+tags: [feature/http-api, feature/mcp, feature/webmcp, feature/graphql, operation/scan.start, operation/scan.plan, operation/jobs.list, operation/system.status, operation/script.check]
 ---
 
 # Integrate
@@ -353,6 +352,11 @@ subscription {
 A refusal is an entry under `errors` with the same `code`, `retry` and `details` as over HTTP, in its
 `extensions`. `GET /schema.graphql` is the schema, and `/graphiql` an editor that knows it.
 
+## Scripts
+
+A client that would ask, look at the answer and ask again can send the steps as one
+[script](scripting.md). `script.check` first says what is wrong and which operations it names.
+
 ## Programs that use it
 
 - [weapon](https://github.com/korczis/weapon) starts scans over MCP, only inside an engagement: the
@@ -369,6 +373,8 @@ Everything is typed at the source, so a client can be generated and need not be 
 npx openapi-typescript http://127.0.0.1:8642/openapi.json -o masscan.d.ts
 curl -s http://127.0.0.1:8642/schema.graphql > masscan.graphql
 ```
+
+[`masscan.d.rhai`](../generated/masscan.d.rhai) is the same for scripts.
 
 The server shows its own OpenAPI document in Swagger UI at `/swagger`, where *Try it out* sends real
 requests under the same policy as everything else.
