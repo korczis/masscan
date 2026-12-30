@@ -71,6 +71,19 @@ test('each kind of source makes the program built from it stale, and no other', 
   }
 });
 
+test('a clone whose commits and pushes nobody checks is told to turn the checks on', (t) => {
+  const { dir, run } = checkout(t, ['masscan', 'masscand']);
+  mkdirSync(join(dir, 'web/node_modules'), { recursive: true });
+  run('git init -q');
+  const { status, stdout } = run('sh scripts/doctor.sh');
+  assert.equal(status, 1, stdout);
+  assert.match(stdout, /todo +hooks +no commit or push is checked: make hooks/);
+  run('git config core.hooksPath .githooks');
+  const after = run('sh scripts/doctor.sh');
+  assert.equal(after.status, 0, after.stdout);
+  assert.match(after.stdout, /ok +hooks/);
+});
+
 test('it is silent when told to be and in CI, and takes settings of your own', (t) => {
   const { put, run } = checkout(t, []);
   for (const env of [{ MASSCAN_BANNER: 'off' }, { CI: 'true' }]) assert.deepEqual(run(`${DIRENV}. ./.envrc`, env), { status: 0, stdout: '', stderr: '' });
