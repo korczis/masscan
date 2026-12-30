@@ -16,5 +16,5 @@
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="60" font-weight="800" fill="#ffffff"><tspan x="72" y="250">Scripts</tspan></text>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" font-size="28" fill="#cbd5e1"><tspan x="72" y="330">A client that would ask, look at the answer and ask again can</tspan><tspan x="72" y="370">send the steps as one script. script.check first says what is</tspan><tspan x="72" y="410">wrong and which operations it names.</tspan></text>
 <text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="72" y="574" font-size="26" font-weight="600" fill="#93c5fd">korczis.github.io/masscan/docs/integrate/scripts/</text>
-<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1128" y="574" text-anchor="end" font-size="24" fill="#94a3b8">commit 2e434b2</text>
+<text font-family="Inter, 'DejaVu Sans', Helvetica, Arial, sans-serif" x="1128" y="574" text-anchor="end" font-size="24" fill="#94a3b8">commit 8c49695</text>
 </svg>
