@@ -58,7 +58,7 @@ export function offer(document, own, versions) {
     if (!others.length) { slot.parentNode.childNodes = slot.parentNode.childNodes.filter((n) => n !== slot); continue; }
     const look = named(slot, 'data-languages');
     slot.attrs = slot.attrs.filter(({ name }) => name !== 'data-languages');
-    for (const { id, name, short, href } of others) within(slot, make('a', { href, hreflang: id, lang: id, class: look, 'aria-label': name, title: name, 'data-language': '' }, short));
+    for (const { id, name, short, href } of others) within(slot, make('a', { href, hreflang: id, lang: id, class: look, 'aria-label': `${short}, ${name}`, title: name, 'data-language': '' }, short));
   }
 }
 

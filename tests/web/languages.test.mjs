@@ -56,7 +56,7 @@ test('the versions of a page name each other, and a page with one version offers
   const both = parse(page(slot));
   offer(both, 'en', [at('en', ''), at('cs', 'cs/')]);
   const html = serialize(both);
-  assert.match(html, /<span><a href="cs\/why\/" hreflang="cs" lang="cs" class="look" aria-label="cs" title="cs" data-language="">CS<\/a><\/span>/);
+  assert.match(html, /<span><a href="cs\/why\/" hreflang="cs" lang="cs" class="look" aria-label="CS, cs" title="cs" data-language="">CS<\/a><\/span>/);
   assert.deepEqual([...html.matchAll(/rel="alternate" hreflang="([\w-]+)" href="([^"]+)"/g)].map((m) => m.slice(1)),
     [['en', 'https://example.org/why/'], ['cs', 'https://example.org/cs/why/'], ['x-default', 'https://example.org/why/']]);
   const alone = parse(page(slot));
