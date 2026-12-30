@@ -1641,8 +1641,8 @@
    },
    {
     "file": "web/src/job.js",
-    "lines": 419,
-    "covered": 419
+    "lines": 422,
+    "covered": 422
    },
    {
     "file": "web/src/tree.js",
