@@ -3,7 +3,8 @@
 
 use super::lang::{Arith, Cmp, Cond, Place, WORD};
 use super::machine::{Insn, LONGEST, check};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
+use std::rc::Rc;
 
 #[derive(Debug, Clone, Copy)]
 struct Node {
@@ -147,14 +148,66 @@ const fn jump(cmp: Cmp) -> u16 {
 type Value = Option<Vec<(u16, u32)>>;
 
 /// The answers a value gave: to a jump's code and constant.
-type Answers = Vec<(u16, u32, bool)>;
+/// Kept by question, so that looking one up takes a step for each doubling of their number and not one
+/// for each of them: a filter of a thousand ports has as many answers at each of its instructions.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+struct Answers {
+    /// The value itself, once a comparison with it held. It decides every other question.
+    is: Option<u32>,
+    said: BTreeMap<(u16, u32), bool>,
+}
+
+impl Answers {
+    fn add(&mut self, code: u16, k: u32, holds: bool) {
+        if code == 0x15 && holds {
+            self.is.get_or_insert(k);
+        }
+        self.said.entry((code, k)).or_insert(holds);
+    }
+
+    /// What both say.
+    fn both(&self, other: &Self) -> Rc<Self> {
+        let mut kept = Self::default();
+        if self.is.is_none() && other.is.is_none() {
+            // Both are in order, so one walk along them finds what they share.
+            let mut theirs = other.said.iter().peekable();
+            let same = self.said.iter().filter(|mine| {
+                while theirs.next_if(|their| their.0 < mine.0).is_some() {}
+                theirs.peek() == Some(mine)
+            });
+            kept.said = same.map(|(question, holds)| (*question, *holds)).collect();
+            return Rc::new(kept);
+        }
+        for (code, k) in self.said.keys().chain(other.said.keys()).copied() {
+            let one = self.decide(code, k);
+            if let Some(holds) = one.filter(|_| one == other.decide(code, k)) {
+                kept.add(code, k, holds);
+            }
+        }
+        Rc::new(kept)
+    }
+
+    fn decide(&self, code: u16, k: u32) -> Option<bool> {
+        let Some(a) = self.is else { return self.said.get(&(code, k)).copied() };
+        Some(match code {
+            0x15 => a == k,
+            0x25 => a > k,
+            0x35 => a >= k,
+            _ => a & k != 0,
+        })
+    }
+}
+
+/// What is known of each value: the way it was loaded, and its answers.
+type Told = Vec<(Vec<(u16, u32)>, Rc<Answers>)>;
 
 /// What is known where the program stands.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 struct Known {
     a: Value,
     x: Value,
-    told: Vec<(Vec<(u16, u32)>, Answers)>,
+    /// Shared until a jump adds to it, because most instructions do not.
+    told: Rc<Told>,
 }
 
 impl Known {
@@ -179,11 +232,12 @@ impl Known {
     fn taking(&self, insn: Insn, holds: bool) -> Self {
         let mut out = self.clone();
         if let (Some(a), false) = (&self.a, insn.code & 0x08 != 0) {
-            let answer = (insn.code, insn.k, holds);
-            match out.told.iter_mut().find(|(value, _)| value == a) {
-                Some((_, answers)) => answers.push(answer),
-                None => out.told.push((a.clone(), vec![answer])),
-            }
+            let told = Rc::make_mut(&mut out.told);
+            let at = told.iter().position(|(value, _)| value == a).unwrap_or_else(|| {
+                told.push((a.clone(), Rc::default()));
+                told.len() - 1
+            });
+            Rc::make_mut(&mut told[at].1).add(insn.code, insn.k, holds);
         }
         out
     }
@@ -192,40 +246,30 @@ impl Known {
     fn decides(&self, insn: Insn) -> Option<bool> {
         let a = self.a.as_ref().filter(|_| insn.code & 0x08 == 0)?;
         let (_, answers) = self.told.iter().find(|(value, _)| value == a)?;
-        decided(answers, insn.code, insn.k)
+        answers.decide(insn.code, insn.k)
     }
 
     /// What holds whichever way led here.
     fn both(self, other: &Self) -> Self {
-        let shared = |(value, answers): (_, Answers)| {
-            let (_, others) = other.told.iter().find(|(v, _)| *v == value)?;
-            let mut kept: Answers = answers.iter().chain(others).copied().collect();
-            kept.retain(|(code, k, holds)| {
-                [&answers, others].iter().all(|a| decided(a, *code, *k) == Some(*holds))
-            });
-            kept.sort_unstable();
-            kept.dedup();
-            (!kept.is_empty()).then_some((value, kept))
+        if Rc::ptr_eq(&self.told, &other.told) {
+            return Self {
+                a: self.a.filter(|a| other.a.as_ref() == Some(a)),
+                x: self.x.filter(|x| other.x.as_ref() == Some(x)),
+                told: self.told,
+            };
+        }
+        let shared = |(value, answers): &(Vec<(u16, u32)>, Rc<Answers>)| {
+            let (_, others) = other.told.iter().find(|(v, _)| v == value)?;
+            let kept =
+                if Rc::ptr_eq(answers, others) { answers.clone() } else { answers.both(others) };
+            (!kept.said.is_empty()).then(|| (value.clone(), kept))
         };
         Self {
-            told: self.told.into_iter().filter_map(shared).collect(),
+            told: Rc::new(self.told.iter().filter_map(shared).collect()),
             a: self.a.filter(|a| other.a.as_ref() == Some(a)),
             x: self.x.filter(|x| other.x.as_ref() == Some(x)),
         }
     }
-}
-
-fn decided(answers: &Answers, code: u16, k: u32) -> Option<bool> {
-    let is = answers.iter().find(|(code, _, holds)| *code == 0x15 && *holds);
-    if let Some((_, a, _)) = is {
-        return Some(match code {
-            0x15 => *a == k,
-            0x25 => *a > k,
-            0x35 => *a >= k,
-            _ => a & k != 0,
-        });
-    }
-    answers.iter().find(|(c, n, _)| (*c, *n) == (code, k)).map(|(.., holds)| *holds)
 }
 
 /// Where a question that starts here leads, if its answer is known. A condition loads what it asks
@@ -246,11 +290,19 @@ fn answered(nodes: &[Node], mut next: usize, state: &Known) -> Option<usize> {
 
 /// Leads every way past what it already knows: a question whose answer an earlier one gave, and a
 /// load of what the register holds. Nodes are in order, so one walk sees each way once.
-fn shorten(nodes: &mut [Node], first: usize) {
+///
+/// A node the walk comes to is an instruction of the program. With more of them than a kernel loads
+/// the answer is known and the walk ends, so a filter costs no more than the longest that is taken.
+fn shorten(nodes: &mut [Node], first: usize) -> Result<(), String> {
     let mut known: Vec<Option<Known>> = vec![None; nodes.len()];
     known[first] = Some(Known::default());
+    let mut instructions = 0;
     for i in (2..=first).rev() {
         let Some(here) = known[i].take() else { continue };
+        instructions += 1;
+        if instructions > LONGEST {
+            return Err(format!("more than {LONGEST} instructions; a kernel loads {LONGEST}"));
+        }
         let Node { insn, to } = nodes[i];
         let after = here.after(insn);
         for (way, mut next) in to.into_iter().enumerate() {
@@ -280,6 +332,7 @@ fn shorten(nodes: &mut [Node], first: usize) {
             });
         }
     }
+    Ok(())
 }
 
 /// Puts the nodes that are reached in order. A jump reaches 255 instructions far, so a longer way
@@ -352,7 +405,7 @@ pub fn program(cond: &Cond, snap: u32) -> Result<Vec<Insn>, String> {
     maker.node(0x06, 0, [DROP; 2]);
     maker.node(0x06, snap, [KEEP; 2]);
     let first = maker.cond(cond, KEEP, DROP)?;
-    shorten(&mut maker.nodes, first);
+    shorten(&mut maker.nodes, first)?;
     let program = lay(&maker.nodes, first);
     if program.len() > LONGEST {
         return Err(format!("{} instructions; a kernel loads {LONGEST}", program.len()));
