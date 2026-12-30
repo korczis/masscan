@@ -248,6 +248,13 @@ test('nothing scrolls sideways and no button lies over a text, on a phone, a tab
     }
   }
   assert.deepEqual(all, []);
+  // The names come from the data, so a word longer than any of today breaks too.
+  await page.setViewportSize({ width: 360, height: 900 });
+  await go('operations/scan.run/');
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main [role=region] > table')].filter((t) => t.checkVisibility()).flatMap((t) => {
+    for (const cell of t.querySelector('tbody > tr').children) cell.append('/a_name_without_a_break'.repeat(4));
+    return t.scrollWidth > t.parentElement.clientWidth + 1 ? [t.caption?.textContent ?? 'a table'] : [];
+  })), [], 'a long word breaks in every cell');
   await close();
 });
 
