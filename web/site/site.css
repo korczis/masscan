@@ -48,6 +48,12 @@
   .cards [data-label]::before { content: attr(data-label); float: inline-start; width: 6.5rem; margin-inline-start: -7rem; color: var(--color-body); }
   .cards [data-label]:empty { display: none !important; }
 }
+/* Two columns stay beside each other. In a narrow box each takes half, and a long word breaks. */
+.pair { container-type: inline-size; }
+@container (width < 30rem) {
+  .pair > table { table-layout: fixed; }
+  .pair > table :is(td, th) { overflow-wrap: anywhere; }
+}
 
 /* Flowbite's typography, in the tokens of the theme, so it follows light and dark by itself. */
 .format {

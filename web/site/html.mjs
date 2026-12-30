@@ -52,7 +52,7 @@ export const named = (name) => ` data-label="${name.replace(/<[^>]+>/g, '').repl
 export function table(caption, head, rows) {
   const stacked = head.length > 2;
   const body = rows.map((cells) => `<tr role="row" class="border-b border-default last:border-0">${cells.map((c, i) => `<${i ? 'td role="cell"' : 'th scope="row" role="rowheader"'}${stacked && i ? named(head[i]) : ''} class="px-4 py-2.5 align-top ${i ? '' : 'font-medium text-heading'}">${c}</${i ? 'td' : 'th'}>`).join('')}</tr>`).join('\n');
-  return `<div class="not-format${stacked ? ' cards' : ''} relative my-4 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="${esc(caption)}">
+  return `<div class="not-format${stacked ? ' cards' : ' pair'} relative my-4 overflow-x-auto rounded-base border border-default" tabindex="0" role="region" aria-label="${esc(caption)}">
 <table role="table" class="w-full text-left text-base text-body"><caption class="sr-only">${esc(caption)}</caption><thead role="rowgroup" class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr role="row">${head.map((h) => `<th scope="col" role="columnheader" class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead><tbody role="rowgroup">${body}</tbody></table></div>`;
 }
 
