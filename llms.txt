@@ -6,6 +6,10 @@
 
 - [masscan, derived](https://korczis.github.io/masscan/): masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 
+## What we claim, and what proves it
+
+- [What we claim, and what proves it](https://korczis.github.io/masscan/claims/): 39 claims of the feature pages, each with the tests that prove it and what they did on 2026-12-30. The site is not built when one has no test, or when its test did not…
+
 ## Use it in Claude
 
 - [Use it in Claude](https://korczis.github.io/masscan/claude/): Install it with one command, choose what it may scan, and ask. Every configuration below is made from your own values, in your browser.
@@ -16,7 +20,7 @@
 
 ## Coverage
 
-- [Coverage](https://korczis.github.io/masscan/coverage/): 4,838 of 4,838 lines of the fork's own code were run by a test (100 %).
+- [Coverage](https://korczis.github.io/masscan/coverage/): 4,860 of 4,860 lines of the fork's own code were run by a test (100 %).
 
 ## Machine-readable
 
@@ -309,7 +313,7 @@
 
 ## Test results
 
-- [Test results](https://korczis.github.io/masscan/tests/): 264 of 264 tests passed, 0 failed and 0 were skipped, on 2026-12-19.
+- [Test results](https://korczis.github.io/masscan/tests/): 272 of 272 tests passed, 0 failed and 0 were skipped, on 2026-12-30.
 - [The results themselves](https://korczis.github.io/masscan/tests/evidence/): What this site says of tests and coverage is what the tools said: a failed or skipped test stays one, and a line counts once.
 - [The examples](https://korczis.github.io/masscan/tests/examples/): Each example of the documentation runs as it is printed.
 - [Public functions of the C code](https://korczis.github.io/masscan/tests/functions/): Each public function is reached by masscan's command line, and so by every surface, or is listed with the reason it is not.

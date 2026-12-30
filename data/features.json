@@ -26,6 +26,19 @@
     "a new option appears on every surface without code"
    ]
   ],
+  "proofs": {
+   "Typed inputs": [
+    "rust: every input and every part of an answer is described",
+    "parity: every option of a scan arrives the same from every surface"
+   ],
+   "No hidden gaps": [
+    "rust: every name masscan parses is in the contract and nothing else is",
+    "parity: an option that is refused says why"
+   ],
+   "One change": [
+    "rust: what the contract gains every surface gains"
+   ]
+  },
   "flow": "flowchart LR\n  P[\"masscan's parser<br>C source\"] -->|\"read by a test\"| C[\"contract<br>options, operations, switches\"]\n  C --> H[\"HTTP API<br>routes, OpenAPI\"]\n  C --> M[\"MCP for agents<br>tools, annotations\"]\n  C --> W[\"WebMCP<br>forms, tools\"]\n  C --> G[\"GraphQL<br>schema\"]\n  C --> L[\"command line<br>masscan --call\"]\n  C --> D[\"documents<br>reference, types, this site\"]\n",
   "figure": "contract",
   "operations": [
@@ -77,6 +90,18 @@
     "server-sent events that survive proxies"
    ]
   ],
+  "proofs": {
+   "OpenAPI 3.1": [
+    "rust: the openapi document holds together"
+   ],
+   "Swagger UI": [
+    "page: Swagger UI shows every operation with its example, and sends a real request"
+   ],
+   "Streams": [
+    "rust: a stream carries every event and then the answer",
+    "rust: a quiet stream is kept alive"
+   ]
+  },
   "flow": "flowchart LR\n  R[\"request<br>JSON or query\"] --> T[\"types<br>schema of the operation\"]\n  T -->|\"fits\"| E[\"one engine<br>policy, plan, jobs\"]\n  T -.->|\"does not fit\"| B[\"refused<br>400 invalid_input\"]\n  E -->|\"read\"| A[\"answer<br>JSON\"]\n  E -->|\"stream\"| S[\"events<br>server-sent, numbered\"]\n  E -.->|\"outside the scope\"| F[\"refused<br>403 scope_denied\"]\n",
   "figure": "compose",
   "operations": [
@@ -122,6 +147,18 @@
     "an agent gets the reason and whether to try again"
    ]
   ],
+  "proofs": {
+   "Two transports": [
+    "parity: every operation answers the same on every surface",
+    "parity: the official client works over standard streams too"
+   ],
+   "Live progress": [
+    "rust: progress is streamed when it is asked for"
+   ],
+   "Readable refusals": [
+    "rust: a tool refuses in words the model can read"
+   ]
+  },
   "flow": "flowchart LR\n  U[\"you<br>a question\"] --> A[\"agent<br>Claude, Cursor, Codex\"]\n  A -->|\"tools/call\"| M[\"masscand<br>MCP server\"]\n  M --> O[\"policy<br>network, rate, budget\"]\n  O -->|\"inside\"| X[\"masscan<br>separate process\"]\n  O -.->|\"outside\"| N[\"refused<br>code and reason\"]\n  X -->|\"records\"| J[\"job<br>events, progress\"]\n  J --> A\n  N --> A\n",
   "figure": "compose",
   "operations": [
@@ -165,6 +202,19 @@
     "the server holds the page"
    ]
   ],
+  "proofs": {
+   "No imitation": [
+    "page: every tool of the contract is registered natively, and only those",
+    "page: a browser without WebMCP keeps the whole page and is told the truth"
+   ],
+   "Same checks": [
+    "page: a native call runs the operation, streams it and reports a refusal as an answer",
+    "parity: every operation answers the same on every surface"
+   ],
+   "Nothing to install": [
+    "page: the page alone is the whole product: no API, and no link to one"
+   ]
+  },
   "flow": "flowchart LR\n  P[\"person<br>a button\"] --> W[\"web page<br>forms from the contract\"]\n  B[\"browser's agent<br>document.modelContext\"] -->|\"tool\"| W\n  W -->|\"same request, same token\"| H[\"HTTP API<br>policy, jobs\"]\n  H --> X[\"masscan<br>separate process\"]\n",
   "figure": "compose",
   "operations": [
@@ -208,6 +258,19 @@
     "to generate clients from"
    ]
   ],
+  "proofs": {
+   "GraphiQL": [
+    "page: GraphiQL knows the schema, asks it, and follows and stops a subscription"
+   ],
+   "Subscriptions": [
+    "rust: a subscription tells each event and then the end",
+    "rust: a closed subscription cancels its scan"
+   ],
+   "One schema file": [
+    "rust: the schema is typed from the contract",
+    "rust: generated documents are current and a stale one is refused"
+   ]
+  },
   "flow": "flowchart LR\n  C[\"contract<br>effect and mode\"] -->|\"only reads\"| Q[\"query\"]\n  C -->|\"has an effect\"| M[\"mutation\"]\n  C -->|\"streams\"| S[\"subscription\"]\n  Q & M & S --> E[\"one engine<br>policy, plan, jobs\"]\n",
   "figure": "compose",
   "operations": [
@@ -249,6 +312,19 @@
     "required as soon as the server listens beyond this machine"
    ]
   ],
+  "proofs": {
+   "Refused before it starts": [
+    "rust: the operator s limits refuse before anything runs",
+    "lan: nothing outside the scope is scanned, whoever asks"
+   ],
+   "A shared rate": [
+    "rust: the queue keeps its order the number of jobs and the shared rate"
+   ],
+   "A token": [
+    "rust: it listens where it is told and takes only addresses",
+    "rust: the doors are closed to other hosts pages and tokens"
+   ]
+  },
   "flow": "flowchart LR\n  R[\"request<br>any surface\"] --> E[\"masscan --echo<br>what it understood\"]\n  E --> N[\"anything to scan?\"]\n  N -->|\"yes\"| B[\"within --max-packets?\"]\n  N -.->|\"no\"| X[\"refused<br>with the reason\"]\n  B -->|\"yes\"| O[\"within --max-rate?\"]\n  B -.->|\"no\"| X\n  O -->|\"yes\"| S[\"inside --allow?\"]\n  O -.->|\"no\"| X\n  S -->|\"yes\"| J[\"job<br>masscan may send\"]\n  S -.->|\"no\"| X\n",
   "figure": "plan",
   "operations": [
@@ -292,7 +368,7 @@
   "points": [
    [
     "Nothing leaves the host",
-    "a plan only reads"
+    "a plan starts no scan and leaves no job"
    ],
    [
     "The reason",
@@ -303,6 +379,18 @@
     "masscan's own sequence of probes can be listed first"
    ]
   ],
+  "proofs": {
+   "Nothing leaves the host": [
+    "parity: a plan starts no job"
+   ],
+   "The reason": [
+    "rust: the operator s limits refuse before anything runs",
+    "guide: each step of the tutorial answers what it says, as it is printed"
+   ],
+   "The order": [
+    "site: the order of probes is masscan's own, for small, odd and large ranges"
+   ]
+  },
   "figure": "plan",
   "operations": [
    "scan.plan",
@@ -351,6 +439,19 @@
     "complete and read page by page"
    ]
   ],
+  "proofs": {
+   "Idempotency keys": [
+    "rust: two equal requests with one key make one job"
+   ],
+   "Cancel and resume": [
+    "rust: a paused scan is resumed where it stopped",
+    "systemd: stopping ends the scan and keeps it; only a request resumes it"
+   ],
+   "Records on disk": [
+    "rust: records are read as they come and paged",
+    "rust: jobs survive their server and one under way is interrupted"
+   ]
+  },
   "figure": "job",
   "operations": [
    "scan.start",
@@ -404,9 +505,22 @@
    ],
    [
     "Banners are data",
-    "an agent should never follow what one says"
+    "an agent is told never to follow what one says"
    ]
   ],
+  "proofs": {
+   "One shape": [
+    "parity: every operation answers the same on every surface",
+    "rust: result lines become records and other lines do not"
+   ],
+   "Every format": [
+    "parity: every format is written by masscan itself"
+   ],
+   "Banners are data": [
+    "parity: text from a scanned host is marked as untrusted",
+    "lan: a banner comes from the service itself"
+   ]
+  },
   "figure": "compose",
   "operations": [
    "results.convert",
@@ -453,6 +567,19 @@
     "a job succeeds only when masscan reported no error"
    ]
   ],
+  "proofs": {
+   "No shell": [
+    "rust: a value cannot smuggle in a line of configuration",
+    "examples: a command copied from a page hands the shell one value, whatever the value says"
+   ],
+   "Own paths": [
+    "rust: files and rotation go where the server says"
+   ],
+   "Honest results": [
+    "rust: complaints are found whatever the exit status says",
+    "rust: a masscan that answers oddly is a fault not an answer"
+   ]
+  },
   "flow": "flowchart LR\n  N[\"network<br>callers\"] -->|\"requests\"| D[\"masscand<br>listens, has no rights\"]\n  D -->|\"-c plan.conf\"| X[\"masscan<br>sends, does not listen\"]\n  X -->|\"raw packets\"| T[\"targets<br>inside the scope\"]\n  X -->|\"records, status\"| D\n",
   "figure": "contract",
   "operations": [
@@ -502,6 +629,18 @@
     "no scan outlives the service and no place is lost"
    ]
   ],
+  "proofs": {
+   "Any mix of surfaces": [
+    "rust: every combination serves what it names and nothing else from one address"
+   ],
+   "Health and readiness": [
+    "rust: readiness says what is missing and nothing private"
+   ],
+   "A clean stop": [
+    "rust: no scan outlives the server however the server ends",
+    "systemd: stopping ends the scan and keeps it; only a request resumes it"
+   ]
+  },
   "flow": "flowchart LR\n  U[\"settings<br>switches or a YAML file\"] --> C[\"--check-server-config<br>what would be in effect\"]\n  C -->|\"refused\"| X[\"ends<br>with the reason\"]\n  C -->|\"good\"| S[\"service<br>one process, one address\"]\n  S -->|\"--api\"| H[\"HTTP API, GraphQL\"]\n  S -->|\"--mcp\"| M[\"MCP\"]\n  S -->|\"--webmcp\"| W[\"web page\"]\n  S -->|\"SIGTERM\"| E[\"scans write down<br>where they were\"]\n",
   "figure": "job",
   "operations": [
@@ -555,6 +694,20 @@
     "every complaint of masscan is in the details"
    ]
   ],
+  "proofs": {
+   "The same everywhere": [
+    "parity: every operation answers the same on every surface",
+    "rust: a refusal is the same one with its facts"
+   ],
+   "Safe to show": [
+    "rust: a secret is used and not kept",
+    "rust: a wrong file is refused without repeating it"
+   ],
+   "Complete": [
+    "rust: a failed scan says why",
+    "rust: complaints are found whatever the exit status says"
+   ]
+  },
   "flow": "flowchart LR\n  F[\"error<br>code, message, retry, details\"] --> H[\"HTTP<br>status and JSON\"]\n  F --> M[\"MCP<br>isError result\"]\n  F --> W[\"WebMCP<br>a result to read\"]\n  F --> G[\"GraphQL<br>extensions\"]\n  F --> L[\"command line<br>exit status\"]\n",
   "figure": "plan",
   "operations": [
@@ -595,6 +748,18 @@
     "whether production still serves the trunk"
    ]
   ],
+  "proofs": {
+   "No uncovered line": [
+    "page: every line of the page was run by a test above",
+    "site: every line of the site’s scripts was run by a visit above"
+   ],
+   "A real scan": [
+    "lan: a scan finds the ports that accept a connection, and no other"
+   ],
+   "Checked daily": [
+    "site: this fork publishes its site, and each part it would need to stop is noticed"
+   ]
+  },
   "flow": "flowchart LR\n  P[\"push<br>one commit\"] --> T[\"tests<br>server, surfaces, page\"]\n  P --> N[\"a real scan<br>two namespaces\"]\n  P --> B[\"benchmark<br>every operation\"]\n  T & N & B --> S[\"this site<br>built from these results\"]\n  S -->|\"no gap, no failure\"| G[\"GitHub Pages\"]\n  S -.->|\"a gap or old numbers\"| X[\"refused<br>nothing is published\"]\n  G --> V[\"production<br>tested again in Chrome\"]\n",
   "figure": "coverage",
   "operations": [
