@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { posix } from 'node:path';
 import { load } from 'js-yaml';
-import { catalogue, orphans, parse, said, translate } from './i18n.mjs';
+import { catalogue, keyed, orphans, parse, said, translate } from './i18n.mjs';
 import { element, inside, named } from './tree.mjs';
 
 const at = (path) => new URL(`i18n/${path}`, import.meta.url);
@@ -34,7 +34,7 @@ export const unsaid = (document) => find(document, (n) => n.attrs.some(({ name }
   .map((text) => `the words "${text}" are bound and not said`);
 
 /** Where the links of a page lead when it stands in the folder of a language. A page that is there
- *  too keeps its address; an English page and every file is one step further up. */
+ *  too keeps its address; an English page and every file is counted from the root of the site. */
 export function relink(document, route, { pages, has }) {
   each(document, (node) => {
     for (const attribute of node.attrs.filter(({ name }) => name === 'href' || name === 'src')) {
@@ -42,7 +42,7 @@ export function relink(document, route, { pages, has }) {
       if (!value || /^([a-z][\w+.-]*:|#|\/)/i.test(value)) continue;
       const to = posix.join(route || './', value.replace(/[?#].*$/, '') || './').replace(/^\.\/$/, '');
       if (has.has(to)) continue;
-      attribute.value = `../${value.replace(/^\.\//, '')}`;
+      attribute.value = `${'../'.repeat(route.split('/').length)}${to}${value.match(/[?#].*$/)?.[0] ?? ''}`;
       if (pages.has(to) && node.tagName === 'a') set(node, 'hreflang', 'en');
     }
   });
@@ -76,11 +76,20 @@ export function drawing(parts, say, to) {
     edges: parts.edges.map((e) => (e.label ? { ...e, label: say(e.label) } : e)) };
 }
 
+/** What is called the same in every language: the tests, and the names the contract gives. They come
+ *  and go with the data, so no catalogue lists them and a new one is no gap. */
+export const names = ({ operations, options, switches }, suites) => new Set([
+  ...Object.values(suites).flatMap(({ tests }) => tests.flatMap(({ name, file }) => [name, file, file.split('/').pop()])),
+  ...operations.flatMap(({ id, http, mcp, webmcp, graphql, cli }) => [id, `operations/${id}/`, http, mcp, webmcp, graphql, cli]),
+  ...options.flatMap(({ name, aliases }) => [name, ...aliases ?? []].map((x) => `--${x}`)), ...switches.map(({ name }) => `--${name}`),
+].filter(Boolean).map(keyed));
+
 /** The pages of one language, from the finished English ones: [{ route, kind, title, lead, html }]. */
-export function speak(language, pages, { client, graph }) {
-  const { id, words, pending } = language;
+export function speak(language, pages, { client, graph, names: called = new Set() }) {
+  const { id, pending } = language;
+  const words = { ...language.words, names: called };
   const kinds = new Set(pages.map((p) => p.kind));
-  const faults = [...words.faults, ...pending.filter((kind) => !kinds.has(kind)).map((kind) => `languages.yaml: no page is of the kind ${kind}, so take it off the list`)];
+  const faults = [...words.faults, ...[...words.known.values()].filter((e) => e.same && called.has(e.en)).map((e) => `${e.name}: "${e.en}" is a name and needs no entry`), ...pending.filter((kind) => !kinds.has(kind)).map((kind) => `languages.yaml: no page is of the kind ${kind}, so take it off the list`)];
   const own = pages.filter((p) => !pending.includes(p.kind));
   const has = new Set(own.map((p) => p.route));
   const all = new Set(pages.map((p) => p.route));
@@ -107,9 +116,9 @@ export function speak(language, pages, { client, graph }) {
     return { route: p.route, document };
   });
   // A page that is still English is found by the name the menu gives it in this language.
-  const called = new Map();
-  for (const { route, document } of made) each(document, (n) => { if (n.tagName === 'a' && named(n, 'hreflang') === 'en') { const to = posix.join(`${id}/${route}`, named(n, 'href').replace(/[?#].*$/, '')); called.set(to, new Set([...called.get(to) ?? [], written(n)])); } });
-  const search = pages.filter((p) => p.route).map(({ route, title, lead }) => (has.has(route) ? { route, title: say(title), lead: say(lead) } : { route: `../${route}`, title, lead, lang: 'en', also: [...called.get(route) ?? []].join(' ') }));
+  const menu = new Map();
+  for (const { route, document } of made) each(document, (n) => { if (n.tagName === 'a' && named(n, 'hreflang') === 'en') { const to = posix.join(`${id}/${route}`, named(n, 'href').replace(/[?#].*$/, '')); menu.set(to, new Set([...menu.get(to) ?? [], written(n)])); } });
+  const search = pages.filter((p) => p.route).map(({ route, title, lead }) => (has.has(route) ? { route, title: say(title), lead: say(lead) } : { route: `../${route}`, title, lead, lang: 'en', also: [...menu.get(route) ?? []].join(' ') }));
   // The page of the contract asks for its graph; until there is one, nobody needs its words.
   const contract = has.has('graph/') ? drawing(graph, say, to) : undefined;
   return { made, has, search, contract, faults: [...faults, ...lost, ...orphans(words)] };

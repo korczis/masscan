@@ -16,7 +16,7 @@ import { figures } from '../figures.mjs';
 import { clients, usual } from './clients.mjs';
 import { background, maps } from './maps.mjs';
 import { installer } from './installer.mjs';
-import { languages, offer, speak, spoken } from './languages.mjs';
+import { languages, names, offer, speak, spoken } from './languages.mjs';
 import { leaks } from './leaks.mjs';
 import { routes } from './pages.mjs';
 import { unknown } from './showcase.mjs';
@@ -141,7 +141,8 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
     lost.push(...short(p.route, p.html));
   }
   const client = readdirSync(join(here, 'client')).flatMap((file) => spoken(readFileSync(join(here, 'client', file), 'utf8')));
-  const others = languages().map((language) => ({ ...language, ...speak(language, pages, { client, graph: JSON.parse(data.data['graph.json'][1]) }) }));
+  const named = names(data.matrix, data.suites);
+  const others = languages().map((language) => ({ ...language, ...speak(language, pages, { client, names: named, graph: JSON.parse(data.data['graph.json'][1]) }) }));
   lost.push(...others.flatMap(({ faults: found }) => found));
   for (const p of pages) {
     const { site } = data.config;

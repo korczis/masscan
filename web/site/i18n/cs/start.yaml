@@ -128,22 +128,12 @@
 "Standing rules for the agent": "Stálá pravidla pro agenta"
 "For an agent that does not have the tools yet. It installs, registers and checks them. It sends nothing.": "Pro agenta, který nástroje ještě nemá. Nainstaluje je, zaregistruje a ověří. Nic neposílá."
 "What the agent calls": "Co agent volá"
-"system.status": { same: true }
-"scan.plan": { same: true }
 "A plan first, then a small scan, then a table. It may transmit, after your yes.": "Nejdřív plán, pak malý sken a nakonec tabulka. Může vysílat, až po vašem souhlasu."
 "may transmit, after your yes": "může vysílat, až po vašem souhlasu"
-"scan.stream": { same: true }
-"jobs.results": { same: true }
 "Two jobs compared, without sending anything. It sends nothing.": "Porovná dvě úlohy. Nic neposílá."
-"jobs.list": { same: true }
 "Plans at several rates, without sending anything. It sends nothing.": "Plány pro několik rychlostí. Nic neposílá."
-"targets.cidr": { same: true }
 "Finds an interrupted job and resumes it. It may transmit, after your yes.": "Najde přerušenou úlohu a obnoví ji. Může vysílat, až po vašem souhlasu."
-"jobs.get": { same: true }
-"scan.resume": { same: true }
-"jobs.stream": { same: true }
 "Reads an old masscan configuration and says what it does. It sends nothing.": "Přečte starou konfiguraci masscanu a řekne, co dělá. Nic neposílá."
-"config.parse": { same: true }
 "Put this into CLAUDE.md or AGENTS.md of the project. It sends nothing.": "Vložte je do CLAUDE.md nebo AGENTS.md v projektu. Nic neposílá."
 "Session": "Relace"
 "Rehearse": "Zkouška"

@@ -94,7 +94,7 @@
 "Each operation says which of the four it is. Over MCP it is an annotation, so a client can let an agent read freely and stop it before it sends.": "Každá operace říká, která z těch čtyř možností pro ni platí. V MCP je to anotace, takže klient může nechat agenta volně číst a zastavit ho dřív, než něco odešle."
 "The scope does not depend on it. An operation that may transmit is still judged by the operator's limits, whoever agreed to it.": "Rozsah na tom nezávisí. Operace, která smí vysílat, se vždy posuzuje podle limitů správce, ať s ní souhlasil kdokoli."
 "Events": "Události"
-"Read events": "Čtení událostí"
+"Read events": "Číst události"
 "Remember the number of the last event you saw. Ask for what came after it, and you are up to date, also after a night without a connection.": "Zapamatujte si číslo poslední události, kterou jste viděli. Zeptejte se, co přišlo po ní, a máte aktuální stav, i po noci bez spojení."
 "If you were away for so long that old events are gone, a <t1/> event says how many. The records are complete on disk either way.": "Pokud jste byli pryč tak dlouho, že staré události už zmizely, řekne událost <t1/>, kolik jich bylo. Záznamy na disku jsou úplné v každém případě."
 "A job, and somebody who reads it": "Úloha a ten, kdo ji čte"

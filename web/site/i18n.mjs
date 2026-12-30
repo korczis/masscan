@@ -157,11 +157,15 @@ const local = (n, language) => (/^\d+(,\d{3})*(\.\d+)?$/.test(n) ? new Intl.Numb
 const form = (cs, numbers, language) => (typeof cs === 'string' ? cs : cs[new Intl.PluralRules(language).select(Number(numbers[0].replaceAll(',', '')))]);
 const fill = (cs, numbers, language) => form(cs, numbers, language).replace(/<n(\d+)\/>/g, (_, at) => local(numbers[at - 1], language));
 
+/** What a catalogue calls a text, with its numbers taken out. */
+export const keyed = (text) => read([{ nodeName: '#text', value: text }]).key;
+
 /** Replaces the texts of a page in place and returns those it has no translation for. */
-export function translate(document, { language, known }) {
+export function translate(document, { language, known, names }) {
   const lost = [];
   for (const unit of texts(document)) {
     const found = known.get(unit.key);
+    if (!found && names?.has(unit.key)) continue;
     if (!found) {
       const near = [...known.values()].map((e) => [distance(e.en, unit.key), e.en]).sort(([a], [b]) => b - a)[0];
       lost.push(`no translation of "${unit.key}"${near?.[0] > 0.6 ? `; it was "${near[1]}"` : ''}`);
@@ -192,11 +196,11 @@ export function translate(document, { language, known }) {
 }
 
 /** One text on its own, such as the title of a page in the search, or nothing without a translation. */
-export function said({ language, known }, text) {
+export function said({ language, known, names }, text) {
   const unit = read([{ nodeName: '#text', value: text }]);
   if (!speaks(unit)) return text;
   const found = known.get(/<n\d\/>/.test(text) ? text : unit.key);
-  if (!found) return undefined;
+  if (!found) return names?.has(unit.key) ? text : undefined;
   found.used = true;
   if (/<n\d\/>/.test(text)) return found.cs;
   return fill(found.cs, unit.numbers, language);

@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { cached } from '../../web/site/kit/og.mjs';
 import { catalogue, parse, serialize } from '../../web/site/i18n.mjs';
 import './i18n.test.mjs';
-import { drawing, languages, offer, relink, speak, spoken, unsaid } from '../../web/site/languages.mjs';
+import { drawing, languages, names, offer, relink, speak, spoken, unsaid } from '../../web/site/languages.mjs';
 
 const page = (body, up = './') => `<!DOCTYPE html><html lang="en" data-root="${up}"><head><title>x</title></head><body>${body}</body></html>`;
 const pages = [
@@ -46,6 +46,7 @@ test('a link stays among the pages of its language, and one step up is the rest'
   assert.equal(read('docs/?f=1', ''), 'href="../docs/?f=1" hreflang="en"');
   assert.equal(read('../docs/', 'why/'), 'href="../../docs/" hreflang="en"');
   assert.equal(read('./install.sh', ''), 'href="../install.sh"', 'a file has no language');
+  assert.equal(read('api.json', 'why/'), 'href="../../why/api.json"', 'a file beside a page stays where it is');
   assert.equal(read('assets/a.png', '', 'img', 'src'), 'src="../assets/a.png"');
   for (const href of ['https://example.org/', '#main', 'mailto:a@example.org', '/x', '']) assert.equal(read(href, ''), `href="${href}"`);
 });
@@ -119,4 +120,16 @@ test('the catalogues of the site can be read, and none has a fault', () => {
     assert.ok(name && short && Array.isArray(pending), id);
     assert.deepEqual(faults, [], id);
   }
+});
+
+test('a name from the data needs no translation, and an entry for one is refused', () => {
+  const contract = { operations: [{ id: 'scan.run', http: 'POST /api/v1/scans/run', mcp: 'masscan_scan_run', cli: 'masscand scan run', graphql: null }], options: [{ name: 'rate', aliases: ['max-rate'] }, { name: 'ports' }], switches: [{ name: 'allow' }] };
+  const called = names(contract, [{ tests: [{ name: 'two of 3 doors are closed', file: 'tests/web/a.test.mjs' }] }]);
+  for (const name of ['scan.run', 'operations/scan.run/', 'POST /api/v1/scans/run', '--max-rate', '--ports', '--allow', 'a.test.mjs', 'two of <n1/> doors are closed']) assert.ok(called.has(name), name);
+  const own = [...pages.slice(0, 1), { ...pages[1], title: 'scan.run', html: page('<p>Why</p><p>two of 3 doors are closed</p><p>--allow</p>', '../') }];
+  const told = (more) => speak({ id: 'cs', pending: [], words: words(more) }, own, { client: [], names: called });
+  assert.deepEqual(told().faults, []);
+  assert.match(serialize(told().made[1].document), /two of 3 doors are closed/);
+  assert.equal(told().search[0].title, 'scan.run');
+  assert.ok(told([['--allow', '--allow']]).faults.some((fault) => /"--allow" is a name and needs no entry/.test(fault)));
 });

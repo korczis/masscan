@@ -4,4 +4,4 @@
 cs:
   name: Čeština
   short: CS
-  pending: [operations, operation, examples, example, documents, document, results, suite, coverage, matrix, data, part]
+  pending: []

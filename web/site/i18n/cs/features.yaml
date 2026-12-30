@@ -4,9 +4,6 @@
 "Tests that prove each feature": "Testy, které dokládají jednotlivé funkce"
 "Feature": "Funkce"
 "Tests that call its operations": "Testy, které volají její operace"
-"config.echo": { same: true }
-"contract.options": { same: true }
-"contract.operations": { same: true }
 "Without it": "Bez této funkce"
 "A wrapper written by hand covers the options its author used. It forgets one sooner or later, and nobody notices until a caller needs it.": "Ručně psaná obálka pokryje volby, které používal její autor. Dřív nebo později na některou zapomene a nikdo si toho nevšimne, dokud ji volající nepotřebuje."
 "With it": "S touto funkcí"
@@ -42,9 +39,6 @@
 "Typed inputs": "Typované vstupy"
 "No hidden gaps": "Žádné skryté mezery"
 "One change": "Jediná změna"
-"scan.run": { same: true }
-"targets.list": { same: true }
-"targets.ranges": { same: true }
 "To use masscan from a program you had to build a command line from strings, start a process and read text back.": "Kdo chtěl masscan použít z programu, musel skládat příkazovou řádku z řetězců, spustit proces a číst zpátky text."
 "<t1>OpenAPI <n1/>.</t1> With limits and a working example for each input.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4></t2>": "<t1>OpenAPI <n1/>.</t1> S limity a funkčním příkladem pro každý vstup.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4></t2>"
 "<t1>Swagger UI.</t1> Served by the server itself at /swagger.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4></t2>": "<t1>Swagger UI.</t1> Nabízí ho přímo server na adrese /swagger.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4></t2>"
@@ -97,7 +91,6 @@
 "Two transports": "Dva způsoby přenosu"
 "Live progress": "Živý průběh"
 "Readable refusals": "Srozumitelná odmítnutí"
-"system.adapters": { same: true }
 "A person wants buttons, an agent in the browser wants tools. Two interfaces usually means two sets of rules.": "Člověk chce tlačítka, agent v prohlížeči chce nástroje. Dvě rozhraní obvykle znamenají dvojí pravidla."
 "<t1>No imitation.</t1> The native interface or none.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4><t8><t9>passed</t9><t10><t11/></t10></t8></t2>": "<t1>Žádná náhražka.</t1> Nativní rozhraní, nebo žádné.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4><t8><t9>prošel</t9><t10><t11/></t10></t8></t2>"
 "<t1>Same checks.</t1> A tool can do nothing the API refuses.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4><t8><t9>passed</t9><t10><t11/></t10></t8></t2>": "<t1>Stejné kontroly.</t1> Nástroj nemůže udělat nic, co API odmítá.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4><t8><t9>prošel</t9><t10><t11/></t10></t8></t2>"
@@ -118,8 +111,6 @@
 "No imitation": "Žádná náhražka"
 "Same checks": "Stejné kontroly"
 "Nothing to install": "Nic k instalaci"
-"system.version": { same: true }
-"system.help": { same: true }
 "A dashboard needs three fields of a job and gets thirty, or needs three jobs and sends three requests.": "Přehledová obrazovka potřebuje tři pole úlohy a dostane jich třicet. Nebo potřebuje tři úlohy a pošle tři požadavky."
 "<t1>GraphiQL.</t1> An editor that knows the schema.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4></t2>": "<t1>GraphiQL.</t1> Editor, který zná schéma.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4></t2>"
 "<t1>Subscriptions.</t1> Over server-sent events.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4><t8><t9>passed</t9><t10><t11/></t10></t8></t2>": "<t1>Odběry.</t1> Přes události ze serveru (SSE).<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4><t8><t9>prošel</t9><t10><t11/></t10></t8></t2>"
@@ -141,7 +132,6 @@
 "A scope no caller can widen: The operator decides what may be scanned. Nobody else.": "Rozsah, který volající nerozšíří: O tom, co se smí skenovat, rozhoduje správce. Nikdo jiný."
 "Subscriptions": "Odběry"
 "One schema file": "Jeden soubor se schématem"
-"system.adapter_check": { same: true }
 "masscan does what it is told by whoever may start it. One wrong digit in a range is a scan of somebody else's network.": "masscan udělá, co mu řekne kdokoli, kdo ho smí spustit. Jedna chybná číslice v rozsahu znamená sken cizí sítě."
 "<t1>Refused before it starts.</t1> Not stopped halfway.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4><t8><t9>passed</t9><t10><t11/></t10></t8></t2>": "<t1>Odmítnutí před spuštěním.</t1> Ne až uprostřed skenu.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4><t8><t9>prošel</t9><t10><t11/></t10></t8></t2>"
 "<t1>A shared rate.</t1> Jobs running side by side get no more than it together.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4></t2>": "<t1>Společná rychlost.</t1> Souběžné úlohy ani dohromady nepřekročí společný limit.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4></t2>"
@@ -178,8 +168,6 @@
 "Nothing leaves the host": "Nic neopustí počítač"
 "The reason": "Důvod"
 "The order": "Pořadí"
-"scan.start": { same: true }
-"jobs.artifact": { same: true }
 "A long scan in a terminal ends with the terminal. A lost connection means lost output.": "Dlouhý sken v terminálu skončí s terminálem. Ztracené spojení znamená ztracený výstup."
 "<t1>Idempotency keys.</t1> The same request twice is one scan.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4></t2>": "<t1>Klíče idempotence.</t1> Stejný požadavek poslaný dvakrát je jeden sken.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4></t2>"
 "<t1>Cancel and resume.</t1> From the next probe.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4><t8><t9>passed</t9><t10><t11/></t10></t8></t2>": "<t1>Zrušení a obnovení.</t1> Od další sondy.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4><t8><t9>prošel</t9><t10><t11/></t10></t8></t2>"
@@ -200,7 +188,6 @@
 "Idempotency keys": "Klíče idempotence"
 "Cancel and resume": "Zrušení a obnovení"
 "Records on disk": "Záznamy na disku"
-"results.convert": { same: true }
 "Each output format of masscan needs its own parser, and a banner can hold any bytes a remote host likes.": "Každý výstupní formát masscanu potřebuje vlastní parser a banner může obsahovat jakékoli bajty, které si vzdálený počítač usmyslí."
 "<t1>One shape.</t1> On every surface.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4><t8><t9>passed</t9><t10><t11/></t10></t8></t2>": "<t1>Jeden tvar.</t1> Na každém rozhraní.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4><t8><t9>prošel</t9><t10><t11/></t10></t8></t2>"
 "<t1>Every format.</t1> Masscan's own writers produce the files.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4></t2>": "<t1>Každý formát.</t1> Soubory zapisuje přímo masscan.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4></t2>"
@@ -212,9 +199,6 @@
 "One shape": "Jeden tvar"
 "Every format": "Každý formát"
 "Banners are data": "Bannery jsou data"
-"system.selftest": { same: true }
-"system.benchmark": { same: true }
-"system.capture_parse": { same: true }
 "Sending raw packets needs rights. A server that answers requests from a network should not have them.": "Posílání surových paketů vyžaduje zvláštní oprávnění. Server, který odpovídá na požadavky ze sítě, by je mít neměl."
 "<t1>No shell.</t1> So nothing in a request can become a command.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4><t8><t9>passed</t9><t10><t11/></t10></t8></t2>": "<t1>Žádný shell.</t1> Nic z požadavku se tak nemůže stát příkazem.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4><t8><t9>prošel</t9><t10><t11/></t10></t8></t2>"
 "<t1>Own paths.</t1> A caller never chooses where a file goes.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4></t2>": "<t1>Vlastní cesty.</t1> Volající nikdy neurčuje, kam se soubor uloží.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4></t2>"
@@ -254,10 +238,7 @@
 "service: one process, one address": "služba: jeden proces, jedna adresa"
 "good": "v pořádku"
 "HTTP API, GraphQL": { same: true }
-"--api": { same: true }
-"--mcp": { same: true }
 "web page": "webová stránka"
-"--webmcp": { same: true }
 "scans write down: where they were": "skeny si zapíšou: kde skončily"
 "SIGTERM": { same: true }
 "Serve the HTTP API under /api/v1 with OpenAPI, GraphQL, Swagger UI and GraphiQL.": "Nabízet HTTP API pod /api/v1 s OpenAPI, GraphQL, Swagger UI a GraphiQL."
@@ -273,11 +254,6 @@
 "Any mix of surfaces": "Libovolná kombinace rozhraní"
 "Health and readiness": "Stav a připravenost"
 "A clean stop": "Čisté zastavení"
-"script.run": { same: true }
-"script.stream": { same: true }
-"script.check": { same: true }
-"script.functions": { same: true }
-"script.library": { same: true }
 "A task that plans, scans and looks at the result takes many requests, and an agent pays for each of them in time and in context.": "Úkol, který plánuje, skenuje a prohlíží výsledek, potřebuje mnoho požadavků. Agent za každý z nich platí časem i kontextem."
 "<t1>Every operation.</t1> As a function named after it.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4></t2>": "<t1>Každá operace.</t1> Jako funkce stejného jména.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4></t2>"
 "<t1>The same scope.</t1> Judged again for each call.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4><t8><t9>passed</t9><t10><t11/></t10></t8></t2>": "<t1>Stejný rozsah.</t1> Posuzuje se znovu při každém volání.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4><t8><t9>prošel</t9><t10><t11/></t10></t8></t2>"
@@ -303,10 +279,6 @@
 "Every operation": "Každá operace"
 "The same scope": "Stejný rozsah"
 "A library": "Knihovna"
-"bpf.run": { same: true }
-"bpf.derive": { same: true }
-"bpf.compile": { same: true }
-"bpf.language": { same: true }
 "masscan took a filter on its command line and ignored it without PF_RING, so every packet of a busy network went through the program.": "masscan filtr na příkazové řádce přijal, ale bez PF_RING ho ignoroval. Programem tak procházel každý paket rušné sítě."
 "<t1>Derived.</t1> From the ports and protocols of the scan.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4><t8><t9>passed</t9><t10><t11/></t10></t8></t2>": "<t1>Odvozený.</t1> Z portů a protokolů skenu.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4><t8><t9>prošel</t9><t10><t11/></t10></t8></t2>"
 "<t1>Explained.</t1> Every test in the program leads back to the words it came from.<t2><t3>Proved by </t3><t4><t5>passed</t5><t6><t7/></t6></t4><t8><t9>passed</t9><t10><t11/></t10></t8></t2>": "<t1>Vysvětlený.</t1> Každá podmínka v programu vede zpět ke slovům, ze kterých vznikla.<t2><t3>Dokládá: </t3><t4><t5>prošel</t5><t6><t7/></t6></t4><t8><t9>prošel</t9><t10><t11/></t10></t8></t2>"
@@ -401,130 +373,63 @@
 "Each option has a type, limits and an example. A claim of the feature One contract, with the tests that prove it.": "Každá volba má typ, limity a příklad. Tvrzení k funkci „Jeden kontrakt“ a testy, které ho dokládají."
 "Claim": "Tvrzení"
 "Tests that prove it": "Testy, které ho dokládají"
-"every input and every part of an answer is described": { same: true }
 "Server, contract and protocols": "Server, kontrakt a protokoly"
-"every option of a scan arrives the same from every surface": { same: true }
 "One answer on every surface": "Jedna odpověď na každém rozhraní"
 "Its source": "Zdrojový kód testu"
 "Run it yourself": "Spusťte si ho sami"
 "Every option a caller cannot set says on every surface where it went. A claim of the feature One contract, with the tests that prove it.": "U každé volby, kterou volající nemůže nastavit, řekne každé rozhraní, kam se poděla. Tvrzení k funkci „Jeden kontrakt“ a testy, které ho dokládají."
-"every name masscan parses is in the contract and nothing else is": { same: true }
-"every option a caller cannot set says on every surface where it went": { same: true }
 "A new option appears on every surface without code. A claim of the feature One contract, with the tests that prove it.": "Nová volba se objeví na každém rozhraní bez dalšího kódu. Tvrzení k funkci „Jeden kontrakt“ a testy, které ho dokládají."
-"what the contract gains every surface gains": { same: true }
 "With limits and a working example for each input. A claim of the feature HTTP API, with the tests that prove it.": "S limity a funkčním příkladem pro každý vstup. Tvrzení k funkci „HTTP API“ a testy, které ho dokládají."
-"the openapi document holds together": { same: true }
 "Served by the server itself at /swagger. A claim of the feature HTTP API, with the tests that prove it.": "Nabízí ho přímo server na adrese /swagger. Tvrzení k funkci „HTTP API“ a testy, které ho dokládají."
-"Swagger UI shows every operation with its example, and sends a real request": { same: true }
 "The web page and native WebMCP": "Webová stránka a nativní WebMCP"
 "Server-sent events that survive proxies. A claim of the feature HTTP API, with the tests that prove it.": "Události ze serveru (SSE), které projdou i přes proxy. Tvrzení k funkci „HTTP API“ a testy, které ho dokládají."
-"a stream carries every event and then the answer": { same: true }
-"a quiet stream is kept alive": { same: true }
 "Standard streams for a local client and HTTP for a shared server. A claim of the feature MCP for agents, with the tests that prove it.": "Standardní vstup a výstup pro místního klienta, HTTP pro sdílený server. Tvrzení k funkci „MCP pro agenty“ a testy, které ho dokládají."
-"every operation answers the same on every surface": { same: true }
-"the official client works over standard streams too": { same: true }
 "A streamed scan reports as it goes. A claim of the feature MCP for agents, with the tests that prove it.": "Průběžně sledovaný sken hlásí, jak postupuje. Tvrzení k funkci „MCP pro agenty“ a testy, které ho dokládají."
-"progress is streamed when it is asked for": { same: true }
 "An agent gets the reason and whether to try again. A claim of the feature MCP for agents, with the tests that prove it.": "Agent se dozví důvod i to, zda to má zkusit znovu. Tvrzení k funkci „MCP pro agenty“ a testy, které ho dokládají."
-"a tool refuses in words the model can read": { same: true }
 "The native interface or none. A claim of the feature WebMCP and a web page, with the tests that prove it.": "Nativní rozhraní, nebo žádné. Tvrzení k funkci „WebMCP a webová stránka“ a testy, které ho dokládají."
-"every tool of the contract is registered natively, and only those": { same: true }
-"a browser without WebMCP keeps the whole page and is told the truth": { same: true }
 "A tool can do nothing the API refuses. A claim of the feature WebMCP and a web page, with the tests that prove it.": "Nástroj nemůže udělat nic, co API odmítá. Tvrzení k funkci „WebMCP a webová stránka“ a testy, které ho dokládají."
-"a native call runs the operation, streams it and reports a refusal as an answer": { same: true }
 "The server holds the page. A claim of the feature WebMCP and a web page, with the tests that prove it.": "Stránka je součástí serveru. Tvrzení k funkci „WebMCP a webová stránka“ a testy, které ho dokládají."
-"the page alone is the whole product: no API, and no link to one": { same: true }
 "An editor that knows the schema. A claim of the feature GraphQL, with the tests that prove it.": "Editor, který zná schéma. Tvrzení k funkci „GraphQL“ a testy, které ho dokládají."
-"GraphiQL knows the schema, asks it, and follows and stops a subscription": { same: true }
 "Over server-sent events. A claim of the feature GraphQL, with the tests that prove it.": "Přes události ze serveru (SSE). Tvrzení k funkci „GraphQL“ a testy, které ho dokládají."
-"a subscription tells each event and then the end": { same: true }
-"a closed subscription cancels its scan": { same: true }
 "To generate clients from. A claim of the feature GraphQL, with the tests that prove it.": "Ke generování klientů. Tvrzení k funkci „GraphQL“ a testy, které ho dokládají."
-"the schema is typed from the contract": { same: true }
-"generated documents are current and a stale one is refused": { same: true }
 "Not stopped halfway. A claim of the feature A scope no caller can widen, with the tests that prove it.": "Ne až uprostřed skenu. Tvrzení k funkci „Rozsah, který volající nerozšíří“ a testy, které ho dokládají."
-"the operator s limits refuse before anything runs": { same: true }
-"nothing outside the scope is scanned, whoever asks": { same: true }
 "A real network": "Skutečná síť"
 "Jobs running side by side get no more than it together. A claim of the feature A scope no caller can widen, with the tests that prove it.": "Souběžné úlohy ani dohromady nepřekročí společný limit. Tvrzení k funkci „Rozsah, který volající nerozšíří“ a testy, které ho dokládají."
-"the queue keeps its order the number of jobs and the shared rate": { same: true }
 "Required as soon as the server listens beyond this machine. A claim of the feature A scope no caller can widen, with the tests that prove it.": "Povinný, jakmile server naslouchá i mimo tento počítač. Tvrzení k funkci „Rozsah, který volající nerozšíří“ a testy, které ho dokládají."
-"it listens where it is told and takes only addresses": { same: true }
-"the doors are closed to other hosts pages and tokens": { same: true }
 "A plan starts no scan and leaves no job. A claim of the feature Plans, with the tests that prove it.": "Plán nespustí sken a nezanechá úlohu. Tvrzení k funkci „Plány“ a testy, které ho dokládají."
-"a plan starts no job": { same: true }
 "When the answer is no. A claim of the feature Plans, with the tests that prove it.": "Když je odpověď ne. Tvrzení k funkci „Plány“ a testy, které ho dokládají."
-"each step of the tutorial answers what it says, as it is printed": { same: true }
 "The first hour": "První hodina"
 "Masscan's own sequence of probes can be listed first. A claim of the feature Plans, with the tests that prove it.": "Skutečné pořadí sond masscanu si můžete předem vypsat. Tvrzení k funkci „Plány“ a testy, které ho dokládají."
-"the order of probes is masscan's own, for small, odd and large ranges": { same: true }
 "This site": "Tento web"
 "The same request twice is one scan. A claim of the feature Jobs and streams, with the tests that prove it.": "Stejný požadavek poslaný dvakrát je jeden sken. Tvrzení k funkci „Úlohy a proudy“ a testy, které ho dokládají."
-"two equal requests with one key make one job": { same: true }
 "From the next probe. A claim of the feature Jobs and streams, with the tests that prove it.": "Od další sondy. Tvrzení k funkci „Úlohy a proudy“ a testy, které ho dokládají."
-"a paused scan is resumed where it stopped": { same: true }
-"stopping ends the scan and keeps it; only a request resumes it": { same: true }
 "A real systemd service": "Skutečná služba systemd"
 "Complete and read page by page. A claim of the feature Jobs and streams, with the tests that prove it.": "Úplné, čtou se po stránkách. Tvrzení k funkci „Úlohy a proudy“ a testy, které ho dokládají."
-"records are read as they come and paged": { same: true }
-"jobs survive their server and one under way is interrupted": { same: true }
 "On every surface. A claim of the feature Typed results, with the tests that prove it.": "Na každém rozhraní. Tvrzení k funkci „Typované výsledky“ a testy, které ho dokládají."
-"result lines become records and other lines do not": { same: true }
 "Masscan's own writers produce the files. A claim of the feature Typed results, with the tests that prove it.": "Soubory zapisuje přímo masscan. Tvrzení k funkci „Typované výsledky“ a testy, které ho dokládají."
-"every format is written by masscan itself": { same: true }
 "An agent is told never to follow what one says. A claim of the feature Typed results, with the tests that prove it.": "Agent má pokyn nikdy se neřídit tím, co stojí v banneru. Tvrzení k funkci „Typované výsledky“ a testy, které ho dokládají."
-"text from a scanned host is marked as untrusted": { same: true }
-"a banner comes from the service itself": { same: true }
 "So nothing in a request can become a command. A claim of the feature Two processes, with the tests that prove it.": "Nic z požadavku se tak nemůže stát příkazem. Tvrzení k funkci „Dva procesy“ a testy, které ho dokládají."
-"a value cannot smuggle in a line of configuration": { same: true }
-"a command copied from a page hands the shell one value, whatever the value says": { same: true }
 "The examples": "Příklady"
 "A caller never chooses where a file goes. A claim of the feature Two processes, with the tests that prove it.": "Volající nikdy neurčuje, kam se soubor uloží. Tvrzení k funkci „Dva procesy“ a testy, které ho dokládají."
-"files and rotation go where the server says": { same: true }
 "A job succeeds only when masscan reported no error. A claim of the feature Two processes, with the tests that prove it.": "Úloha uspěje, jen když masscan nenahlásil žádnou chybu. Tvrzení k funkci „Dva procesy“ a testy, které ho dokládají."
-"complaints are found whatever the exit status says": { same: true }
-"a masscan that answers oddly is a fault not an answer": { same: true }
 "On one address. A claim of the feature One service, with the tests that prove it.": "Na jedné adrese. Tvrzení k funkci „Jedna služba“ a testy, které ho dokládají."
-"every combination serves what it names and nothing else from one address": { same: true }
 "At /healthz and /readyz without a token. A claim of the feature One service, with the tests that prove it.": "Na /healthz a /readyz, bez tokenu. Tvrzení k funkci „Jedna služba“ a testy, které ho dokládají."
-"readiness says what is missing and nothing private": { same: true }
 "No scan outlives the service and no place is lost. A claim of the feature One service, with the tests that prove it.": "Žádný sken nepřežije službu a místo, kde skončil, se neztratí. Tvrzení k funkci „Jedna služba“ a testy, které ho dokládají."
-"no scan outlives the server however the server ends": { same: true }
 "As a function named after it. A claim of the feature Scripts, with the tests that prove it.": "Jako funkce stejného jména. Tvrzení k funkci „Skripty“ a testy, které ho dokládají."
-"every operation is a function": { same: true }
 "Judged again for each call. A claim of the feature Scripts, with the tests that prove it.": "Posuzuje se znovu při každém volání. Tvrzení k funkci „Skripty“ a testy, které ho dokládají."
-"a script holds no right its caller has not": { same: true }
-"a refusal can be caught and says what every surface says": { same: true }
 "Of tested scripts to start from. A claim of the feature Scripts, with the tests that prove it.": "Otestované skripty, od kterých můžete začít. Tvrzení k funkci „Skripty“ a testy, které ho dokládají."
-"every script of the library runs": { same: true }
 "From the ports and protocols of the scan. A claim of the feature Packet filters, with the tests that prove it.": "Z portů a protokolů skenu. Tvrzení k funkci „Filtry paketů“ a testy, které ho dokládají."
-"a derived filter loses no answer": { same: true }
-"a filter is derived from a scan, refused where it is wrong, and taken along to the scan": { same: true }
 "Every test in the program leads back to the words it came from. A claim of the feature Packet filters, with the tests that prove it.": "Každá podmínka v programu vede zpět ke slovům, ze kterých vznikla. Tvrzení k funkci „Filtry paketů“ a testy, které ho dokládají."
-"the machine does what each instruction says": { same: true }
-"a filter becomes a program, a graph and a verdict on packets": { same: true }
 "By masscan itself through libpcap. A claim of the feature Packet filters, with the tests that prove it.": "Přímo v masscanu přes libpcap. Tvrzení k funkci „Filtry paketů“ a testy, které ho dokládají."
-"a filter decides as libpcap s own program does": { same: true }
-"a derived filter is one masscan takes": { same: true }
 "From the server it talks to. A claim of the feature The editor, with the tests that prove it.": "Podle serveru, ke kterému je editor připojený. Tvrzení k funkci „Editor“ a testy, které ho dokládají."
-"the editor completes functions, their keys and the words of a filter, and explains them": { same: true }
 "Of every call with its result. A claim of the feature The editor, with the tests that prove it.": "Každé volání i s výsledkem. Tvrzení k funkci „Editor“ a testy, které ho dokládají."
-"a script is checked as it is written, run, and shown at work": { same: true }
 "Of the filter and the way of a packet. A claim of the feature The editor, with the tests that prove it.": "Filtr a cesta paketu. Tvrzení k funkci „Editor“ a testy, které ho dokládají."
 "One test compares the surfaces. A claim of the feature One kind of error, with the tests that prove it.": "Rozhraní porovnává jeden test. Tvrzení k funkci „Jeden druh chyby“ a testy, které ho dokládají."
-"a refusal is the same one with its facts": { same: true }
 "Secrets in options never come back. A claim of the feature One kind of error, with the tests that prove it.": "Tajné hodnoty voleb se v odpovědi nikdy nevrátí. Tvrzení k funkci „Jeden druh chyby“ a testy, které ho dokládají."
-"a secret is used and not kept": { same: true }
-"a wrong file is refused without repeating it": { same: true }
 "Every complaint of masscan is in the details. A claim of the feature One kind of error, with the tests that prove it.": "V podrobnostech je vše, na co si masscan stěžoval. Tvrzení k funkci „Jeden druh chyby“ a testy, které ho dokládají."
-"a failed scan says why": { same: true }
 "In the server and in the pages. A claim of the feature Proof, not promises, with the tests that prove it.": "Na serveru ani na stránkách. Tvrzení k funkci „Důkazy místo slibů“ a testy, které ho dokládají."
-"every line of the page was run by a test above": { same: true }
-"every line of the site’s scripts was run by a visit above": { same: true }
 "Compared with ordinary TCP connections. A claim of the feature Proof, not promises, with the tests that prove it.": "Porovnaný s běžnými spojeními TCP. Tvrzení k funkci „Důkazy místo slibů“ a testy, které ho dokládají."
-"a scan finds the ports that accept a connection, and no other": { same: true }
 "Whether production still serves the trunk. A claim of the feature Proof, not promises, with the tests that prove it.": "Zda na produkci stále běží aktuální hlavní větev. Tvrzení k funkci „Důkazy místo slibů“ a testy, které ho dokládají."
-"this fork publishes its site, and each part it would need to stop is noticed": { same: true }
 "<n1/> claims of the feature pages, each with the tests that prove it and what they did on <n2/>. The site is not built when one has no test, or when its test did not pass.": "Tvrzení na stránkách funkcí: <n1/>. U každého jsou testy, které ho dokládají, a jejich výsledek ze dne <n2/>. Web se nesestaví, když některému tvrzení chybí test nebo když jeho test neprošel."
 "no claim without a test": "žádné tvrzení bez testu"
 "Claims by feature": "Tvrzení podle funkcí"
