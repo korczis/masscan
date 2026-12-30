@@ -1702,6 +1702,50 @@
    }
   ]
  },
+ "checkout": {
+  "tests": [
+   {
+    "name": "a fresh checkout is told each step, in the order to take them",
+    "part": false,
+    "file": "tests/surfaces/checkout.test.mjs",
+    "line": 37,
+    "ms": 37,
+    "state": "passed"
+   },
+   {
+    "name": "entering puts this masscan before another one, and says all is ready",
+    "part": false,
+    "file": "tests/surfaces/checkout.test.mjs",
+    "line": 47,
+    "ms": 489,
+    "state": "passed"
+   },
+   {
+    "name": "each kind of source makes the program built from it stale, and no other",
+    "part": false,
+    "file": "tests/surfaces/checkout.test.mjs",
+    "line": 63,
+    "ms": 259,
+    "state": "passed"
+   },
+   {
+    "name": "a clone whose commits and pushes nobody checks is told to turn the checks on",
+    "part": false,
+    "file": "tests/surfaces/checkout.test.mjs",
+    "line": 74,
+    "ms": 526,
+    "state": "passed"
+   },
+   {
+    "name": "it is silent when told to be and in CI, and takes settings of your own",
+    "part": false,
+    "file": "tests/surfaces/checkout.test.mjs",
+    "line": 87,
+    "ms": 27,
+    "state": "passed"
+   }
+  ]
+ },
  "waits": {
   "tests": [
    {
@@ -1750,6 +1794,14 @@
     "file": "tests/surfaces/waits.test.mjs",
     "line": 154,
     "ms": 6,
+    "state": "passed"
+   },
+   {
+    "name": "the timer alone ends a wait, so a look that answered never reads as one that hung",
+    "part": false,
+    "file": "tests/surfaces/waits.test.mjs",
+    "line": 134,
+    "ms": 202,
     "state": "passed"
    }
   ]
@@ -2018,6 +2070,38 @@
     "file": "tests/web/site.test.mjs",
     "line": 890,
     "ms": 17111,
+    "state": "passed"
+   },
+   {
+    "name": "a call that needs a server says how to start one, and every command follows its address",
+    "part": false,
+    "file": "tests/web/site.test.mjs",
+    "line": 414,
+    "ms": 1043,
+    "state": "passed"
+   },
+   {
+    "name": "every request a page shows stands with the command that starts the server",
+    "part": false,
+    "file": "tests/web/site.test.mjs",
+    "line": 444,
+    "ms": 46,
+    "state": "passed"
+   },
+   {
+    "name": "without scripts the start command, the calls and the results are still there to read",
+    "part": false,
+    "file": "tests/web/site.test.mjs",
+    "line": 457,
+    "ms": 302,
+    "state": "passed"
+   },
+   {
+    "name": "every claim leads to the test that proves it, and to its result",
+    "part": false,
+    "file": "tests/web/site.test.mjs",
+    "line": 479,
+    "ms": 1725,
     "state": "passed"
    }
   ],

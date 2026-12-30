@@ -132,6 +132,10 @@ surfaces: bin/masscan
 	@# Put in place, never written over: macOS kills a program whose file changed after it once ran.
 	cp rust/target/release/masscand bin/masscand.new && mv -f bin/masscand.new bin/masscand
 
+# What of this checkout is built, and what to run next. It changes nothing.
+doctor:
+	@sh scripts/doctor.sh
+
 # The git hooks of this fork: what .ai/repo enforces, on every commit and push.
 hooks:
 	git config core.hooksPath .githooks

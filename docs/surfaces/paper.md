@@ -133,7 +133,7 @@ slower than the server's own, so it stands beside the other times and is not sub
 | Lines of `rust/masscand/src` that a test ran | 5,025 of 5,025 | cargo llvm-cov, 136 tests |
 | Lines of the server's page that a test ran | 486 of 486 | `tests/web/page.test.mjs`, 23 tests |
 | Lines of its editor that a test ran | 257 of 257 | `tests/web/ide.test.mjs`, 12 tests |
-| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 33 tests |
+| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 37 tests |
 | Tools that did their real work in a successful call over HTTP, MCP on both transports, WebMCP, GraphQL and the command line | 38 of 38 | `tests/lan/endpoints.test.mjs`, against the lists the running server gives |
 | Parameters of the OpenAPI document that did their work in a real request, over HTTP, MCP and WebMCP alike | 820 of 820 | `tests/lan/endpoints.test.mjs`, where a refusal is a failure |
 | Options of a scan whose effect was seen on the wire or in the answer | 82 of 84; only accepted: `pfring`, `sendq` | the same |

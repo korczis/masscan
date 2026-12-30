@@ -332,6 +332,9 @@ impl Engine {
                         "checking an adapter sends ARP; the operator allowed no scope",
                     ));
                 }
+                if let Some(fault) = self.beside() {
+                    return Err(fault);
+                }
                 let mut args: Vec<String> = Vec::new();
                 if let Some(adapter) = input.get("adapter") {
                     args.extend(["--adapter".into(), text(adapter)]);
@@ -415,7 +418,8 @@ impl Engine {
             };
             o["available"] = json!(blocked.is_none());
             o["blocked"] = json!(blocked);
-            o["offline-only"] = json!(o["effect"] == "network" && self.policy.spans.is_empty());
+            let silent = self.policy.spans.is_empty() || self.store.other().is_some();
+            o["offline-only"] = json!(o["effect"] == "network" && silent);
         }
         out
     }
@@ -428,6 +432,7 @@ impl Engine {
             missing
                 .push("no scope: start the server with --allow RANGE to let scans transmit".into());
         }
+        missing.extend(self.beside().map(|fault| fault.message));
         let mut jobs = BTreeMap::<String, u64>::new();
         for job in self.store.list() {
             *jobs.entry(job.state()).or_default() += 1;
@@ -581,7 +586,19 @@ impl Engine {
                 format!("rate {rate} is above the operator's --max-rate {limit}"),
             ));
         }
-        self.policy.admit(ranges).err()
+        self.policy.admit(ranges).err().or_else(|| self.beside())
+    }
+
+    /// Why a process beside the holder of the usual state directory transmits nothing: each has a
+    /// budget of its own, and the operator's --max-rate is meant for all of them.
+    fn beside(&self) -> Option<Fault> {
+        self.store.other().map(|usual| {
+            let usual = usual.display();
+            Fault::new(
+                Code::Conflict,
+                format!("another masscand holds {usual}, and only the holder transmits, so that one --max-rate counts for all; use that one or start this one again when it has ended"),
+            )
+        })
     }
 
     /// The filter for what a scan gets back, from what masscan makes of the scan.

@@ -30,7 +30,7 @@ Each line has its own denominator, because "everything" means something else in 
 | Lines of `rust/masscand/src` that a test ran | 5,025 of 5,025 | cargo llvm-cov, 136 tests |
 | Lines of the server's page that a test ran | 486 of 486 | `tests/web/page.test.mjs`, 23 tests |
 | Lines of its editor that a test ran | 257 of 257 | `tests/web/ide.test.mjs`, 12 tests |
-| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 33 tests |
+| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 37 tests |
 | Tools that did their real work in a successful call over HTTP, MCP on both transports, WebMCP, GraphQL and the command line | 38 of 38 | `tests/lan/endpoints.test.mjs`, against the lists the running server gives |
 | Parameters of the OpenAPI document that did their work in a real request, over HTTP, MCP and WebMCP alike | 820 of 820 | `tests/lan/endpoints.test.mjs`, where a refusal is a failure |
 | Options of a scan whose effect was seen on the wire or in the answer | 82 of 84; only accepted: `pfring`, `sendq` | the same |
@@ -66,6 +66,7 @@ Each has a page of its own with what every one of its tests did.
 | The examples | Each example of the documentation runs as it is printed. | `tests/surfaces/examples.test.mjs` |
 | Types for a client | The generated TypeScript types describe the running HTTP API, and the compiler refuses a wrong use of them. | `tests/surfaces/types.test.mjs` |
 | Public functions of the C code | Each public function is reached by masscan's command line, and so by every surface, or is listed with the reason it is not. | `tests/surfaces/functions.test.mjs` |
+| A checkout to work in | Entering the checkout puts its own masscan first, and make doctor says what is missing or stale and what to run next. | `tests/surfaces/checkout.test.mjs` |
 | No wait without an end | Every job of CI has a time limit, and every loop that pauses in a test, a benchmark, an example, a script or a workflow ends. | `tests/surfaces/waits.test.mjs` |
 | This site | Every kind of page works in a real Chrome, nothing is missing or leaked, and the order of probes is masscan's own. | `tests/web/site.test.mjs` |
 | Every endpoint and every parameter | Each operation does its real work over HTTP, MCP, WebMCP, GraphQL and the command line, and each parameter of the OpenAPI document changes a real scan as it says, seen on the wire. | `tests/lan/endpoints.test.mjs` |

@@ -451,7 +451,7 @@ their results or not at all:
 <!-- begin figure proof -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/proof-dark.svg">
-  <img alt="Bar chart: the tests of each suite, 395 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
+  <img alt="Bar chart: the tests of each suite, 405 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
 </picture>
 <!-- end figure proof -->
 
@@ -503,7 +503,7 @@ Measured on 2026-12-19: AMD EPYC 7763 64-Core Processor, 4 cores, 16 GiB, Linux 
 | Lines of `rust/masscand/src` that a test ran | 5,025 of 5,025 | cargo llvm-cov, 136 tests |
 | Lines of the server's page that a test ran | 486 of 486 | `tests/web/page.test.mjs`, 23 tests |
 | Lines of its editor that a test ran | 257 of 257 | `tests/web/ide.test.mjs`, 12 tests |
-| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 33 tests |
+| Lines of the public site that a test ran | 674 of 674 | `tests/web/site.test.mjs`, 37 tests |
 | Tools that did their real work in a successful call over HTTP, MCP on both transports, WebMCP, GraphQL and the command line | 38 of 38 | `tests/lan/endpoints.test.mjs`, against the lists the running server gives |
 | Parameters of the OpenAPI document that did their work in a real request, over HTTP, MCP and WebMCP alike | 820 of 820 | `tests/lan/endpoints.test.mjs`, where a refusal is a failure |
 | Options of a scan whose effect was seen on the wire or in the answer | 82 of 84; only accepted: `pfring`, `sendq` | the same |
@@ -559,6 +559,10 @@ No customer is quoted here, because none was asked. These witnesses cannot be fl
 make -j4 && make surfaces      # the second needs Rust; masscan alone still needs only a C compiler
 bin/masscand --api --mcp --webmcp   # then open http://127.0.0.1:8642
 ```
+
+`make doctor` says what is built, what is older than its source, and what to run next. With
+[direnv](https://direnv.net), run `direnv allow` once: inside the checkout `masscan` is then the one built here.
+Your own settings go into `.envrc.local`, which git ignores.
 
 ## Where to read on
 
