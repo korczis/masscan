@@ -51,7 +51,7 @@ const carousel = (root, d) => `<div id="showcase" class="rounded-base border bor
     // A call that is long on every surface, such as one with a script in it, is shown where it is shortest.
     const said = rows(all[0][2]) < 8 ? all.filter(([, , text]) => rows(text) < 8) : all.slice(0, 1);
     const [surface, language, text] = said[i % said.length];
-    return `<div class="${i ? 'hidden ' : ''}min-w-0 bg-neutral-primary-soft duration-500 ease-in-out motion-reduce:duration-0" data-carousel-item="${i ? '' : 'active'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${d.features.length}"><div class="grid h-full items-center gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-12">
+    return `<div class="${i ? 'hidden ' : ''}min-w-0 bg-neutral-primary-soft duration-500 ease-in-out motion-reduce:duration-0" data-carousel-item="${i ? '' : 'active'}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${d.features.length}"><div class="grid h-full grid-cols-1 items-center gap-8 p-6 sm:p-8 lg:grid-cols-2 lg:gap-12 lg:p-12">
 <div><p class="mb-3 inline-flex items-center gap-2 rounded-sm bg-brand-softer px-2.5 py-1 text-sm font-medium text-fg-brand-strong">${icon(f.icon, 'size-4')}${esc(f.title)}</p><h3 class="mb-3 text-2xl font-extrabold tracking-tight text-heading lg:text-3xl">${esc(f.claim)}</h3><p class="mb-5 text-base leading-7">${esc(f.about)}</p>${a(`${root}features/${f.id}/`, `See ${esc(f.title)}`, 'button')}</div>
 <div class="min-w-0 max-sm:hidden"><p class="text-sm font-medium text-heading">${esc(id)}, ${esc(surface)}</p>${code(text, language)}</div></div></div>`;
   }).join('\n')}</div>
