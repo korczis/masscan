@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="401" viewBox="0 0 880 401" role="img" aria-label="Diagram: agents, browsers, programs and terminals reach masscand over HTTP, MCP, WebMCP, GraphQL, Command line. It checks --allow, --max-rate, --max-packets, --max-duration, --max-jobs, --max-output, then refuses and says why, or hands a plan to masscan, which alone sends packets">
+<style>
+text{font-family:system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif}
+.edge{fill:none;stroke-width:1.75;stroke-dasharray:5 5}
+@media (prefers-reduced-motion:no-preference){.edge{animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-10}}}</style>
+<rect x=".5" y=".5" width="879" height="400" rx="12" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="24" y="36" font-size="18" font-weight="700" fill="#1f2328">Many ways in, one way out</text>
+<text x="24" y="58" font-size="13" fill="#59636e">29 operations on 5 surfaces, judged by limits only the operator sets</text>
+<g transform="translate(24 84) scale(0.85)">
+<path class="edge" stroke="#59636e" d="M210 45L253 45"/><path fill="#59636e" d="M253 45l-8 -4.500v9z"/>
+<path class="edge" stroke="#59636e" d="M210 154L220 154L220 113L253 113"/><path fill="#59636e" d="M253 113l-8 -4.500v9z"/>
+<path class="edge" stroke="#59636e" d="M210 172L251.33 172"/><path fill="#59636e" d="M251.33 172l-8 -4.500v9z"/>
+<path class="edge" stroke="#59636e" d="M210 231L220 231L220 190L251.33 190"/><path fill="#59636e" d="M251.33 190l-8 -4.500v9z"/>
+<path class="edge" stroke="#59636e" d="M210 249L253 249"/><path fill="#59636e" d="M253 249l-8 -4.500v9z"/>
+<path class="edge" stroke="#59636e" d="M210 317L248 317"/><path fill="#59636e" d="M248 317l-8 -4.500v9z"/>
+<path class="edge" stroke="#0969da" d="M370.33 181L415 181"/><path fill="#0969da" d="M415 181l-8 -4.500v9z"/>
+<path class="edge" stroke="#0969da" d="M372 45L397 45L397 145L415 145"/><path fill="#0969da" d="M415 145l-8 -4.500v9z"/>
+<path class="edge" stroke="#0969da" d="M372 113L387 113L387 163L415 163"/><path fill="#0969da" d="M415 163l-8 -4.500v9z"/>
+<path class="edge" stroke="#0969da" d="M372 249L387 249L387 199L415 199"/><path fill="#0969da" d="M415 199l-8 -4.500v9z"/>
+<path class="edge" stroke="#0969da" d="M377 317L397 317L397 217L415 217"/><path fill="#0969da" d="M415 217l-8 -4.500v9z"/>
+<path class="edge" stroke="#1a7f37" d="M638 163L648 163L648 131L676 131"/><path fill="#1a7f37" d="M676 131l-8 -4.500v9z"/>
+<path class="edge" stroke="#d1242f" d="M638 199L676 199"/><path fill="#d1242f" d="M676 199l-8 -4.500v9z"/>
+<path class="edge" stroke="#bc4c00" d="M834 131L872 131"/><path fill="#bc4c00" d="M872 131l-8 -4.500v9z"/>
+<rect x="0" y="0" width="210" height="90" rx="10" fill="#f6f8fa" stroke="#59636e" stroke-width="1.75"/><text x="105" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Agents</text><text x="105" y="40" text-anchor="middle" font-size="12" fill="#59636e">Claude Code, Claude Desktop</text><text x="105" y="58" text-anchor="middle" font-size="12" fill="#59636e">Cursor, VS Code</text><text x="105" y="76" text-anchor="middle" font-size="12" fill="#59636e">Codex, Gemini CLI</text>
+<rect x="39" y="136" width="171" height="54" rx="10" fill="#f6f8fa" stroke="#59636e" stroke-width="1.75"/><text x="124.5" y="158" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">A browser</text><text x="124.5" y="176" text-anchor="middle" font-size="12" fill="#59636e">you, or its own agent</text>
+<rect x="59" y="213" width="151" height="54" rx="10" fill="#f6f8fa" stroke="#59636e" stroke-width="1.75"/><text x="134.5" y="235" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Programs</text><text x="134.5" y="253" text-anchor="middle" font-size="12" fill="#59636e">curl, Python, Node</text>
+<rect x="72" y="290" width="138" height="54" rx="10" fill="#f6f8fa" stroke="#59636e" stroke-width="1.75"/><text x="141" y="312" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">A terminal</text><text x="141" y="330" text-anchor="middle" font-size="12" fill="#59636e">you, or a script</text>
+<rect x="253" y="18" width="119" height="54" rx="10" fill="#f6f8fa" stroke="#0969da" stroke-width="1.75"/><text x="312.5" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">MCP</text><text x="312.5" y="58" text-anchor="middle" font-size="12" fill="#59636e">29 operations</text>
+<rect x="253" y="86" width="119" height="54" rx="10" fill="#f6f8fa" stroke="#0969da" stroke-width="1.75"/><text x="312.5" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">WebMCP</text><text x="312.5" y="126" text-anchor="middle" font-size="12" fill="#59636e">29 operations</text>
+<rect x="251.33" y="154" width="119" height="54" rx="10" fill="#f6f8fa" stroke="#0969da" stroke-width="1.75"/><text x="310.83" y="176" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">HTTP</text><text x="310.83" y="194" text-anchor="middle" font-size="12" fill="#59636e">29 operations</text>
+<rect x="253" y="222" width="119" height="54" rx="10" fill="#f6f8fa" stroke="#0969da" stroke-width="1.75"/><text x="312.5" y="244" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">GraphQL</text><text x="312.5" y="262" text-anchor="middle" font-size="12" fill="#59636e">29 operations</text>
+<rect x="248" y="290" width="129" height="54" rx="10" fill="#f6f8fa" stroke="#0969da" stroke-width="1.75"/><text x="312.5" y="312" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Command line</text><text x="312.5" y="330" text-anchor="middle" font-size="12" fill="#59636e">29 operations</text>
+<rect x="415" y="127" width="223" height="108" rx="10" fill="#f6f8fa" stroke="#1a7f37" stroke-width="1.75"/><text x="526.5" y="149" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">masscand</text><text x="526.5" y="167" text-anchor="middle" font-size="12" fill="#59636e">one policy, no privilege</text><text x="526.5" y="185" text-anchor="middle" font-size="12" fill="#59636e">--allow, --max-rate</text><text x="526.5" y="203" text-anchor="middle" font-size="12" fill="#59636e">--max-packets, --max-duration</text><text x="526.5" y="221" text-anchor="middle" font-size="12" fill="#59636e">--max-jobs, --max-output</text>
+<rect x="676" y="104" width="158" height="54" rx="10" fill="#f6f8fa" stroke="#bc4c00" stroke-width="1.75"/><text x="755" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">masscan</text><text x="755" y="144" text-anchor="middle" font-size="12" fill="#59636e">alone sends packets</text>
+<rect x="676" y="172" width="112" height="54" rx="10" fill="#f6f8fa" stroke="#d1242f" stroke-width="1.75"/><text x="732" y="194" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">Refused</text><text x="732" y="212" text-anchor="middle" font-size="12" fill="#59636e">and told why</text>
+<rect x="872" y="104" width="106" height="54" rx="10" fill="#f6f8fa" stroke="#bc4c00" stroke-width="1.75"/><text x="925" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">A network</text><text x="925" y="144" text-anchor="middle" font-size="12" fill="#59636e">you named</text>
+</g>
+</svg>

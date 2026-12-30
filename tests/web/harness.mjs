@@ -48,12 +48,20 @@ export async function until(what, seen, seconds = 30) {
   const end = performance.now() + seconds * 1000;
   let cause;
   let timer;
-  // A look can hang as well, so none is waited for longer than the whole.
+  let over = false;
+  // The timer can fire before performance.now() reaches `end` (libuv rounds its clock). A loop
+  // that read only the clock then started a look after the timer had fired, the fired timer won
+  // the race against a look that had answered, and a falsy look read as one that hung. So the
+  // loop also stops once the timer has fired. A look can hang as well, so none is waited for
+  // longer than the whole.
   const late = new Promise((resolve) => {
-    timer = setTimeout(resolve, seconds * 1000, { error: new Error('the last look has not come back') });
+    timer = setTimeout(() => {
+      over = true;
+      resolve({ error: new Error('the last look has not come back') });
+    }, seconds * 1000);
   });
   try {
-    while (performance.now() < end) {
+    while (!over && performance.now() < end) {
       const look = Promise.resolve().then(seen).then((found) => ({ found }), (error) => ({ error }));
       const { found, error } = await Promise.race([look, late]);
       if (found) return found;

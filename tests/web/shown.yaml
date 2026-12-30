@@ -70,6 +70,3 @@
 - starts: 'cargo llvm-cov'
   because: the coverage of the server, which CI runs and refuses below 100 %
   by: .github/workflows/surfaces.yml
-- starts: 'bin/masscand scan stream 10.20.0.0/24 -p80,443 --rate 500 --server'
-  because: it transmits to the network the server above it allows; this test has none it may scan, CI scans two network namespaces
-  by: tests/lan/lan.test.mjs

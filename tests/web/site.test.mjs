@@ -178,7 +178,8 @@ test('every figure of the README is a picture a browser shows', async () => {
   const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.svg)/g)].map(([, file]) => file);
   assert.ok(named.length > 0);
   for (const file of named) assert.ok(files.includes(file), `the README shows ${file}, which does not exist`);
-  const drawn = readFileSync(join(root, 'docs/figures', files[0]), 'utf8');
+  // A chart of ECharts, which writes its font into attributes.
+  const drawn = readFileSync(join(root, 'docs/figures/latency-dark.svg'), 'utf8');
   assert.equal(await width(`data:image/svg+xml,${encodeURIComponent(drawn.replace("'Segoe UI'", '"Segoe UI"'))}`), 0);
   await close();
 });
@@ -847,6 +848,10 @@ test('Swagger UI and GraphiQL show the published contract and send nothing', asy
   // On a slow network its buttons come before its editors; the first press has to count there too.
   await page.route('**/*.js', async (route) => { await new Promise((done) => setTimeout(done, 300)); await route.continue(); });
   await page.goto(`${base}graphiql/`);
+  await page.locator('#tool[data-ready]').waitFor();
+  // Ready means the query editor holds its query: on production a click on Execute right after
+  // readiness ran nothing, because GraphiQL's editors are drawn after render() returns.
+  assert.match(await page.evaluate(() => document.querySelector('.graphiql-query-editor .CodeMirror-code')?.textContent ?? ''), /systemStatus/);
   await page.getByRole('button', { name: /^Execute query/ }).click();
   await page.locator('.result-window').getByText('This page has no server').waitFor();
   await page.getByRole('button', { name: 'Show Documentation Explorer' }).click();

@@ -14,7 +14,7 @@ For TCP, two lookups are involved: the **port** selects the hello to send (`payl
    - add a `case` in `banner1_parse()`;
    - in `banner1_create()`, set `payloads.tcp[<port>]` if a hello must be sent, and call `init`;
    - call the selftest from `banner1_selftest()`.
-5. Add the new file to `vs10/` and `xcode4/`, and the protocol to the list in `README.md`.
+5. Add the new file to `vs10/` and `xcode4/`, and the protocol to the list in `docs/masscan.md`.
 6. Follow [`verify-a-change.md`](verify-a-change.md). In the selftest, feed the parser one byte at a time
    as well as whole.
 
