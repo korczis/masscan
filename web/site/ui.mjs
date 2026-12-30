@@ -63,11 +63,11 @@ ${parts.map(([name], i) => `<li role="presentation"><button type="button" class=
 ${before}<div id="${id}-panels" class="[&>div>:first-child]:mt-0 [&>div>:last-child]:mb-0">${parts.map(([name, html], i) => `<div id="${id}-${i}" role="tabpanel" aria-label="${esc(name)}"${i ? ' class="hidden"' : ''}>${html}</div>`).join('\n')}</div></div>`;
 }
 
-/** Flowbite's accordion, flush. `parts` are [question, markup]. */
+/** Flowbite's accordion, flush. `parts` are [question, markup, link to the page of the same]. */
 export function accordion(parts) {
   made += 1;
   const id = `fold-${made}`;
-  return `<div id="${id}" data-accordion="collapse" data-active-classes="text-heading" data-inactive-classes="text-heading" class="my-4">${parts.map(([question, html], i) => `<h3 id="${id}-h${i}"><button type="button" class="flex min-h-14 w-full items-center justify-between gap-3 border-b border-default py-4 text-start text-lg font-medium text-heading hover:text-fg-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium" data-accordion-target="#${id}-${i}" aria-expanded="false" aria-controls="${id}-${i}"><span class="flex flex-wrap items-center gap-x-3 gap-y-1">${question}</span>${icon('down', 'size-5', 'data-accordion-icon')}</button></h3><div id="${id}-${i}" class="hidden" aria-labelledby="${id}-h${i}"><div class="max-w-3xl border-b border-default py-4 text-base leading-7">${html}</div></div>`).join('\n')}</div>`;
+  return `<div id="${id}" data-accordion="collapse" data-active-classes="text-heading" data-inactive-classes="text-heading" class="my-4">${parts.map(([question, html, link = ''], i) => `<h3 id="${id}-h${i}"><button type="button" class="flex min-h-14 w-full items-center justify-between gap-3 border-b border-default py-4 text-start text-lg font-medium text-heading hover:text-fg-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium" data-accordion-target="#${id}-${i}" aria-expanded="false" aria-controls="${id}-${i}"><span class="flex flex-wrap items-center gap-x-3 gap-y-1">${question}</span>${icon('down', 'size-5', 'data-accordion-icon')}</button></h3><div id="${id}-${i}" class="hidden" aria-labelledby="${id}-h${i}"><div class="max-w-3xl border-b border-default py-4 text-base leading-7">${html}${link && `<p class="mt-2">${link}</p>`}</div></div>`).join('\n')}</div>`;
 }
 
 /** A card that leads somewhere, its whole face the target of its link. */

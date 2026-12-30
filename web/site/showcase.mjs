@@ -6,11 +6,13 @@ import { surfaces } from '../figures.mjs';
 import { alone, calls, needs } from './calls.mjs';
 import { clients, usual } from './clients.mjs';
 import { flow } from './flow.mjs';
-import { a, badge, block, card, code, css, diagram, esc, mono, note, pill, repository, rich, serving, summary, table } from './html.mjs';
+import { a, badge, block, card, code, css, diagram, esc, mono, note, pill, quote, repository, rich, serving, slug, summary, table } from './html.mjs';
 import { icon } from './icons.mjs';
 import * as play from './play.mjs';
+import { tiles as tiled, under } from './topics.mjs';
 import { accordion, band, feature, grid, headline, stepper, tabs } from './ui.mjs';
 
+const open = (root, to) => a(root + to, 'Open its page', 'row');
 export const groups = { start: ['Ways in', 'One contract, and every surface a program, an agent or a person could want.'], control: ['Control', 'Know what a scan would do, limit it, follow it, and read what it found.'], trust: ['Trust', 'Why you can leave it running, and how you can check that yourself.'] };
 export const oneliner = (site) => `curl -fsSL ${site}install.sh | sh -s -- --claude --allow ${usual.allow[0]}`;
 const plural = (n, what) => `${n} ${what}${n === 1 ? '' : 's'}`;
@@ -24,7 +26,7 @@ export function proof(name, { suites }) {
 
 /** The test that proves a claim, with its result, as a link to its row among the results. The name
     of a Rust test has no apostrophe. */
-export const proved = (root, { title, test, to }) => `<a href="${root}${esc(to)}" class="group flex min-h-11 items-start gap-2 py-2 text-fg-brand">${badge(test.state, 'good')}<span class="underline-offset-4 group-hover:underline">${esc(title.charAt(0).toUpperCase() + title.slice(1).replace(/ s (?=\w)/g, '’s '))}</span></a>`;
+export const proved = (root, { title, test, to }) => `<a href="${root}${esc(to)}" class="group flex min-h-11 items-start gap-2 py-2 text-fg-brand">${badge(test.state, 'good')}<span class="underline-offset-4 group-hover:underline">${quote(title.charAt(0).toUpperCase() + title.slice(1).replace(/ s (?=\w)/g, '’s '))}</span></a>`;
 
 /** What a feature touches, resolved: nothing here is typed, so nothing here can be wrong. */
 export function facts(f, { matrix, named }) {
@@ -32,6 +34,8 @@ export function facts(f, { matrix, named }) {
   return { tests, facts: [f.operations?.length && plural(f.operations.length, 'operation'), f.switches?.length && plural(f.switches.length, 'switch').replace('switchs', 'switches'), f.options?.length && `${f.options.length} of ${matrix.options.length} options`, tests.length && plural(tests.length, 'test')].filter(Boolean) };
 }
 
+/** The page of its own that each figure has. */
+const stages = { contract: 'graph/', compose: 'compose/', plan: 'plan/', job: 'job/', coverage: 'coverage/' };
 const figures = { contract: play.contract, compose: (d, f) => play.compose(d, f.operations[0]), plan: play.plan, job: play.job, coverage: play.maps.coverage };
 const arrow = `${icon('right', 'size-4')}`;
 const cta = (root, links) => `<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">${links.map(([to, text], i) => a(/^https/.test(to) ? to : root + to, `${text}${i ? '' : arrow}`, i ? 'button' : 'primary')).join('')}</div>`;
@@ -86,15 +90,9 @@ ${cta(root, [['tutorial/', 'Start the tutorial'], ['claude/', 'Use it in Claude'
 ${headline('See what it does', 'Move through the features. Each has a page with a figure you can drive, the calls, the tests and the source.')}${carousel(root, d)}
 <div class="mt-16">${headline('An example session in Claude Code', 'From one line in a shell to a scan the server refuses. Play it, or step through it.')}${play.cinema(d, 'From the installation to a refusal')}<p class="mt-2">${a(`${root}claude/`, `Set it up, with every configuration ${arrow}`, 'row')}</p></div>
 ${Object.entries(groups).map(([id, [title, about]]) => `<div class="mt-16">${headline(title, about)}${cards(root, features.filter((f) => f.group === id))}</div>`).join('\n')}
+<div class="mt-16">${headline('Why this fork', d.topics.why.about)}${tiled(root, under(d.topics, 'why'))}</div>
 <div class="mt-16">${headline('masscan, and this fork', 'How masscan scans is the same, with the defects our tests found fixed. What is new is everything around it.')}${written(root, section(d, 'fork', 'What is different'))}</div>
-<div class="mt-16">${headline('Where to go', 'Start from what you are working on.')}<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${[
-    ['You write a program', 'HTTP with OpenAPI, or GraphQL. Plan a scan, start it, follow its events.', [['features/http-api/', 'HTTP API'], ['swagger/', 'Swagger UI'], ['graphiql/', 'GraphiQL'], ['compose/', 'Compose a call']]],
-    ['You run an agent', 'An MCP server over HTTP or standard streams, with typed tools and live progress.', [['claude/', 'Use it in Claude'], ['features/mcp/', 'MCP'], ['claude/#prompts', 'Prompts']]],
-    ['You work in a browser', 'A web page that offers the same tools to the browser itself, through WebMCP.', [['features/webmcp/', 'WebMCP'], ['examples/07-webmcp/', 'An example']]],
-    ['You operate the server', 'A scope, a rate and a budget that no request can change.', [['docs/service/', 'Run it as a service'], ['plan/', 'Would it run?'], ['docs/operate/', 'Operate it'], ['switches/', 'Every switch']]],
-    ['You know masscan', 'It scans the way it always did. See where each option went, and why its order looks random.', [['options/', 'Every option'], ['order/', 'The order of probes']]],
-    ['You want proof', 'Each test, the lines it ran, what each surface costs, and the paper that explains the design.', [['claims/', 'Every claim and its test'], ['tests/', 'Test results'], ['coverage/', 'Coverage'], ['docs/paper/', 'The paper']]],
-  ].map(([name, text, links]) => card(name, `<p class="mb-3">${text}</p>${list(links.map(([to, label]) => a(root + to, label, 'row')))}`)).join('\n')}</div></div>
+<div class="mt-16">${headline('Where to go', 'Start from what you are working on.')}${tiled(root, under(d.topics, 'for'))}</div>
 <div class="mt-16">${band(`<div class="mx-auto max-w-3xl text-center"><h2 class="mb-4 text-3xl font-extrabold tracking-tight text-heading md:text-4xl">Plan your first scan in five minutes</h2><p class="mb-8 text-lg leading-8">The first steps of the tutorial send nothing. You see the plan, the refusal and the rehearsal before a single packet leaves.</p><div class="flex justify-center">${cta(root, [['tutorial/', 'Start the tutorial'], [repository, 'Star it on GitHub']])}</div></div>`, 'hero')}</div>`,
   });
 
@@ -111,11 +109,11 @@ ${Object.entries(groups).map(([id, [title, about]]) => `<div class="mt-16">${hea
 <div class="grid gap-4 md:grid-cols-2"><section class="rounded-base border border-default bg-neutral-secondary-soft p-6"><h2 id="without" class="mb-3 flex items-center gap-2 text-xl font-bold text-heading">Without it</h2><p class="leading-7">${rich(f.problem)}</p></section>
 <section class="rounded-base border border-success bg-neutral-primary-soft p-6"><h2 id="with" class="mb-3 flex items-center gap-2 text-xl font-bold text-heading">With it</h2><ul class="space-y-3">${f.points.map(([name, ...words]) => `<li class="flex items-start gap-3 leading-7"><span class="mt-1 text-fg-success-strong">${icon('check')}</span><span><strong class="font-semibold text-heading">${esc(name)}.</strong> ${esc(words.join(', ').replace(/^[a-z]/, (c) => c.toUpperCase()).replace(/[^.?!]$/, '$&.'))}<span class="mt-1 block text-base"><span class="sr-only">Proved by </span>${f.proofs[name].map((t) => proved(root, proof(t, d))).join('')}</span></span></li>`).join('')}</ul></section></div>
 <h2 class="${css.h2}" id="how">How it works</h2>${f.answer.map((p) => `<p class="my-4 max-w-3xl leading-7">${rich(p, root, matrix)}</p>`).join('')}${f.flow ? diagram(f.flow, `${f.title}, step by step`, root, d.leads) : ''}
-<h2 class="${css.h2}" id="try">Try it</h2>${figures[f.figure](d, f)}
+<h2 class="${css.h2}" id="try"><a href="${root}${stages[f.figure]}" class="${css.lead}">Try it</a></h2>${figures[f.figure](d, f)}
 ${f.operations?.length ? `<h2 class="${css.h2}" id="operations">Operations</h2>${table('Operations of this feature', ['Operation', 'What it does', 'Effect', 'HTTP'], f.operations.map((id) => { const o = matrix.operations.find((x) => x.id === id); return [a(`${root}operations/${id}/`, mono(id), 'row'), esc(o.summary), badge(o.effect, o.effect === 'network' ? 'bad' : 'none'), `<span class="tabular-nums">${d.bench.operations[id].http.p50} ms</span>`]; }))}` : ''}
 ${f.switches?.length ? `<h2 class="${css.h2}" id="switches">Switches of the operator</h2>${table('Switches of this feature', ['Switch', 'Meaning'], f.switches.map((s) => [a(`${root}switches/${s}/`, mono(`--${s}`), 'row'), esc(matrix.switches.find((x) => x.name === s).summary)]))}` : ''}
 <h2 class="${css.h2}" id="read">Read on</h2><div class="grid gap-4 md:grid-cols-2">${[['Documents', to(root, 'docs', f.documents)], ['Examples', to(root, 'examples', f.examples)], ['Options', to(root, 'options', f.options, (n) => `--${n}`)], ['Source', list(f.source.map((path) => a(`${repository}/blob/master/${path}`, mono(path), 'row')))]].filter(([, html]) => html.includes('<li>')).map(([name, html]) => card(name, html)).join('')}</div>
-<h2 class="${css.h2}" id="proof">Proof</h2><p class="max-w-3xl leading-7">Each point above names the test that proves it. ${a(`${root}claims/`, 'Every claim of this site, with its test')}. ${plural(tests.length, 'test')} of the fork call${tests.length === 1 ? 's' : ''} an operation of this feature.</p>${accordion([[`The ${plural(tests.length, 'test')}`, `<ul class="space-y-1">${tests.map((t) => `<li>${a(`${repository}/blob/master/${t.file}#L${t.line}`, esc(t.name), 'row')}</li>`).join('')}</ul>`]])}
+<h2 class="${css.h2}" id="proof">Proof</h2><p class="max-w-3xl leading-7">Each point above names the test that proves it. ${a(`${root}claims/`, 'Every claim of this site, with its test')}. ${plural(tests.length, 'test')} of the fork call${tests.length === 1 ? 's' : ''} an operation of this feature.</p>${accordion([[`The ${plural(tests.length, 'test')}`, `<ul class="space-y-1">${tests.map((t) => `<li>${a(`${repository}/blob/master/${t.file}#L${t.line}`, quote(t.name), 'row')}</li>`).join('')}</ul>`, open(root, 'tests/')]])}
 <nav class="mt-12 border-t border-default pt-6" aria-label="Features"><p class="text-base">Next feature</p>${a(`${root}features/${next.id}/`, `${esc(next.title)}: ${esc(next.claim)} ${arrow}`, 'row')}</nav>`,
     });
   });
@@ -132,7 +130,7 @@ ${f.switches?.length ? `<h2 class="${css.h2}" id="switches">Switches of the oper
 <h2 class="${css.h2}" id="install">Install it</h2><p class="max-w-3xl leading-7">The script checks for git, make, a C compiler and Rust, builds both programs into your home directory and, with ${mono('--claude')}, registers the server with Claude Code. It asks for no administrator and allows no network but the one you name.</p>${code(oneliner(site), 'sh')}
 <p>${a(`${root}install.sh`, 'Read the script', 'row')}</p>
 <h2 class="${css.h2}" id="watch">Watch it</h2>${play.cinema(d)}
-<details class="my-4">${summary('The whole session as text')}<div class="mt-4 space-y-8">${demo.scenes.map((s, i) => `<section><h3 class="${css.h3}">${i + 1}. ${esc(s.title)}</h3><p class="mb-3 max-w-3xl">${esc(s.about)}</p>${play.transcript(s, root)}</section>`).join('')}</div></details>
+<details class="my-4">${summary('The whole session as text')}<div class="mt-4 space-y-8">${demo.scenes.map((s, i) => `<section><h3 class="${css.h3}"><a href="${root}session/${slug(s.title)}/" class="${css.lead}">${i + 1}. ${esc(s.title)}</a></h3><p class="mb-3 max-w-3xl">${esc(s.about)}</p>${play.transcript(s, root)}</section>`).join('')}</div></details>
 <h2 class="${css.h2}" id="configure">Configure it</h2>
 <div x-data="setup(${esc(JSON.stringify(usual))}, ${esc(JSON.stringify(matrix.operations.map(({ mcp, effect }) => ({ mcp, effect }))))})">
 <div x-cloak class="${css.card} grid gap-5 md:grid-cols-2"><label class="block"><span class="mb-1 block font-medium text-heading">Networks you are authorised to scan</span><input type="text" x-model="allow" spellcheck="false" autocomplete="off" :aria-invalid="String(Boolean(fault))" class="${css.field} font-mono"><span x-show="fault" x-text="fault" role="alert" class="mt-1 block font-medium text-fg-danger-strong"></span></label>
@@ -143,13 +141,8 @@ ${f.switches?.length ? `<h2 class="${css.h2}" id="switches">Switches of the oper
 <div class="${css.card} min-w-0"><p class="text-base" x-text="file.about"></p><p class="mt-1 font-medium text-heading">Goes to <span class="font-mono text-sm" x-text="file.file"></span></p>${block('<span x-text="file.name"></span>', '<code x-text="file.text"></code>', 'role="group" aria-label="The configuration"')}</div></div></div>
 <h3 class="${css.h3}" id="files">The same as files</h3>${table('Configurations', ['Client', 'File', 'Goes to'], configs.map((c) => [esc(c.client), a(`${root}configs/${c.name}`, mono(c.name), 'row'), esc(c.file)]))}
 <h2 class="${css.h2}" id="permissions">What the agent may do without asking</h2><p class="max-w-3xl leading-7">Each tool says what it does, in its MCP annotations and here. The permissions file above lets the first two kinds run and asks before the others.</p>${table('Tools by effect', ['Effect', 'Claude Code', 'Tools'], Object.entries(effects).map(([effect, words]) => [words, badge(['read', 'process'].includes(effect) ? 'runs' : 'asks first', ['read', 'process'].includes(effect) ? 'good' : 'info'), list(matrix.operations.filter((o) => o.effect === effect).map((o) => a(`${root}operations/${o.id}/`, mono(o.mcp), 'row')))]))}
-<h2 class="${css.h2}" id="prompts">Prompts to start from</h2><p class="max-w-3xl leading-7">Each names the operations it should use. Change the network to yours.</p>${accordion(prompts.map((p) => [`${esc(p.title)} ${badge(p.sends ? 'may transmit, after your yes' : 'sends nothing', p.sends ? 'bad' : 'good')}`, `<p>${esc(p.about)}</p>${code(p.text.trim(), 'text')}${list(p.uses.map((id) => a(`${root}operations/${id}/`, mono(id), 'row')))}`]))}
-<h2 class="${css.h2}" id="questions">Questions</h2>${accordion([
-    ['Can the agent scan something I did not allow?', `<p>No. The network, the rate and the budget are arguments of the server. The agent talks to the server and cannot change them, and a request outside them is refused before masscan starts. ${a(`${root}features/scope/`, 'How the scope works')}.</p>`],
-    ['Does it send anything while I try it?', `<p>Plans, lists and scans with ${mono('offline')} send nothing. A scan that transmits needs the right to send raw packets, which the installer does not give it.</p>`],
-    ['Who can read what it finds?', `<p>The results go to the client that asked, and from there to the model it uses. Treat them like any other output of your network. ${a(`${root}features/results/`, 'How results are kept')}.</p>`],
-    ['How do I remove it?', `${code(`curl -fsSL ${site}install.sh | sh -s -- --uninstall --claude`, 'sh')}`],
-  ])}`,
+<h2 class="${css.h2}" id="prompts">Prompts to start from</h2><p class="max-w-3xl leading-7">Each names the operations it should use. Change the network to yours.</p>${accordion(prompts.map((p) => [`${esc(p.title)} ${badge(p.sends ? 'may transmit, after your yes' : 'sends nothing', p.sends ? 'bad' : 'good')}`, `<p>${esc(p.about)}</p>${code(p.text.trim(), 'text')}${list(p.uses.map((id) => a(`${root}operations/${id}/`, mono(id), 'row')))}`, open(root, `prompts/${p.id}/`)]))}
+<h2 class="${css.h2}" id="questions">Questions</h2>${accordion(d.topics.questions.topics.map((t) => [esc(t.title), `<p>${esc(t.about)}</p>`, open(root, `questions/${t.id}/`)]))}`,
   });
 
   for (const [route, title, lead, figure, under] of [

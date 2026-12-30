@@ -16,6 +16,7 @@ export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '
 export const css = {
   link: 'font-medium text-fg-brand underline underline-offset-2 hover:no-underline',
   row: 'inline-flex min-h-11 min-w-11 items-center gap-1.5 font-medium text-fg-brand hover:underline',
+  lead: 'group/lead underline-offset-4 hover:text-fg-brand hover:underline focus:outline-none focus-visible:rounded-base focus-visible:ring-4 focus-visible:ring-brand-medium',
   stat: 'inline-flex min-h-11 items-start font-medium text-fg-brand hover:underline',
   card: 'rounded-base border border-default bg-neutral-primary-soft p-5 shadow-xs sm:p-6',
   h2: 'mb-3 mt-10 scroll-mt-24 text-2xl font-bold tracking-tight text-heading',
@@ -37,6 +38,9 @@ export const badge = (text, kind = 'none') => `<span class="inline-block whitesp
   good: 'bg-success-soft text-fg-success-strong', bad: 'bg-danger-soft text-fg-danger-strong', info: 'bg-brand-softer text-fg-brand-strong', none: 'bg-neutral-tertiary text-heading',
 }[kind]}">${esc(text)}</span>`;
 export const card = (title, body, id = '') => `<section class="${css.card}"${id && ` id="${id}"`}><h2 class="mb-3 text-xl font-bold tracking-tight text-heading">${title}</h2>${body}</section>`;
+
+/** Words of a test, a program or another source, which stay as they are in every language. */
+export const quote = (text) => `<span lang="en" translate="no">${esc(text)}</span>`;
 
 /** What opens a <details>, with the sign of it. */
 export const summary = (text) => `<summary class="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium text-heading"><span class="transition-transform in-open:rotate-180 motion-reduce:transition-none">${icon('down', 'size-4')}</span>${text}</summary>`;
@@ -121,17 +125,19 @@ export function diagram(text, name, root, leads) {
   });
 }
 
-const slug = (text) => text.replace(/<[^>]+>/g, '').toLowerCase().replace(/&\w+;/g, '').replace(/[^\w\- ]/g, '').replaceAll(' ', '-');
+export const slug = (text) => text.replace(/<[^>]+>/g, '').toLowerCase().replace(/&\w+;/g, '').replace(/[^\w\- ]/g, '').replaceAll(' ', '-');
 
 /**
  * A Markdown file of the repository as a page: links lead to the page of what they name or to the
  * file on GitHub, the first mention of an operation in a block links to it, figures are live.
  */
-export function markdown(text, { path, root, routes, operations, figures, leads: named, shown = {} }) {
+export function markdown(text, { path, root, routes, operations, figures, leads: named, shown = {}, home = '', name: about = '' }) {
   let seen = new Set();
-  let heading = '';
+  let heading = about;
+  const anchors = new Map([...text.matchAll(/^#{2,4} (.+)$/gm)].map(([, said]) => [slug(said), said]));
   const leads = (href) => {
-    if (/^(https?:|#)/.test(href)) return href;
+    // A part of a document that stands alone leads to the other parts in the whole.
+    if (/^(https?:|#)/.test(href)) return home && href.startsWith('#') && !anchors.has(href.slice(1)) ? `${root}${home}${href}` : href;
     const [file, anchor] = href.split('#');
     const full = normalize(`${dirname(path)}/${file}`);
     const route = routes.get(full);
@@ -159,9 +165,10 @@ export function markdown(text, { path, root, routes, operations, figures, leads:
   return `<div class="format max-w-none lg:format-lg">${inline.parse(text)}</div>`;
 }
 
-const main = [['tutorial/', 'Tutorial'], ['claude/', 'Claude'], ['operations/', 'Operations'], ['docs/', 'Docs'], ['tests/', 'Evidence']];
+const main = [['why/', 'Why'], ['tutorial/', 'Tutorial'], ['claude/', 'Claude'], ['operations/', 'Operations'], ['docs/', 'Docs'], ['tests/', 'Evidence']];
 const columns = {
-  Start: [['tutorial/', 'Tutorial'], ['claude/', 'Use it in Claude'], ['features/', 'Features'], ['docs/fork/', 'What the fork changes'], ['examples/', 'Examples'], ['docs/', 'All documents']],
+  Start: [['why/', 'Why this fork'], ['for/', 'Start from your work'], ['tutorial/', 'Tutorial'], ['claude/', 'Use it in Claude'], ['features/', 'Features'], ['questions/', 'Questions']],
+  Learn: [['learn/', 'The words'], ['docs/', 'Documents'], ['docs/fork/', 'What the fork changes'], ['examples/', 'Examples'], ['prompts/', 'Prompts'], ['session/', 'An example session']],
   Try: [['compose/', 'Compose a call'], ['plan/', 'Would it run?'], ['job/', 'Follow a job'], ['order/', 'The order of probes'], ['graph/', 'The contract as a graph']],
   Reference: [['operations/', 'Operations'], ['options/', 'Options'], ['switches/', 'Switches'], ['swagger/', 'Swagger UI'], ['graphiql/', 'GraphiQL'], ['data/', 'Machine-readable']],
   Evidence: [['claims/', 'Claims and their tests'], ['tests/', 'Test results'], ['coverage/', 'Coverage'], ['matrix/', 'What exists where'], ['docs/verification/', 'What it costs'], ['docs/paper/', 'The paper'], ['search/', 'Search']],
@@ -180,7 +187,7 @@ const finder = `<div id="find" tabindex="-1" aria-hidden="true" aria-label="Sear
 const contents = (html) => [...html.matchAll(/<h2 (?:class="[^"]*" )?id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, text]) => [id, text.replace(/<[^>]+>/g, '').trim()]);
 
 /** A whole page. `trail` holds its ancestors as [route, name]; `toc` lists its parts beside it. */
-export function page({ route, title, heading = title, lead, html, trail = [], wide = false, toc = false }, { commit, date, features, groups }) {
+export function page({ route, title, heading = title, lead, html, trail = [], wide = false, toc = false, facts }, { commit, date, features, groups, site }) {
   const root = '../'.repeat(route.split('/').length - 1) || './';
   const nav = main.map(([href, text]) => ({ href: root + href, text, current: route.startsWith(href) && !main.some(([other]) => other.length > href.length && route.startsWith(other)) ? 'aria-current="page"' : '' }));
   const about = 'masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, all derived from one contract.';
@@ -196,7 +203,7 @@ export function page({ route, title, heading = title, lead, html, trail = [], wi
 ${fill('head', { stylesheet: `${root}assets/site.css`, theme_color: '#1d4ed8' })}
 <title>${esc(route ? `${title} - masscan, derived` : title)}</title>
 <meta name="description" content="${esc(lead)}">
-<link rel="icon" href="${root}assets/icon.svg" type="image/svg+xml">
+${facts ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...facts, ...(facts.inDefinedTermSet ? { inDefinedTermSet: site + facts.inDefinedTermSet } : {}) }).replaceAll('<', '\\u003c')}</script>\n` : ''}<link rel="icon" href="${root}assets/icon.svg" type="image/svg+xml">
 </head>
 <body class="bg-neutral-primary font-sans text-base text-body antialiased">
 ${fill('skip-link', { text: 'Skip to the content' })}

@@ -19,6 +19,8 @@ import { installer } from './installer.mjs';
 import { leaks } from './leaks.mjs';
 import { routes } from './pages.mjs';
 import { unknown } from './showcase.mjs';
+import { serialize } from './speak.mjs';
+import { astray } from './topics.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '../..');
@@ -68,7 +70,7 @@ export function read({ commit = git('rev-parse', 'HEAD'), evidence = 'docs/gener
   const source = { table: text('src/crypto-blackrock.c').match(/sbox\[256\] = \{([\s\S]*?)\};/)[1], rounds: Number(text('src/main.c').match(/blackrock_rounds = (\d+);/)[1]) };
   const { body: overview } = document(text('docs/surfaces/README.md'));
   return {
-    features, prompts: yaml('prompts'), tutorial: yaml('tutorial'), demo, leads: (label) => pagesOf.get(label.toLowerCase()), exists: (path) => existsSync(join(root, path)),
+    features, topics: yaml('topics'), prompts: yaml('prompts'), tutorial: yaml('tutorial'), demo, leads: (label) => pagesOf.get(label.toLowerCase()), exists: (path) => existsSync(join(root, path)),
     config: json('web/site/site-kit.json'), build: { commit, date: git('show', '-s', '--format=%cs', commit) },
     matrix, openapi, mcp, webmcp, verified, suites, bench, schema, answers, samples, documents, overview: { path: 'docs/surfaces/README.md', text: overview },
     named: naming(Object.fromEntries(tested.map((path) => [path, text(path)])), matrix), figures: figures(matrix, bench), rounds: source.rounds, table: [...source.table.matchAll(/0x([0-9a-f]{2})/g)].map(([, byte]) => parseInt(byte, 16)),
@@ -112,12 +114,15 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   const faults = [...gaps(rows), ...gaps(optionsExist(found)), ...old(data, policy)];
   if (data.verified.contract !== data.matrix.fingerprint) faults.push('the test results belong to another contract');
   for (const suite of data.suites) for (const t of suite.tests) if (t.state === 'failed') faults.push(`${suite.id}: ${t.name}`);
+  faults.push(...astray(data, paths));
   if (faults.length) throw new Error(faults.join('\n'));
 
   rmSync(out, { recursive: true, force: true });
   const put = (path, content) => { mkdirSync(dirname(join(out, path)), { recursive: true }); writeFileSync(join(out, path), content); };
   const pages = routes({ ...data, existence: rows });
-  for (const p of pages) put(`${p.route}index.html`, p.render());
+  const lost = [];
+  for (const p of pages) put(`${p.route}index.html`, serialize(p.render(lost)));
+  if (lost.length) throw new Error(lost.join('\n'));
   for (const [name, [, content]] of Object.entries(data.data)) put(`data/${name}`, content);
   put('data/search.json', JSON.stringify(pages.filter((p) => p.route).map(({ route, title, lead }) => ({ route, title, lead }))));
   // The installer builds the commit this site was built from, and the configurations are files too.
