@@ -187,7 +187,7 @@ function breadcrumbs(info, cfg, byRoute) {
     const anc = byRoute.get(route);
     if (anc) crumbs.push([anc.label, urlOf(cfg, route)]);
   }
-  crumbs.push([info.label, urlOf(cfg, info.route)]);
+  if (info.route !== folder) crumbs.push([info.label, urlOf(cfg, info.route)]);
   return {
     '@type': 'BreadcrumbList',
     itemListElement: crumbs.map(([name, item], i) => ({
