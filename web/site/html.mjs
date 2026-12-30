@@ -52,8 +52,16 @@ export function table(caption, head, rows) {
 <table role="table" class="w-full text-left text-base text-body"><caption class="sr-only">${esc(caption)}</caption><thead role="rowgroup" class="border-b border-default bg-neutral-secondary-soft text-sm text-heading"><tr role="row">${head.map((h) => `<th scope="col" role="columnheader" class="px-4 py-3 font-semibold">${h}</th>`).join('')}</tr></thead><tbody role="rowgroup">${body}</tbody></table></div>`;
 }
 
-/** A sentence of a YAML source: `code` in backticks, which links where it names an operation. */
-export const rich = (text, root = '', matrix = { operations: [] }) => esc(text).replace(/`([^`]+)`/g, (_, said) => (matrix.operations.some((o) => o.id === said) ? a(`${root}operations/${said}/`, mono(said)) : mono(said)));
+const known = new WeakMap();
+/** The page of what a piece of code names: an operation, a switch of the server or an option of
+    masscan, also with its value. Where a switch and an option share a name, the server is meant. */
+export function entity(said, matrix) {
+  if (!known.has(matrix)) known.set(matrix, new Map([['options', '--', matrix.options], ['switches', '--', matrix.switches], ['operations', '', matrix.operations]].flatMap(([kind, dashes, all]) => all.map((x) => [dashes + (x.id ?? x.name), `${kind}/${x.id ?? x.name}/`]))));
+  return known.get(matrix).get(said.match(/^(--[\w-]+)(?=[ =]|$)/)?.[1] ?? said);
+}
+
+/** A sentence of a YAML source: `code` in backticks, which links to the page of what it names. */
+export const rich = (text, root = '', matrix = undefined) => esc(text).replace(/`([^`]+)`/g, (_, said) => { const to = matrix && entity(said, matrix); return to ? a(root + to, mono(said)) : mono(said); });
 
 const aliases = { mjs: 'js', sh: 'bash', py: 'python', text: 'plaintext', '': 'plaintext' };
 
@@ -127,9 +135,12 @@ const slug = (text) => text.replace(/<[^>]+>/g, '').toLowerCase().replace(/&\w+;
  * A Markdown file of the repository as a page: links lead to the page of what they name or to the
  * file on GitHub, the first mention of an operation in a block links to it, figures are live.
  */
-export function markdown(text, { path, root, routes, operations, figures, leads: named, shown = {} }) {
+export function markdown(text, { path, root, routes, matrix, figures, leads: named, shown = {} }) {
   let seen = new Set();
   let heading = '';
+  const suites = new Set(routes.values());
+  // A file of tests is a suite, which has a page with what its tests did.
+  const suite = (said) => { const to = said.replace(/^tests\/\w+\/(\w+)\.test\.mjs$/, 'tests/$1/'); return suites.has(to) ? to : undefined; };
   const leads = (href) => {
     if (/^(https?:|#)/.test(href)) return href;
     const [file, anchor] = href.split('#');
@@ -148,9 +159,10 @@ export function markdown(text, { path, root, routes, operations, figures, leads:
       strong({ tokens }) { return `<strong>${this.parser.parseInline(tokens)}</strong>`; },
       link({ href, tokens }) { const inner = this.parser.parseInline(tokens).replace(/<\/?a\b[^>]*>/g, ''); return a(esc(leads(href)), inner); },
       codespan({ text: said }) {
-        if (!operations.has(said) || seen.has(said)) return mono(said);
-        seen.add(said);
-        return a(`${root}operations/${said}/`, mono(said));
+        const to = entity(said, matrix) ?? suite(said);
+        if (!to || seen.has(to)) return mono(said);
+        seen.add(to);
+        return a(root + to, mono(said));
       },
       code({ text: source, lang }) { return lang === 'mermaid' ? diagram(source, heading || 'How the parts fit together', root, named) : code(source, lang); },
       html({ text: raw }) { const part = raw.match(/data-shown="(\w+)"/)?.[1]; if (part) return shown[part]; const name = raw.match(/figures\/(\w+)-light\.svg/)?.[1]; return name ? chart(name, figures[name], root) : ''; },
@@ -180,7 +192,7 @@ const finder = `<div id="find" tabindex="-1" aria-hidden="true" aria-label="Sear
 const contents = (html) => [...html.matchAll(/<h2 (?:class="[^"]*" )?id="([^"]+)"[^>]*>([\s\S]*?)<\/h2>/g)].map(([, id, text]) => [id, text.replace(/<[^>]+>/g, '').trim()]);
 
 /** A whole page. `trail` holds its ancestors as [route, name]; `toc` lists its parts beside it. */
-export function page({ route, title, heading = title, lead, html, trail = [], wide = false, toc = false }, { commit, date, features, groups }) {
+export function page({ route, title, lead, html, trail = [], wide = false, toc = false, header, after = '' }, { commit, date, features, groups }) {
   const root = '../'.repeat(route.split('/').length - 1) || './';
   const nav = main.map(([href, text]) => ({ href: root + href, text, current: route.startsWith(href) && !main.some(([other]) => other.length > href.length && route.startsWith(other)) ? 'aria-current="page"' : '' }));
   const about = 'masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, all derived from one contract.';
@@ -202,8 +214,8 @@ ${fill('head', { stylesheet: `${root}assets/site.css`, theme_color: '#1d4ed8' })
 ${fill('skip-link', { text: 'Skip to the content' })}
 ${fill('navbar', { home: root, mark: 'm', name: 'masscan', nav_items: mega(root, features, groups, route.startsWith('features/')) + each('nav-item', nav), theme_toggle: tools, actions: `<span class="max-lg:hidden">${fill('nav-cta', { href: repository, text: 'GitHub' })}</span>`, menu_label: 'Open the main menu' })}
 <main id="main" class="overflow-x-clip pt-16"><div class="mx-auto ${wide ? 'max-w-screen-2xl' : 'max-w-screen-xl'} px-4 ${route ? 'py-8 lg:py-12' : ''} lg:px-6">
-${route ? `<header class="hero relative left-1/2 -mx-[50vw] -mt-8 mb-8 w-screen border-b border-default lg:-mt-12"><div class="mx-auto ${wide ? 'max-w-screen-2xl' : 'max-w-screen-xl'} px-4 py-8 lg:px-6 lg:py-10">${crumbs}<h1 class="mb-3 max-w-4xl text-3xl font-extrabold tracking-tight text-heading md:text-4xl">${esc(heading)}</h1><p class="max-w-3xl text-lg text-body">${esc(lead)}</p></div></header>` : ''}
-${beside}
+${route ? header(root, crumbs) : ''}
+${beside}${after}
 </div></main>
 ${finder}
 ${fill('footer', { home: root, mark: 'm', name: 'masscan', about, columns: Object.entries(columns).map(column).join('\n'), legal: `AGPL-3.0. Built from ${a(`${repository}/commit/${commit}`, commit.slice(0, 7))} on ${date}.`, credits: `A fork of ${a('https://github.com/robertdavidgraham/masscan', 'masscan')}.` })}

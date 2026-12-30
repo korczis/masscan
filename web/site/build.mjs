@@ -113,10 +113,12 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   if (data.verified.contract !== data.matrix.fingerprint) faults.push('the test results belong to another contract');
   for (const suite of data.suites) for (const t of suite.tests) if (t.state === 'failed') faults.push(`${suite.id}: ${t.name}`);
   if (faults.length) throw new Error(faults.join('\n'));
+  const pages = routes({ ...data, existence: rows });
+  const mute = pages.faults();
+  if (mute.length) throw new Error(mute.join('\n'));
 
   rmSync(out, { recursive: true, force: true });
   const put = (path, content) => { mkdirSync(dirname(join(out, path)), { recursive: true }); writeFileSync(join(out, path), content); };
-  const pages = routes({ ...data, existence: rows });
   for (const p of pages) put(`${p.route}index.html`, p.render());
   for (const [name, [, content]] of Object.entries(data.data)) put(`data/${name}`, content);
   put('data/search.json', JSON.stringify(pages.filter((p) => p.route).map(({ route, title, lead }) => ({ route, title, lead }))));
