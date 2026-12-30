@@ -6,7 +6,7 @@ import { a, badge, code, css, esc, mono, note, repository, rich, slug } from './
 import { icon } from './icons.mjs';
 import { plain } from './parts.mjs';
 import * as play from './play.mjs';
-import { element, inside, named, parse, text } from './speak.mjs';
+import { element, inside, named, parse, text } from './tree.mjs';
 
 /** The groups of topics, and what kind of page each topic of one is. */
 const ones = { why: 'reason', for: 'reader', learn: 'word', questions: 'question' };

@@ -19,6 +19,8 @@ import { clients, usual } from '../../web/site/clients.mjs';
 import { flow } from '../../web/site/flow.mjs';
 import { document as described } from '../../web/site/parts.mjs';
 import { bars, limits, mastheads, sections, unstated } from '../../web/site/mastheads.mjs';
+import { astray, leading, meanings } from '../../web/site/topics.mjs';
+import { serialize } from '../../web/site/tree.mjs';
 import { connections, islands } from '../../web/site/connections.mjs';
 import { routes } from '../../web/site/pages.mjs';
 import { judge, pages, wired } from '../../web/site/published.mjs';
@@ -142,6 +144,34 @@ test('an option page says what masscan understood, and never more than it said',
   await close();
 });
 
+test('a heading leads to the page of what it names, and one that leads nowhere stops the build', () => {
+  const lookup = { known: new Map([['scope', 'learn/scope/'], ['here', 'a/']]), sections: new Map([['operate#state', 'docs/operate/state/']]) };
+  const read = (html, route = 'a/') => { const lost = []; return { html: serialize(leading(`<main>${html}</main>`, { route, root: '../' }, lookup, lost)), lost }; };
+  assert.match(read('<h2>Scope</h2>').html, /<h2><a href="..\/learn\/scope\/"[^>]*>Scope<\/a><\/h2>/);
+  assert.match(read('<h2 id="state">State</h2>', 'docs/operate/').html, /href="..\/docs\/operate\/state\/"/, 'a part of a document has a page');
+  assert.match(read('<h3 id="x">No page</h3>').html, /href="#x"/, 'a heading below another leads to itself');
+  assert.match(read('<h2 id="here">Here</h2>').html, /href="#here"/, 'a page does not lead to itself');
+  assert.deepEqual(read('<h2>Here</h2>').lost, []);
+  assert.deepEqual(read('<h2><a href="b/">Unknown</a></h2><a href="c/"><h2>Unknown</h2></a>').lost, [], 'what is a link already stays one');
+  assert.deepEqual(read('<h2 id="y">Unknown</h2>').lost, ['a/: the heading "Unknown" leads to no page']);
+  const opens = (inner) => `<h2 id="q"><button>More</button></h2><div aria-labelledby="q">${inner}</div>`;
+  assert.deepEqual([read(opens('<a href="b/">b</a>')).lost, read(opens('words')).lost], [[], ['a/: what "More" opens leads nowhere']]);
+});
+
+test('a topic that names what does not exist stops the build, and no heading means two pages', () => {
+  const paths = new Set(routes({ ...data, existence: [] }).map((p) => p.route));
+  assert.deepEqual(astray(data, paths), []);
+  const topics = structuredClone(data.topics);
+  Object.assign(topics.why.topics[0], { see: ['none/'], figure: 'none', proofs: ['rust: none'] });
+  delete topics.why.topics[1].proofs;
+  topics.pages['gone/'] = ['Gone'];
+  const { id } = topics.why.topics[0];
+  assert.deepEqual(astray({ ...data, topics }, paths), [`the topic why/${id} leads to none/, which is no page`, `the topic why/${id} has no figure none`,
+    `the topic why/${id} names a test that did not pass or does not exist: rust: none`, `the reason ${topics.why.topics[1].id} names no test`, 'topics.yaml gives names to gone/, which is no page']);
+  topics.learn.names = topics.why.names;
+  assert.throws(() => meanings({ topics }, []), /two pages are meant by the heading/);
+});
+
 test('a page names the pages that speak of it, and none stands alone', async () => {
   const link = (to) => (root) => `<a href="${root}${to}">x</a>`;
   const some = [
@@ -153,7 +183,7 @@ test('a page names the pages that speak of it, and none stands alone', async () 
   const { page, close } = await visit('switches/allow/');
   const mentioned = page.locator('section', { has: page.locator('#mentions') });
   assert.ok(await mentioned.getByRole('link').count() > 2);
-  await mentioned.getByRole('link').first().click();
+  await mentioned.locator('li').getByRole('link').first().click();
   await page.waitForLoadState();
   assert.ok(await page.locator('main a[href*="switches/allow/"]').count() > 0, 'the page it names does speak of it');
   await close();

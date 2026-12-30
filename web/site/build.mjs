@@ -19,7 +19,7 @@ import { installer } from './installer.mjs';
 import { leaks } from './leaks.mjs';
 import { routes } from './pages.mjs';
 import { unknown } from './showcase.mjs';
-import { serialize } from './speak.mjs';
+import { serialize } from './tree.mjs';
 import { astray } from './topics.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
