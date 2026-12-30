@@ -371,7 +371,7 @@ their results or not at all:
 <!-- begin figure proof -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/proof-dark.svg">
-  <img alt="Bar chart: the tests of each suite, 277 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
+  <img alt="Bar chart: the tests of each suite, 290 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
 </picture>
 <!-- end figure proof -->
 
@@ -387,17 +387,17 @@ their results or not at all:
 
 <!-- begin scans -->
 - An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,870 ms as a job.
-- A stream carried 50,000 of 50,000 records at 83,056 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 3.21 ms.
-- The service answers 112 ms after it was started. It ends 7.4 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
-- `--check-server-config` takes 12.1 ms and `--systemd-unit` 9.38 ms.
-- The install command takes 84 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
-- masscand is 14.1 MB and held 114 MB of memory after the run; the page loads 560 KB.
+- A stream carried 50,000 of 50,000 records at 80,128 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 3.11 ms.
+- The service answers 116 ms after it was started. It ends 7.83 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
+- `--check-server-config` takes 12.4 ms and `--systemd-unit` 9.76 ms.
+- The install command takes 75 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- masscand is 14.1 MB and held 113 MB of memory after the run; the page loads 560 KB.
 - The full tool list is 178 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 
 <!-- begin machine -->
-Measured on 2026-12-18: INTEL(R) XEON(R) PLATINUM 8573C, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 1.39 before and 0.32 after, so read the figures as an upper bound.
+Measured on 2026-12-30: INTEL(R) XEON(R) PLATINUM 8573C, 4 cores, 16 GiB, Linux x64, Node v22.20.0, Chrome 159. The machine was shared: its load average was 1.33 before and 0.62 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 </details>
