@@ -133,6 +133,40 @@ async fn a_secret_is_used_and_not_kept() {
     }
 }
 
+/// From one source port they would take answers from each other. The caller's own port is kept, and
+/// the plan names none, so two equal plans still have one fingerprint.
+#[tokio::test(flavor = "multi_thread")]
+async fn scans_at_once_use_source_ports_of_their_own() {
+    let s = Server::offline().await;
+    let scan = |port: Option<&str>| {
+        let mut input = json!({"range": ["10.0.0.0/22"], "ports": "1-100", "offline": true, "rate": 500, "wait": 0, "seed": 7});
+        if let Some(port) = port {
+            input["adapter-port"] = json!([port]);
+        }
+        s.call("scan.start", input)
+    };
+    for own in [None, Some("41000")] {
+        let (a, b) = tokio::join!(scan(own), scan(own));
+        assert_eq!((a.status, b.status), (202, 202), "{a:?} {b:?}");
+        let (a, b) = (a.json(), b.json());
+        assert_eq!(a["plan"]["fingerprint"], b["plan"]["fingerprint"]);
+        let mut ports = Vec::new();
+        for id in [&a["id"], &b["id"]].map(|id| id.as_str().unwrap()) {
+            s.until(id, "running").await;
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            s.call("jobs.cancel", json!({"job": id})).await;
+            let paused = s.engine.store.get(id).unwrap().work().join("paused.conf");
+            let paused = std::fs::read_to_string(paused).unwrap();
+            let port = paused.lines().find_map(|l| l.strip_prefix("adapter-port = "));
+            ports.push(port.expect(&paused).to_owned());
+        }
+        match own {
+            Some(own) => assert_eq!(ports, [own, own]),
+            None => assert_ne!(ports[0], ports[1]),
+        }
+    }
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_paused_scan_is_resumed_where_it_stopped() {
     let s = Server::offline().await;
