@@ -298,11 +298,13 @@ test('a flow chart of a document is drawn, followed, and has its text', async ()
   const box = chart.locator('[role=application]');
   const shown = JSON.parse(await chart.locator('script[type="application/json"]').textContent());
   assert.deepEqual((await box.getAttribute('data-shown')).split(' ').sort(), shown.nodes.map((n) => n.id).sort(), 'every card is drawn');
+  const covered = () => box.evaluate((el) => el.graph.nodes('.said').toArray().flatMap((l) => el.graph.nodes().toArray().filter((n) => !n.hasClass('said')).filter((n) => { const [a, b] = [l, n].map((x) => x.boundingBox({ includeLabels: false, includeOverlays: false })); return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1; }).map((n) => `${l.data('label')} on ${n.id()}`)));
+  assert.deepEqual(await covered(), [], 'no card lies on what an edge says');
   // Cytoscape learns where it is from the scroll event, which comes with the next frame.
   await box.evaluate((el) => new Promise((done) => { el.scrollIntoView({ block: 'center' }); requestAnimationFrame(() => requestAnimationFrame(done)); }));
   const now = await box.evaluate((el) => {
     const r = el.getBoundingClientRect();
-    const [card] = el.graph.nodes().toArray().map((n) => ({ id: n.id(), x: r.x + n.renderedPosition().x, y: r.y + n.renderedPosition().y })).filter((c) => c.y > 80 && c.y < innerHeight - 10);
+    const [card] = el.graph.nodes().toArray().filter((n) => !n.hasClass('said')).map((n) => ({ id: n.id(), x: r.x + n.renderedPosition().x, y: r.y + n.renderedPosition().y })).filter((c) => c.y > 80 && c.y < innerHeight - 10);
     return card;
   });
   await page.mouse.click(now.x, now.y);
