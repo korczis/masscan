@@ -81,6 +81,9 @@ test('a page of each kind is drawn without an error, in light and dark, and axe 
   const kinds = ['', 'features/', ...data.features.map((f) => `features/${f.id}/`), 'tutorial/', 'claude/', 'compose/', 'plan/', 'job/', 'operations/', 'operations/scan.run/', 'operations/system.adapter_check/', 'options/', 'options/rate/', 'options/selftest/', 'switches/', 'switches/allow/', 'examples/', 'examples/05-stream/', 'docs/', 'docs/fork/', 'docs/verification/', 'docs/paper/', 'graph/', 'order/', 'tests/', 'tests/rust/', 'coverage/', 'matrix/', 'data/', 'search/'].filter((r) => existsSync(join(dir, r, 'index.html')));
   // One page of each kind at least: a kind that is added is looked at without anybody naming it here.
   for (const kind of Object.keys(mastheads)) if (!kinds.some((route) => at.get(route).kind === kind)) kinds.push([...at.values()].find((p) => p.kind === kind).route);
+  // What the audit allows, with its reason, is no news here: the markup of Swagger UI and GraphiQL.
+  const allowed = JSON.parse(readFileSync(join(root, 'web/site/allowed.json'), 'utf8'));
+  const known = (scheme, route, rule) => allowed.some((a) => a.check === `a11y.axe-${scheme}` && a.page === `/${route}` && a.rule === rule);
   const found = [];
   for (const colorScheme of ['light', 'dark']) {
     for (const route of kinds) {
@@ -90,7 +93,7 @@ test('a page of each kind is drawn without an error, in light and dark, and axe 
       await page.evaluate(axe);
       const { violations } = await page.evaluate(() => globalThis.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
       found.push(...asked.filter((url) => !url.startsWith(base) && !/^(data|blob):/.test(url)).map((url) => `${route} asks ${url}`));
-      found.push(...violations.map((v) => `${colorScheme} ${route} ${v.id}: ${v.nodes[0].html.slice(0, 200)}`), ...faults.map((f) => `${colorScheme} ${route} ${f}`));
+      found.push(...violations.filter((v) => !known(colorScheme, route, v.id)).map((v) => `${colorScheme} ${route} ${v.id}: ${v.nodes[0].html.slice(0, 200)}`), ...faults.map((f) => `${colorScheme} ${route} ${f}`));
       await close();
     }
   }
