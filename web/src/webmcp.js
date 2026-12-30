@@ -90,8 +90,8 @@ export function examples(tool, input, origin, on = ['api', 'mcp', 'webmcp']) {
   const { query, variables } = graphql(tool, input);
   const quote = (s) => `'${s.replaceAll("'", "'\\''")}'`;
   const all = [
-    ['HTTP', 'sh', `curl -${tool.route.mode === 'stream' ? 'N' : 's'}X ${method} ${quote(origin + url)}${body ? ` \\\n  -H 'content-type: application/json' \\\n  -d ${quote(body)}` : ''}`],
-    ['Command line', 'sh', `${tool.route.cli} \\\n  --server ${origin} \\\n  --json ${quote(JSON.stringify(input))}`],
+    ['HTTP', 'sh', `curl -${tool.route.mode === 'stream' ? 'N' : 's'}X ${method} ${quote(origin + url)}${body ? ` \\\n  -H 'content-type: application/json' \\\n  -d ${quote(JSON.stringify(JSON.parse(body), null, 2))}` : ''}`],
+    ['Command line', 'sh', `${tool.route.cli} \\\n  --server ${origin} \\\n  --json ${quote(JSON.stringify(input, null, 2))}`],
     ['GraphQL', 'graphql', query],
     ['GraphQL variables', 'json', JSON.stringify(variables, null, 2)],
     ['MCP', 'json', JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool.name, arguments: input } }, null, 2)],

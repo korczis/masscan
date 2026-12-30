@@ -32,11 +32,32 @@ server in front of it, so that a program, an agent or a browser can use all of i
 | A long scan | a process in a terminal | a job with states, events, a cursor, cancelling and resuming |
 | Results | files and text in seven formats | typed records, page by page or as a stream, and the same seven formats |
 | Errors | a line of text, sometimes with exit code 0 | a code, the words, whether to try again, and the details |
+| Work of several steps | a shell script that reads text | a script in one request, with every operation as a typed function |
+| Packet filter | `--bpf`, ignored without PF_RING | applied with libpcap; written, checked and explained by the server |
 | Rights | the caller's process sends packets | only masscan sends packets; the server has no rights |
 | Documentation | a manual page | OpenAPI with Swagger UI, GraphiQL, and a page for every operation and option |
 
-How masscan scans is unchanged, and `make` without Rust builds it as before. Defects the tests found in
-its C code are repaired.
+How masscan scans is unchanged, and `make` without Rust builds it as before. The C code changed where it
+had defects, and where `--bpf` is now applied.
+
+### Defects of masscan fixed here
+
+Calling every parameter on a real network, and counting the probes that were sent, found these:
+
+| Option | Before | Now |
+|---|---|---|
+| `--retries N` | (N+1)² probes to each port | N+1 |
+| `--resume-count`, `--shard` | a part that reached past the end of the range never ended | it ends with the range |
+| `--resume-index` with a shard | a paused shard went on from the wrong place | it goes on where it stopped |
+| `--pcap-payloads` | aborted | reads the file |
+| `--vuln ntp-monlist` | refused without `--ports`, and with them nothing was sent | knows its own port and sends its packet |
+| `--hello smbv1` | changed nothing, the hello was the default one | asks for SMBv1 alone |
+| `--hello-timeout` | ignored, always 2 seconds | the time you give |
+| `--banners` on Linux | on a quiet network the timers of a connection waited for the next packet | they run ten times a second |
+| answers in a burst on Linux | beyond 32 waiting packets they were lost, on an interface with offloading | about 500 can wait |
+| the status line | counted places in the range | counts probes |
+
+`tests/sanitize.sh` counts the probes of offline scans, and `tests/lan/endpoints.test.mjs` those of real ones.
 
 ## Before and after
 
@@ -78,6 +99,9 @@ flowchart LR
 | [Typed results](https://korczis.github.io/masscan/features/results/) | Findings arrive as typed records, and a saved scan converts to each of masscan's own formats. |
 | [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets. |
 | [One service](https://korczis.github.io/masscan/features/service/) | One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit. |
+| [Scripts](https://korczis.github.io/masscan/features/scripts/) | Work of several steps runs in one request, in a small language whose functions are the operations. |
+| [Packet filters](https://korczis.github.io/masscan/features/packet-filters/) | The server writes the filter that lets only the answers to a scan through, shows what it does to a packet, and masscan applies it. |
+| [The editor](https://korczis.github.io/masscan/features/editor/) | The server's page has an editor for scripts and packet filters, which completes what is typed, marks mistakes and draws what happened. |
 | [One kind of error](https://korczis.github.io/masscan/features/errors/) | Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details. |
 | [Proof, not promises](https://korczis.github.io/masscan/features/proof/) | Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all. |
 <!-- end features -->

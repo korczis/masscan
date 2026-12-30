@@ -86,10 +86,10 @@ Claude Code is derived from the same column, so a new operation is in it on the 
 <!-- begin effects -->
 | Effect | It | Claude Code | Tools |
 |---|---|---|---|
-| `read` | reads the state of the server | runs | `masscan_config_parse`, `masscan_jobs_list`, `masscan_jobs_get`, `masscan_jobs_results`, `masscan_jobs_events`, `masscan_jobs_stream`, `masscan_jobs_artifact`, `masscan_system_status`, `masscan_contract_options`, `masscan_contract_operations` |
-| `process` | runs masscan here and sends nothing | runs | `masscan_scan_plan`, `masscan_targets_list`, `masscan_targets_ranges`, `masscan_targets_cidr`, `masscan_config_echo`, `masscan_results_convert`, `masscan_system_adapters`, `masscan_system_version`, `masscan_system_selftest`, `masscan_system_benchmark`, `masscan_system_help`, `masscan_system_capture_parse` |
+| `read` | reads the state of the server | runs | `masscan_config_parse`, `masscan_jobs_list`, `masscan_jobs_get`, `masscan_jobs_results`, `masscan_jobs_events`, `masscan_jobs_stream`, `masscan_jobs_artifact`, `masscan_system_status`, `masscan_bpf_compile`, `masscan_bpf_run`, `masscan_bpf_language`, `masscan_script_check`, `masscan_script_functions`, `masscan_script_library`, `masscan_contract_options`, `masscan_contract_operations` |
+| `process` | runs masscan here and sends nothing | runs | `masscan_scan_plan`, `masscan_targets_list`, `masscan_targets_ranges`, `masscan_targets_cidr`, `masscan_config_echo`, `masscan_results_convert`, `masscan_system_adapters`, `masscan_system_version`, `masscan_system_selftest`, `masscan_system_benchmark`, `masscan_system_help`, `masscan_system_capture_parse`, `masscan_bpf_derive` |
 | `state` | changes or deletes a job | asks first | `masscan_jobs_cancel`, `masscan_jobs_delete` |
-| `network` | may transmit | asks first | `masscan_scan_run`, `masscan_scan_start`, `masscan_scan_stream`, `masscan_scan_resume`, `masscan_system_adapter_check` |
+| `network` | may transmit | asks first | `masscan_scan_run`, `masscan_scan_start`, `masscan_scan_stream`, `masscan_scan_resume`, `masscan_system_adapter_check`, `masscan_script_run`, `masscan_script_stream` |
 <!-- end effects -->
 
 The annotations are a hint to the client. The limit is the policy: a tool that may transmit is refused

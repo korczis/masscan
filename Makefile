@@ -129,7 +129,8 @@ CARGO ?= cargo
 
 surfaces: bin/masscan
 	$(CARGO) build --release --locked --manifest-path rust/Cargo.toml --target-dir rust/target
-	cp rust/target/release/masscand bin/masscand
+	@# Put in place, never written over: macOS kills a program whose file changed after it once ran.
+	cp rust/target/release/masscand bin/masscand.new && mv -f bin/masscand.new bin/masscand
 
 # What of this checkout is built, and what to run next. It changes nothing.
 doctor:

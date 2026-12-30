@@ -1,0 +1,24 @@
+# One pull request a month for each kind of dependency, so nothing falls behind unseen.
+version: 2
+updates:
+  - package-ecosystem: cargo
+    directory: /rust
+    schedule: { interval: monthly }
+    groups: { crates: { patterns: ['*'] } }
+  - package-ecosystem: npm
+    directory: /web
+    schedule: { interval: monthly }
+    groups: { packages: { patterns: ['*'] } }
+    ignore:
+      # GraphiQL 5 and later bring the Monaco editor: 8 MB in 27 files instead of 1.4 MB in one, and
+      # every byte of it goes into masscand.
+      - { dependency-name: graphiql, update-types: ['version-update:semver-major'] }
+      # openapi-typescript 7 takes only TypeScript 5.
+      - { dependency-name: typescript, update-types: ['version-update:semver-major'] }
+  - package-ecosystem: github-actions
+    directories: [/, /.github/actions/*]
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ['*'] } }
+  - package-ecosystem: rust-toolchain
+    directory: /
+    schedule: { interval: monthly }

@@ -67,6 +67,12 @@ fn outlives_its_terminal() -> bool {
     }
 }
 
+/// An address of the same host that is free now, as the words a person can paste.
+fn free_beside(taken: std::net::SocketAddr) -> String {
+    let free = std::net::TcpListener::bind((taken.ip(), 0)).and_then(|l| l.local_addr());
+    free.map_or_else(|_| String::new(), |a| format!(", and this one is free: --listen {a}"))
+}
+
 /// Does the work until it ends, or until a signal ends it with `stopped`. No scan is left behind.
 async fn attended<T>(
     engine: &Engine,
@@ -302,13 +308,12 @@ async fn serve(settings: &Settings, out: &mut (dyn Write + Send)) -> Result<(), 
     let Service { surfaces, listen, hosts, stop: limit } = service;
     let listener = tokio::net::TcpListener::bind(listen).await.map_err(|e| {
         let (code, then) = match e.kind() {
-            std::io::ErrorKind::AddrInUse => (
-                Code::Conflict,
-                "; another program answers there, so give --listen another port, or port 0 for any free one",
-            ),
+            std::io::ErrorKind::AddrInUse => {
+                (Code::Conflict, format!("; another program answers there{}", free_beside(listen)))
+            }
             // It may belong to a network that is not up yet, so a supervisor should try again.
-            std::io::ErrorKind::AddrNotAvailable => (Code::Failed, ""),
-            _ => (Code::InvalidInput, ""),
+            std::io::ErrorKind::AddrNotAvailable => (Code::Failed, String::new()),
+            _ => (Code::InvalidInput, String::new()),
         };
         Fault::new(code, format!("--listen {listen}: {e}{then}"))
     })?;

@@ -30,6 +30,9 @@ adr-0009, adr-0011. A surface written by hand forgets an option or a check soone
 - An operation has, on every surface that applies, its types, an example, a call by
   `tests/surfaces/parity.test.mjs`, a benchmark, and a page of the site; and at least one test that names
   it. `web/existence.mjs` computes this matrix, and no gap in it can be listed as an exception.
+- Every operation does its real work in a test over every surface, and every parameter of the OpenAPI
+  document is in a successful request over HTTP, MCP and WebMCP. An option of a scan is judged by its
+  effect on a real scan. `tests/lan/endpoints.test.mjs` compares what was sent with the served document.
 - Every line of the server, of its page and of the site's scripts is run by a test.
 - Documents show numbers and examples through `web/docs.mjs`, never typed. A change to a surface
   changes the Markdown that describes it and the site in the same commit.

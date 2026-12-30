@@ -898,6 +898,11 @@ output_report_banner(struct Output *out, time_t now,
     if (!out->is_banner)
         return;
 
+    /* With "--banner-types", only those protocols are reported */
+    if (out->masscan->banner_types.count
+        && !rangelist_is_contains(&out->masscan->banner_types, proto))
+        return;
+
     /* If in "--interactive" mode, then print the banner to the command
      * line screen */
     if (out->is_interactive || out->format == 0 || out->format == Output_Interactive) {

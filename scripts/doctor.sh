@@ -27,6 +27,11 @@ built masscan 'make -j4' src
 built masscand 'make surfaces' rust .ai/repo/surface web/src web/dist
 if [ -d web/node_modules ]; then ok web 'the browser tests can run'
 else todo web 'for the browser tests: yarn --cwd web install'; fi
+# What .ai/repo enforces runs on a commit and a push only where git is told so, once for each clone.
+if [ -e .git ]; then
+  if [ "$(git config core.hooksPath || true)" = .githooks ]; then ok hooks 'every commit and push is checked'
+  else todo hooks 'no commit or push is checked: make hooks'; fi
+fi
 here=$(pwd -P)/bin/masscan
 found=$(command -v masscan || true)
 if [ -n "$found" ]; then found=$(CDPATH='' cd "$(dirname "$found")" && pwd -P)/masscan; fi

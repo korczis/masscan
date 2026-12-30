@@ -20,6 +20,7 @@ const paths = {
   sort: 'm8 9 4-4 4 4M8 15l4 4 4-4',
   filter: 'M4 5h16l-6 7.500V19l-4-2v-4.500L4 5Z',
   columns: 'M4 5h16v14H4V5Zm5.300 0v14m5.400-14v14',
+  edit: 'M4 16v4h4L19 9l-4-4L4 16Zm9-9 4 4',
   save: 'M12 4v11m-4-4 4 4 4-4M5 19h14',
   check: 'm5 12.500 4.500 4.500L19 7.500',
   cross: 'm6 6 12 12M18 6 6 18',

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, afterEach, before, test } from 'node:test';
-import { browser, closeAll, coverage, load, open, root, save, serve, shot, until } from './harness.mjs';
+import { browser, closeAll, coverage, load, misfits, open, root, save, serve, shot, until } from './harness.mjs';
 
 const contract = JSON.parse(readFileSync(join(root, 'docs/generated/webmcp.json'), 'utf8'));
 // Options that take a switch or a word, one given each way.
@@ -164,6 +164,8 @@ test('records are tabled and charted; the chart is fetched only then', async () 
   await close();
 });
 
+const ways = { HTTP: 'curl', 'Command line': 'masscand', GraphQL: /query|mutation|subscription/, 'GraphQL variables': '{', MCP: 'tools/call', WebMCP: 'modelContext' };
+
 test('every operation has a page whose form runs it and shows it on each surface', async () => {
   const { page, faults, close } = await open(chrome, `${server.url}/#/operations`);
   await ready(page);
@@ -171,12 +173,15 @@ test('every operation has a page whose form runs it and shows it on each surface
   for (const { route, title } of contract.tools) {
     await visit(page, `#/operations/${route.id}`);
     await page.getByRole('heading', { name: title, exact: true }).waitFor();
-    assert.equal(await page.locator('pre').filter({ hasText: /curl|masscand|tools\/call|modelContext/ }).count(), 4, route.id);
+    for (const [name, says] of Object.entries(ways)) {
+      await page.getByRole('tab', { name, exact: true }).click();
+      await page.getByRole('tabpanel').locator('pre', { hasText: says }).waitFor();
+    }
   }
   await visit(page, '#/operations/targets.list');
   await page.getByLabel('ports', { exact: true }).fill('443');
   await page.getByLabel('ports', { exact: true }).blur();
-  await page.locator('pre', { hasText: '"ports":"443"' }).first().waitFor();
+  await page.locator('pre', { hasText: '"ports": "443"' }).first().waitFor();
   await page.getByRole('button', { name: 'Run' }).click();
   await page.locator('#answer', { hasText: '"port": 443' }).waitFor();
   await shot(page, 'operation');
@@ -267,7 +272,7 @@ test('the page alone is the whole product: no API, and no link to one', async ()
     await page.getByRole('button', { name: 'Run' }).click();
     await page.locator('#answer', { hasText: 'ranges' }).waitFor();
     const shown = page.locator('section', { hasText: 'The same call elsewhere' });
-    assert.deepEqual(await shown.locator('h3').allTextContents(), ['WebMCP'], 'only what this service offers');
+    assert.deepEqual(await shown.getByRole('tab').allTextContents(), ['WebMCP'], 'only what this service offers');
     assert.deepEqual(asked.filter((path) => path.startsWith('/api/')), []);
     assert.equal(await page.evaluate(() => fetch('/api/v1/jobs').then((r) => r.status)), 404);
     // The browser says that 404 in its console; the page itself complained about nothing.
@@ -294,6 +299,17 @@ test('registration is closed by its signal, and a failed one is reported', async
   assert.equal(twice.registered, 0);
   assert.match(twice.failed[0], /^masscan_/);
   assert.equal(left, false);
+  // The page shows what its own registration was refused, too.
+  const own = page.locator('section', { hasText: 'WebMCP' }).locator('pre');
+  await page.evaluate(async () => {
+    const { tools } = await (await fetch('/webmcp.json')).json();
+    const { modelContext } = document;
+    modelContext.registerTool = () => { throw new Error('refused by this test'); };
+    window.refusing = tools.length;
+  });
+  await visit(page, '#/status');
+  await page.getByRole('button', { name: 'Use', exact: true }).click();
+  await own.filter({ hasText: 'refused by this test' }).waitFor();
   await close();
 });
 
@@ -412,7 +428,7 @@ test('both tools use the token of the tab, and say so when it is missing', async
 test('on a phone nothing overflows, targets are large and the menu opens', async () => {
   const { page, close } = await open(chrome, server.url, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await ready(page);
-  for (const hash of ['#/scan', '#/jobs', '#/operations', '#/operations/scan.start', '#/options', '#/status']) {
+  for (const hash of ['#/scan?rate=50', '#/jobs', '#/operations', '#/operations/scan.start', '#/options', '#/status']) {
     await visit(page, hash);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, hash);
   }
@@ -420,7 +436,64 @@ test('on a phone nothing overflows, targets are large and the menu opens', async
   await page.getByRole('link', { name: 'Jobs', exact: true }).waitFor();
   const small = await page.evaluate(() => [...document.querySelectorAll('nav button, #menu a, main button')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < 44).map((e) => e.textContent.trim()));
   assert.deepEqual(small, []);
+  // Wider letters than any system font has: the state of the server still stays on one line.
+  const badge = await page.locator('#readiness').evaluate((el) => { el.style.letterSpacing = '0.3em'; const { height } = el.getBoundingClientRect(); el.style.letterSpacing = ''; return height; });
+  assert.ok(badge < 32, `the badge is ${badge} px high`);
   await shot(page, 'phone');
+  await close();
+});
+
+test('every page fits every window, and what is copied is what is shown', async () => {
+  const { page, close } = await open(chrome, server.url, { permissions: ['clipboard-read', 'clipboard-write'] });
+  await ready(page);
+  const found = [];
+  for (const hash of ['#/scan?rate=50', '#/jobs', '#/operations', '#/operations/scan.start', '#/operations/bpf.run', '#/options', '#/ide', '#/ide/filter', '#/ide/nothing', '#/status']) {
+    await visit(page, hash);
+    found.push(...(await misfits(page)).map((fault) => `${hash} ${fault}`));
+  }
+  assert.deepEqual(found, []);
+  // The check finds each fault it is there for.
+  await page.evaluate(() => {
+    document.getElementById('main').innerHTML = '<div style="overflow-x:auto;width:100px;height:20px"><p style="width:300px;height:21px">wide</p></div><div style="position:relative"><button style="position:absolute;left:0">Copy</button><pre>covered text</pre></div><div style="width:3000px">x</div>';
+  });
+  const faults = (await misfits(page)).filter((fault) => fault.startsWith('390:')).join('\n');
+  for (const says of ['the page is', 'scrolls sideways', 'scrolls for nothing', 'lies over text']) assert.ok(faults.includes(says), `${says}: ${faults}`);
+  await visit(page, '#/jobs');
+  await visit(page, '#/status');
+  await page.getByRole('button', { name: 'Copy' }).first().click();
+  await page.getByRole('button', { name: 'Copied' }).waitFor();
+  assert.equal(JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).name, 'masscand');
+  await page.getByRole('button', { name: 'Copied' }).waitFor({ state: 'detached' });
+  // On a tablet the menu is a drawer, so the content has the whole width.
+  await page.setViewportSize({ width: 768, height: 900 });
+  assert.equal(await page.evaluate(() => document.getElementById('main').getBoundingClientRect().left), 0);
+  await close();
+});
+
+test('the way to call an operation is chosen once, by mouse, key or thumb', async () => {
+  const { page, close } = await open(chrome, server.url);
+  await ready(page);
+  await visit(page, '#/operations/scan.plan');
+  const shown = (kind) => page.getByRole('tabpanel').locator(`.hljs-${kind}`).first().waitFor();
+  const chosen = () => page.getByRole('tab', { selected: true }).textContent();
+  await shown('string');
+  assert.equal(await page.getByRole('combobox', { name: 'The way to call it' }).count(), 0, 'one way to choose at a time');
+  for (const [name, kind] of [['GraphQL', 'keyword'], ['GraphQL variables', 'attr'], ['WebMCP', 'keyword']]) {
+    await page.getByRole('tab', { name, exact: true }).click();
+    await shown(kind);
+  }
+  await page.keyboard.press('ArrowRight');
+  assert.equal(await chosen(), 'HTTP', 'the last one is followed by the first');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Home');
+  assert.equal(await chosen(), 'MCP');
+  await visit(page, '#/operations/targets.list');
+  assert.equal(await chosen(), 'MCP', 'the choice is kept');
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.getByRole('tab').count(), 0, 'a phone has a select instead');
+  await page.getByRole('combobox', { name: 'The way to call it' }).selectOption('HTTP');
+  await page.getByRole('tabpanel').locator('pre', { hasText: 'curl' }).waitFor();
   await close();
 });
 
@@ -430,7 +503,7 @@ test('axe finds nothing on any page, light or dark', async () => {
   for (const colorScheme of ['light', 'dark']) {
     const { page, close } = await open(chrome, server.url, { colorScheme, reducedMotion: 'reduce' });
     await ready(page);
-    for (const hash of ['#/scan', '#/jobs', '#/operations', '#/operations/targets.list', '#/options', '#/status']) {
+    for (const hash of ['#/scan?rate=50', '#/jobs', '#/operations', '#/operations/targets.list', '#/options', '#/status']) {
       await visit(page, hash);
       await page.evaluate(axe);
       const { violations } = await page.evaluate(() => globalThis.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
@@ -442,7 +515,7 @@ test('axe finds nothing on any page, light or dark', async () => {
 });
 
 test('every line of the page was run by a test above', () => {
-  const c = coverage();
+  const c = coverage(['app.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js']);
   save('coverage-page.json', c.files);
   assert.deepEqual(c.missed, []);
 });

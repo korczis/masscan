@@ -79,6 +79,7 @@ struct TemplateSet
     unsigned count;
     struct MassVulnCheck *vulncheck;
     uint64_t entropy;
+    unsigned is_badsum:1;       /* --badsum, send wrong checksums */
     struct TemplatePacket pkts[Proto_Count];
 };
 
