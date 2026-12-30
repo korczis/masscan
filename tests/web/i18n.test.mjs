@@ -70,6 +70,13 @@ test('the number chooses the form', () => {
   for (const [n, word] of [['1', '1 volba'], ['3', '3 volby'], ['1.5', '1,5 volby'], ['149', '149 voleb']]) assert.equal(put(`<p>${n} options</p>`, forms), `<p>${word}</p>`);
 });
 
+test('a version and the number of a heading are no quantity and stay as they are', () => {
+  const cs = (en, said) => [{ en, cs: said }];
+  assert.equal(put('<p>OpenAPI 3.1, in 2.5 ms</p>', cs('OpenAPI <n1/>, in <n2/> ms', 'OpenAPI <n1/> za <n2/> ms')), '<p>OpenAPI 3.1 za 2,5 ms</p>');
+  assert.equal(put('<h2>2.1 Closed contract</h2>', cs('<n1/> Closed contract', '<n1/> Uzavřený kontrakt')), '<h2>2.1 Uzavřený kontrakt</h2>');
+  assert.equal(put('<p>Rust 1.100 or newer</p>', cs('Rust <n1/> or newer', { one: 'Rust <n1/> nebo novější', few: 'Rust <n1/> nebo novější', many: 'Rust <n1/> nebo novější', other: 'Rust <n1/> nebo novější' })), '<p>Rust 1.100 nebo novější</p>');
+});
+
 test('an attribute is translated, with its numbers', () => {
   assert.equal(put('<img alt="A drawing of 1,000 probes">', [{ en: 'A drawing of <n1/> probes', cs: 'Kresba <n1/> sond' }]), '<img alt="Kresba 1&nbsp;000 sond">');
 });

@@ -179,9 +179,10 @@ function repair(info, cfg) {
 
 /** The BreadcrumbList of a page: the landing, every ancestor that is a page, the page. */
 function breadcrumbs(info, cfg, byRoute) {
-  const crumbs = [[cfg.name, cfg.site]];
+  const folder = folderOf(cfg, info.route);
+  const crumbs = [[cfg.name, urlOf(cfg, folder)]];
   const parts = info.route.replace(/\/$/, '').split('/');
-  for (let i = 1; i < parts.length; i++) {
+  for (let i = folder ? 2 : 1; i < parts.length; i++) {
     const route = `${parts.slice(0, i).join('/')}/`;
     const anc = byRoute.get(route);
     if (anc) crumbs.push([anc.label, urlOf(cfg, route)]);
@@ -201,13 +202,17 @@ export function graph(info, cfg, byRoute) {
   const has = (type) => nodes.some((n) => hasType(n, type));
   const out = [];
   const url = urlOf(cfg, info.route);
-  if (!info.route && !has('WebSite')) {
+  // The landing of a language is the site in that language.
+  const folder = folderOf(cfg, info.route);
+  const home = info.route === folder;
+  const site = urlOf(cfg, folder);
+  if (home && !has('WebSite')) {
     out.push({
-      '@type': 'WebSite', '@id': `${cfg.site}#website`, url: cfg.site, name: cfg.name,
-      description: cfg.description, inLanguage: cfg.lang, ...cfg.jsonld.website,
+      '@type': 'WebSite', '@id': `${site}#website`, url: site, name: cfg.name,
+      description: folder ? info.description : cfg.description, inLanguage: langOf(cfg, info.route), ...cfg.jsonld.website,
     });
   }
-  if (info.type && info.type !== 'WebSite' && !has(info.type)) {
+  if (info.type && info.type !== 'WebSite' && !(home && folder) && !has(info.type)) {
     const node = {
       '@type': info.type,
       '@id': info.route ? url : `${cfg.site}#${info.type.toLowerCase()}`,
@@ -215,12 +220,12 @@ export function graph(info, cfg, byRoute) {
       name: info.label,
       description: info.description,
       inLanguage: langOf(cfg, info.route),
-      isPartOf: { '@id': `${cfg.site}#website` },
+      isPartOf: { '@id': `${site}#website` },
     };
     if (ARTICLES.has(info.type)) node.headline = clip(info.base, 110);
     out.push(node);
   }
-  if (info.route && !nodes.some((n) => hasType(n, 'BreadcrumbList') &&
+  if (!home && !nodes.some((n) => hasType(n, 'BreadcrumbList') &&
     Array.isArray(n.itemListElement) && n.itemListElement.length)) {
     out.push(breadcrumbs(info, cfg, byRoute));
   }

@@ -24,11 +24,15 @@ const flows = (node) => node.nodeName === '#text' || node.nodeName === '#comment
 /** Nothing to read in it, such as an icon in a frame. */
 const mute = (node) => element(node) && !['br', 'button', 'code', 'data', 'img', 'kbd', 'wbr'].includes(node.tagName) && (node.tagName === 'svg' || inside(node).every((n) => (n.nodeName === '#text' ? !n.value.trim() : mute(n))));
 
+/** Whether a decimal is no quantity: the version after a name (Rust 1.100, OpenAPI 3.1), or the number
+ *  of a heading (2.1 Design). It is kept with a = before it, and written as it is in every language. */
+const exact = (n, before, after) => /^\d+\.\d+$/.test(n) && (/\p{Lu}[\p{L}\d+-]*\s$/u.test(before) || (!before.trim() && /^\s\p{Lu}/u.test(after)));
+
 /** One run of nodes, or one attribute, as its key and what its marks stand for. */
 function read(nodes) {
   const marks = [];
   const numbers = [];
-  const plain = (value) => value.replace(number, (n) => { numbers.push(n); return `<n${numbers.length}/>`; });
+  const plain = (value) => value.replace(number, (n, at) => { numbers.push(exact(n, value.slice(0, at), value.slice(at + n.length)) ? `=${n}` : n); return `<n${numbers.length}/>`; });
   const said = (node) => {
     if (node.nodeName === '#text') return plain(node.value);
     if (!element(node)) return '';
@@ -153,8 +157,8 @@ export const orphans = ({ known }) => [...known.values()].filter((e) => !e.used)
 const distance = (a, b) => { const of = (s) => new Set(s.toLowerCase().match(/\p{L}+/gu)); const [x, y] = [of(a), of(b)]; return [...x].filter((w) => y.has(w)).length / Math.max(x.size, y.size, 1); };
 
 /** A number as the language writes it; a date, a year or an address stays. */
-const local = (n, language) => (/^\d+(,\d{3})*(\.\d+)?$/.test(n) ? new Intl.NumberFormat(language, { minimumFractionDigits: n.split('.')[1]?.length ?? 0, maximumFractionDigits: 20, useGrouping: n.includes(',') ? 'always' : false }).format(Number(n.replaceAll(',', ''))) : n);
-const form = (cs, numbers, language) => (typeof cs === 'string' ? cs : cs[new Intl.PluralRules(language).select(Number(numbers[0].replaceAll(',', '')))]);
+const local = (n, language) => (n.startsWith('=') ? n.slice(1) : /^\d+(,\d{3})*(\.\d+)?$/.test(n) ? new Intl.NumberFormat(language, { minimumFractionDigits: n.split('.')[1]?.length ?? 0, maximumFractionDigits: 20, useGrouping: n.includes(',') ? 'always' : false }).format(Number(n.replaceAll(',', ''))) : n);
+const form = (cs, numbers, language) => (typeof cs === 'string' ? cs : cs[new Intl.PluralRules(language).select(Number(numbers[0].replace(/[=,]/g, '')))]);
 const fill = (cs, numbers, language) => form(cs, numbers, language).replace(/<n(\d+)\/>/g, (_, at) => local(numbers[at - 1], language));
 
 /** What a catalogue calls a text, with its numbers taken out. */

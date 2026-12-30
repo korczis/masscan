@@ -13,7 +13,7 @@
 //   og         og:title, og:description, og:url, og:image (absolute) or twitter:card is missing
 //   card       the og:image of the site is no file, or a PNG or SVG card is not 1200x630
 //   jsonld     a JSON-LD block does not parse, or the page has none with @context and @type
-//   breadcrumb a page below the landing has no BreadcrumbList with items
+//   breadcrumb a page below the landing (of the site or of a language) has no BreadcrumbList with items
 //   title, description, lang, h1, noindex
 //              one <title> of 10-65 characters, one meta description of 50-170, <html lang>,
 //              exactly one <h1>, no noindex but on the 404 page
@@ -169,7 +169,7 @@ export function check(dir, cfg) {
     if (!context || !nodes.some((n) => n['@type'])) {
       find('jsonld', page.file, 'no JSON-LD with @context and @type');
     }
-    if (page.route && !nodes.some((n) => hasType(n, 'BreadcrumbList') &&
+    if (page.route && !nodes.some((n) => hasType(n, 'WebSite')) && !nodes.some((n) => hasType(n, 'BreadcrumbList') &&
       Array.isArray(n.itemListElement) && n.itemListElement.length)) {
       find('breadcrumb', page.file, 'no BreadcrumbList with items');
     }

@@ -5,9 +5,8 @@ import { MarkAreaComponent, MarkLineComponent, VisualMapComponent } from 'echart
 import { use } from 'echarts/core';
 import { ecInit } from '../../src/echarts.mjs';
 import { themes } from '../../figures.mjs';
-import { lang } from './address.mjs';
 import { time } from './judge.mjs';
-import { say } from './say.mjs';
+import { count, say } from './say.mjs';
 
 use([HeatmapChart, LineChart, SankeyChart, TreemapChart, MarkAreaComponent, MarkLineComponent, VisualMapComponent]);
 
@@ -17,8 +16,8 @@ const safe = (s) => String(s).replace(/[&<]/g, (c) => (c === '&' ? '&amp;' : '&l
 
 const draw = {
   /** { name, children: [{ name, value, kind, says, href }] } by group, sized by value. */
-  treemap: (t, { groups, what }) => ({
-    tooltip: { ...tip(t), formatter: ({ data }) => `<strong>${safe(data.name)}</strong><br>${safe(data.says ?? `${data.children.length} ${what}`)}` },
+  treemap: (t, { groups }) => ({
+    tooltip: { ...tip(t), formatter: ({ data }) => `<strong>${safe(data.name)}</strong><br>${safe(data.says)}` },
     series: [{
       type: 'treemap', roam: false, nodeClick: false, breadcrumb: { show: false }, left: 0, right: 0, top: 0, bottom: 0,
       upperLabel: { show: true, height: 24, color: t.ink, fontSize: 13, fontWeight: 600 }, label: { color: '#101828', fontSize: 12.5, overflow: 'truncate', ellipsis: '…' },
@@ -28,13 +27,13 @@ const draw = {
   }),
   /** Operations down, surfaces across, the median in milliseconds as colour and number. */
   heatmap: (t, { across, down, cells }) => ({
-    tooltip: { ...tip(t), formatter: ({ data }) => `<strong>${safe(down[data.value[1]])}</strong><br>${across[data.value[0]]}: ${data.value[2]} ms` },
+    tooltip: { ...tip(t), formatter: ({ data }) => `<strong>${safe(down[data.value[1]])}</strong><br>${across[data.value[0]]}: ${count(data.value[2])} ms` },
     grid: { left: 0, right: 0, top: 30, bottom: 0, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
     xAxis: { type: 'category', data: across, position: 'top', axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: t.ink, fontSize: 13 } },
     yAxis: { type: 'category', data: down, inverse: true, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: t.ink, fontSize: 12.5 } },
     // By the logarithm: answers take from one to some hundred milliseconds.
     visualMap: { show: false, dimension: 3, min: Math.min(...cells.map((c) => c.value[3])), max: Math.max(...cells.map((c) => c.value[3])), inRange: { color: ['#d9efe6', '#fbe3a8', '#f2a07c'] } },
-    series: [{ type: 'heatmap', data: cells, label: { show: true, color: '#101828', fontSize: 12.5, formatter: ({ value }) => String(value[2]) }, itemStyle: { borderColor: t.surface, borderWidth: 2, borderRadius: 4 } }],
+    series: [{ type: 'heatmap', data: cells, label: { show: true, color: '#101828', fontSize: 12.5, formatter: ({ value }) => count(value[2]) }, itemStyle: { borderColor: t.surface, borderWidth: 2, borderRadius: 4 } }],
   }),
   sankey: (t, { nodes, links }) => ({
     tooltip: { ...tip(t), trigger: 'item' },
@@ -49,7 +48,7 @@ const draw = {
     const rates = Array.from({ length: 49 }, (_, i) => 10 ** (1 + i / 8));
     const line = { silent: true, symbol: 'none' };
     return {
-      tooltip: { ...tip(t), trigger: 'axis', formatter: ([{ value }]) => `${say('{1} a second', Math.round(value[0]).toLocaleString(lang))}<br>${time(value[1])}` },
+      tooltip: { ...tip(t), trigger: 'axis', formatter: ([{ value }]) => `${say('{1} a second', Math.round(value[0]))}<br>${time(value[1])}` },
       grid: { left: 0, right: 24, top: 30, bottom: 30, outerBoundsMode: 'same', outerBoundsContain: 'axisLabel' },
       xAxis: { type: 'log', min: 10, max: 1e7, name: say('packets a second'), nameLocation: 'middle', nameGap: 28, nameTextStyle: { color: t.soft }, axisLabel: { color: t.soft, formatter: (v) => ({ 1e3: '1k', 1e4: '10k', 1e5: '100k', 1e6: '1M', 1e7: '10M' })[v] ?? v }, splitLine: { show: false } },
       yAxis: { type: 'log', axisLabel: { color: t.soft, formatter: time }, splitLine: { lineStyle: { color: t.line } } },

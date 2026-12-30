@@ -10,9 +10,11 @@ import { address, judge, time } from './judge.mjs';
 import { model } from './job.mjs';
 import { player } from './player.mjs';
 import { say } from './say.mjs';
-import { grid } from './table.mjs';
+import { folded, grid } from './table.mjs';
 
 const go = (href) => { location.href = root + href; };
+/** The file of this language: search.json, search.cs.json. */
+const own = (name) => (lang === 'en' ? `${name}.json` : `${name}.${lang}.json`);
 const kept = (name) => JSON.parse(localStorage.getItem(name) ?? '[]');
 const copied = (self, text) => {
   self.done = true;
@@ -53,15 +55,12 @@ Alpine.data('server', () => ({
 
 Alpine.data('grid', grid);
 
-/** Words as a reader may type them: without capitals, accents or háčky. */
-const folded = (text) => text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-
 /** The search page keeps the words in its address; the dialog waits until it is opened. */
 Alpine.data('search', (page) => ({
   root, all: [], want: page ? query.get('q', '') : '',
   init() { if (page) { this.$watch('want', (want) => query.set('q', want)); this.load(); } },
   async load() {
-    if (!this.all.length) this.all = await data(lang === 'en' ? 'search.json' : `search.${lang}.json`);
+    if (!this.all.length) this.all = await data(own('search'));
     this.$nextTick(() => this.$refs.words.focus());
   },
   get found() {
@@ -101,7 +100,7 @@ Alpine.data('map', (name, kind) => ({
     let rows;
     this.start(async () => {
       if (!chart) {
-        const [{ map }, all] = await Promise.all([import('./maps.mjs'), data('maps.json')]);
+        const [{ map }, all] = await Promise.all([import('./maps.mjs'), data(own('maps'))]);
         rows = all[name];
         this.$refs.box.replaceChildren();
         chart = map(this.$refs.box, kind, go);
@@ -133,7 +132,7 @@ const canvas = (nodes, group) => ({
   drag(event) { this.drawn.drag(event); },
   touch(event) { this.drawn.touch(event, this.full); },
 });
-Alpine.data('graph', () => canvas(() => data(lang === 'en' ? 'graph.json' : `graph.${lang}.json`), query.get('group', 'scan')));
+Alpine.data('graph', () => canvas(() => data(own('graph')), query.get('group', 'scan')));
 Alpine.data('flow', () => canvas(function () { return JSON.parse(this.$refs.parts.textContent); }, ''));
 
 Alpine.data('order', () => ({
@@ -213,7 +212,7 @@ Alpine.data('compose', (first) => ({
   get fields() { return this.tool ? this.parts.fields(this.tool, this.input) : []; },
   get more() { return this.tool ? Object.keys(this.tool.inputSchema.properties ?? {}).filter((name) => !(name in this.input)) : []; },
   get words() { return this.tool ? this.parts.said(this.tool, this.input, this.$store.server.address) : []; },
-  called: (name) => (name === alone ? say('Command line') : name),
+  called: (name) => (name === alone ? say('Command line') : name === 'GraphQL variables' ? say('GraphQL variables') : name),
   get needs() { return this.surface !== alone || Boolean(this.tool && this.parts.needs(this.tool, this.input)); },
   get word() { return this.words.find(([name]) => name === this.surface) ?? ['', '', '']; },
   example() { this.input = JSON.parse(JSON.stringify(this.tool.inputSchema.examples[0])); },

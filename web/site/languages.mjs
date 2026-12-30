@@ -23,14 +23,19 @@ const written = (node) => (node.nodeName === '#text' ? node.value : inside(node)
 const make = (tagName, attrs, text = '') => { const node = { nodeName: tagName, tagName, attrs: Object.entries(attrs).map(([name, value]) => ({ name, value })), childNodes: [], namespaceURI: 'http://www.w3.org/1999/xhtml' }; if (text) node.childNodes.push({ nodeName: '#text', value: text, parentNode: node }); return node; };
 const within = (parent, node) => { node.parentNode = parent; parent.childNodes.push(node); };
 
-/** The texts a script writes: say('…') in the client, $say('…') in the markup. {1} is a value. */
-export const spoken = (source) => [...source.matchAll(/(?<![\w.])\$?say\('((?:[^'\\]|\\.)+)'/g)].map(([, text]) => text.replace(/\\(.)/g, '$1'));
+/** The texts a script writes: say('…') in the client, $say('…') in the markup, and phrase('…') for what
+ *  is said later. {1} is a value. Another kind of quote would hide a text from here, so it is refused. */
+export const spoken = (source) => {
+  const [hidden] = source.match(/(?<![\w.])\$?(?:say|phrase)\(["`].{0,40}/) ?? [];
+  if (hidden) throw new Error(`${hidden}: say takes its text in single quotes`);
+  return [...source.matchAll(/(?<![\w.])\$?(?:say|phrase)\('((?:[^'\\]|\\.)+)'/g)].map(([, text]) => text.replace(/\\(.)/g, '$1'));
+};
 const marked = (text) => text.replace(/\{(\d)\}/g, '<n$1/>');
 
 /** Words a page binds without saying them, which would stay English whatever the language. */
-export const unsaid = (document) => find(document, (n) => n.attrs.some(({ name }) => /^(x-text|x-html|:aria-label|:title|:placeholder)$/.test(name))).flatMap((n) => n.attrs
-  .filter(({ name }) => /^(x-text|x-html|:aria-label|:title|:placeholder)$/.test(name))
-  .flatMap(({ value }) => [...value.replace(/\$say\('(?:[^'\\]|\\.)+'/g, '').matchAll(/'([^']*)'/g)].map(([, text]) => text).filter((text) => /\p{L}{2}/u.test(text) && !/^\w+=$/.test(text))))
+export const unsaid = (document) => find(document, (n) => n.attrs.some(({ name }) => /^(x-text|x-html|(x-bind)?:(aria-label|title|placeholder|alt))$/.test(name))).flatMap((n) => n.attrs
+  .filter(({ name }) => /^(x-text|x-html|(x-bind)?:(aria-label|title|placeholder|alt))$/.test(name))
+  .flatMap(({ value }) => [...value.replace(/\$say\('(?:[^'\\]|\\.)+'/g, '').matchAll(/'([^']*)'|`([^`]*)`/g)].map(([, text, other]) => text ?? other.replace(/\$\{[^}]*\}/g, '')).filter((text) => /\p{L}{2}/u.test(text) && !/^\w+=$/.test(text))))
   .map((text) => `the words "${text}" are bound and not said`);
 
 /** Where the links of a page lead when it stands in the folder of a language. A page that is there
@@ -84,8 +89,15 @@ export const names = ({ operations, options, switches }, suites) => new Set([
   ...options.flatMap(({ name, aliases }) => [name, ...aliases ?? []].map((x) => `--${x}`)), ...switches.map(({ name }) => `--${name}`),
 ].filter(Boolean).map(keyed));
 
+/** The rows of the charts, in the words of a language. */
+export function charted({ options, coverage, costs, flow }, say, to) {
+  const tree = ({ groups }) => ({ groups: groups.map((g) => ({ name: say(g.name), says: say(g.says), children: g.children.map((c) => ({ ...c, says: say(c.says), href: to(c.href) })) })) });
+  return { options: tree(options), coverage: tree(coverage), costs: { ...costs, cells: costs.cells.map((c) => ({ ...c, href: to(c.href) })) },
+    flow: { nodes: flow.nodes.map((n) => ({ ...n, name: say(n.name) })), links: flow.links.map((l) => ({ ...l, source: say(l.source), target: say(l.target) })) } };
+}
+
 /** The pages of one language, from the finished English ones: [{ route, kind, title, lead, html }]. */
-export function speak(language, pages, { client, graph, names: called = new Set() }) {
+export function speak(language, pages, { client, graph, maps, names: called = new Set() }) {
   const { id, pending } = language;
   const words = { ...language.words, names: called };
   const kinds = new Set(pages.map((p) => p.kind));
@@ -121,5 +133,6 @@ export function speak(language, pages, { client, graph, names: called = new Set(
   const search = pages.filter((p) => p.route).map(({ route, title, lead }) => (has.has(route) ? { route, title: say(title), lead: say(lead) } : { route: `../${route}`, title, lead, lang: 'en', also: [...menu.get(route) ?? []].join(' ') }));
   // The page of the contract asks for its graph; until there is one, nobody needs its words.
   const contract = has.has('graph/') ? drawing(graph, say, to) : undefined;
-  return { made, has, search, contract, faults: [...faults, ...lost, ...orphans(words)] };
+  const charts = maps && charted(maps, say, to);
+  return { made, has, search, contract, charts, faults: [...faults, ...lost, ...orphans(words)] };
 }

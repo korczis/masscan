@@ -6,9 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { cached } from '../../web/site/kit/og.mjs';
+import { time } from '../../web/site/client/judge.mjs';
 import { catalogue, parse, serialize } from '../../web/site/i18n.mjs';
 import './i18n.test.mjs';
-import { drawing, languages, names, offer, relink, speak, spoken, unsaid } from '../../web/site/languages.mjs';
+import { charted, drawing, languages, names, offer, relink, speak, spoken, unsaid } from '../../web/site/languages.mjs';
 
 const page = (body, up = './') => `<!DOCTYPE html><html lang="en" data-root="${up}"><head><title>x</title></head><body>${body}</body></html>`;
 const pages = [
@@ -67,6 +68,8 @@ test('the versions of a page name each other, and a page with one version offers
 
 test('what a script says is translated with the page, and words it only binds are refused', () => {
   assert.deepEqual(spoken("say('One') + this.say('no') + $say('It\\'s {1}', n) + essay('no')"), ['One', "It's {1}"]);
+  assert.deepEqual(spoken("about: phrase('Later')"), ['Later']);
+  for (const hidden of ['say("Hidden")', '$say(`Hidden`)', 'phrase("Hidden")']) assert.throws(() => spoken(hidden), /say takes its text in single quotes/, hidden);
   const said = { ...pages[1], html: page(`<b x-text="$say('{1} of {2}', a, b)"></b>`, '../') };
   const { made, faults } = czech({ pages: [pages[0], said, pages[2]], more: [['<n1/> of <n2/>', '<n1/> z <n2/>'], ['</script>', '<\\/script>']], client: ['</script>'] });
   assert.deepEqual(faults.filter((f) => !/script/.test(f) && !/"Why"/.test(f)), []);
@@ -74,6 +77,7 @@ test('what a script says is translated with the page, and words it only binds ar
   assert.equal(JSON.parse(script)['{1} of {2}'], '<n1/> z <n2/>');
   assert.ok(!script.includes('<'), 'no word ends the script');
   assert.deepEqual(unsaid(parse(page(`<b x-text="on ? 'Bound words' : $say('Said')" :title="'after='"></b><i class="x">'Text'</i>`))), ['the words "Bound words" are bound and not said']);
+  assert.deepEqual(unsaid(parse(page('<img :alt="`Picture ${n}`"><b x-bind:aria-label="\'More words\'"></b>'))), ['the words "Picture " are bound and not said', 'the words "More words" are bound and not said']);
 });
 
 test('a drawing speaks the language of its text version, and what names a thing stays', () => {
@@ -132,4 +136,20 @@ test('a name from the data needs no translation, and an entry for one is refused
   assert.match(serialize(told().made[1].document), /two of 3 doors are closed/);
   assert.equal(told().search[0].title, 'scan.run');
   assert.ok(told([['--allow', '--allow']]).faults.some((fault) => /"--allow" is a name and needs no entry/.test(fault)));
+});
+
+test('the rows of the charts speak the language, lead to its pages, and keep their numbers', () => {
+  const tree = { groups: [{ name: 'Suite', says: '1 file', children: [{ name: 'a.rs', value: 3, says: 'all of it', href: 'coverage/' }] }] };
+  const flow = { nodes: [{ name: 'Suite' }, { name: 'refused', kind: 'none' }], links: [{ source: 'Suite', target: 'refused', value: 2 }] };
+  const costs = { across: ['HTTP'], down: ['scan.run'], cells: [{ value: [0, 0, 1.5, 0.2], href: 'operations/scan.run/' }] };
+  const made = charted({ options: tree, coverage: tree, costs, flow }, (text) => `cs ${text}`, (href) => `../${href}`);
+  assert.deepEqual(made.options, { groups: [{ name: 'cs Suite', says: 'cs 1 file', children: [{ name: 'a.rs', value: 3, says: 'cs all of it', href: '../coverage/' }] }] });
+  assert.deepEqual(made.coverage, made.options);
+  assert.deepEqual(made.flow, { nodes: [{ name: 'cs Suite' }, { name: 'cs refused', kind: 'none' }], links: [{ source: 'cs Suite', target: 'cs refused', value: 2 }] });
+  assert.deepEqual(made.costs, { ...costs, cells: [{ value: [0, 0, 1.5, 0.2], href: '../operations/scan.run/' }] });
+});
+
+test('a very short time keeps its digits', () => {
+  assert.equal(time(1e-7), '0.0001 milliseconds');
+  assert.equal(time(90), '1.5 minutes');
 });
