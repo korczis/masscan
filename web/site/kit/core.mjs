@@ -21,6 +21,7 @@ export const ARTICLES = new Set([
 ]);
 
 const CONFIG_KEYS = new Set([
+  'languages',
   'site', 'name', 'description', 'lang', 'locale', 'twitter', 'exclude', 'types', 'jsonld',
   'og', 'notFound', 'llms', 'viewport', 'gate', 'commit',
 ]);
@@ -101,6 +102,7 @@ export function config(raw = {}, dir = process.cwd()) {
     description,
     lang: raw.lang ?? 'en',
     locale: raw.locale ?? 'en_US',
+    languages: raw.languages ?? {},
     twitter: raw.twitter ?? '',
     exclude: (raw.exclude ?? []).map(glob),
     types,

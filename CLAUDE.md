@@ -74,7 +74,8 @@ operations, through the same `Engine::call`; `bpf/` compiles packet filters (`la
 program, `machine.rs` runs it). `src/main-surfaces.c` only execs masscand. The binary embeds `web/src` and
 `web/dist`, so rebuild it after changing the page. `web/src/ide.js` is the editor page; CodeMirror, Cytoscape and
 ECharts are bundled by `web/build.mjs` and fetched on use. `web/docs.mjs` writes the figures and the derived regions of
-the Markdown, and `web/site/` builds the GitHub Pages site from the same files and the test results.
+the Markdown, and `web/site/` builds the GitHub Pages site from the same files and the test results. `web/site/i18n.mjs` and `languages.mjs` make the Czech pages under `/cs/` out
+of the English ones and the catalogues in `web/site/i18n/`.
 
 ## Where the rest is
 

@@ -68,6 +68,7 @@ Each has a page of its own with what every one of its tests did.
 | Every endpoint and every parameter | Each operation does its real work over HTTP, MCP, WebMCP, GraphQL and the command line, and each parameter of the OpenAPI document changes a real scan as it says, seen on the wire. | `tests/lan/endpoints.test.mjs` |
 | The first hour | The install script installs, connects and removes what it says and refuses the rest, each step of the tutorial answers as printed, and every command, call and answer of the example session is what the programs say. | `tests/web/guide.test.mjs` |
 | The results themselves | What this site says of tests and coverage is what the tools said: a failed or skipped test stays one, and a line counts once. | `tests/web/evidence.test.mjs` |
+| The site in other languages | A page exists in another language only when every text of it is translated, and a missing, an unused or a stale translation stops the build. | `tests/web/languages.test.mjs` |
 | The README and the wiki | The banner, the terminal and the map lose nothing of the data they are drawn from, move in a real Chrome and stand still for whoever asked for less motion, and every link of the wiki leads somewhere. | `tests/web/readme.test.mjs` |
 | A real network | A real scan finds the open ports that ordinary TCP connections find, and no other. | `tests/lan/lan.test.mjs` |
 | A real systemd service | The service installs, starts, scans, stops in the middle of a scan, recovers from a kill and is removed, under a real systemd, for the machine and for a user. | `tests/service/systemd.test.mjs` |
@@ -187,7 +188,7 @@ markup of Swagger UI and GraphiQL. An entry that no longer fails has to leave th
 ## Benchmarks
 
 <!-- begin machine -->
-Measured on 2026-12-19: AMD EPYC 7763 64-Core Processor, 4 cores, 16 GiB, Linux x64, Node v26.15.0, Chrome 159. The machine was shared: its load average was 1.26 before and 0.36 after, so read the figures as an upper bound.
+Measured on 2026-12-19: `AMD EPYC 7763 64-Core Processor`, 4 cores, 16 GiB, `Linux x64`, Node `v26.15.0`, Chrome 159. The machine was shared: its load average was 1.26 before and 0.36 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 Loopback only, so there is no network latency in any figure. `masscan --echo-cidr` is the same

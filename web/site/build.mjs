@@ -16,6 +16,7 @@ import { figures } from '../figures.mjs';
 import { clients, usual } from './clients.mjs';
 import { background, maps } from './maps.mjs';
 import { installer } from './installer.mjs';
+import { languages, names, offer, speak, spoken } from './languages.mjs';
 import { leaks } from './leaks.mjs';
 import { routes } from './pages.mjs';
 import { unknown } from './showcase.mjs';
@@ -135,13 +136,33 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   const put = (path, content) => { mkdirSync(dirname(join(out, path)), { recursive: true }); writeFileSync(join(out, path), content); };
   const lost = [];
   for (const p of pages) {
-    const html = serialize(p.render(lost));
-    lost.push(...short(p.route, html));
-    put(`${p.route}index.html`, html);
+    p.document = p.render(lost);
+    p.html = serialize(p.document);
+    lost.push(...short(p.route, p.html));
+  }
+  const client = [...readdirSync(join(here, 'client')).map((file) => join(here, 'client', file)), join(here, 'clients.mjs'), join(here, '../figures.mjs')].flatMap((file) => spoken(readFileSync(file, 'utf8')));
+  const named = names(data.matrix, data.suites, [...Object.keys(data.data), ...clients(usual, data.matrix.operations).map(({ name }) => name), ...data.samples.map(({ path }) => path.split('/').pop()), ...data.documents.map(({ path }) => path.split('/').pop())]);
+  const others = languages().map((language) => ({ ...language, ...speak(language, pages, { client, names: named, graph: JSON.parse(data.data['graph.json'][1]), maps: JSON.parse(data.data['maps.json'][1]) }) }));
+  lost.push(...others.flatMap(({ faults: found }) => found));
+  for (const p of pages) {
+    const { site } = data.config;
+    const back = '../'.repeat(p.route.split('/').length - 1);
+    const versions = [{ id: 'en', name: 'English', short: 'EN', folder: '' }, ...others.filter(({ has }) => has.has(p.route)).map((o) => ({ id: o.id, name: o.name, short: o.short, folder: `${o.id}/` }))];
+    for (const own of versions) {
+      const up = back + (own.folder && '../');
+      const document = own.folder ? others.find(({ id }) => id === own.id).made.find(({ route }) => route === p.route).document : p.document;
+      offer(document, own.id, versions.map((v) => ({ ...v, url: site + v.folder + p.route, href: `${up}${v.folder}${p.route}` || './' })));
+      put(`${own.folder}${p.route}index.html`, serialize(document));
+    }
   }
   if (lost.length) throw new Error(lost.join('\n'));
   for (const [name, [, content]] of Object.entries(data.data)) put(`data/${name}`, content);
   put('data/search.json', JSON.stringify(pages.filter((p) => p.route).map(({ route, title, lead }) => ({ route, title, lead }))));
+  for (const { id, search, contract, charts } of others) {
+    put(`data/search.${id}.json`, JSON.stringify(search));
+    put(`data/maps.${id}.json`, JSON.stringify(charts));
+    if (contract) put(`data/graph.${id}.json`, JSON.stringify(contract));
+  }
   // The installer builds the commit this site was built from, and the configurations are files too.
   put('install.sh', installer(text('scripts/install.sh'), data.build.commit));
   for (const { name, text: content } of clients(usual, data.matrix.operations)) put(`configs/${name}`, content);

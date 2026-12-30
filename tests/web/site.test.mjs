@@ -11,6 +11,7 @@ import { after, before, test } from 'node:test';
 import { TraceMap, originalPositionFor } from '../../web/node_modules/@jridgewell/trace-mapping/dist/trace-mapping.mjs';
 import { answers, everywhere, gaps, naming, operations, options } from '../../web/existence.mjs';
 import { build, old, read, short } from '../../web/site/build.mjs';
+import { languages } from '../../web/site/languages.mjs';
 import { leaks } from '../../web/site/leaks.mjs';
 import { judge as audited } from '../../web/site/audit.mjs';
 import { model } from '../../web/site/client/job.mjs';
@@ -86,12 +87,17 @@ test('a page of each kind is drawn without an error, in light and dark, and axe 
   const kinds = ['', 'features/', ...data.features.map((f) => `features/${f.id}/`), 'tutorial/', 'claude/', 'compose/', 'plan/', 'job/', 'operations/', 'operations/scan.run/', 'operations/system.adapter_check/', 'options/', 'options/rate/', 'options/selftest/', 'switches/', 'switches/allow/', 'examples/', 'examples/05-stream/', 'docs/', 'docs/fork/', 'docs/verification/', 'docs/paper/', 'graph/', 'order/', 'tests/', 'tests/rust/', 'coverage/', 'matrix/', 'data/', 'search/'].filter((r) => existsSync(join(dir, r, 'index.html')));
   // One page of each kind at least: a kind that is added is looked at without anybody naming it here.
   for (const kind of Object.keys(mastheads)) if (!kinds.some((route) => at.get(route).kind === kind)) kinds.push([...at.values()].find((p) => p.kind === kind).route);
+  // And one of each kind in every other language, whose words are longer or shorter.
+  for (const { id, pending } of languages()) kinds.push(...Object.keys(mastheads).filter((kind) => !pending.includes(kind)).map((kind) => `${id}/${[...at.values()].find((p) => p.kind === kind).route}`));
   // What the audit allows, with its reason, is no news here: the markup of Swagger UI and GraphiQL.
   const allowed = JSON.parse(readFileSync(join(root, 'web/site/allowed.json'), 'utf8'));
-  const known = (scheme, route, rule) => allowed.some((a) => a.check === `a11y.axe-${scheme}` && a.page === `/${route}` && a.rule === rule);
+  const known = (scheme, route, rule) => allowed.some((a) => a.check === `a11y.axe-${scheme}` && a.page === `/${route.replace(/^cs\//, '')}` && a.rule === rule);
   const found = [];
-  for (const colorScheme of ['light', 'dark']) {
-    for (const route of kinds) {
+  // Four at a time: no page knows of another, and a language more would double the wait.
+  const looks = ['light', 'dark'].flatMap((colorScheme) => kinds.map((route) => ({ colorScheme, route })));
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let next = looks.shift(); next; next = looks.shift()) {
+      const { colorScheme, route } = next;
       const { page, faults, asked, close } = await visit(route, { colorScheme, reducedMotion: 'reduce' });
       await page.waitForFunction(() => globalThis.Alpine);
       await page.waitForLoadState('networkidle');
@@ -101,7 +107,7 @@ test('a page of each kind is drawn without an error, in light and dark, and axe 
       found.push(...violations.filter((v) => !known(colorScheme, route, v.id)).map((v) => `${colorScheme} ${route} ${v.id}: ${v.nodes[0].html.slice(0, 200)}`), ...faults.map((f) => `${colorScheme} ${route} ${f}`));
       await close();
     }
-  }
+  }));
   assert.deepEqual([...new Set(found)], []);
 });
 
@@ -242,6 +248,13 @@ test('nothing scrolls sideways and no button lies over a text, on a phone, a tab
     }
   }
   assert.deepEqual(all, []);
+  // The names come from the data, so a word longer than any of today breaks too.
+  await page.setViewportSize({ width: 360, height: 900 });
+  await go('operations/scan.run/');
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('main [role=region] > table')].filter((t) => t.checkVisibility()).flatMap((t) => {
+    for (const cell of t.querySelector('tbody > tr').children) cell.append('/a_name_without_a_break'.repeat(4));
+    return t.scrollWidth > t.parentElement.clientWidth + 1 ? [t.caption?.textContent ?? 'a table'] : [];
+  })), [], 'a long word breaks in every cell');
   await close();
 });
 
@@ -295,11 +308,13 @@ test('a flow chart of a document is drawn, followed, and has its text', async ()
   const box = chart.locator('[role=application]');
   const shown = JSON.parse(await chart.locator('script[type="application/json"]').textContent());
   assert.deepEqual((await box.getAttribute('data-shown')).split(' ').sort(), shown.nodes.map((n) => n.id).sort(), 'every card is drawn');
+  const covered = () => box.evaluate((el) => el.graph.nodes('.said').toArray().flatMap((l) => el.graph.nodes().toArray().filter((n) => !n.hasClass('said')).filter((n) => { const [a, b] = [l, n].map((x) => x.boundingBox({ includeLabels: false, includeOverlays: false })); return a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1; }).map((n) => `${l.data('label')} on ${n.id()}`)));
+  assert.deepEqual(await covered(), [], 'no card lies on what an edge says');
   // Cytoscape learns where it is from the scroll event, which comes with the next frame.
   await box.evaluate((el) => new Promise((done) => { el.scrollIntoView({ block: 'center' }); requestAnimationFrame(() => requestAnimationFrame(done)); }));
   const now = await box.evaluate((el) => {
     const r = el.getBoundingClientRect();
-    const [card] = el.graph.nodes().toArray().map((n) => ({ id: n.id(), x: r.x + n.renderedPosition().x, y: r.y + n.renderedPosition().y })).filter((c) => c.y > 80 && c.y < innerHeight - 10);
+    const [card] = el.graph.nodes().toArray().filter((n) => !n.hasClass('said')).map((n) => ({ id: n.id(), x: r.x + n.renderedPosition().x, y: r.y + n.renderedPosition().y })).filter((c) => c.y > 80 && c.y < innerHeight - 10);
     return card;
   });
   await page.mouse.click(now.x, now.y);
@@ -599,6 +614,60 @@ test('every claim leads to the test that proves it, and to its result', async ()
   await page.locator(`main a[href$="${to}"]`).first().click();
   await page.waitForURL(base + to);
   assert.deepEqual(faults, []);
+  await close();
+});
+
+test('a page changes its language, keeps its place, and speaks that language to the end', async () => {
+  const { page, faults, asked, go, close } = await visit('?x=1#main');
+  const change = page.locator('[data-language]').filter({ visible: true });
+  await page.waitForFunction(() => globalThis.Alpine);
+  await change.click();
+  await page.waitForURL(`${base}cs/?x=1#main`);
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'cs');
+  await page.waitForFunction(() => globalThis.Alpine);
+  // The surface is chosen by what it is, so the choice holds in both languages.
+  await page.getByRole('tab', { name: 'Příkazová řádka' }).or(page.getByRole('combobox')).first().waitFor();
+  await page.evaluate(() => localStorage.setItem('surface', 'MCP'));
+  await page.reload();
+  await page.waitForFunction(() => [...document.querySelectorAll('[role=tab]')].some((tab) => tab.dataset.name === 'MCP' && tab.ariaSelected === 'true'));
+  await page.locator('[x-data=copy] button').filter({ visible: true }).first().click();
+  await page.getByText('Zkopírováno do schránky').first().waitFor({ state: 'attached' });
+  // Without háčky, and into the page of this language.
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('searchbox').fill('pruvodce');
+  await dialog.getByText(/^\d+ z \d+ stránek$/).waitFor();
+  await dialog.locator('a[href$="tutorial/"]').first().click();
+  await page.waitForURL(`${base}cs/tutorial/`);
+  // A table is searched, sorted and handed over by the words that stand in it; a filter keeps its address.
+  await go('cs/options/?f3=set%20by%20the%20operator%20or%20the%20server');
+  const table = page.getByRole('region', { name: 'Volby', exact: true });
+  const rows = table.locator('tbody[data-row]').filter({ visible: true });
+  await table.locator('xpath=self::*[@data-ready]').waitFor();
+  await table.getByRole('searchbox').fill('nastavuje spravce');
+  assert.ok(await rows.count() > 0, 'a word of the page finds its rows');
+  await table.getByRole('searchbox').fill('');
+  await table.getByRole('button', { name: 'Export' }).click();
+  const [file] = await Promise.all([page.waitForEvent('download'), table.getByRole('button', { name: /CSV/ }).click()]);
+  assert.match(readFileSync(await file.path(), 'utf8'), /nastavuje ji správce nebo server/);
+  // The charts speak it too, with their legend, their names and what is under the pointer.
+  await go('cs/docs/verification/');
+  for (const [id, words] of [['chart-latency', 'Příkazová řádka'], ['chart-throughput', 'odpovídá server']]) {
+    const chart = page.locator(`#${id}`);
+    await chart.scrollIntoViewIfNeeded();
+    await chart.locator('svg').getByText(words).first().waitFor();
+  }
+  const about = (route) => JSON.parse(readFileSync(join(dir, route, 'index.html'), 'utf8').match(/<script type="application\/ld\+json"[^>]*>([^]*?)<\/script>/)[1])['@graph'];
+  assert.ok(about('cs/').some((n) => n['@type'] === 'WebSite' && n.url.endsWith('/cs/') && n.inLanguage === 'cs'));
+  assert.deepEqual(about('cs/').find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((c) => c.item.split('/masscan/')[1]), ['cs/'], 'its path starts with itself');
+  assert.deepEqual(about('cs/operations/scan.run/').find((n) => n['@type'] === 'BreadcrumbList').itemListElement.map((c) => c.item.split('/masscan/')[1]), ['cs/', 'cs/operations/', 'cs/operations/scan.run/']);
+  await go('cs/');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Otevřít hlavní nabídku' }).click();
+  await change.click();
+  await page.waitForURL(base);
+  assert.deepEqual(faults, []);
+  assert.deepEqual(asked.filter((url) => !url.startsWith(base) && !/^(data|blob):/.test(url)), []);
   await close();
 });
 
@@ -1159,6 +1228,9 @@ test('the audit refuses a finding nobody allowed, an allowance nobody needs, and
   assert.deepEqual(audited(report([known]), []), [`a11y.axe-light ${line}`]);
   assert.deepEqual(audited({ ...report([known]), capped: true }, allowed), ['not finished: pages the audit never opened']);
   assert.match(audited(report([]), allowed).join(), /passes now, so take it off the list/);
+  const czech = { ...known, evidence: [line, line.replace('/swagger/', '/cs/swagger/')], evidenceTotal: 2 };
+  assert.deepEqual(audited(report([czech]), allowed), [], 'the same markup on the page of another language');
+  assert.equal(audited(report([czech]), allowed, []).length, 1);
   assert.deepEqual(audited(report([{ id: 'runtime.console', status: 'ERROR', summary: 'no answer' }]), []), ['runtime.console no answer']);
   assert.deepEqual(audited(report([{ ...known, status: 'ERROR', summary: 'Target crashed' }]), allowed), ['a11y.axe-light did not finish: Target crashed']);
   assert.deepEqual(audited(report([], ['axe: stopped']), []), ['not finished: axe: stopped']);
