@@ -547,7 +547,7 @@ test('every request a page shows stands with the command that starts the server'
   let asking = 0;
   for (const [file, html] of pages) {
     const code = [...html.matchAll(/<pre[\s\S]*?<\/pre>/g)].map(([text]) => text).join('\n');
-    assert.equal(code.replaceAll(/<span data-server>[^<]*<\/span>/g, '').includes('127.0.0.1:8642'), false, `${file} has a command that does not follow the address`);
+    assert.equal(code.replaceAll(/<span data-server(?:="")?>[^<]*<\/span>/g, '').includes('127.0.0.1:8642'), false, `${file} has a command that does not follow the address`);
     if (!code.includes('data-server')) continue;
     asking += 1;
     assert.match(code.replace(/<[^>]+>/g, ''), /masscand --(api|server-config)/, `${file} shows a request and not how to start the server`);

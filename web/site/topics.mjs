@@ -50,6 +50,7 @@ export function explained(d, { written, list, feature, facts, groups, proof, pro
   const pages = [];
   const add = (p) => { names.set(p.route, p.title); pages.push(p); };
   // The names of the links are read when a page is drawn, after every page has been added.
+  // The figure of the other groups is this list already.
   const on = (root, see) => `<h2 class="${css.h2}" id="on">Read on</h2>${list(see.map((to) => a(root + to, `${esc(d.titles.get(to))} ${arrow}`, 'row')))}`;
 
   for (const hub of hubs) {
@@ -61,7 +62,7 @@ export function explained(d, { written, list, feature, facts, groups, proof, pro
       ...(hub === 'learn' ? { facts: { '@type': 'DefinedTerm', name: t.title, description: t.about, inDefinedTermSet: 'learn/' } } : {}),
       html: (root) => `${paragraphs(t.text, root, matrix)}${t.command ? code(`curl -fsSL ${d.config.site}install.sh | sh -s -- ${t.command}`, 'sh') : ''}${t.figure ? play[t.figure](d) : ''}
 ${t.features ? `<div class="my-8 grid gap-4 md:grid-cols-2">${features.filter((f) => f.group === t.features).map((f) => feature(root, { ...f, ...facts(f, d) })).join('')}</div>` : ''}
-${t.proofs ? `<h2 class="${css.h2}" id="proof">Proof</h2><p class="max-w-3xl">These tests passed on ${d.verified.date}.</p>${t.proofs.map((p) => proved(root, proof(p, d))).join('')}` : ''}${on(root, t.see)}`,
+${t.proofs ? `<h2 class="${css.h2}" id="proof">Proof</h2><p class="max-w-3xl">These tests passed on ${d.verified.date}.</p>${t.proofs.map((p) => proved(root, proof(p, d))).join('')}` : ''}${hub === 'why' ? on(root, t.see) : ''}`,
     }));
   }
 
