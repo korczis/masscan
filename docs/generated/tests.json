@@ -3088,7 +3088,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 19,
-    "ms": 6,
+    "ms": 210,
     "state": "passed"
    },
    {
@@ -3112,7 +3112,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 35,
-    "ms": 2,
+    "ms": 1,
     "state": "passed"
    },
    {
@@ -3136,7 +3136,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 48,
-    "ms": 5,
+    "ms": 0,
     "state": "passed"
    },
    {
@@ -3144,7 +3144,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 53,
-    "ms": 1,
+    "ms": 44,
     "state": "passed"
    },
    {
@@ -3152,7 +3152,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 58,
-    "ms": 1,
+    "ms": 16,
     "state": "passed"
    },
    {
@@ -3160,7 +3160,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 62,
-    "ms": 170,
+    "ms": 138,
     "state": "passed"
    },
    {
@@ -3168,7 +3168,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 68,
-    "ms": 10,
+    "ms": 1,
     "state": "passed"
    },
    {
@@ -3176,7 +3176,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 73,
-    "ms": 1,
+    "ms": 0,
     "state": "passed"
    },
    {
@@ -3192,7 +3192,7 @@
     "part": false,
     "file": "tests/web/i18n.test.mjs",
     "line": 84,
-    "ms": 1,
+    "ms": 0,
     "state": "passed"
    },
    {
@@ -3216,7 +3216,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 22,
-    "ms": 101,
+    "ms": 2,
     "state": "passed"
    },
    {
@@ -3224,7 +3224,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 31,
-    "ms": 21,
+    "ms": 47,
     "state": "passed"
    },
    {
@@ -3248,7 +3248,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 67,
-    "ms": 1,
+    "ms": 29,
     "state": "passed"
    },
    {
@@ -3256,7 +3256,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 78,
-    "ms": 569,
+    "ms": 456,
     "state": "passed"
    },
    {
@@ -3264,7 +3264,7 @@
     "part": false,
     "file": "tests/web/languages.test.mjs",
     "line": 99,
-    "ms": 10,
+    "ms": 13,
     "state": "passed"
    }
   ]
