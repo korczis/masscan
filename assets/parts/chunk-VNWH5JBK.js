@@ -1,0 +1,2 @@
+import{e as l}from"./chunk-ZYNWO4XE.js";l();var e=document.createElement("canvas").getContext("2d",{willReadFrequently:!0});function n(t){let o=getComputedStyle(document.documentElement).getPropertyValue(`--color-${t}`).trim();if(!o)throw new Error(`the theme has no colour ${t}`);return e.fillStyle=o,e.fillRect(0,0,1,1),`rgb(${e.getImageData(0,0,1,1).data.slice(0,3).join(", ")})`}export{n as a};
+//# sourceMappingURL=chunk-VNWH5JBK.js.map

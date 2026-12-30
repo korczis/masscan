@@ -8,7 +8,55 @@
 
 ## What we claim, and what proves it
 
-- [What we claim, and what proves it](https://korczis.github.io/masscan/claims/): 39 claims of the feature pages, each with the tests that prove it and what they did on 2026-12-30. The site is not built when one has no test, or when its test did not…
+- [What we claim, and what proves it](https://korczis.github.io/masscan/claims/): 48 claims of the feature pages, each with the tests that prove it and what they did on 2026-12-30. The site is not built when one has no test, or when its test did not…
+- [A graph](https://korczis.github.io/masscan/claims/editor-a-graph/): Of the filter and the way of a packet. A claim of the feature The editor, with the tests that prove it.
+- [A time line](https://korczis.github.io/masscan/claims/editor-a-time-line/): Of every call with its result. A claim of the feature The editor, with the tests that prove it.
+- [Completion](https://korczis.github.io/masscan/claims/editor-completion/): From the server it talks to. A claim of the feature The editor, with the tests that prove it.
+- [Complete](https://korczis.github.io/masscan/claims/errors-complete/): Every complaint of masscan is in the details. A claim of the feature One kind of error, with the tests that prove it.
+- [Safe to show](https://korczis.github.io/masscan/claims/errors-safe-to-show/): Secrets in options never come back. A claim of the feature One kind of error, with the tests that prove it.
+- [The same everywhere](https://korczis.github.io/masscan/claims/errors-the-same-everywhere/): One test compares the surfaces. A claim of the feature One kind of error, with the tests that prove it.
+- [GraphiQL](https://korczis.github.io/masscan/claims/graphql-graphiql/): An editor that knows the schema. A claim of the feature GraphQL, with the tests that prove it.
+- [One schema file](https://korczis.github.io/masscan/claims/graphql-one-schema-file/): To generate clients from. A claim of the feature GraphQL, with the tests that prove it.
+- [Subscriptions](https://korczis.github.io/masscan/claims/graphql-subscriptions/): Over server-sent events. A claim of the feature GraphQL, with the tests that prove it.
+- [OpenAPI 3.1](https://korczis.github.io/masscan/claims/http-api-openapi-31/): With limits and a working example for each input. A claim of the feature HTTP API, with the tests that prove it.
+- [Streams](https://korczis.github.io/masscan/claims/http-api-streams/): Server-sent events that survive proxies. A claim of the feature HTTP API, with the tests that prove it.
+- [Swagger UI](https://korczis.github.io/masscan/claims/http-api-swagger-ui/): Served by the server itself at /swagger. A claim of the feature HTTP API, with the tests that prove it.
+- [Cancel and resume](https://korczis.github.io/masscan/claims/jobs-cancel-and-resume/): From the next probe. A claim of the feature Jobs and streams, with the tests that prove it.
+- [Idempotency keys](https://korczis.github.io/masscan/claims/jobs-idempotency-keys/): The same request twice is one scan. A claim of the feature Jobs and streams, with the tests that prove it.
+- [Records on disk](https://korczis.github.io/masscan/claims/jobs-records-on-disk/): Complete and read page by page. A claim of the feature Jobs and streams, with the tests that prove it.
+- [Live progress](https://korczis.github.io/masscan/claims/mcp-live-progress/): A streamed scan reports as it goes. A claim of the feature MCP for agents, with the tests that prove it.
+- [Readable refusals](https://korczis.github.io/masscan/claims/mcp-readable-refusals/): An agent gets the reason and whether to try again. A claim of the feature MCP for agents, with the tests that prove it.
+- [Two transports](https://korczis.github.io/masscan/claims/mcp-two-transports/): Standard streams for a local client and HTTP for a shared server. A claim of the feature MCP for agents, with the tests that prove it.
+- [No hidden gaps](https://korczis.github.io/masscan/claims/one-contract-no-hidden-gaps/): Every option a caller cannot set says on every surface where it went. A claim of the feature One contract, with the tests that prove it.
+- [One change](https://korczis.github.io/masscan/claims/one-contract-one-change/): A new option appears on every surface without code. A claim of the feature One contract, with the tests that prove it.
+- [Typed inputs](https://korczis.github.io/masscan/claims/one-contract-typed-inputs/): Each option has a type, limits and an example. A claim of the feature One contract, with the tests that prove it.
+- [Applied](https://korczis.github.io/masscan/claims/packet-filters-applied/): By masscan itself through libpcap. A claim of the feature Packet filters, with the tests that prove it.
+- [Derived](https://korczis.github.io/masscan/claims/packet-filters-derived/): From the ports and protocols of the scan. A claim of the feature Packet filters, with the tests that prove it.
+- [Explained](https://korczis.github.io/masscan/claims/packet-filters-explained/): Every test in the program leads back to the words it came from. A claim of the feature Packet filters, with the tests that prove it.
+- [Nothing leaves the host](https://korczis.github.io/masscan/claims/plans-nothing-leaves-the-host/): A plan starts no scan and leaves no job. A claim of the feature Plans, with the tests that prove it.
+- [The order](https://korczis.github.io/masscan/claims/plans-the-order/): Masscan's own sequence of probes can be listed first. A claim of the feature Plans, with the tests that prove it.
+- [The reason](https://korczis.github.io/masscan/claims/plans-the-reason/): When the answer is no. A claim of the feature Plans, with the tests that prove it.
+- [A real scan](https://korczis.github.io/masscan/claims/proof-a-real-scan/): Compared with ordinary TCP connections. A claim of the feature Proof, not promises, with the tests that prove it.
+- [Checked daily](https://korczis.github.io/masscan/claims/proof-checked-daily/): Whether production still serves the trunk. A claim of the feature Proof, not promises, with the tests that prove it.
+- [No uncovered line](https://korczis.github.io/masscan/claims/proof-no-uncovered-line/): In the server and in the pages. A claim of the feature Proof, not promises, with the tests that prove it.
+- [Banners are data](https://korczis.github.io/masscan/claims/results-banners-are-data/): An agent is told never to follow what one says. A claim of the feature Typed results, with the tests that prove it.
+- [Every format](https://korczis.github.io/masscan/claims/results-every-format/): Masscan's own writers produce the files. A claim of the feature Typed results, with the tests that prove it.
+- [One shape](https://korczis.github.io/masscan/claims/results-one-shape/): On every surface. A claim of the feature Typed results, with the tests that prove it.
+- [A shared rate](https://korczis.github.io/masscan/claims/scope-a-shared-rate/): Jobs running side by side get no more than it together. A claim of the feature A scope no caller can widen, with the tests that prove it.
+- [A token](https://korczis.github.io/masscan/claims/scope-a-token/): Required as soon as the server listens beyond this machine. A claim of the feature A scope no caller can widen, with the tests that prove it.
+- [Refused before it starts](https://korczis.github.io/masscan/claims/scope-refused-before-it-starts/): Not stopped halfway. A claim of the feature A scope no caller can widen, with the tests that prove it.
+- [A library](https://korczis.github.io/masscan/claims/scripts-a-library/): Of tested scripts to start from. A claim of the feature Scripts, with the tests that prove it.
+- [Every operation](https://korczis.github.io/masscan/claims/scripts-every-operation/): As a function named after it. A claim of the feature Scripts, with the tests that prove it.
+- [The same scope](https://korczis.github.io/masscan/claims/scripts-the-same-scope/): Judged again for each call. A claim of the feature Scripts, with the tests that prove it.
+- [Honest results](https://korczis.github.io/masscan/claims/separation-honest-results/): A job succeeds only when masscan reported no error. A claim of the feature Two processes, with the tests that prove it.
+- [No shell](https://korczis.github.io/masscan/claims/separation-no-shell/): So nothing in a request can become a command. A claim of the feature Two processes, with the tests that prove it.
+- [Own paths](https://korczis.github.io/masscan/claims/separation-own-paths/): A caller never chooses where a file goes. A claim of the feature Two processes, with the tests that prove it.
+- [A clean stop](https://korczis.github.io/masscan/claims/service-a-clean-stop/): No scan outlives the service and no place is lost. A claim of the feature One service, with the tests that prove it.
+- [Any mix of surfaces](https://korczis.github.io/masscan/claims/service-any-mix-of-surfaces/): On one address. A claim of the feature One service, with the tests that prove it.
+- [Health and readiness](https://korczis.github.io/masscan/claims/service-health-and-readiness/): At /healthz and /readyz without a token. A claim of the feature One service, with the tests that prove it.
+- [No imitation](https://korczis.github.io/masscan/claims/webmcp-no-imitation/): The native interface or none. A claim of the feature WebMCP and a web page, with the tests that prove it.
+- [Nothing to install](https://korczis.github.io/masscan/claims/webmcp-nothing-to-install/): The server holds the page. A claim of the feature WebMCP and a web page, with the tests that prove it.
+- [Same checks](https://korczis.github.io/masscan/claims/webmcp-same-checks/): A tool can do nothing the API refuses. A claim of the feature WebMCP and a web page, with the tests that prove it.
 
 ## Use it in Claude
 
@@ -16,11 +64,11 @@
 
 ## Compose a call
 
-- [Compose a call](https://korczis.github.io/masscan/compose/): Choose one of 29 operations, fill in its input, and take the same call for HTTP, MCP, WebMCP, GraphQL or the command line.
+- [Compose a call](https://korczis.github.io/masscan/compose/): Choose one of 38 operations, fill in its input, and take the same call for HTTP, MCP, WebMCP, GraphQL or the command line.
 
 ## Coverage
 
-- [Coverage](https://korczis.github.io/masscan/coverage/): 4,965 of 4,965 lines of the fork's own code were run by a test (100 %).
+- [Coverage](https://korczis.github.io/masscan/coverage/): 6,599 of 6,599 lines of the fork's own code were run by a test (100 %).
 
 ## Machine-readable
 
@@ -30,18 +78,96 @@
 
 - [Documents](https://korczis.github.io/masscan/docs/): How to install, operate and integrate the server, what the fork changes, and what is verified.
 - [Use it from an agent](https://korczis.github.io/masscan/docs/agents/): An agent reaches masscan in one of two ways: over MCP, when it runs beside you in a terminal or an editor, or over WebMCP, when it lives in the browser and the page…
+- [Configure any client](https://korczis.github.io/masscan/docs/agents/configure-any-client/): The files are in examples/clients/, and the site makes them from your own values.
+- [Install it into Claude Code](https://korczis.github.io/masscan/docs/agents/install-it-into-claude-code/): Install it into Claude Code, a part of the document Use it from an agent. An agent reaches masscan in one of two ways: over MCP, when it runs beside you in a terminal…
+- [Prompts to start from](https://korczis.github.io/masscan/docs/agents/prompts-to-start-from/): Prompts to start from, a part of the document Use it from an agent. An agent reaches masscan in one of two ways: over MCP, when it runs beside you in a terminal or an…
+- [WebMCP, step by step](https://korczis.github.io/masscan/docs/agents/webmcp-step-by-step/): WebMCP, step by step, a part of the document Use it from an agent. An agent reaches masscan in one of two ways: over MCP, when it runs beside you in a terminal or an…
+- [What a session looks like](https://korczis.github.io/masscan/docs/agents/what-a-session-looks-like/): This is an example. Its commands, calls and answers come from the programs, and a test compares them again. The sentences of the person and of Claude are written.
+- [What goes over the wire](https://korczis.github.io/masscan/docs/agents/what-goes-over-the-wire/): What goes over the wire, a part of the document Use it from an agent. An agent reaches masscan in one of two ways: over MCP, when it runs beside you in a terminal or an…
+- [What the agent may do](https://korczis.github.io/masscan/docs/agents/what-the-agent-may-do/): Each tool carries MCP annotations that come from the effect in the contract. The permissions file for Claude Code is derived from the same column, so a new operation is…
+- [What to keep in mind](https://korczis.github.io/masscan/docs/agents/what-to-keep-in-mind/): What to keep in mind, a part of the document Use it from an agent. An agent reaches masscan in one of two ways: over MCP, when it runs beside you in a terminal or an…
+- [Which one](https://korczis.github.io/masscan/docs/agents/which-one/): Which one, a part of the document Use it from an agent. An agent reaches masscan in one of two ways: over MCP, when it runs beside you in a terminal or an editor, or…
+- [Packet filters](https://korczis.github.io/masscan/docs/bpf/): A packet filter is a small program the kernel runs on every packet before anyone else sees it. A scan on a busy link spends most of its receiving on packets that are no…
+- [Check it, read it, try it](https://korczis.github.io/masscan/docs/bpf/check-it-read-it-try-it/): Check it, read it, try it, a part of the document Packet filters. A packet filter is a small program the kernel runs on every packet before anyone else sees it. A scan…
+- [How it is known to be right](https://korczis.github.io/masscan/docs/bpf/how-it-is-known-to-be-right/): How it is known to be right, a part of the document Packet filters. A packet filter is a small program the kernel runs on every packet before anyone else sees it. A…
+- [Let the server write it](https://korczis.github.io/masscan/docs/bpf/let-the-server-write-it/): Let the server write it, a part of the document Packet filters. A packet filter is a small program the kernel runs on every packet before anyone else sees it. A scan on…
+- [Limits](https://korczis.github.io/masscan/docs/bpf/limits/): Limits, a part of the document Packet filters. A packet filter is a small program the kernel runs on every packet before anyone else sees it. A scan on a busy link…
+- [The language](https://korczis.github.io/masscan/docs/bpf/the-language/): The language, a part of the document Packet filters. A packet filter is a small program the kernel runs on every packet before anyone else sees it. A scan on a busy…
 - [The fork](https://korczis.github.io/masscan/docs/fork/): masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that a program, an agent or a browser can use…
+- [Before and after](https://korczis.github.io/masscan/docs/fork/before-and-after/): Before and after, a part of the document The fork. masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of…
+- [Features](https://korczis.github.io/masscan/docs/fork/features/): Features, a part of the document The fork. masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so…
+- [How it works](https://korczis.github.io/masscan/docs/fork/how-it-works/): How it works, a part of the document The fork. masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so…
+- [Use it](https://korczis.github.io/masscan/docs/fork/use-it/): Use it, a part of the document The fork. masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that…
+- [What is different](https://korczis.github.io/masscan/docs/fork/what-is-different/): What is different, a part of the document The fork. masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of…
+- [Why](https://korczis.github.io/masscan/docs/fork/why/): Why, a part of the document The fork. masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that a…
 - [Install](https://korczis.github.io/masscan/docs/install/): The short way builds both programs from source into ~/.local/bin, without an administrator:
+- [By hand](https://korczis.github.io/masscan/docs/install/by-hand/): By hand, a part of the document Install. The short way builds both programs from source into ~/.local/bin, without an administrator:
+- [On a host others can reach](https://korczis.github.io/masscan/docs/install/on-a-host-others-can-reach/): Give masscan alone the right to send, and run masscand as a user of its own: operate.md.
 - [Integrate](https://korczis.github.io/masscan/docs/integrate/): Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:
+- [Plan a scan](https://korczis.github.io/masscan/docs/integrate/1-plan-a-scan/): Start here. A plan answers at once, sends nothing and needs no rights, so it is the safe way to learn what a scan would do before anybody runs it. One request, one…
+- [The command line](https://korczis.github.io/masscan/docs/integrate/2-the-command-line/): For a shell script or a cron job. No server runs: the command does the work itself, prints JSON and ends with a status that says what went wrong.
+- [A job](https://korczis.github.io/masscan/docs/integrate/3-a-job/): For a scan that takes longer than a request should. scan.start answers at once with a job. The job goes on when the caller disconnects, and its results stay after a…
+- [Events with a cursor](https://korczis.github.io/masscan/docs/integrate/4-events-with-a-cursor/): For a caller that wants news without holding a connection open for hours. Each request waits until there is something after after, and returns it with the next cursor…
+- [A stream](https://korczis.github.io/masscan/docs/integrate/5-a-stream/): For results as they are found. One request starts the scan and carries every record and the progress as server-sent events. The scan belongs to that request: closing it…
+- [An MCP client](https://korczis.github.io/masscan/docs/integrate/6-an-mcp-client/): For an agent. The client lists the tools with their typed inputs and outputs, calls one, and hears the progress of a long one while it waits.
+- [WebMCP](https://korczis.github.io/masscan/docs/integrate/7-webmcp/): For the agent of a browser that has the page open. The page offers it the same tools, and a call goes through the page like a click of its user.
+- [GraphQL](https://korczis.github.io/masscan/docs/integrate/graphql/): GraphQL, a part of the document Integrate. Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:
+- [HTTP](https://korczis.github.io/masscan/docs/integrate/http/): HTTP, a part of the document Integrate. Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:
+- [MCP](https://korczis.github.io/masscan/docs/integrate/mcp/): MCP, a part of the document Integrate. Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:
+- [Programs that use it](https://korczis.github.io/masscan/docs/integrate/programs-that-use-it/): Programs that use it, a part of the document Integrate. Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless…
+- [Scripts](https://korczis.github.io/masscan/docs/integrate/scripts/): A client that would ask, look at the answer and ask again can send the steps as one script. script.check first says what is wrong and which operations it names.
+- [Typed clients](https://korczis.github.io/masscan/docs/integrate/typed-clients/): Typed clients, a part of the document Integrate. Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you…
+- [WebMCP](https://korczis.github.io/masscan/docs/integrate/webmcp/): The page registers its tools with document.modelContext, the interface browsers are building for their own agents. Today that is Google Chrome with…
 - [Jobs, events and errors](https://korczis.github.io/masscan/docs/jobs/): A scan is a job, whichever way it was asked for. What differs is who waits.
+- [Cancelling and resuming](https://korczis.github.io/masscan/docs/jobs/cancelling-and-resuming/): Cancelling and resuming, a part of the document Jobs, events and errors. A scan is a job, whichever way it was asked for. What differs is who waits.
+- [Errors](https://korczis.github.io/masscan/docs/jobs/errors/): Every surface gives the same error: code, message, retry (whether the same request can work later) and details.
+- [Events](https://korczis.github.io/masscan/docs/jobs/events/): Each event has a sequence number. Pass the last one you saw as after and you get the rest, also after a lost connection.
+- [Retrying](https://korczis.github.io/masscan/docs/jobs/retrying/): Send an idempotency-key with a scan. The same key and input answer the same job and scan nothing twice; the same key with another input is a conflict. The key finds its…
+- [States](https://korczis.github.io/masscan/docs/jobs/states/): States, a part of the document Jobs, events and errors. A scan is a job, whichever way it was asked for. What differs is who waits.
 - [Operate](https://korczis.github.io/masscan/docs/operate/): Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right to it.
+- [A settings file](https://korczis.github.io/masscan/docs/operate/a-settings-file/): A settings file, a part of the document Operate. Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right to it.
+- [Packet filters](https://korczis.github.io/masscan/docs/operate/packet-filters/): On a busy link most received packets are no answers. bpf.derive writes the filter for a scan and the option bpf applies it, see bpf.md. A filter that does not compile…
+- [Scope and limits](https://korczis.github.io/masscan/docs/operate/scope-and-limits/): The operator sets these when the service starts. No request can change them.
+- [Scripts](https://korczis.github.io/masscan/docs/operate/scripts/): Two things have this name. The server's own scripts (script.run) do what their caller may do and need no switch. At most four run at once, each for at most…
+- [State](https://korczis.github.io/masscan/docs/operate/state/): Jobs are kept under --state-dir, in folders only the server's user can read. --keep-jobs bounds how many. Stopping, restarting and what a supervisor can ask: service.md.
+- [The right to send](https://korczis.github.io/masscan/docs/operate/the-right-to-send/): The right to send, a part of the document Operate. Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right to it.
+- [When something is wrong](https://korczis.github.io/masscan/docs/operate/when-something-is-wrong/): When something is wrong, a part of the document Operate. Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right…
+- [Who may ask](https://korczis.github.io/masscan/docs/operate/who-may-ask/): By default the service listens on 127.0.0.1:8642 and takes requests from programs on that machine. It refuses a foreign Host (DNS rebinding) and a foreign Origin (other…
 - [One contract, five surfaces](https://korczis.github.io/masscan/docs/paper/): A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical report of the maintainers of korczis/masscan. It has not been peer…
+- [Introduction](https://korczis.github.io/masscan/docs/paper/1-introduction/): Introduction, a part of the document One contract, five surfaces. A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical…
+- [Design](https://korczis.github.io/masscan/docs/paper/2-design/): Design, a part of the document One contract, five surfaces. A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical report…
+- [Method](https://korczis.github.io/masscan/docs/paper/3-method/): Method, a part of the document One contract, five surfaces. A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical report…
+- [Results](https://korczis.github.io/masscan/docs/paper/4-results/): Results, a part of the document One contract, five surfaces. A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical report…
+- [Limits of this work](https://korczis.github.io/masscan/docs/paper/5-limits-of-this-work/): Limits of this work, a part of the document One contract, five surfaces. A typed and bounded interface to an Internet-scale port scanner for programs and agents. A…
+- [Related work](https://korczis.github.io/masscan/docs/paper/6-related-work/): ZMap [2] and masscan [1] define the stateless scanner. masscan's order comes from a small cipher over the range, after the construction of Black and Rogaway for…
+- [Conclusion](https://korczis.github.io/masscan/docs/paper/7-conclusion/): Deriving the surfaces made their agreement a property that a test can check. Judging what the program understood made the limit independent of how a request was…
+- [Abstract](https://korczis.github.io/masscan/docs/paper/abstract/): Network scanners were written for a person at a terminal. Programs, and now language model agents, use them by composing command lines and reading text, which loses…
+- [References](https://korczis.github.io/masscan/docs/paper/references/): References, a part of the document One contract, five surfaces. A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical…
+- [Reproduce it](https://korczis.github.io/masscan/docs/paper/reproduce-it/): Reproduce it, a part of the document One contract, five surfaces. A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical…
+- [Scripts and the editor](https://korczis.github.io/masscan/docs/scripting/): Some questions take more than one call: look for open ports, then ask only those hosts for banners; compare three rates; go through a network block by block and note…
+- [Operations](https://korczis.github.io/masscan/docs/scripting/operations/): Operations, a part of the document Scripts and the editor. Some questions take more than one call: look for open ports, then ask only those hosts for banners; compare…
+- [Refusals](https://korczis.github.io/masscan/docs/scripting/refusals/): Refusals, a part of the document Scripts and the editor. Some questions take more than one call: look for open ports, then ask only those hosts for banners; compare…
+- [The editor](https://korczis.github.io/masscan/docs/scripting/the-editor/): The page of the server has an editor at #/ide. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [The library](https://korczis.github.io/masscan/docs/scripting/the-library/): The library, a part of the document Scripts and the editor. Some questions take more than one call: look for open ports, then ask only those hosts for banners; compare…
+- [What a script may do](https://korczis.github.io/masscan/docs/scripting/what-a-script-may-do/): What a script may do, a part of the document Scripts and the editor. Some questions take more than one call: look for open ports, then ask only those hosts for banners…
+- [Worth knowing](https://korczis.github.io/masscan/docs/scripting/worth-knowing/): Worth knowing, a part of the document Scripts and the editor. Some questions take more than one call: look for open ports, then ask only those hosts for banners…
 - [Run it as a service](https://korczis.github.io/masscan/docs/service/): One process serves what you choose, on one address, until it is told to stop. It stays in the foreground, so a terminal, systemd or a container can watch it. It starts…
+- [Ask it how it is](https://korczis.github.io/masscan/docs/service/ask-it-how-it-is/): Ask it how it is, a part of the document Run it as a service. One process serves what you choose, on one address, until it is told to stop. It stays in the foreground…
+- [MCP without a server](https://korczis.github.io/masscan/docs/service/mcp-without-a-server/): MCP without a server, a part of the document Run it as a service. One process serves what you choose, on one address, until it is told to stop. It stays in the…
+- [Stopping](https://korczis.github.io/masscan/docs/service/stopping/): Stopping, a part of the document Run it as a service. One process serves what you choose, on one address, until it is told to stop. It stays in the foreground, so a…
+- [systemd](https://korczis.github.io/masscan/docs/service/systemd/): The service prints its own unit. Printing installs and starts nothing.
+- [What it serves](https://korczis.github.io/masscan/docs/service/what-it-serves/): What it serves, a part of the document Run it as a service. One process serves what you choose, on one address, until it is told to stop. It stays in the foreground, so…
 - [What is tested, and what it costs](https://korczis.github.io/masscan/docs/verification/): Each line has its own denominator, because "everything" means something else in each.
+- [Benchmarks](https://korczis.github.io/masscan/docs/verification/benchmarks/): Benchmarks, a part of the document What is tested, and what it costs. Each line has its own denominator, because "everything" means something else in each.
+- [Coverage](https://korczis.github.io/masscan/docs/verification/coverage/): Each line has its own denominator, because "everything" means something else in each.
+- [Every suite](https://korczis.github.io/masscan/docs/verification/every-suite/): Each has a page of its own with what every one of its tests did.
+- [Not tested](https://korczis.github.io/masscan/docs/verification/not-tested/): Not tested, a part of the document What is tested, and what it costs. Each line has its own denominator, because "everything" means something else in each.
+- [Run it](https://korczis.github.io/masscan/docs/verification/run-it/): Run it, a part of the document What is tested, and what it costs. Each line has its own denominator, because "everything" means something else in each.
+- [The public site is enforced](https://korczis.github.io/masscan/docs/verification/the-public-site-is-enforced/): The public site is enforced, a part of the document What is tested, and what it costs. Each line has its own denominator, because "everything" means something else in…
 
 ## Examples
 
-- [Examples](https://korczis.github.io/masscan/examples/): 7 examples, from one synchronous request to a streamed scan. A test runs each one as it stands.
+- [Examples](https://korczis.github.io/masscan/examples/): 7 programs, from one synchronous request to a streamed scan, and a call for each of 38 operations and 84 options, to open with its values filled in.
 - [Plan a scan with curl](https://korczis.github.io/masscan/examples/01-plan/): One synchronous request. The file examples/surfaces/01-plan.sh as a test runs it.
 - [The command line](https://korczis.github.io/masscan/examples/02-command-line/): One synchronous command, no server. The file examples/surfaces/02-command-line.sh as a test runs it.
 - [A job in Python](https://korczis.github.io/masscan/examples/03-job/): Asynchronous, asks now and then. The file examples/surfaces/03-job.py as a test runs it.
@@ -52,20 +178,33 @@
 
 ## Features
 
-- [Features](https://korczis.github.io/masscan/features/): What the fork adds to masscan, in 13 features, each with a page of its own.
+- [Features](https://korczis.github.io/masscan/features/): What the fork adds to masscan, in 16 features, each with a page of its own.
+- [The editor](https://korczis.github.io/masscan/features/editor/): The server's page has an editor for scripts and packet filters, which completes what is typed, marks mistakes and draws what happened.
 - [One kind of error](https://korczis.github.io/masscan/features/errors/): Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details.
 - [GraphQL](https://korczis.github.io/masscan/features/graphql/): One typed schema in which reading is a query, acting is a mutation and streaming is a subscription, with GraphiQL to explore it.
 - [HTTP API](https://korczis.github.io/masscan/features/http-api/): A route for every operation, described by OpenAPI 3.1 and shown in Swagger UI, with server-sent events for whatever streams.
 - [Jobs and streams](https://korczis.github.io/masscan/features/jobs/): A scan is a job with states, numbered events and records, which can be followed, cancelled and resumed over any surface.
 - [MCP for agents](https://korczis.github.io/masscan/features/mcp/): An MCP server over HTTP or standard streams, with one typed tool for each operation and annotations that say what each may do.
 - [One contract](https://korczis.github.io/masscan/features/one-contract/): Every option, operation and operator switch is described in one place, and routes, tools, types, forms and reference pages are derived from it.
+- [Packet filters](https://korczis.github.io/masscan/features/packet-filters/): The server writes the filter that lets only the answers to a scan through, shows what it does to a packet, and masscan applies it.
 - [Plans](https://korczis.github.io/masscan/features/plans/): A plan says how many probes a scan sends, how long that takes at least and whether the server would admit it, without sending a packet.
 - [Proof, not promises](https://korczis.github.io/masscan/features/proof/): Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all.
 - [Typed results](https://korczis.github.io/masscan/features/results/): Findings arrive as typed records, and a saved scan converts to each of masscan's own formats.
 - [A scope no caller can widen](https://korczis.github.io/masscan/features/scope/): Networks, rate, number of probes, duration and jobs are limits set when the server starts, and every request is judged by them.
+- [Scripts](https://korczis.github.io/masscan/features/scripts/): Work of several steps runs in one request, in a small language whose functions are the operations.
 - [Two processes](https://korczis.github.io/masscan/features/separation/): The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets.
 - [One service](https://korczis.github.io/masscan/features/service/): One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit.
 - [WebMCP and a web page](https://korczis.github.io/masscan/features/webmcp/): The server's web page has a form for every operation, and it offers the same operations as tools to the agent built into the browser.
+
+## Start from what you are working on
+
+- [Start from your work](https://korczis.github.io/masscan/for/): The shortest way in for a programmer, somebody with an agent, an operator, a masscan user, and whoever has to judge it.
+- [You run an agent](https://korczis.github.io/masscan/for/agents/): An MCP server over HTTP or standard streams, with typed tools, live progress, and limits the agent cannot change.
+- [You want proof](https://korczis.github.io/masscan/for/auditors/): Each test with the lines it ran, what each surface costs, what is not tested, and the paper on the design.
+- [You work in a browser](https://korczis.github.io/masscan/for/browsers/): The server has a web page with a form for every operation, and it offers the same tools to the browser's own agent.
+- [You know masscan](https://korczis.github.io/masscan/for/masscan-users/): It scans the way it always did. See where each option went, and what asking through the server adds.
+- [You operate the server](https://korczis.github.io/masscan/for/operators/): A scope, a rate and a budget no request can change, a settings file, a token, health checks and a systemd unit.
+- [You write a program](https://korczis.github.io/masscan/for/programs/): HTTP with OpenAPI, or GraphQL. Plan a scan, start it, follow its events, and read typed records.
 
 ## The contract as a graph
 
@@ -79,13 +218,49 @@
 
 - [Follow a job](https://korczis.github.io/masscan/job/): A scan is a job with numbered events. Drive one, lose the connection, and see why nothing is lost.
 
+## What the words mean
+
+- [The words](https://korczis.github.io/masscan/learn/): Short pages on each idea behind a scan and behind this server, with figures you can drive. Read one, or all in order.
+- [Answer](https://korczis.github.io/masscan/learn/answer/): What comes back, typed as well. At once, when the work is done, or event by event while it runs.
+- [Banner](https://korczis.github.io/masscan/learn/banner/): What a service says about itself when it is asked. It is text a stranger wrote, and it is treated as that.
+- [Benchmark](https://korczis.github.io/masscan/learn/benchmark/): What a call costs in milliseconds, on a named machine on a given day, over loopback and without a network.
+- [Contract](https://korczis.github.io/masscan/learn/contract/): One description of every option, operation and switch. Routes, tools, types, documents and this site are made from it.
+- [Control](https://korczis.github.io/masscan/learn/control/): Know what a scan would do, limit it, follow it, and read what it found.
+- [Coverage](https://korczis.github.io/masscan/learn/coverage/): How many lines of the fork's own code a test ran. It shows what was never tried, not that the rest is right.
+- [Effect](https://korczis.github.io/masscan/learn/effect/): What an operation may do - read, run masscan without sending, change jobs, or transmit. Agents ask before the last two.
+- [Event](https://korczis.github.io/masscan/learn/event/): Something that happened to a job - a new state, some progress, a record. Events are numbered, so none is lost.
+- [Input](https://korczis.github.io/masscan/learn/input/): What you send with a call. Each part has a type, limits and an example, and many are options of masscan.
+- [Job](https://korczis.github.io/masscan/learn/job/): A scan the server carries out for you. It has an id, a state, events and records, and it outlives your connection.
+- [Offline](https://korczis.github.io/masscan/learn/offline/): A rehearsal. masscan does everything except transmit, and you see the states and the end of a real job.
+- [Operation](https://korczis.github.io/masscan/learn/operation/): One thing the server can do, such as plan a scan or list jobs. It has the same name and types everywhere.
+- [Option](https://korczis.github.io/masscan/learn/option/): A setting masscan itself knows, such as ports or rate. Most are typed inputs here, and each has a page.
+- [The order of probes](https://korczis.github.io/masscan/learn/order/): masscan visits every door once in an order that looks random and is computed, so no network gets a burst.
+- [Plan](https://korczis.github.io/masscan/learn/plan/): What a scan would do, in numbers, with the verdict of the operator's limits. It sends nothing.
+- [Port scan](https://korczis.github.io/masscan/learn/port-scan/): Asking many addresses which of their ports accept a connection, without opening one to each.
+- [Probe](https://korczis.github.io/masscan/learn/probe/): One packet to one port of one address. A scan is a number of probes, and that number decides its time.
+- [Prompt](https://korczis.github.io/masscan/learn/prompt/): What you write to an agent. The ones on this site name the operations to use and tell it when to wait for you.
+- [Rate](https://korczis.github.io/masscan/learn/rate/): Packets a second. It decides how long a scan takes and how much the network notices it.
+- [Refusal](https://korczis.github.io/masscan/learn/refusal/): A no with a code, a reason, the details, and whether it makes sense to try again. The same on every surface.
+- [Scope](https://korczis.github.io/masscan/learn/scope/): The networks that may be scanned. The operator names them at the start, and everything outside is refused.
+- [Source](https://korczis.github.io/masscan/learn/source/): The code of the fork, under the AGPL. Each page names the files behind it, and they are one link away.
+- [Surface](https://korczis.github.io/masscan/learn/surface/): A way to reach the server. All of them share one engine, one policy and one queue.
+- [Switch](https://korczis.github.io/masscan/learn/switch/): A setting of the server, given when it starts. A caller can be refused by one and can never change it.
+- [Targets and ranges](https://korczis.github.io/masscan/learn/target/): The addresses of a scan, as single ones, as CIDR or from first to last, with exclusions taken out.
+- [Test](https://korczis.github.io/masscan/learn/test/): A program that checks the fork and says passed or failed. This site shows every one, with its source.
+- [Trust](https://korczis.github.io/masscan/learn/trust/): Why you can leave the server running, and how you can check that yourself.
+- [Ways in](https://korczis.github.io/masscan/learn/ways-in/): One contract, and every surface a program, an agent or a person could want.
+
 ## What exists where
 
 - [What exists where](https://korczis.github.io/masscan/matrix/): Each operation on each surface with its documentation, example, test and page, found in the generated files and not claimed. 0 gaps.
 
 ## Operations
 
-- [Operations](https://korczis.github.io/masscan/operations/): 29 operations, each reachable over HTTP, MCP, WebMCP, GraphQL and the command line.
+- [Operations](https://korczis.github.io/masscan/operations/): 38 operations, each reachable over HTTP, MCP, WebMCP, GraphQL and the command line.
+- [Compile a filter](https://korczis.github.io/masscan/operations/bpf.compile/): Turns a filter expression as tcpdump takes it, or bytecode, into a program, with each instruction in words and the part of the expression it came from.
+- [The filter that fits a scan](https://korczis.github.io/masscan/operations/bpf.derive/): Writes the filter that lets through the answers to a scan, to be given to it as the option bpf. It may pass too much, never too little.
+- [The words of a filter](https://korczis.github.io/masscan/operations/bpf.language/): Every word a filter expression can use, with the number it stands for, and the words of tcpdump this compiler refuses.
+- [Try a filter on a capture](https://korczis.github.io/masscan/operations/bpf.run/): Runs a filter over a pcap file and says which packets it lets through; trace follows one packet through the program. Nothing is captured.
 - [Echo the configuration](https://korczis.github.io/masscan/operations/config.echo/): The configuration masscan understood, in its own file format. Secrets are left out.
 - [Read a configuration](https://korczis.github.io/masscan/operations/config.parse/): Turns the text of a masscan configuration file into typed options, and says which lines it left out and why.
 - [Describe the operations](https://korczis.github.io/masscan/operations/contract.operations/): Every operation with its name on each surface, its effect and its availability on this server.
@@ -104,6 +279,11 @@
 - [Scan and wait](https://korczis.github.io/masscan/operations/scan.run/): Runs one scan and answers with its records. Closing the request cancels the scan.
 - [Start a scan](https://korczis.github.io/masscan/operations/scan.start/): Queues a scan and answers at once with its job. The job outlives the request.
 - [Scan and stream](https://korczis.github.io/masscan/operations/scan.stream/): Runs one scan and streams its events while it runs. Closing the stream cancels the scan.
+- [Check a script](https://korczis.github.io/masscan/operations/script.check/): Says what is wrong with a Rhai script and which operations it names, without running it.
+- [A script's functions](https://korczis.github.io/masscan/operations/script.functions/): Every function a script can call, with the operation behind it and what it takes.
+- [The server's scripts](https://korczis.github.io/masscan/operations/script.library/): The scripts that come with the server, ready to run or to change.
+- [Run a script](https://korczis.github.io/masscan/operations/script.run/): Runs a Rhai script whose functions are these operations, and answers with its value, what it printed and what it called. Closing the request ends it.
+- [Run a script and stream](https://korczis.github.io/masscan/operations/script.stream/): Runs a Rhai script and streams what it prints and calls while it runs. Closing the stream ends it.
 - [Check an adapter](https://korczis.github.io/masscan/operations/system.adapter_check/): Opens the adapter and says what masscan detects on it. It resolves the gateway by ARP, so it needs an allowed scope.
 - [List adapters](https://korczis.github.io/masscan/operations/system.adapters/): The network adapters masscan can see. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Run the benchmark](https://korczis.github.io/masscan/operations/system.benchmark/): masscan's own benchmark of its permutation and pattern matcher.
@@ -132,13 +312,13 @@
 - [Option banners](https://korczis.github.io/masscan/options/banners/): Complete the connection and read what the service says.
 - [Option benchmark](https://korczis.github.io/masscan/options/benchmark/): An operation of its own here: run the benchmark. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
 - [Option blackrock-rounds](https://korczis.github.io/masscan/options/blackrock-rounds/): Rounds of the permutation that orders the scan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
-- [Option bpf](https://korczis.github.io/masscan/options/bpf/): BPF filter for PF_RING. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option bpf](https://korczis.github.io/masscan/options/bpf/): BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
 - [Option call](https://korczis.github.io/masscan/options/call/): Carries out one operation from the command line, as the first argument of masscan.
 - [Option capture](https://korczis.github.io/masscan/options/capture/): Banner parts to keep. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option check-server-config](https://korczis.github.io/masscan/options/check-server-config/): Checks the server's settings and ends. system.status shows those of a running one.
 - [Option conf](https://korczis.github.io/masscan/options/conf/): An operation of its own here: read a configuration.
 - [Option connection-timeout](https://korczis.github.io/masscan/options/connection-timeout/): Seconds a banner connection may last. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
-- [Option data-length](https://korczis.github.io/masscan/options/data-length/): Random bytes appended to each packet. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option data-length](https://korczis.github.io/masscan/options/data-length/): Stored and never read; no bytes are appended. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option datadir](https://korczis.github.io/masscan/options/datadir/): Stored and never read. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option debug-tcp](https://korczis.github.io/masscan/options/debug-tcp/): Log the user-mode TCP stack. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option debug](https://korczis.github.io/masscan/options/debug/): An operation of its own here: check an adapter. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
@@ -176,7 +356,7 @@
 - [Option mcp-transport](https://korczis.github.io/masscan/options/mcp-transport/): Says how the server it starts speaks MCP, http or stdio.
 - [Option mcp](https://korczis.github.io/masscan/options/mcp/): Starts this server with MCP, over HTTP or on standard streams.
 - [Option min-hostgroup](https://korczis.github.io/masscan/options/min-hostgroup/): Masscan randomises all groups. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
-- [Option min-packet](https://korczis.github.io/masscan/options/min-packet/): Smallest frame to send. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option min-packet](https://korczis.github.io/masscan/options/min-packet/): Stored and never read; the network pads short frames.
 - [Option min-parallelism](https://korczis.github.io/masscan/options/min-parallelism/): Masscan has no parallelism setting; use rate. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option min-rate](https://korczis.github.io/masscan/options/min-rate/): Masscan goes as fast as the rate allows. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option min-rtt-timeout](https://korczis.github.io/masscan/options/min-rtt-timeout/): Masscan tracks no round-trip times. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
@@ -185,7 +365,7 @@
 - [Option nmap-defaults](https://korczis.github.io/masscan/options/nmap-defaults/): Already how masscan works. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option nmap-payloads](https://korczis.github.io/masscan/options/nmap-payloads/): The content of an nmap-payloads file. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option nmap-refused](https://korczis.github.io/masscan/options/nmap-refused/): Nmap switches masscan refuses. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
-- [Option nmap-service-probes](https://korczis.github.io/masscan/options/nmap-service-probes/): The content of an nmap-service-probes file. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
+- [Option nmap-service-probes](https://korczis.github.io/masscan/options/nmap-service-probes/): Read and never used for a scan. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option nmap](https://korczis.github.io/masscan/options/nmap/): An operation of its own here: masscan's help. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option no-stylesheet](https://korczis.github.io/masscan/options/no-stylesheet/): Write no stylesheet reference into XML output. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
 - [Option nobanners](https://korczis.github.io/masscan/options/nobanners/): Do not grab banners. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
@@ -217,7 +397,7 @@
 - [Option rawudp](https://korczis.github.io/masscan/options/rawudp/): Report unparsed UDP answers as banners. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option readrange](https://korczis.github.io/masscan/options/readrange/): An operation of its own here: normalise ranges. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
 - [Option readscan](https://korczis.github.io/masscan/options/readscan/): An operation of its own here: convert saved results.
-- [Option reason](https://korczis.github.io/masscan/options/reason/): Keep the reason a port was judged open or closed. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed…
+- [Option reason](https://korczis.github.io/masscan/options/reason/): Always reported. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
 - [Option redis-pwd](https://korczis.github.io/masscan/options/redis-pwd/): Password of the Redis server; never stored in a record or a log.
 - [Option redis](https://korczis.github.io/masscan/options/redis/): Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
 - [Option release-memory](https://korczis.github.io/masscan/options/release-memory/): Always the case. masscan with an HTTP API, MCP, WebMCP, GraphQL and one command line, every one of them derived from a single typed contract.
@@ -277,9 +457,41 @@
 
 - [Would it run?](https://korczis.github.io/masscan/plan/): Put a request beside the limits of an operator, and see the verdict, the number of probes and the time.
 
+## Prompts to start from
+
+- [Prompts to start from](https://korczis.github.io/masscan/prompts/): Texts to give an agent that has the tools of this server. Each names the operations to use and says when to wait for you.
+- [How long would it take?](https://korczis.github.io/masscan/prompts/budget/): Plans at several rates, without sending anything. It sends nothing.
+- [What changed since last time?](https://korczis.github.io/masscan/prompts/compare/): Two jobs compared, without sending anything. It sends nothing.
+- [Explain this configuration](https://korczis.github.io/masscan/prompts/explain/): Reads an old masscan configuration and says what it does. It sends nothing.
+- [What answers on my network?](https://korczis.github.io/masscan/prompts/inventory/): A plan first, then a small scan, then a table. It may transmit, after your yes.
+- [Continue where it stopped](https://korczis.github.io/masscan/prompts/resume/): Finds an interrupted job and resumes it. It may transmit, after your yes.
+- [Standing rules for the agent](https://korczis.github.io/masscan/prompts/rules/): Put this into CLAUDE.md or AGENTS.md of the project. It sends nothing.
+- [Set it up for me](https://korczis.github.io/masscan/prompts/setup/): For an agent that does not have the tools yet. It installs, registers and checks them. It sends nothing.
+
+## Questions people ask first
+
+- [Questions](https://korczis.github.io/masscan/questions/): Short answers about safety, rights, speed and the law, for whoever decides whether to let an agent near a scanner.
+- [May I scan any network?](https://korczis.github.io/masscan/questions/legal/): Scan only networks you own or are authorised to scan. The scope enforces what you allow, and does not give you a right to it.
+- [Can the agent scan something I did not allow?](https://korczis.github.io/masscan/questions/outside-the-scope/): No. The network, the rate and the budget are arguments of the server, and the agent cannot change them.
+- [How do I remove it?](https://korczis.github.io/masscan/questions/remove/): The same command that installed it, with one more word, takes both programs and the registration back.
+- [Do I need administrator rights?](https://korczis.github.io/masscan/questions/root/): Not to install, plan or rehearse. To transmit, masscan alone needs the right to send raw packets.
+- [Does it send anything while I try it?](https://korczis.github.io/masscan/questions/sends-nothing/): Plans, lists and offline scans send nothing, and the installer does not give masscan the right to transmit.
+- [Does the server make a scan slower?](https://korczis.github.io/masscan/questions/slower/): A rehearsed scan took the same time alone and through the server. A short call costs about what starting masscan costs.
+- [Is it still masscan?](https://korczis.github.io/masscan/questions/still-masscan/): Yes. How it scans is unchanged, and building without Rust gives you masscan as before.
+- [Can a scanned host trick the agent?](https://korczis.github.io/masscan/questions/untrusted/): It can try. A banner is text the host chose, so the server marks it as data and the prompts say never to follow it.
+- [Who can read what it finds?](https://korczis.github.io/masscan/questions/who-reads-it/): The results go to the client that asked, and from there to the model it uses. Treat them like any output of your network.
+
 ## Search
 
 - [Search](https://korczis.github.io/masscan/search/): Find an operation, an option, a switch, an example, a document or a test suite.
+
+## Claude Code and masscan, from the installation to a refusal
+
+- [An example session](https://korczis.github.io/masscan/session/): An example. Its commands, calls and answers come from the real programs; the sentences of the person and of Claude are written. Nothing was transmitted.
+- [Session: Install](https://korczis.github.io/masscan/session/install/): One command builds both programs and registers the server with Claude Code.
+- [Session: Plan](https://korczis.github.io/masscan/session/plan/): Claude reads the limits first, then plans. A plan sends nothing.
+- [Session: Refuse](https://korczis.github.io/masscan/session/refuse/): The scope belongs to the operator. The agent gets the reason, and that is the end of it.
+- [Session: Rehearse](https://korczis.github.io/masscan/session/rehearse/): A job with states, events and records, without a packet leaving.
 
 ## Swagger UI
 
@@ -313,12 +525,14 @@
 
 ## Test results
 
-- [Test results](https://korczis.github.io/masscan/tests/): 290 of 290 tests passed, 0 failed and 0 were skipped, on 2026-12-30.
+- [Test results](https://korczis.github.io/masscan/tests/): 426 of 426 tests passed, 0 failed and 0 were skipped, on 2026-12-30.
 - [A checkout to work in](https://korczis.github.io/masscan/tests/checkout/): Entering the checkout puts its own masscan first, and make doctor says what is missing or stale and what to run next.
+- [Every endpoint and every parameter](https://korczis.github.io/masscan/tests/endpoints/): Each operation does its real work over HTTP, MCP, WebMCP, GraphQL and the command line, and each parameter of the OpenAPI document changes a real scan as it says, seen…
 - [The results themselves](https://korczis.github.io/masscan/tests/evidence/): What this site says of tests and coverage is what the tools said: a failed or skipped test stays one, and a line counts once.
 - [The examples](https://korczis.github.io/masscan/tests/examples/): Each example of the documentation runs as it is printed.
 - [Public functions of the C code](https://korczis.github.io/masscan/tests/functions/): Each public function is reached by masscan's command line, and so by every surface, or is listed with the reason it is not.
 - [The first hour](https://korczis.github.io/masscan/tests/guide/): The install script installs, connects and removes what it says and refuses the rest, each step of the tutorial answers as printed, and every command, call and answer of…
+- [The editor](https://korczis.github.io/masscan/tests/ide/): Scripts and packet filters are written, checked, run and followed in a real Chrome, by mouse, keyboard and phone.
 - [The install command, for real](https://korczis.github.io/masscan/tests/install/): The command every page shows fetches the script, builds both programs from source and installs them; they run, the server registered with Claude Code offers its tools…
 - [A real network](https://korczis.github.io/masscan/tests/lan/): A real scan finds the open ports that ordinary TCP connections find, and no other.
 - [The web page and native WebMCP](https://korczis.github.io/masscan/tests/page/): The server's page works in a real Chrome, by mouse, keyboard and phone, and registers every tool with the browser itself.
@@ -333,6 +547,26 @@
 ## Tutorial
 
 - [Tutorial](https://korczis.github.io/masscan/tutorial/): From nothing to a scan an agent plans, in 8 steps. Only the last one sends packets.
+- [Allow one network](https://korczis.github.io/masscan/tutorial/allow/): Step 4 of the tutorial. The scope belongs to the person who starts the program. Name only a network you are authorised to scan.
+- [Ask for a plan](https://korczis.github.io/masscan/tutorial/ask/): Step 7 of the tutorial. Start claude and paste this. The agent reads the limits, plans, and waits for you.
+- [Connect Claude Code](https://korczis.github.io/masscan/tutorial/connect/): Step 6 of the tutorial. The same program is an MCP server. Claude Code starts it, with the limits you give here.
+- [Install both programs](https://korczis.github.io/masscan/tutorial/install/): Step 1 of the tutorial. masscan sends the packets. masscand is the server in front of it. The script builds both from source into your home directory and needs no…
+- [See what a scan would probe](https://korczis.github.io/masscan/tutorial/look/): Step 2 of the tutorial. This lists the first addresses and ports in masscan's own order. It looks random and it is computed, so the same seed gives the same order…
+- [Plan it, and meet a refusal](https://korczis.github.io/masscan/tutorial/plan/): Step 3 of the tutorial. A plan counts the probes and gives a verdict. No network is allowed yet, so the verdict is no, and the answer says why.
+- [Rehearse a scan](https://korczis.github.io/masscan/tutorial/rehearse/): Step 5 of the tutorial. With offline, masscan does everything except transmit. You see the states, the progress and the end of a real job.
+- [Scan for real](https://korczis.github.io/masscan/tutorial/scan/): Step 8 of the tutorial. This is the step that sends packets. masscan needs the right to do so, and you need permission for the network.
+
+## Why this fork is worth your time
+
+- [Why this fork](https://korczis.github.io/masscan/why/): The reasons to put a server in front of masscan, each with what it was like before and the test that proves it.
+- [All of masscan, not a favourite part](https://korczis.github.io/masscan/why/complete/): Every name masscan's parser knows has a place here. A name without one fails the build.
+- [Your limits, not the caller's](https://korczis.github.io/masscan/why/limits/): An agent gets a scanner without getting your network. The scope is set at the start, and no request can widen it.
+- [The server cannot send a packet](https://korczis.github.io/masscan/why/no-rights/): The part that listens to callers has no privilege. The part that sends packets listens to nobody.
+- [Many ways to ask, one answer](https://korczis.github.io/masscan/why/one-answer/): HTTP, MCP, WebMCP, GraphQL and the command line share one engine, so they agree, and a test compares them.
+- [You know before you send](https://korczis.github.io/masscan/why/plan-first/): A plan counts the probes, gives the least time and says yes or no, and not one packet leaves the machine.
+- [Every claim names its test](https://korczis.github.io/masscan/why/proven/): This site is built from test results. A claim without a passing test stops the build, and so does an old number.
+- [A scan outlives the connection](https://korczis.github.io/masscan/why/survives/): A long scan is a job with numbered events. Close the laptop, come back, and read on from the last number.
+- [Types instead of text](https://korczis.github.io/masscan/why/typed/): Each input has a type, a range and an example, and a wrong one is refused before masscan starts.
 
 ## Optional
 

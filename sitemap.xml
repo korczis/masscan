@@ -2,20 +2,146 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://korczis.github.io/masscan/</loc></url>
   <url><loc>https://korczis.github.io/masscan/claims/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/editor-a-graph/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/editor-a-time-line/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/editor-completion/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/errors-complete/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/errors-safe-to-show/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/errors-the-same-everywhere/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/graphql-graphiql/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/graphql-one-schema-file/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/graphql-subscriptions/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/http-api-openapi-31/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/http-api-streams/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/http-api-swagger-ui/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/jobs-cancel-and-resume/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/jobs-idempotency-keys/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/jobs-records-on-disk/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/mcp-live-progress/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/mcp-readable-refusals/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/mcp-two-transports/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/one-contract-no-hidden-gaps/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/one-contract-one-change/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/one-contract-typed-inputs/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/packet-filters-applied/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/packet-filters-derived/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/packet-filters-explained/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/plans-nothing-leaves-the-host/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/plans-the-order/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/plans-the-reason/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/proof-a-real-scan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/proof-checked-daily/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/proof-no-uncovered-line/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/results-banners-are-data/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/results-every-format/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/results-one-shape/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/scope-a-shared-rate/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/scope-a-token/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/scope-refused-before-it-starts/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/scripts-a-library/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/scripts-every-operation/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/scripts-the-same-scope/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/separation-honest-results/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/separation-no-shell/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/separation-own-paths/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/service-a-clean-stop/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/service-any-mix-of-surfaces/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/service-health-and-readiness/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/webmcp-no-imitation/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/webmcp-nothing-to-install/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/claims/webmcp-same-checks/</loc></url>
   <url><loc>https://korczis.github.io/masscan/claude/</loc></url>
   <url><loc>https://korczis.github.io/masscan/compose/</loc></url>
   <url><loc>https://korczis.github.io/masscan/coverage/</loc></url>
   <url><loc>https://korczis.github.io/masscan/data/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/agents/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/agents/configure-any-client/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/agents/install-it-into-claude-code/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/agents/prompts-to-start-from/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/agents/webmcp-step-by-step/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/agents/what-a-session-looks-like/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/agents/what-goes-over-the-wire/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/agents/what-the-agent-may-do/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/agents/what-to-keep-in-mind/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/agents/which-one/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/bpf/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/bpf/check-it-read-it-try-it/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/bpf/how-it-is-known-to-be-right/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/bpf/let-the-server-write-it/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/bpf/limits/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/bpf/the-language/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/fork/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/fork/before-and-after/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/fork/features/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/fork/how-it-works/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/fork/use-it/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/fork/what-is-different/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/fork/why/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/install/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/install/by-hand/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/install/on-a-host-others-can-reach/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/integrate/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/1-plan-a-scan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/2-the-command-line/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/3-a-job/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/4-events-with-a-cursor/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/5-a-stream/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/6-an-mcp-client/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/7-webmcp/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/graphql/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/http/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/mcp/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/programs-that-use-it/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/scripts/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/typed-clients/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/integrate/webmcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/jobs/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/jobs/cancelling-and-resuming/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/jobs/errors/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/jobs/events/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/jobs/retrying/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/jobs/states/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/operate/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/operate/a-settings-file/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/operate/packet-filters/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/operate/scope-and-limits/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/operate/scripts/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/operate/state/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/operate/the-right-to-send/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/operate/when-something-is-wrong/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/operate/who-may-ask/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/paper/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/1-introduction/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/2-design/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/3-method/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/4-results/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/5-limits-of-this-work/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/6-related-work/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/7-conclusion/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/abstract/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/references/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/paper/reproduce-it/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/scripting/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/scripting/operations/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/scripting/refusals/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/scripting/the-editor/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/scripting/the-library/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/scripting/what-a-script-may-do/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/scripting/worth-knowing/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/service/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/service/ask-it-how-it-is/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/service/mcp-without-a-server/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/service/stopping/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/service/systemd/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/service/what-it-serves/</loc></url>
   <url><loc>https://korczis.github.io/masscan/docs/verification/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/verification/benchmarks/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/verification/coverage/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/verification/every-suite/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/verification/not-tested/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/verification/run-it/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/docs/verification/the-public-site-is-enforced/</loc></url>
   <url><loc>https://korczis.github.io/masscan/examples/</loc></url>
   <url><loc>https://korczis.github.io/masscan/examples/01-plan/</loc></url>
   <url><loc>https://korczis.github.io/masscan/examples/02-command-line/</loc></url>
@@ -25,24 +151,67 @@
   <url><loc>https://korczis.github.io/masscan/examples/06-mcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/examples/07-webmcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/editor/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/errors/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/graphql/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/http-api/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/jobs/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/mcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/one-contract/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/packet-filters/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/plans/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/proof/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/results/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/scope/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/features/scripts/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/separation/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/service/</loc></url>
   <url><loc>https://korczis.github.io/masscan/features/webmcp/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/for/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/for/agents/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/for/auditors/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/for/browsers/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/for/masscan-users/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/for/operators/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/for/programs/</loc></url>
   <url><loc>https://korczis.github.io/masscan/graph/</loc></url>
   <url><loc>https://korczis.github.io/masscan/graphiql/</loc></url>
   <url><loc>https://korczis.github.io/masscan/job/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/answer/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/banner/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/benchmark/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/contract/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/control/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/coverage/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/effect/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/event/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/input/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/job/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/offline/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/operation/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/option/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/order/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/plan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/port-scan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/probe/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/prompt/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/rate/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/refusal/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/scope/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/source/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/surface/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/switch/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/target/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/test/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/trust/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/learn/ways-in/</loc></url>
   <url><loc>https://korczis.github.io/masscan/matrix/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/operations/bpf.compile/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/operations/bpf.derive/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/operations/bpf.language/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/operations/bpf.run/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/config.echo/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/config.parse/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/contract.operations/</loc></url>
@@ -61,6 +230,11 @@
   <url><loc>https://korczis.github.io/masscan/operations/scan.run/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/scan.start/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/scan.stream/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/operations/script.check/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/operations/script.functions/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/operations/script.library/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/operations/script.run/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/operations/script.stream/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/system.adapter_check/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/system.adapters/</loc></url>
   <url><loc>https://korczis.github.io/masscan/operations/system.benchmark/</loc></url>
@@ -224,7 +398,30 @@
   <url><loc>https://korczis.github.io/masscan/options/webxml/</loc></url>
   <url><loc>https://korczis.github.io/masscan/order/</loc></url>
   <url><loc>https://korczis.github.io/masscan/plan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/prompts/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/prompts/budget/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/prompts/compare/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/prompts/explain/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/prompts/inventory/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/prompts/resume/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/prompts/rules/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/prompts/setup/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/questions/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/questions/legal/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/questions/outside-the-scope/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/questions/remove/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/questions/root/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/questions/sends-nothing/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/questions/slower/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/questions/still-masscan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/questions/untrusted/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/questions/who-reads-it/</loc></url>
   <url><loc>https://korczis.github.io/masscan/search/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/session/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/session/install/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/session/plan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/session/refuse/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/session/rehearse/</loc></url>
   <url><loc>https://korczis.github.io/masscan/swagger/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/</loc></url>
   <url><loc>https://korczis.github.io/masscan/switches/allow-scripts/</loc></url>
@@ -251,10 +448,12 @@
   <url><loc>https://korczis.github.io/masscan/switches/webmcp/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/checkout/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/endpoints/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/evidence/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/examples/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/functions/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/guide/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tests/ide/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/install/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/lan/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/page/</loc></url>
@@ -266,4 +465,21 @@
   <url><loc>https://korczis.github.io/masscan/tests/types/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tests/waits/</loc></url>
   <url><loc>https://korczis.github.io/masscan/tutorial/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tutorial/allow/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tutorial/ask/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tutorial/connect/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tutorial/install/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tutorial/look/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tutorial/plan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tutorial/rehearse/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/tutorial/scan/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/why/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/why/complete/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/why/limits/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/why/no-rights/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/why/one-answer/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/why/plan-first/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/why/proven/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/why/survives/</loc></url>
+  <url><loc>https://korczis.github.io/masscan/why/typed/</loc></url>
 </urlset>
