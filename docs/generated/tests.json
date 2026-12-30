@@ -1636,8 +1636,8 @@
   "coverage": [
    {
     "file": "web/src/app.js",
-    "lines": 438,
-    "covered": 438
+    "lines": 450,
+    "covered": 450
    },
    {
     "file": "web/src/job.js",
@@ -1651,8 +1651,8 @@
    },
    {
     "file": "web/src/found.js",
-    "lines": 107,
-    "covered": 107
+    "lines": 111,
+    "covered": 111
    },
    {
     "file": "web/src/webmcp.js",

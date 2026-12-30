@@ -456,7 +456,20 @@ async function recent() {
 
 const ago = (then) => { const [n, unit] = [[86400, 'd'], [3600, 'h'], [60, 'm'], [1, 's']].map(([s, u]) => [Math.floor((Date.now() - then) / 1000 / s), u]).find(([k]) => k > 0) ?? [0, 's']; return `${n}${unit}`; };
 
-const menu = { jobs: 'Jobs', scan: 'New scan', ide: 'Editor', operations: 'Operations', options: 'Options', status: 'Status' };
+/** The pages of the menu: a name, and an outline of 24 by 24 in the manner of Flowbite Icons. */
+const menu = {
+  jobs: ['Jobs', 'M4 5h16M8 12h12M8 19h12M4 5v14m0-7h4m-4 7h4'], scan: ['New scan', 'm20 20-4.500-4.500M17 10.500a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0Z'],
+  ide: ['Editor', 'm8 8-4 4 4 4m8-8 4 4-4 4M13.500 6l-3 12'], operations: ['Operations', 'M4 5h16v14H4V5Zm3.500 4 3 3-3 3M13 15h4'],
+  options: ['Options', 'M4 7h9m5 0h2M4 17h2m5 0h9M13 4.500v5h5v-5h-5Zm-7 10v5h5v-5H6Z'], status: ['Status', 'M3 12h4l3-7 4 14 3-7h4'],
+};
+const icon = (d) => {
+  const [svg, path] = ['svg', 'path'].map((name) => document.createElementNS('http://www.w3.org/2000/svg', name));
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  path.setAttribute('d', d);
+  svg.append(path);
+  return svg;
+};
 
 async function route() {
   state.leave.abort();
@@ -464,10 +477,10 @@ async function route() {
   const [path, query] = location.hash.split(/\?(.*)/s);
   const [, page = 'scan', id] = path.split('/').map(decodeURIComponent);
   main.replaceChildren();
-  document.title = `${menu[page] ?? 'Not found'} - masscand`;
-  document.getElementById('menu').replaceChildren(...Object.entries(menu).map(([key, label]) => h('li', {}, h('a', {
+  document.title = `${menu[page]?.[0] ?? 'Not found'} - masscand`;
+  document.getElementById('menu').replaceChildren(...Object.entries(menu).map(([key, [label, outline]]) => h('li', {}, h('a', {
     href: `#/${key}`, className: 'ui-menu', ...(key === page && !(key === 'jobs' && id) ? { ariaCurrent: 'page' } : {}),
-  }, label, h('span', { ariaHidden: 'true', className: 'ms-auto text-xs' }, { operations: state.operations.length, options: state.options.length }[key] || '')))));
+  }, icon(outline), label, h('span', { ariaHidden: 'true', className: 'ms-auto text-xs' }, { operations: state.operations.length, options: state.options.length }[key] || '')))));
   const box = h('div');
   main.append(box);
   await attempt(box, () => (pages[page] ?? (() => { throw new Refused({ code: 'not_found', message: `no page ${page}`, details: [] }); }))(id, new URLSearchParams(query)));

@@ -412,6 +412,8 @@ test('a network, an address and a port have a page each, and every line leads to
   assert.deepEqual(await text('.matrix tbody tr:first-child td.port'), ['2', '1', '1']);
   assert.deepEqual(await page.locator('section', { hasText: 'What the last scan changed' }).last().locator('li').allTextContents(), ['10.0.0.5 80now open', '10.0.0.6 22no open answer now'], 'a cancelled scan is not compared');
   await page.locator('#recent a[aria-current=page]', { hasText: '10.0.0.0/24' }).waitFor();
+  assert.deepEqual(await page.locator('.ui-leads a.much').evaluateAll((all) => all.map((a) => [a.lastChild.textContent, a.style.getPropertyValue('--much')]).slice(0, 1)), [[await page.locator('.ui-leads a.much').first().locator('span').last().textContent(), '100%']], 'the largest number is the whole line');
+  assert.equal(await page.locator('#menu a > svg').count(), await page.locator('#menu a').count(), 'every page of the menu has its picture');
   await fits();
   // A line is as good as its name: a click beside the name goes there, a click that selects text does not.
   await page.locator('.matrix tbody tr').first().locator('td').last().click();
@@ -533,11 +535,13 @@ test('what one scan did not see is looked for in the others, and a part of a net
 });
 
 test('a scan of days with thousands of events is drawn while it runs', async () => {
-  const { page, faults, close, jobs } = await looked();
+  const { page, faults, close, over, jobs } = await looked();
   const time = jobs[1].created;
   const job = { ...jobs[1], id: '20261230070000-000000000007', state: 'running', finished: null, records: 0, plan: { ...jobs[1].plan, ranges: ['10.0.0.0/20'], ports: '1-1000' } };
   const record = (i) => ({ ip: `10.0.${i >> 8}.${i & 255}`, port: 1 + (i % 30), proto: 'tcp', time: time / 1000 + i * 900, kind: 'status', status: 'open', reason: 'syn-ack', ttl: 64 });
   const events = [...Array.from({ length: 700 }, (_, i) => ['record', record(i)]), ['record', { ...record(3), kind: 'banner', status: undefined, service: 'ssh', banner: 'SSH-2.0' }]];
+  // Most of it was found before the page was opened, so it is large from the first event on.
+  over.kept = { ...over.kept, [job.id]: Array.from({ length: 600 }, (_, i) => record(i)) };
   let state = job;
   await page.route(`**/jobs/${job.id}`, (route) => route.fulfill({ json: state }));
   await page.route(`**/jobs/${job.id}/stream`, (route) => route.fulfill({ contentType: 'text/event-stream', body: events.map(([type, data], seq) => `id: ${seq + 1}\nevent: ${type}\ndata: ${JSON.stringify({ seq: seq + 1, time, type, data })}\n\n`).join('') }));
@@ -640,8 +644,12 @@ test('the pictures of the documents are the pages themselves, light and dark', a
       await visit(page, hash);
       await page.locator('#main tbody tr', { hasText: last }).first().waitFor();
       await shot(page, `page-${name}-${mode}`);
+      if (mode === 'light') { await page.setViewportSize({ width: 390, height: 844 }); assert.deepEqual(await misfits(page), []); await shot(page, `phone-${name}`); await page.setViewportSize({ width: 1280, height: 640 }); }
     }
     await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+    // The picture is of the page, not of the button that was pressed for it.
+    await page.mouse.move(640, 639);
+    await page.evaluate(() => document.activeElement.blur());
   }
   assert.deepEqual(faults, []);
   await close();

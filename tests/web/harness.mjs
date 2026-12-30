@@ -195,7 +195,9 @@ export async function misfits(page) {
         return rects;
       };
       const broken = (e) => new Set(lines(e).map((r) => Math.round(r.top / 8))).size > 1 && lines(e).some((r, i, all) => r.top >= all[0].bottom);
-      const wide = (e) => getComputedStyle(e.closest('thead')).position !== 'absolute' && lines(e).some((r) => r.right > e.getBoundingClientRect().right + 1);
+      // A name that ends in three dots stays in its column; its whole text is in the title.
+      const cut = (e) => [...e.querySelectorAll('*')].filter((x) => getComputedStyle(x).textOverflow === 'ellipsis' && x.closest('[title]')?.title);
+      const wide = (e) => { const ends = cut(e).flatMap(lines).map((r) => r.top); return getComputedStyle(e.closest('thead')).position !== 'absolute' && lines(e).some((r) => !ends.includes(r.top) && r.right > e.getBoundingClientRect().right + 1); };
       return [
         ...(document.documentElement.scrollWidth > innerWidth ? [`${w}: the page is ${document.documentElement.scrollWidth} wide`] : []),
         ...shown.filter((e) => bars(e, 'X') && e.scrollWidth > e.clientWidth).map((e) => `${name(e)} scrolls sideways`),
@@ -203,6 +205,7 @@ export async function misfits(page) {
         // A state, a number and a time are read at one glance: none is broken in two, and no head runs into the next.
         ...shown.filter((e) => e.matches('td.n, td .ui-badge') && broken(e)).map((e) => `${name(e)} is broken in two`),
         ...shown.filter((e) => e.matches('th') && !e.closest('thead').matches('.sr-only') && wide(e)).map((e) => `${name(e)} is wider than its column`),
+        ...shown.filter((e) => e.matches('thead') && getComputedStyle(e).position !== 'absolute' && lines(e).some((r) => r.height && r.bottom > e.getBoundingClientRect().bottom + 1)).map((e) => `${name(e)} is higher than its line`),
         ...shown.filter((e) => e.tagName === 'BUTTON' && covered(e)).map((e) => `${name(e)} lies over text`),
       ];
     }, width));
@@ -215,7 +218,8 @@ export function shot(page, name) {
   const dir = process.env.SHOTS;
   if (!dir) return undefined;
   mkdirSync(dir, { recursive: true });
-  return page.screenshot({ path: join(dir, `${name}.png`) });
+  // What still turns or fades is shown as it ends.
+  return page.screenshot({ path: join(dir, `${name}.png`), animations: 'disabled' });
 }
 
 /** Keeps what a suite found. It is published, so it may hold nothing private; said here, where it arises. */

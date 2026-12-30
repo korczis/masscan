@@ -25,6 +25,8 @@ What is not enforced, tested in full, measured, proved, documented and deployed 
   page of its own opens what is under it.
 - A mark for "no answer recorded" is never worded or coloured as "closed", and a port that one of two
   scans did not ask is never called gone.
+- Things over scans are columns on every width: a scan is named once, in the head, with its label, and its
+  marks stand under it. Numbers that are compared are drawn from one line, and a state is a badge with its word.
 - What is computed from records is in `web/src/tree.js`, without an element, and is run by the page, the
   tests and the benchmark alike.
 - The page of a thing is on the machine of its operator and behind its token. Nothing of a scanned network
@@ -33,7 +35,8 @@ What is not enforced, tested in full, measured, proved, documented and deployed 
 # Failure behaviour
 
 The walk in `tests/web/page.test.mjs` fails for a line that leads nowhere, a link that does not arrive and
-two pages with one title. The same suite fails for a line of the page's code no test ran. The gate `proofs`
+two pages with one title. It fails at every width from a phone to a wide desk for text that leaves its
+column or its line, and for a date or a number that is broken in two. The same suite fails for a line of the page's code no test ran. The gate `proofs`
 fails for a proof with a gap and for an answer of the code that is not the model's.
 
 # Verification

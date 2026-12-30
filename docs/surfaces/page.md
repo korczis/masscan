@@ -23,6 +23,9 @@ A line opens in place with the arrow before its name. The name leads to the page
 anywhere else on the line. What is open, filtered and sorted stands in the address, so a view can be
 kept or sent to somebody who may use the same server.
 
+The page of a network has a column for each scan, on a phone too: the scan is named once, with its label, and
+the open ports of an address stand under it as bars that begin at one line, so they compare.
+
 <!-- begin screen network -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../figures/page-network-dark.png">

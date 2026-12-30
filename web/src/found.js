@@ -47,15 +47,19 @@ const plan = ({ h, ui }, label, j, range) => h('a', { href: `#/scan?${new URLSea
 function history({ h, ui }, title, first, scans, rows) {
   const cell = (label, className, content, about, much = 0) => { const td = ui.cell(label, content); td.className = className; td.title = about; td.style.setProperty('--much', `${much}%`); return td; };
   const head = h('tr', { role: 'row' }, h('th', { scope: 'col', role: 'columnheader', className: 'lead' }, first),
-    scans.map((j) => h('th', { scope: 'col', role: 'columnheader', className: 'port' }, h('a', { href: to('jobs', j.id), title: j.label ?? '', className: 'text-fg-brand-strong hover:underline' }, when(j.created).split(/(?<=,)/).map((part) => h('span', {}, part))))), h('th', { scope: 'col', role: 'columnheader', className: 'cut' }, 'Last recorded'));
+    scans.map((j) => h('th', { scope: 'col', role: 'columnheader', className: 'port' }, h('a', { href: to('jobs', j.id), title: j.label ?? '', className: 'text-fg-brand-strong hover:underline' }, when(j.created).split(/(?<=,)/).map((part) => h('span', {}, part)), j.label ? h('span', { className: 'label' }, j.label) : ''))), h('th', { scope: 'col', role: 'columnheader', className: 'cut' }, 'Last recorded'));
   const body = h('tbody', { role: 'rowgroup' }, rows.map((r) => h('tr', { role: 'row' }, ui.cell(first, h('div', { className: 'branch' }, h('a', { href: r.href, className: 'font-mono' }, r.name))),
     scans.map((j, i) => { const { className, content = '', about, much } = r.at(i); return cell(when(j.created), `port ${className}`, content, about, much); }), cell('Last recorded', 'cut', r.more, r.more))));
   return ui.panel(title, [h('span', { role: 'status', className: 'text-xs text-body' }, `${rows.length} ${rows.length === 1 ? 'line' : 'lines'}, ${scans.length} ${scans.length === 1 ? 'scan' : 'scans'}`)],
-    rows.length ? h('div', { className: 'ui-table', role: 'region', ariaLabel: title }, h('table', { role: 'table', className: 'matrix tree history' }, h('caption', { className: 'sr-only' }, `${title}; a blank is no recorded answer`), h('thead', { role: 'rowgroup' }, head), body)) : h('p', { className: 'p-3 text-sm' }, 'No answer was recorded.'));
+    rows.length ? h('div', { className: 'ui-table', role: 'region', ariaLabel: title }, h('table', { role: 'table', className: 'matrix tree history', style: `--scans: ${scans.length}; --halves: ${2 * scans.length}` }, h('caption', { className: 'sr-only' }, `${title}; a blank is no recorded answer`), h('thead', { role: 'rowgroup' }, head), body)) : h('p', { className: 'p-3 text-sm' }, 'No answer was recorded.'));
 }
 
-/** Names with a number each, every one leading to its page. */
-const leads = ({ h }, entries) => h('ul', { className: 'ui-leads' }, entries.map(([href, name, n]) => h('li', {}, h('a', { href }, h('span', { className: 'truncate font-mono' }, name), h('span', { className: 'ms-auto' }, n)))));
+/** Names, each with a number or a state, every one leading to its page. A number is drawn as a part of the largest. */
+const leads = ({ h, ui, count }, entries) => {
+  const most = largest(entries.map(([, , n]) => (Array.isArray(n) ? 0 : n)), 1);
+  return h('ul', { className: 'ui-leads' }, entries.map(([href, name, n]) => h('li', {}, h('a', Array.isArray(n) ? { href } : { href, className: 'much', style: `--much: ${(n / most) * 100}%` },
+    h('span', { className: 'truncate font-mono', title: name }, name), h('span', { className: 'ms-auto shrink-0 tabular-nums' }, Array.isArray(n) ? ui.badge(...n) : count(n))))));
+};
 
 const missing = (Refused, what) => { throw new Refused({ code: 'not_found', message: `no scan that ended and is kept here ${what}`, details: [] }); };
 const partly = ({ h }, all) => (all.every((a) => a.whole) ? '' : h('p', { className: 'px-3 text-sm' }, 'One of these scans kept more than 100,000 records; only the first of them are read here.'));
@@ -83,9 +87,9 @@ async function networkPage(kit, name) {
       h('div', { className: 'min-w-0' }, history(kit, 'Open ports of each address, by scan', 'Address', scans, rows), rows.length < hosts.size ? h('p', { className: 'px-3 pb-3 text-sm' }, `The first ${rows.length} of ${count(hosts.size)} addresses. The page of a scan has all of its own.`) : ''),
       h('div', { className: 'min-w-0' },
         ui.panel('What the last scan changed', [], before === undefined ? h('p', { className: 'p-3 text-sm' }, 'It takes two complete scans that asked a port in common and are read here to their end.') : differ.length
-          ? leads(kit, differ.slice(0, 50).map((d) => [to('addresses', d.ip), `${d.ip} ${short(d.name)}`, d.is === 'opened' ? 'now open' : 'no open answer now'])) : h('p', { className: 'p-3 text-sm' }, 'Nothing: every port both asked says the same.')),
-        ui.panel('Open ports', [], leads(kit, perPort(newest.hosts).slice(0, 50).map(([port, n]) => [to('ports', port), port, count(n)]))),
-        ui.panel('Its scans', [], leads(kit, jobs.slice(0, 50).map((j) => [to('jobs', j.id), j.label ? `${when(j.created)} ${j.label}` : when(j.created), j.state]))))));
+          ? leads(kit, differ.slice(0, 50).map((d) => [to('addresses', d.ip), `${d.ip} ${short(d.name)}`, d.is === 'opened' ? ['now open', 'busy'] : ['no open answer now', 'none']])) : h('p', { className: 'p-3 text-sm' }, 'Nothing: every port both asked says the same.')),
+        ui.panel('Open ports', [], leads(kit, perPort(newest.hosts).slice(0, 50).map(([port, n]) => [to('ports', port), port, n]))),
+        ui.panel('Its scans', [], leads(kit, jobs.slice(0, 50).map((j) => [to('jobs', j.id), j.label ? `${when(j.created)} ${j.label}` : when(j.created), [j.state, kit.kinds[j.state]]]))))));
 }
 
 /** Whether a scan surely asked a port, on all of its network. */
@@ -114,7 +118,7 @@ async function addressPage(kit, ip) {
   main.append(strip(kit, ip, [['#/jobs', 'Jobs'], [to('networks', network(jobs[seen])), network(jobs[seen])]], [['Open ports', count(open(last).length)], ['Last answer', when(last.first * 1000)], ['Answered', `${count(hosts.filter(Boolean).length)} of ${count(jobs.length)} scans`]], ui.copy('Copy address', () => ip), plan(kit, 'Plan a scan of this address', jobs[seen], ip)),
     partly(kit, all), h('div', { className: 'grid items-start gap-x-2 xl:grid-cols-[minmax(0,1fr)_20rem]' },
       h('div', { className: 'min-w-0' }, history(kit, 'Its ports, by scan', 'Port', jobs, rows), text.length ? ui.card('What it said, as it was sent', h('p', { className: 'mb-2 text-sm' }, 'Text from the network. It is shown as text and never followed.'), ui.code(text.join('\n'))) : ''),
-      ui.panel('Networks it is in', [], leads(kit, [...networks(jobs)].map(([name, some]) => [to('networks', name), name, count(some.length)])))));
+      ui.panel('Networks it is in', [], leads(kit, [...networks(jobs)].map(([name, some]) => [to('networks', name), name, some.length])))));
 }
 
 /** A port: who has it open, in each network by the last complete scan that asked it, or else by the last scan that heard of it. */
@@ -136,7 +140,7 @@ async function portPage(kit, name) {
   main.append(strip(kit, name, [['#/jobs', 'Jobs']], [['Open on', `${count(rows.length)} addresses`], ['Networks that asked it', count(found.length)], ['Blocks', count(new Set(found.flatMap(({ has }) => has.map((x) => block(x.ip)))).size)]]), partly(kit, all),
     h('div', { className: 'grid items-start gap-x-2 xl:grid-cols-[minmax(0,1fr)_20rem]' },
       ui.panel('Where it is open', [], rows.length ? ui.table('Where it is open', ['Address', 'Network', 'Says', 'Reply', 'Seen'], rows.slice(0, 500)) : h('p', { className: 'p-3 text-sm' }, 'Asked, and open nowhere.'), rows.length > 500 ? h('p', { className: 'p-3 text-sm' }, 'The first 500 of them.') : ''),
-      ui.panel('Scans this comes from', [], each.length > NETWORKS ? h('p', { className: 'px-3 pt-3 text-sm' }, `Of the ${NETWORKS} networks scanned last; there are ${each.length}.`) : '', leads(kit, found.map(({ j, has }) => [to('jobs', j.id), `${network(j)}, ${ago(j.created)} ago`, count(has.length)])))));
+      ui.panel('Scans this comes from', [], each.length > NETWORKS ? h('p', { className: 'px-3 pt-3 text-sm' }, `Of the ${NETWORKS} networks scanned last; there are ${each.length}.`) : '', leads(kit, found.map(({ j, has }) => [to('jobs', j.id), `${network(j)}, ${ago(j.created)} ago`, has.length])))));
 }
 
 export const pages = { networks: networkPage, addresses: addressPage, ports: portPage };
