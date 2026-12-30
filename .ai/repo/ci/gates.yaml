@@ -36,6 +36,11 @@ gates:
     always: true
     runs: INSTALL=1 node --test tests/service/install.test.mjs
     summary: the command every page shows fetches the script, builds both programs from source, installs them, and they run, serve Claude Code and come off again
+  - id: shown
+    job: site
+    always: true
+    runs: node web/site/build.mjs && SITE=web/public node --test tests/web/reader.test.mjs
+    summary: every command the site and the Markdown show runs as a reader runs it, with port 8642 taken and an older masscan on the PATH; what is not run is listed with its reason
   - id: site
     job: surfaces
     always: true

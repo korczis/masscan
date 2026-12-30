@@ -63,7 +63,7 @@ if (at > 0) {
     options: { sent: Object.keys(options).length, understood: Object.values(options).filter((n) => n === Object.keys(surfaces).length).length,
       blocked: Object.entries(options).filter(([, n]) => typeof n === 'string').map(([name, why]) => `--${name}: ${why.replace('blocked: ', '')}`) },
     ...Object.fromEntries(measured.map((name) => [name, read(`${name}.json`)])), examples: ran('examples'),
-    'by-operation': operations, 'by-option': options,
+    'by-operation': operations, 'by-option': options, echo: read('parity-echo.json'),
   }, null, 2)}\n`);
 }
 // The types of the HTTP API for a TypeScript client.
@@ -252,6 +252,7 @@ const regions = {
     ['The install command of every page, with a real build', `fetched, built, installed, used, registered with Claude Code and removed; ${duration(verified.install.ms)} on ${verified.install.cores} cores`, '`tests/service/install.test.mjs`'],
   ]);
   },
+  suites: () => table(['Suite', 'It proves', 'Run it'], Object.values(json('web/suites.json')).map((s) => [s.name, s.proves, `\`${s.run.match(/tests\/\w+\/\w+\.test\.mjs/)?.[0] ?? s.run}\``])),
   verified: () => `Measured on ${verified.date}. Answered with a refusal, the same on every surface: ${verified.refused.map((r) => `\`${r}\``).join(', ') || 'none'}.`,
   summary: () => `**${total} operations**, each on **${Object.keys(surfaces).length} surfaces**; **${count(reach['a typed option of an operation'])}** of masscan's **${matrix.options.length} options** are typed inputs, ${count(['operation'])} became operations, ${count(['managed'])} belong to the operator, and ${count(['refused', 'inert'])} are refused or have no effect in masscan itself, each with its reason.`,
   operations: () => table(['Operation', 'HTTP', 'MCP and WebMCP tool', 'GraphQL', 'Command'], matrix.operations.map((o) => [`[\`${o.id}\`](${site}operations/${o.id}/)`, `\`${o.http}\``, `\`${o.mcp}\``, `\`${o.graphql}\``, `\`${o.cli}\``])),

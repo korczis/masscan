@@ -922,336 +922,368 @@
     "name": "scan.run",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 14439,
+    "line": 69,
+    "ms": 14545,
     "state": "passed"
    },
    {
     "name": "scan.start",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 40,
+    "line": 69,
+    "ms": 65,
     "state": "passed"
    },
    {
     "name": "scan.stream",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 20090,
+    "line": 69,
+    "ms": 20240,
     "state": "passed"
    },
    {
     "name": "scan.plan",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 33,
+    "line": 69,
+    "ms": 61,
     "state": "passed"
    },
    {
     "name": "scan.resume",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 14388,
+    "line": 69,
+    "ms": 14788,
     "state": "passed"
    },
    {
     "name": "targets.list",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 39,
+    "line": 69,
+    "ms": 87,
     "state": "passed"
    },
    {
     "name": "targets.ranges",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 28,
+    "line": 69,
+    "ms": 64,
     "state": "passed"
    },
    {
     "name": "targets.cidr",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 29,
+    "line": 69,
+    "ms": 57,
     "state": "passed"
    },
    {
     "name": "config.echo",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 30,
+    "line": 69,
+    "ms": 55,
     "state": "passed"
    },
    {
     "name": "config.parse",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 19,
+    "line": 69,
+    "ms": 21,
     "state": "passed"
    },
    {
     "name": "results.convert",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 28,
+    "line": 69,
+    "ms": 55,
     "state": "passed"
    },
    {
     "name": "jobs.list",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 28,
+    "line": 69,
+    "ms": 33,
     "state": "passed"
    },
    {
     "name": "jobs.get",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 14390,
+    "line": 69,
+    "ms": 14496,
     "state": "passed"
    },
    {
     "name": "jobs.results",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 14398,
+    "line": 69,
+    "ms": 14503,
     "state": "passed"
    },
    {
     "name": "jobs.events",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 14395,
+    "line": 69,
+    "ms": 14486,
     "state": "passed"
    },
    {
     "name": "jobs.stream",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 14395,
+    "line": 69,
+    "ms": 14659,
     "state": "passed"
    },
    {
     "name": "jobs.artifact",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 14393,
+    "line": 69,
+    "ms": 14532,
     "state": "passed"
    },
    {
     "name": "jobs.cancel",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 14396,
+    "line": 69,
+    "ms": 14583,
     "state": "passed"
    },
    {
     "name": "jobs.delete",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 14392,
+    "line": 69,
+    "ms": 15141,
     "state": "passed"
    },
    {
     "name": "system.status",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 21,
+    "line": 69,
+    "ms": 99,
     "state": "passed"
    },
    {
     "name": "system.adapters",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 342,
+    "line": 69,
+    "ms": 135,
     "state": "passed"
    },
    {
     "name": "system.adapter_check",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 18,
+    "line": 69,
+    "ms": 81,
     "state": "passed"
    },
    {
     "name": "system.version",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 23,
+    "line": 69,
+    "ms": 236,
     "state": "passed"
    },
    {
     "name": "system.selftest",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 3575,
+    "line": 69,
+    "ms": 13047,
     "state": "passed"
    },
    {
     "name": "system.benchmark",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 7564,
+    "line": 69,
+    "ms": 28418,
     "state": "passed"
    },
    {
     "name": "system.help",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 25,
+    "line": 69,
+    "ms": 59,
     "state": "passed"
    },
    {
     "name": "system.capture_parse",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 22,
+    "line": 69,
+    "ms": 131,
     "state": "passed"
    },
    {
     "name": "bpf.compile",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 23,
+    "line": 69,
+    "ms": 24,
     "state": "passed"
    },
    {
     "name": "bpf.run",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 23,
+    "line": 69,
+    "ms": 29,
     "state": "passed"
    },
    {
     "name": "bpf.derive",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 45,
+    "line": 69,
+    "ms": 102,
     "state": "passed"
    },
    {
     "name": "bpf.language",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 21,
+    "line": 69,
+    "ms": 40,
     "state": "passed"
    },
    {
     "name": "script.run",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 32,
+    "line": 69,
+    "ms": 63,
     "state": "passed"
    },
    {
     "name": "script.stream",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 119,
+    "line": 69,
+    "ms": 112,
     "state": "passed"
    },
    {
     "name": "script.check",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 25,
+    "line": 69,
+    "ms": 41,
     "state": "passed"
    },
    {
     "name": "script.functions",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 115,
+    "line": 69,
+    "ms": 105,
     "state": "passed"
    },
    {
     "name": "script.library",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 20,
+    "line": 69,
+    "ms": 24,
     "state": "passed"
    },
    {
     "name": "contract.options",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 18,
+    "line": 69,
+    "ms": 24,
     "state": "passed"
    },
    {
     "name": "contract.operations",
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 65,
-    "ms": 26,
+    "line": 69,
+    "ms": 40,
     "state": "passed"
    },
    {
     "name": "every operation answers the same on every surface",
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 61,
-    "ms": 168079,
+    "line": 65,
+    "ms": 196502,
     "state": "passed"
    },
    {
     "name": "every option of a scan arrives the same from every surface",
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 104,
-    "ms": 1240,
+    "line": 108,
+    "ms": 2414,
+    "state": "passed"
+   },
+   {
+    "name": "an option that is refused says why",
+    "part": false,
+    "file": "tests/surfaces/parity.test.mjs",
+    "line": 141,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a plan starts no job",
+    "part": false,
+    "file": "tests/surfaces/parity.test.mjs",
+    "line": 150,
+    "ms": 24,
+    "state": "passed"
+   },
+   {
+    "name": "every format is written by masscan itself",
+    "part": false,
+    "file": "tests/surfaces/parity.test.mjs",
+    "line": 158,
+    "ms": 233,
+    "state": "passed"
+   },
+   {
+    "name": "text from a scanned host is marked as untrusted",
+    "part": false,
+    "file": "tests/surfaces/parity.test.mjs",
+    "line": 174,
+    "ms": 0,
     "state": "passed"
    },
    {
     "name": "a tool nobody called and a parameter nobody sent are both found",
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 126,
-    "ms": 0,
+    "line": 179,
+    "ms": 1,
     "state": "passed"
    },
    {
     "name": "the official client works over standard streams too",
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 135,
-    "ms": 3028,
+    "line": 188,
+    "ms": 3043,
     "state": "passed"
    }
   ]
@@ -2862,7 +2894,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 41,
-    "ms": 10,
+    "ms": 6,
     "state": "passed"
    },
    {
@@ -2878,7 +2910,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 57,
-    "ms": 32,
+    "ms": 22,
     "state": "passed"
    },
    {
@@ -2894,7 +2926,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 79,
-    "ms": 823,
+    "ms": 2441,
     "state": "passed"
    },
    {
@@ -2902,7 +2934,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 90,
-    "ms": 297,
+    "ms": 431,
     "state": "passed"
    },
    {
@@ -2910,7 +2942,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 100,
-    "ms": 318,
+    "ms": 393,
     "state": "passed"
    },
    {
@@ -2918,7 +2950,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 110,
-    "ms": 268,
+    "ms": 330,
     "state": "passed"
    },
    {
@@ -2926,7 +2958,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 129,
-    "ms": 91,
+    "ms": 135,
     "state": "passed"
    },
    {
@@ -2934,7 +2966,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 156,
-    "ms": 1,
+    "ms": 2,
     "state": "passed"
    }
   ]

@@ -1079,16 +1079,16 @@
       "refused": null,
       "answer": {
         "job": {
-          "id": "20261219064813-1c73dcbd796b",
+          "id": "20261230003610-61564b14b1e1",
           "operation": "scan.run",
           "state": "succeeded",
           "partial": false,
           "reason": null,
           "label": null,
           "caller": "http",
-          "created": 1797662893922,
-          "started": 1797662893925,
-          "finished": 1797662896797,
+          "created": 1798590970103,
+          "started": 1798590970111,
+          "finished": 1798590972991,
           "records": 0,
           "progress": {
             "percent": 100,
@@ -1132,14 +1132,14 @@
       ],
       "refused": null,
       "answer": {
-        "id": "20261219064828-28f71c52ece8",
+        "id": "20261230003624-52e9f5b688c4",
         "operation": "scan.start",
         "state": "queued",
         "partial": false,
         "reason": null,
         "label": null,
         "caller": "http",
-        "created": 1797662908358,
+        "created": 1798590984643,
         "started": null,
         "finished": null,
         "records": 0,
@@ -1183,16 +1183,16 @@
       "refused": null,
       "answer": {
         "job": {
-          "id": "20261219064828-45e12c583726",
+          "id": "20261230003624-e7d16c09753a",
           "operation": "scan.stream",
           "state": "succeeded",
           "partial": false,
           "reason": null,
           "label": null,
           "caller": "http",
-          "created": 1797662908397,
-          "started": 1797662914104,
-          "finished": 1797662916971,
+          "created": 1798590984710,
+          "started": 1798590990435,
+          "finished": 1798590993315,
           "records": 0,
           "progress": {
             "percent": 100,
@@ -1347,7 +1347,7 @@
       ],
       "refused": null,
       "answer": {
-        "text": "seed = 1656275960124447412\nrate = 100       \nshard = 1/1\nnocapture = servername\n\n\n# TARGET SELECTION (IP, PORTS, EXCLUDES)\nports = 80\nrange = 10.0.0.0/30\n"
+        "text": "seed = 11286309933164209709\nrate = 100       \nshard = 1/1\nnocapture = servername\n\n\n# TARGET SELECTION (IP, PORTS, EXCLUDES)\nports = 80\nrange = 10.0.0.0/30\n"
       },
       "cut": false
     },
@@ -1402,16 +1402,16 @@
       "answer": {
         "jobs": [
           {
-            "id": "20261219064900-c29dfedc0994",
+            "id": "20261230003656-211df3f009b0",
             "operation": "scan.run",
             "state": "succeeded",
             "partial": false,
             "reason": null,
             "label": null,
             "caller": "http",
-            "created": 1797662940025,
-            "started": 1797662940027,
-            "finished": 1797662942894,
+            "created": 1798591016870,
+            "started": 1798591016880,
+            "finished": 1798591019778,
             "records": 0,
             "progress": {
               "percent": 100,
@@ -1443,16 +1443,16 @@
             "resumable": false
           },
           {
-            "id": "20261219064857-6a50e42f9b19",
+            "id": "20261230003653-0729cf58d012",
             "operation": "scan.run",
             "state": "succeeded",
             "partial": false,
             "reason": null,
             "label": null,
             "caller": "http",
-            "created": 1797662937150,
-            "started": 1797662937152,
-            "finished": 1797662940019,
+            "created": 1798591013973,
+            "started": 1798591013979,
+            "finished": 1798591016857,
             "records": 0,
             "progress": {
               "percent": 100,
@@ -1484,16 +1484,16 @@
             "resumable": false
           },
           {
-            "id": "20261219064854-3a3ea5ba3b2d",
+            "id": "20261230003650-a878cfad57d7",
             "operation": "scan.run",
             "state": "succeeded",
             "partial": false,
             "reason": null,
             "label": null,
             "caller": "http",
-            "created": 1797662934270,
-            "started": 1797662934272,
-            "finished": 1797662937139,
+            "created": 1798591010807,
+            "started": 1798591010815,
+            "finished": 1798591013960,
             "records": 0,
             "progress": {
               "percent": 100,
@@ -1539,16 +1539,16 @@
       ],
       "refused": null,
       "answer": {
-        "id": "20261219064903-9efd3d045f05",
+        "id": "20261230003700-339907f6d695",
         "operation": "scan.run",
         "state": "succeeded",
         "partial": false,
         "reason": null,
         "label": null,
         "caller": "http",
-        "created": 1797662943111,
-        "started": 1797662943113,
-        "finished": 1797662945979,
+        "created": 1798591020172,
+        "started": 1798591020178,
+        "finished": 1798591023060,
         "records": 0,
         "progress": {
           "percent": 100,
@@ -1610,7 +1610,7 @@
         "events": [
           {
             "seq": 1,
-            "time": 1797662971900,
+            "time": 1798591049173,
             "type": "state",
             "data": {
               "state": "queued",
@@ -1620,7 +1620,7 @@
           },
           {
             "seq": 2,
-            "time": 1797662971902,
+            "time": 1798591049180,
             "type": "state",
             "data": {
               "state": "running",
@@ -1630,10 +1630,10 @@
           },
           {
             "seq": 3,
-            "time": 1797662971917,
+            "time": 1798591049192,
             "type": "log",
             "data": {
-              "line": "Starting masscan 1.3.9-integration (http://bit.ly/14GZzcT) at 2026-12-19 06:49:31 GMT"
+              "line": "Starting masscan 1.3.9-integration (http://bit.ly/14GZzcT) at 2026-12-30 00:37:29 GMT"
             }
           }
         ],
@@ -1654,16 +1654,16 @@
       "refused": null,
       "answer": {
         "job": {
-          "id": "20261219064946-4b6f75aaed08",
+          "id": "20261230003743-dfd103c76e23",
           "operation": "scan.run",
           "state": "succeeded",
           "partial": false,
           "reason": null,
           "label": null,
           "caller": "http",
-          "created": 1797662986295,
-          "started": 1797662986297,
-          "finished": 1797662989165,
+          "created": 1798591063661,
+          "started": 1798591063667,
+          "finished": 1798591066561,
           "records": 0,
           "progress": {
             "percent": 100,
@@ -1727,16 +1727,16 @@
       ],
       "refused": null,
       "answer": {
-        "id": "20261219065015-b2c6598eccc3",
+        "id": "20261230003812-92eff2c660bd",
         "operation": "scan.run",
         "state": "succeeded",
         "partial": false,
         "reason": null,
         "label": null,
         "caller": "http",
-        "created": 1797663015082,
-        "started": 1797663015084,
-        "finished": 1797663017952,
+        "created": 1798591092856,
+        "started": 1798591092862,
+        "finished": 1798591095763,
         "records": 0,
         "progress": {
           "percent": 100,
@@ -1779,7 +1779,7 @@
       ],
       "refused": null,
       "answer": {
-        "deleted": "20261219065029-37b632652d8f"
+        "deleted": "20261230003827-e5443eb710ea"
       },
       "cut": false
     },
@@ -1821,7 +1821,7 @@
             "mcp",
             "webmcp"
           ],
-          "address": "http://127.0.0.1:35107",
+          "address": "http://127.0.0.1:61689",
           "stopping": false,
           "transport": "http",
           "contract": "a010ea6eea0d3cb57b3131b2f9828dca87ca2da86924a88190ae87205f4db90c"
@@ -1830,8 +1830,8 @@
           "available": true,
           "reason": null,
           "required": true,
-          "raw-packets": false,
-          "how": "masscan's file has no CAP_NET_RAW (setcap cap_net_raw,cap_net_admin+ep)"
+          "raw-packets": true,
+          "how": "this user may open the packet devices /dev/bpf*"
         },
         "job-defaults": {}
       },
@@ -1869,11 +1869,11 @@
       "answer": {
         "version": "1.3.9-integration",
         "details": {
-          "Compiled on": "Dec 19 2026 06:14:49",
-          "Compiler": "gcc 15.2.0",
-          "OS": "Linux",
-          "CPU": "x86 (64 bits)",
-          "GIT version": "unknown"
+          "Compiled on": "Dec 19 2026 00:53:21",
+          "Compiler": "clang Apple LLVM 21.0.0 (clang-2100.1.1.101)",
+          "OS": "Apple",
+          "CPU": "unknown (64 bits)",
+          "GIT version": "1.3.2-336-g9190704"
         }
       },
       "cut": false
@@ -1903,7 +1903,7 @@
       ],
       "refused": null,
       "answer": {
-        "text": "=== benchmarking (64-bits) ===\n\n-- blackrock-1 -- \nrounds = 14\niterations/second = 6.218-million\n\n-- blackrock-2 -- \nrounds = 14\niterations/second = 7.989-million\n\n-- smack-1 -- \nbits/second = 3426.061-million\nclocks/byte = 0.000\nclockrate = 0.000-GHz\n"
+        "text": "=== benchmarking (64-bits) ===\n\n-- blackrock-1 -- \nrounds = 14\niterations/second = 0.797-million\n\n-- blackrock-2 -- \nrounds = 14\niterations/second = 1.403-million\n\n-- smack-1 -- \nbits/second = 12949.490-million\nclocks/byte = 0.000\nclockrate = 0.000-GHz\n"
       },
       "cut": false
     },
@@ -2221,10 +2221,10 @@
             "operation": "scan.plan",
             "ok": true,
             "error": null,
-            "ms": 2.132713
+            "ms": 5.8655
           }
         ],
-        "ms": 2.1896780000000002
+        "ms": 6.025458
       },
       "cut": false
     },
@@ -2251,16 +2251,16 @@
             "operation": "scan.plan",
             "ok": true,
             "error": null,
-            "ms": 2.0433399999999997
+            "ms": 7.434167
           },
           {
             "operation": "scan.plan",
             "ok": true,
             "error": null,
-            "ms": 1.9051820000000002
+            "ms": 6.891292
           }
         ],
-        "ms": 4.059258
+        "ms": 14.70225
       },
       "cut": false
     },
@@ -2628,9 +2628,221 @@
     "nmap-payloads": 5,
     "pcap-payloads": 5,
     "pcap-filename": 5,
-    "script": 5,
+    "script": "blocked: no Lua 5.3 library on this host",
     "verbosity": 5,
     "packet-trace": 5,
     "debug-tcp": 5
+  },
+  "echo": {
+    "range": [
+      "range = 10.0.0.0/30"
+    ],
+    "ports": [
+      "ports = 80,443,U:53"
+    ],
+    "tcp-ports": [
+      "ports = 22,80"
+    ],
+    "udp-ports": [
+      "ports = U:53,U:161"
+    ],
+    "oprotos": [
+      "ports = I:303"
+    ],
+    "top-ports": [
+      "ports = 21-25,80,111,135,139,443,445,465,587,990,992,2525,5800,5900-5901,8080"
+    ],
+    "exclude": [
+      "range = 10.0.0.0",
+      "range = 10.0.0.2/31"
+    ],
+    "exclude-ports": [],
+    "includefile": [],
+    "excludefile": [
+      "range = 10.0.0.0",
+      "range = 10.0.0.2/31"
+    ],
+    "scan-types": [],
+    "ping": [
+      "ports = I:0"
+    ],
+    "arpscan": [
+      "arpscan = true",
+      "router-mac-ipv4 = ff-ff-ff-ff-ff-ff",
+      "router-mac-ipv6 = ff-ff-ff-ff-ff-ff",
+      "ports = I:2"
+    ],
+    "vuln": [
+      "ports = U:123"
+    ],
+    "heartbleed": [
+      "banners = true",
+      "nocapture = cert"
+    ],
+    "ticketbleed": [
+      "banners = true",
+      "nocapture = cert"
+    ],
+    "rate": [],
+    "wait": [],
+    "retries": [],
+    "seed": [
+      "seed = 7"
+    ],
+    "shard": [
+      "shard = 1/2"
+    ],
+    "resume-index": [],
+    "resume-count": [
+      "resume-count = 10"
+    ],
+    "infinite": [],
+    "blackrock-rounds": [],
+    "offline": [
+      "offline = true"
+    ],
+    "output-format": [
+      "output-format = ndjson"
+    ],
+    "output-show": [],
+    "output-noshow": [],
+    "output-show-open": [],
+    "stylesheet": [
+      "output-format = xml",
+      "stylesheet = https://example.org/style.xsl"
+    ],
+    "no-stylesheet": [],
+    "webxml": [
+      "output-format = xml",
+      "stylesheet = http://nmap.org/svn/docs/nmap.xsl"
+    ],
+    "rotate": [
+      "rotate = 3600"
+    ],
+    "rotate-offset": [
+      "rotate-offset = 300"
+    ],
+    "rotate-size": [
+      "rotate-size = 10485760"
+    ],
+    "redis": [
+      "output-filename = <redis>",
+      "output-format = redis",
+      "redis = 10.0.0.9 6379"
+    ],
+    "redis-pwd": [],
+    "banners": [
+      "banners = true"
+    ],
+    "nobanners": [],
+    "rawudp": [
+      "banners = true",
+      "rawudp = true"
+    ],
+    "banner-types": [],
+    "capture": [
+      "capture = html"
+    ],
+    "nocapture": [
+      "nocapture = cert"
+    ],
+    "connection-timeout": [],
+    "hello": [
+      "hello = http"
+    ],
+    "hello-string": [
+      "hello-string[80] = R0VUIC8gSFRUUC8xLjANCg0K"
+    ],
+    "hello-file": [
+      "hello-string[80] = R0VUIC8gSFRUUC8xLjANCg0K"
+    ],
+    "hello-timeout": [
+      "hello-timeout = 2"
+    ],
+    "http-method": [
+      "http-method = HEAD"
+    ],
+    "http-url": [
+      "http-url = /status"
+    ],
+    "http-version": [
+      "http-version = HTTP/1.1"
+    ],
+    "http-host": [
+      "http-host = example.org"
+    ],
+    "http-user-agent": [
+      "http-user-agent = masscan-example"
+    ],
+    "http-header": [
+      "http-header = Accept:text/html"
+    ],
+    "http-field-remove": [
+      "http-field-remove = User-Agent"
+    ],
+    "http-cookie": [
+      "http-cookie = a=b"
+    ],
+    "http-payload": [
+      "http-payload = q=1"
+    ],
+    "ttl": [],
+    "badsum": [],
+    "tcp-mss": [
+      "tcp-mss = enable"
+    ],
+    "tcp-wscale": [
+      "tcp-wscale = enable"
+    ],
+    "tcp-tsecho": [
+      "tcp-tsecho = enable"
+    ],
+    "tcp-sackok": [
+      "tcp-sackok = enable"
+    ],
+    "noreset": [
+      "noreset = true"
+    ],
+    "bpf": [],
+    "adapter": [
+      "adapter = eth0"
+    ],
+    "adapter-ip": [
+      "adapter-ip = 10.0.0.9"
+    ],
+    "adapter-port": [
+      "adapter-port = 40000"
+    ],
+    "adapter-mac": [
+      "adapter-mac = 00-11-22-33-44-55"
+    ],
+    "vlan": [],
+    "router-mac": [
+      "router-mac-ipv4 = 66-55-44-33-22-11",
+      "router-mac-ipv6 = 66-55-44-33-22-11"
+    ],
+    "router-mac-ipv4": [
+      "router-mac-ipv4 = 66-55-44-33-22-11"
+    ],
+    "router-mac-ipv6": [
+      "router-mac-ipv6 = 66-55-44-33-22-11"
+    ],
+    "router-ip": [
+      "router-ip = 10.0.0.1"
+    ],
+    "pfring": [],
+    "sendq": [],
+    "nmap-payloads": [
+      "nmap-payloads = /private/var/folders/kf/wdy_qjjd66707gpgsl7m1d6r0000gn/T/masscand-web-5C0KlV/state/tmp/x/nmap-payloads.in"
+    ],
+    "pcap-payloads": [
+      "pcap-payloads = /private/var/folders/kf/wdy_qjjd66707gpgsl7m1d6r0000gn/T/masscand-web-5C0KlV/state/tmp/x/pcap-payloads.in"
+    ],
+    "pcap-filename": [
+      "pcap-filename = capture.pcap"
+    ],
+    "verbosity": [],
+    "packet-trace": [],
+    "debug-tcp": []
   }
 }
