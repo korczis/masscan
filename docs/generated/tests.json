@@ -26,7 +26,7 @@
     "state": "passed"
    },
    {
-    "name": "a filter decides as libpcap s own program does",
+    "name": "filters over the api",
     "part": false,
     "file": "rust/masscand/tests/bpf.rs",
     "state": "passed"
@@ -38,7 +38,7 @@
     "state": "passed"
    },
    {
-    "name": "filters over the api",
+    "name": "a filter decides as libpcap s own program does",
     "part": false,
     "file": "rust/masscand/tests/bpf.rs",
     "state": "passed"
@@ -176,25 +176,25 @@
     "state": "passed"
    },
    {
-    "name": "a contract that contradicts itself is refused",
-    "part": false,
-    "file": "rust/masscand/tests/closure.rs",
-    "state": "passed"
-   },
-   {
     "name": "two shapes under one graphql name are refused - should panic",
     "part": false,
     "file": "rust/masscand/tests/closure.rs",
     "state": "passed"
    },
    {
-    "name": "the built masscan knows every configuration name",
+    "name": "a contract that contradicts itself is refused",
     "part": false,
     "file": "rust/masscand/tests/closure.rs",
     "state": "passed"
    },
    {
     "name": "what the contract gains every surface gains",
+    "part": false,
+    "file": "rust/masscand/tests/closure.rs",
+    "state": "passed"
+   },
+   {
+    "name": "the built masscan knows every configuration name",
     "part": false,
     "file": "rust/masscand/tests/closure.rs",
     "state": "passed"
@@ -260,13 +260,13 @@
     "state": "passed"
    },
    {
-    "name": "adapters are read from what masscan prints",
+    "name": "a stream says what it no longer has",
     "part": false,
     "file": "rust/masscand/tests/engine.rs",
     "state": "passed"
    },
    {
-    "name": "a stream says what it no longer has",
+    "name": "adapters are read from what masscan prints",
     "part": false,
     "file": "rust/masscand/tests/engine.rs",
     "state": "passed"
@@ -278,19 +278,13 @@
     "state": "passed"
    },
    {
-    "name": "a scan that will not stop is stopped",
-    "part": false,
-    "file": "rust/masscand/tests/engine.rs",
-    "state": "passed"
-   },
-   {
     "name": "files and rotation go where the server says",
     "part": false,
     "file": "rust/masscand/tests/engine.rs",
     "state": "passed"
    },
    {
-    "name": "the operator s limits refuse before anything runs",
+    "name": "a scan that will not stop is stopped",
     "part": false,
     "file": "rust/masscand/tests/engine.rs",
     "state": "passed"
@@ -302,13 +296,19 @@
     "state": "passed"
    },
    {
-    "name": "two equal requests with one key make one job",
+    "name": "saved results are converted only when they are masscan s",
     "part": false,
     "file": "rust/masscand/tests/engine.rs",
     "state": "passed"
    },
    {
-    "name": "saved results are converted only when they are masscan s",
+    "name": "the operator s limits refuse before anything runs",
+    "part": false,
+    "file": "rust/masscand/tests/engine.rs",
+    "state": "passed"
+   },
+   {
+    "name": "two equal requests with one key make one job",
     "part": false,
     "file": "rust/masscand/tests/engine.rs",
     "state": "passed"
@@ -332,13 +332,19 @@
     "state": "passed"
    },
    {
-    "name": "a refusal is the same one with its facts",
+    "name": "scans at once use source ports of their own",
+    "part": false,
+    "file": "rust/masscand/tests/engine.rs",
+    "state": "passed"
+   },
+   {
+    "name": "a query speaks graphql and masscan hears the contract",
     "part": false,
     "file": "rust/masscand/tests/graphql.rs",
     "state": "passed"
    },
    {
-    "name": "a query speaks graphql and masscan hears the contract",
+    "name": "a refusal is the same one with its facts",
     "part": false,
     "file": "rust/masscand/tests/graphql.rs",
     "state": "passed"
@@ -446,13 +452,13 @@
     "state": "passed"
    },
    {
-    "name": "readable operations are resources too",
+    "name": "a tool refuses in words the model can read",
     "part": false,
     "file": "rust/masscand/tests/mcp.rs",
     "state": "passed"
    },
    {
-    "name": "a tool refuses in words the model can read",
+    "name": "readable operations are resources too",
     "part": false,
     "file": "rust/masscand/tests/mcp.rs",
     "state": "passed"
@@ -602,13 +608,13 @@
     "state": "passed"
    },
    {
-    "name": "a service starts beside a masscan that an mcp client started",
+    "name": "a word of a unit is quoted for systemd",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
    },
    {
-    "name": "a word of a unit is quoted for systemd",
+    "name": "a service starts beside a masscan that an mcp client started",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
@@ -626,13 +632,13 @@
     "state": "passed"
    },
    {
-    "name": "it listens where it is told and takes only addresses",
+    "name": "a wrong file is refused without repeating it",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
    },
    {
-    "name": "a wrong file is refused without repeating it",
+    "name": "it listens where it is told and takes only addresses",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
@@ -656,13 +662,13 @@
     "state": "passed"
    },
    {
-    "name": "readiness says what is missing and nothing private",
+    "name": "stdio is for one client and speaks nothing but mcp",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
    },
    {
-    "name": "stdio is for one client and speaks nothing but mcp",
+    "name": "readiness says what is missing and nothing private",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
@@ -680,13 +686,13 @@
     "state": "passed"
    },
    {
-    "name": "job defaults reach a scan and nothing else",
+    "name": "the page has its own way in and it is the page s alone",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
    },
    {
-    "name": "the page has its own way in and it is the page s alone",
+    "name": "job defaults reach a scan and nothing else",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
@@ -734,7 +740,7 @@
     "state": "passed"
    },
    {
-    "name": "a directory somebody else named is neither used nor taken",
+    "name": "a directory is removed only when all its jobs were taken",
     "part": false,
     "file": "rust/masscand/tests/units.rs",
     "state": "passed"
@@ -746,7 +752,7 @@
     "state": "passed"
    },
    {
-    "name": "a directory is removed only when all its jobs were taken",
+    "name": "a directory somebody else named is neither used nor taken",
     "part": false,
     "file": "rust/masscand/tests/units.rs",
     "state": "passed"
@@ -782,7 +788,7 @@
     "state": "passed"
    },
    {
-    "name": "jobs survive their server and one under way is interrupted",
+    "name": "every option survives the way to a configuration file and back",
     "part": false,
     "file": "rust/masscand/tests/units.rs",
     "state": "passed"
@@ -830,7 +836,7 @@
     "state": "passed"
    },
    {
-    "name": "only so many finished jobs are kept",
+    "name": "a reader that fell behind is told how much it missed",
     "part": false,
     "file": "rust/masscand/tests/units.rs",
     "state": "passed"
@@ -854,19 +860,19 @@
     "state": "passed"
    },
    {
-    "name": "every option survives the way to a configuration file and back",
-    "part": false,
-    "file": "rust/masscand/tests/units.rs",
-    "state": "passed"
-   },
-   {
-    "name": "a reader that fell behind is told how much it missed",
-    "part": false,
-    "file": "rust/masscand/tests/units.rs",
-    "state": "passed"
-   },
-   {
     "name": "the queue keeps its order the number of jobs and the shared rate",
+    "part": false,
+    "file": "rust/masscand/tests/units.rs",
+    "state": "passed"
+   },
+   {
+    "name": "jobs survive their server and one under way is interrupted",
+    "part": false,
+    "file": "rust/masscand/tests/units.rs",
+    "state": "passed"
+   },
+   {
+    "name": "only so many finished jobs are kept",
     "part": false,
     "file": "rust/masscand/tests/units.rs",
     "state": "passed"
@@ -910,8 +916,8 @@
    },
    {
     "file": "rust/masscand/src/engine.rs",
-    "lines": 682,
-    "covered": 682
+    "lines": 683,
+    "covered": 683
    },
    {
     "file": "rust/masscand/src/fault.rs",
@@ -1850,7 +1856,7 @@
     "part": false,
     "file": "tests/surfaces/proofs.test.mjs",
     "line": 16,
-    "ms": 3514,
+    "ms": 526,
     "state": "passed"
    },
    {
@@ -1858,7 +1864,7 @@
     "part": false,
     "file": "tests/surfaces/proofs.test.mjs",
     "line": 33,
-    "ms": 218,
+    "ms": 152,
     "state": "passed"
    }
   ]
@@ -3743,7 +3749,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 71,
-    "ms": 16,
+    "ms": 18,
     "state": "passed"
    },
    {
@@ -3751,7 +3757,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 75,
-    "ms": 311816,
+    "ms": 296588,
     "state": "passed"
    },
    {
@@ -3759,7 +3765,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 91,
-    "ms": 32,
+    "ms": 30,
     "state": "passed"
    },
    {
@@ -3767,7 +3773,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 104,
-    "ms": 31,
+    "ms": 26,
     "state": "passed"
    },
    {
@@ -3775,7 +3781,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 113,
-    "ms": 35,
+    "ms": 30,
     "state": "passed"
    },
    {
@@ -3783,7 +3789,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 141,
-    "ms": 12,
+    "ms": 11,
     "state": "passed"
    }
   ]

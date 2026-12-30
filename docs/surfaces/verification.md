@@ -23,7 +23,7 @@ Each line has its own denominator, because "everything" means something else in 
 | Operations called through a running Command line | 38 of 38 | `tests/surfaces/parity.test.mjs` |
 | Options sent through all 5 surfaces with one result | 84 of 84 | the same |
 | Tools a native WebMCP browser registered | 38 of 38 | `tests/web/page.test.mjs`, Chrome 159 |
-| Lines of `rust/masscand/src` that a test ran | 5,128 of 5,128 | cargo llvm-cov, 145 tests |
+| Lines of `rust/masscand/src` that a test ran | 5,129 of 5,129 | cargo llvm-cov, 146 tests |
 | Lines of the server's page that a test ran | 1,251 of 1,251 | `tests/web/page.test.mjs`, 36 tests |
 | Lines of its editor that a test ran | 257 of 257 | `tests/web/ide.test.mjs`, 12 tests |
 | Lines of the public site that a test ran | 702 of 702 | `tests/web/site.test.mjs`, 40 tests |
@@ -34,7 +34,7 @@ Each line has its own denominator, because "everything" means something else in 
 | Examples run as written | 7 of 7 | `tests/surfaces/examples.test.mjs` |
 | Open ports that a real scan of two network namespaces of one Linux machine found | 4 of 4, with 120 probes | `tests/lan/lan.test.mjs`, against ordinary TCP connections |
 | As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 235 ms, stopped in 1,996 ms; a real scan through it | `tests/service/systemd.test.mjs` |
-| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 102 s on 4 cores | `tests/service/install.test.mjs` |
+| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 93 s on 4 cores | `tests/service/install.test.mjs` |
 <!-- end coverage -->
 
 <!-- begin verified -->
@@ -190,7 +190,7 @@ markup of Swagger UI and GraphiQL. An entry that no longer fails has to leave th
 ## Benchmarks
 
 <!-- begin machine -->
-Measured on 2026-12-30: `Apple M5 Pro`, 18 cores, 64 GiB, `Darwin arm64`, Node `v22.20.0`, Chrome 159. The machine was shared: its load average was 119 before and 166 after, so read the figures as an upper bound.
+Measured on 2026-12-30: `AMD EPYC 9V74 80-Core Processor`, 4 cores, 16 GiB, `Linux x64`, Node `v26.15.0`, Chrome 159. The machine was shared: its load average was 1.78 before and 0.4 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 Loopback only, so there is no network latency in any figure. `masscan --echo-cidr` is the same
@@ -207,15 +207,15 @@ server's own start, so the two times stand side by side and neither is subtracte
 <!-- begin latency -->
 | Asked through | `system.status` p50 | p95 | `targets.cidr` p50 | p95 |
 |---|---|---|---|---|
-| HTTP | 0.506 | 1.73 | 7.85 | 12.5 |
-| GraphQL | 0.778 | 3.76 | 9.03 | 17.2 |
-| MCP over HTTP | 0.554 | 1.78 | 8.58 | 13.5 |
-| MCP over stdio | 0.813 | 9.67 | 8.23 | 15.9 |
-| WebMCP, in the page | 1.9 | 9.6 | 10.1 | 21.2 |
-| Command line, server | 13.6 | 22.3 | 21.6 | 35.2 |
-| Command line, alone | 48.6 | 62.7 | 64.6 | 108 |
-| an empty HTTP request | 0.141 | 0.303 |  |  |
-| `masscan --echo-cidr`, started by the benchmark |  |  | 9.24 | 36.1 |
+| HTTP | 0.32 | 0.482 | 2.19 | 2.28 |
+| GraphQL | 0.398 | 0.547 | 2.25 | 2.4 |
+| MCP over HTTP | 0.272 | 0.386 | 2.15 | 2.25 |
+| MCP over stdio | 0.18 | 0.238 | 2.07 | 2.15 |
+| WebMCP, in the page | 1.2 | 1.5 | 3.1 | 3.4 |
+| Command line, server | 7.94 | 8.21 | 10.2 | 10.7 |
+| Command line, alone | 21.8 | 22.7 | 24 | 24.5 |
+| an empty HTTP request | 0.128 | 0.157 |  |  |
+| `masscan --echo-cidr`, started by the benchmark |  |  | 3.67 | 3.82 |
 <!-- end latency -->
 
 The command line alone is slower because each call starts its own engine. With `--server` it only
@@ -231,14 +231,14 @@ sends a request.
 At most four short masscan processes run at once, which is the ceiling of the right panel.
 
 <!-- begin scans -->
-- An offline scan of 32,768 probes at 100,000 per second takes 2,890 ms in masscan and 2,930 ms as a job.
-- A stream carried 50,000 of 50,000 records at 7,267 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 13.5 ms.
-- The service answers 153 ms after it was started. It ends 42.7 ms after SIGTERM, and 1,270 ms when a scan has to write down its place first.
-- `--check-server-config` takes 26.6 ms and `--systemd-unit` 15 ms.
-- The install command takes 102 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
-- The page takes over 100,000 records of 10,000 addresses in 611 ms, counts their ports in 47 ms, finds a page of them in 1.79 ms and compares two such scans in 919 ms; a browser's drawing is not in it.
-- masscand is 18.5 MB and held 43 MB of memory after the run; the page loads 702 KB.
+- An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,880 ms as a job.
+- A stream carried 50,000 of 50,000 records at 75,301 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 3.2 ms.
+- The service answers 45.6 ms after it was started. It ends 4.7 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
+- `--check-server-config` takes 10.5 ms and `--systemd-unit` 7.85 ms.
+- The install command takes 93 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- The page takes over 100,000 records of 10,000 addresses in 49.3 ms, counts their ports in 3.75 ms, finds a page of them in 1.24 ms and compares two such scans in 79.4 ms; a browser's drawing is not in it.
+- masscand is 23.2 MB and held 47 MB of memory after the run; the page loads 709 KB.
 - The full tool list is 210 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 
@@ -257,44 +257,44 @@ Its figure is the time of the refusal.
 <!-- begin costs -->
 | Operation | HTTP p50 | MCP p50 | WebMCP p50 | GraphQL p50 | Runs |
 |---|---|---|---|---|---|
-| `scan.run` | 2930 | 2920 | 2920 | 2930 | 10 |
-| `scan.start` | 8.39 | 9.19 | 10.7 | 10.3 | 10 |
-| `scan.stream` | 2920 | 2910 | 2910 | 2920 | 10 |
-| `scan.plan` | 8.1 | 8.32 | 9.2 | 7.78 | 50 |
-| `scan.resume` | 7.89 | 11.3 | 12.7 | 9.74 | 3 |
-| `targets.list` | 12.3 | 12 | 13.6 | 12.2 | 50 |
-| `targets.ranges` | 7.97 | 8.34 | 8.6 | 8.28 | 50 |
-| `targets.cidr` | 8.06 | 8.06 | 10.4 | 7.78 | 50 |
-| `config.echo` | 9.34 | 9.01 | 9 | 8.6 | 50 |
-| `config.parse` | 0.487 | 0.543 | 1.3 | 0.81 | 50 |
-| `results.convert` | 10.6 | 9.59 | 9.3 | 8.39 | 50 |
-| `jobs.list` | 8.16 | 12.3 | 9.1 | 10.9 | 50 |
-| `jobs.get` | 0.338 | 0.362 | 1.3 | 0.641 | 50 |
-| `jobs.results` | 0.264 | 0.392 | 1.7 | 0.757 | 50 |
-| `jobs.events` | 0.26 | 0.219 | 1.3 | 0.495 | 50 |
-| `jobs.stream` | 0.543 | 0.779 | 1.6 | 1.64 | 50 |
-| `jobs.artifact` | 0.658 | 0.455 | 1.6 | 0.357 | 50 |
-| `jobs.cancel` | 1610 | 1700 | 1620 | 1610 | 5 |
-| `jobs.delete` | 1.27 | 1.64 | 3.7 | 1.66 | 10 |
-| `system.status` | 0.382 | 0.588 | 1.3 | 0.737 | 50 |
-| `system.adapters` | 12.6 | 11.6 | 13.6 | 11.9 | 50 |
-| `system.adapter_check`, refused: `scope_denied` | 0.437 | 0.282 | 1.6 | 0.187 | 50 |
-| `system.version` | 6.86 | 6.48 | 8.4 | 6.74 | 50 |
-| `system.selftest` | 1970 | 1830 | 1710 | 1660 | 1 |
-| `system.benchmark` | 3370 | 7100 | 4330 | 5060 | 1 |
-| `system.help` | 6.32 | 6.35 | 7.9 | 6.57 | 50 |
-| `system.capture_parse` | 6.91 | 6.86 | 8.2 | 7.32 | 50 |
-| `bpf.compile` | 0.461 | 0.579 | 1.8 | 1.53 | 50 |
-| `bpf.run` | 0.595 | 0.651 | 1.8 | 1.13 | 50 |
-| `bpf.derive` | 17.8 | 16.1 | 18.5 | 17.1 | 50 |
-| `bpf.language` | 0.677 | 0.543 | 1.1 | 0.826 | 50 |
-| `script.run` | 9.26 | 9.01 | 10.9 | 9.09 | 50 |
-| `script.stream` | 17.6 | 17.5 | 18.2 | 16.4 | 50 |
-| `script.check` | 1.63 | 1.74 | 3.4 | 2.17 | 50 |
-| `script.functions` | 5.6 | 7.33 | 8.9 | 15.6 | 50 |
-| `script.library` | 0.388 | 0.505 | 1.7 | 0.603 | 50 |
-| `contract.options` | 0.481 | 0.452 | 1.9 | 0.584 | 50 |
-| `contract.operations` | 0.686 | 1.3 | 1.7 | 1.06 | 50 |
+| `scan.run` | 2870 | 2870 | 2880 | 2870 | 10 |
+| `scan.start` | 2.49 | 2.53 | 4 | 3.12 | 10 |
+| `scan.stream` | 2880 | 2870 | 2880 | 2880 | 10 |
+| `scan.plan` | 2.21 | 2.23 | 3.3 | 2.3 | 50 |
+| `scan.resume` | 3 | 3.41 | 4.7 | 3.33 | 3 |
+| `targets.list` | 3.65 | 3.67 | 4.7 | 3.77 | 50 |
+| `targets.ranges` | 2.15 | 2.16 | 3.2 | 2.21 | 50 |
+| `targets.cidr` | 2.16 | 2.17 | 3.1 | 2.22 | 50 |
+| `config.echo` | 2.17 | 2.18 | 3.2 | 2.22 | 50 |
+| `config.parse` | 0.176 | 0.21 | 1.2 | 0.246 | 50 |
+| `results.convert` | 2.17 | 2.17 | 3.3 | 2.26 | 50 |
+| `jobs.list` | 1.88 | 2.23 | 3.2 | 3.58 | 50 |
+| `jobs.get` | 0.15 | 0.205 | 1.2 | 0.295 | 50 |
+| `jobs.results` | 0.174 | 0.189 | 1.2 | 0.257 | 50 |
+| `jobs.events` | 0.158 | 0.184 | 1.2 | 0.314 | 50 |
+| `jobs.stream` | 0.188 | 0.2 | 1.3 | 0.446 | 50 |
+| `jobs.artifact` | 0.157 | 0.181 | 1.2 | 0.223 | 50 |
+| `jobs.cancel` | 1510 | 1510 | 1510 | 1510 | 5 |
+| `jobs.delete` | 0.438 | 0.421 | 1.4 | 0.459 | 10 |
+| `system.status` | 0.247 | 0.245 | 1.2 | 0.298 | 50 |
+| `system.adapters` | 3.35 | 3.39 | 4.4 | 3.44 | 50 |
+| `system.adapter_check`, refused: `scope_denied` | 0.147 | 0.136 | 1.1 | 0.206 | 50 |
+| `system.version` | 0.964 | 0.995 | 2 | 1.02 | 50 |
+| `system.selftest` | 701 | 702 | 703 | 701 | 1 |
+| `system.benchmark` | 1220 | 1220 | 1230 | 1220 | 1 |
+| `system.help` | 0.962 | 0.994 | 2 | 1.01 | 50 |
+| `system.capture_parse` | 1.04 | 1.07 | 2 | 1.1 | 50 |
+| `bpf.compile` | 0.224 | 0.361 | 1.3 | 0.576 | 50 |
+| `bpf.run` | 0.226 | 0.294 | 1.3 | 0.564 | 50 |
+| `bpf.derive` | 4.39 | 4.51 | 5.9 | 4.92 | 50 |
+| `bpf.language` | 0.234 | 0.324 | 1.2 | 0.525 | 50 |
+| `script.run` | 2.61 | 2.64 | 3.8 | 2.73 | 50 |
+| `script.stream` | 44 | 4.69 | 45 | 41 | 50 |
+| `script.check` | 0.903 | 0.923 | 1.9 | 0.972 | 50 |
+| `script.functions` | 3.4 | 4.52 | 5.1 | 7.92 | 50 |
+| `script.library` | 0.18 | 0.23 | 1.2 | 0.283 | 50 |
+| `contract.options` | 0.133 | 0.171 | 1.2 | 0.221 | 50 |
+| `contract.operations` | 0.32 | 0.553 | 1.5 | 0.657 | 50 |
 <!-- end costs -->
 
 Measure again with `node tests/bench/bench.mjs` on a quiet machine, then `node web/docs.mjs`.

@@ -469,7 +469,7 @@ their results or not at all:
 <!-- begin figure proof -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/proof-dark.svg">
-  <img alt="Bar chart: the tests of each suite, 472 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
+  <img alt="Bar chart: the tests of each suite, 473 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
 </picture>
 <!-- end figure proof -->
 
@@ -484,19 +484,19 @@ their results or not at all:
 <summary><b>The other measurements</b></summary>
 
 <!-- begin scans -->
-- An offline scan of 32,768 probes at 100,000 per second takes 2,890 ms in masscan and 2,930 ms as a job.
-- A stream carried 50,000 of 50,000 records at 7,267 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 13.5 ms.
-- The service answers 153 ms after it was started. It ends 42.7 ms after SIGTERM, and 1,270 ms when a scan has to write down its place first.
-- `--check-server-config` takes 26.6 ms and `--systemd-unit` 15 ms.
-- The install command takes 102 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
-- The page takes over 100,000 records of 10,000 addresses in 611 ms, counts their ports in 47 ms, finds a page of them in 1.79 ms and compares two such scans in 919 ms; a browser's drawing is not in it.
-- masscand is 18.5 MB and held 43 MB of memory after the run; the page loads 702 KB.
+- An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,880 ms as a job.
+- A stream carried 50,000 of 50,000 records at 75,301 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 3.2 ms.
+- The service answers 45.6 ms after it was started. It ends 4.7 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
+- `--check-server-config` takes 10.5 ms and `--systemd-unit` 7.85 ms.
+- The install command takes 93 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- The page takes over 100,000 records of 10,000 addresses in 49.3 ms, counts their ports in 3.75 ms, finds a page of them in 1.24 ms and compares two such scans in 79.4 ms; a browser's drawing is not in it.
+- masscand is 23.2 MB and held 47 MB of memory after the run; the page loads 709 KB.
 - The full tool list is 210 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 
 <!-- begin machine -->
-Measured on 2026-12-30: `Apple M5 Pro`, 18 cores, 64 GiB, `Darwin arm64`, Node `v22.20.0`, Chrome 159. The machine was shared: its load average was 119 before and 166 after, so read the figures as an upper bound.
+Measured on 2026-12-30: `AMD EPYC 9V74 80-Core Processor`, 4 cores, 16 GiB, `Linux x64`, Node `v26.15.0`, Chrome 159. The machine was shared: its load average was 1.78 before and 0.4 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 </details>
@@ -516,7 +516,7 @@ Measured on 2026-12-30: `Apple M5 Pro`, 18 cores, 64 GiB, `Darwin arm64`, Node `
 | Operations called through a running Command line | 38 of 38 | `tests/surfaces/parity.test.mjs` |
 | Options sent through all 5 surfaces with one result | 84 of 84 | the same |
 | Tools a native WebMCP browser registered | 38 of 38 | `tests/web/page.test.mjs`, Chrome 159 |
-| Lines of `rust/masscand/src` that a test ran | 5,128 of 5,128 | cargo llvm-cov, 145 tests |
+| Lines of `rust/masscand/src` that a test ran | 5,129 of 5,129 | cargo llvm-cov, 146 tests |
 | Lines of the server's page that a test ran | 1,251 of 1,251 | `tests/web/page.test.mjs`, 36 tests |
 | Lines of its editor that a test ran | 257 of 257 | `tests/web/ide.test.mjs`, 12 tests |
 | Lines of the public site that a test ran | 702 of 702 | `tests/web/site.test.mjs`, 40 tests |
@@ -527,7 +527,7 @@ Measured on 2026-12-30: `Apple M5 Pro`, 18 cores, 64 GiB, `Darwin arm64`, Node `
 | Examples run as written | 7 of 7 | `tests/surfaces/examples.test.mjs` |
 | Open ports that a real scan of two network namespaces of one Linux machine found | 4 of 4, with 120 probes | `tests/lan/lan.test.mjs`, against ordinary TCP connections |
 | As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 235 ms, stopped in 1,996 ms; a real scan through it | `tests/service/systemd.test.mjs` |
-| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 102 s on 4 cores | `tests/service/install.test.mjs` |
+| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 93 s on 4 cores | `tests/service/install.test.mjs` |
 <!-- end coverage -->
 
 </details>

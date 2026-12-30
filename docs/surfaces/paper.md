@@ -127,7 +127,7 @@ slower than the server's own, so it stands beside the other times and is not sub
 | Operations called through a running Command line | 38 of 38 | `tests/surfaces/parity.test.mjs` |
 | Options sent through all 5 surfaces with one result | 84 of 84 | the same |
 | Tools a native WebMCP browser registered | 38 of 38 | `tests/web/page.test.mjs`, Chrome 159 |
-| Lines of `rust/masscand/src` that a test ran | 5,128 of 5,128 | cargo llvm-cov, 145 tests |
+| Lines of `rust/masscand/src` that a test ran | 5,129 of 5,129 | cargo llvm-cov, 146 tests |
 | Lines of the server's page that a test ran | 1,251 of 1,251 | `tests/web/page.test.mjs`, 36 tests |
 | Lines of its editor that a test ran | 257 of 257 | `tests/web/ide.test.mjs`, 12 tests |
 | Lines of the public site that a test ran | 702 of 702 | `tests/web/site.test.mjs`, 40 tests |
@@ -138,7 +138,7 @@ slower than the server's own, so it stands beside the other times and is not sub
 | Examples run as written | 7 of 7 | `tests/surfaces/examples.test.mjs` |
 | Open ports that a real scan of two network namespaces of one Linux machine found | 4 of 4, with 120 probes | `tests/lan/lan.test.mjs`, against ordinary TCP connections |
 | As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 235 ms, stopped in 1,996 ms; a real scan through it | `tests/service/systemd.test.mjs` |
-| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 102 s on 4 cores | `tests/service/install.test.mjs` |
+| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 93 s on 4 cores | `tests/service/install.test.mjs` |
 <!-- end coverage -->
 
 <!-- begin verified -->
@@ -148,7 +148,7 @@ Measured on 2026-12-30. Answered with a refusal, the same on every surface: `sca
 ### 4.2 Cost
 
 <!-- begin machine -->
-Measured on 2026-12-30: `Apple M5 Pro`, 18 cores, 64 GiB, `Darwin arm64`, Node `v22.20.0`, Chrome 159. The machine was shared: its load average was 119 before and 166 after, so read the figures as an upper bound.
+Measured on 2026-12-30: `AMD EPYC 9V74 80-Core Processor`, 4 cores, 16 GiB, `Linux x64`, Node `v26.15.0`, Chrome 159. The machine was shared: its load average was 1.78 before and 0.4 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 <!-- begin figure latency -->
@@ -161,29 +161,29 @@ Measured on 2026-12-30: `Apple M5 Pro`, 18 cores, 64 GiB, `Darwin arm64`, Node `
 <!-- begin latency -->
 | Asked through | `system.status` p50 | p95 | `targets.cidr` p50 | p95 |
 |---|---|---|---|---|
-| HTTP | 0.506 | 1.73 | 7.85 | 12.5 |
-| GraphQL | 0.778 | 3.76 | 9.03 | 17.2 |
-| MCP over HTTP | 0.554 | 1.78 | 8.58 | 13.5 |
-| MCP over stdio | 0.813 | 9.67 | 8.23 | 15.9 |
-| WebMCP, in the page | 1.9 | 9.6 | 10.1 | 21.2 |
-| Command line, server | 13.6 | 22.3 | 21.6 | 35.2 |
-| Command line, alone | 48.6 | 62.7 | 64.6 | 108 |
-| an empty HTTP request | 0.141 | 0.303 |  |  |
-| `masscan --echo-cidr`, started by the benchmark |  |  | 9.24 | 36.1 |
+| HTTP | 0.32 | 0.482 | 2.19 | 2.28 |
+| GraphQL | 0.398 | 0.547 | 2.25 | 2.4 |
+| MCP over HTTP | 0.272 | 0.386 | 2.15 | 2.25 |
+| MCP over stdio | 0.18 | 0.238 | 2.07 | 2.15 |
+| WebMCP, in the page | 1.2 | 1.5 | 3.1 | 3.4 |
+| Command line, server | 7.94 | 8.21 | 10.2 | 10.7 |
+| Command line, alone | 21.8 | 22.7 | 24 | 24.5 |
+| an empty HTTP request | 0.128 | 0.157 |  |  |
+| `masscan --echo-cidr`, started by the benchmark |  |  | 3.67 | 3.82 |
 <!-- end latency -->
 
 Most of the time of an operation that asks masscan is the start of its process. The layer adds what the
 figure shows beside it.
 
 <!-- begin scans -->
-- An offline scan of 32,768 probes at 100,000 per second takes 2,890 ms in masscan and 2,930 ms as a job.
-- A stream carried 50,000 of 50,000 records at 7,267 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 13.5 ms.
-- The service answers 153 ms after it was started. It ends 42.7 ms after SIGTERM, and 1,270 ms when a scan has to write down its place first.
-- `--check-server-config` takes 26.6 ms and `--systemd-unit` 15 ms.
-- The install command takes 102 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
-- The page takes over 100,000 records of 10,000 addresses in 611 ms, counts their ports in 47 ms, finds a page of them in 1.79 ms and compares two such scans in 919 ms; a browser's drawing is not in it.
-- masscand is 18.5 MB and held 43 MB of memory after the run; the page loads 702 KB.
+- An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,880 ms as a job.
+- A stream carried 50,000 of 50,000 records at 75,301 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 3.2 ms.
+- The service answers 45.6 ms after it was started. It ends 4.7 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
+- `--check-server-config` takes 10.5 ms and `--systemd-unit` 7.85 ms.
+- The install command takes 93 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- The page takes over 100,000 records of 10,000 addresses in 49.3 ms, counts their ports in 3.75 ms, finds a page of them in 1.24 ms and compares two such scans in 79.4 ms; a browser's drawing is not in it.
+- masscand is 23.2 MB and held 47 MB of memory after the run; the page loads 709 KB.
 - The full tool list is 210 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 
