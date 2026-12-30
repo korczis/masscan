@@ -17,7 +17,7 @@ const paragraphs = (texts, root, matrix) => texts.map((p) => `<p class="my-4 max
 /** A tile: its whole face is the target of its link. */
 export const tile = (root, { to, title, about, icon: name }) => `<article class="group relative flex flex-col ${css.card} transition hover:border-brand hover:shadow-md motion-reduce:transition-none">
 <span class="mb-4 inline-flex size-11 items-center justify-center rounded-base bg-brand-softer text-fg-brand-strong">${icon(name, 'size-6')}</span>
-<h3 class="mb-2 text-xl font-bold tracking-tight text-heading"><a href="${root}${to}" class="inline-flex min-h-11 items-center after:absolute after:inset-0 group-hover:text-fg-brand focus:outline-none focus-visible:after:rounded-base focus-visible:after:ring-4 focus-visible:after:ring-brand-medium">${esc(title)}</a></h3><p class="flex-1 text-base leading-7">${esc(about)}</p></article>`;
+<h3 class="mb-2 text-xl font-bold tracking-tight text-heading"><a href="${root}${to}" class="inline-flex min-h-11 min-w-11 items-center after:absolute after:inset-0 group-hover:text-fg-brand focus:outline-none focus-visible:after:rounded-base focus-visible:after:ring-4 focus-visible:after:ring-brand-medium">${esc(title)}</a></h3><p class="flex-1 text-base leading-7">${esc(about)}</p></article>`;
 export const tiles = (root, some) => `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${some.map((t) => tile(root, t)).join('\n')}</div>`;
 
 /** The topics of one group, as tiles show them. */

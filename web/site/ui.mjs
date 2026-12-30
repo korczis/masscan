@@ -87,7 +87,7 @@ const fact = (root, { text, to }) => {
 /** A card that leads somewhere, its whole face the target of its link. */
 export const feature = (root, f) => `<article class="group relative flex flex-col ${css.card} transition hover:border-brand hover:shadow-md motion-reduce:transition-none">
 <span class="mb-4 inline-flex size-11 items-center justify-center rounded-base bg-brand-softer text-fg-brand-strong">${icon(f.icon, 'size-6')}</span>
-<h3 class="mb-2 text-xl font-bold tracking-tight text-heading"><a href="${root}features/${f.id}/" class="inline-flex min-h-11 items-center after:absolute after:inset-0 group-hover:text-fg-brand focus:outline-none focus-visible:after:rounded-base focus-visible:after:ring-4 focus-visible:after:ring-brand-medium">${esc(f.title)}</a></h3>
+<h3 class="mb-2 text-xl font-bold tracking-tight text-heading"><a href="${root}features/${f.id}/" class="inline-flex min-h-11 min-w-11 items-center after:absolute after:inset-0 group-hover:text-fg-brand focus:outline-none focus-visible:after:rounded-base focus-visible:after:ring-4 focus-visible:after:ring-brand-medium">${esc(f.title)}</a></h3>
 <p class="mb-4 flex-1 text-base leading-7">${esc(f.about)}</p>
 <p class="flex flex-wrap gap-2 text-sm">${f.facts.map((said) => fact(root, said)).join('')}</p></article>`;
 
