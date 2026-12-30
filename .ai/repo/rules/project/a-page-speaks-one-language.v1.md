@@ -24,6 +24,8 @@ one set of pages, and a language is a catalogue over it.
 - A catalogue in `web/site/i18n/<language>/` maps the English text, with marks for links and code
   (`<t1>…</t1>`, `<t2/>`) and for numbers (`<n1/>`), to its translation. A word that is the same in both says
   `{ same: true }`. A text that counts gives the forms `one`, `few`, `many` and `other`.
+- The names of tests, operations, tools, routes, options and switches come from the data and stay as they are.
+  An entry for one is refused. In Markdown, a value that is measured or changes by itself stands as code.
 - What a script writes goes through `say('…')`, in the markup `$say('…')`, with `{1}` for a value.
 - The switch, `hreflang`, the addresses, the sitemap and the search of a language are derived.
 - An address, a stored choice and an id are never translated.
