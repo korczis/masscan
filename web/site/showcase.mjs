@@ -79,7 +79,7 @@ export function showcase(d, { written, tiles, list, stats }) {
   const pages = [];
 
   pages.push({
-    route: '', title: 'masscan for programs and agents: HTTP, MCP, WebMCP', lead: d.config.description, html: (root) => `
+    kind: 'landing', route: '', title: 'masscan for programs and agents: HTTP, MCP, WebMCP', lead: d.config.description, html: (root) => `
 ${band(`<div class="grid items-center gap-10 lg:grid-cols-12"><div class="min-w-0 lg:col-span-7"><a href="${root}claude/" class="mb-6 inline-flex min-h-11 items-center gap-3 rounded-full border border-default bg-neutral-primary-soft py-1 ps-1.5 pe-4 text-base text-heading hover:bg-neutral-tertiary"><span class="rounded-full bg-brand px-3 py-1 text-sm font-medium text-white">MCP</span> One command connects Claude Code ${arrow}</a>
 <h1 class="mb-5 text-4xl font-extrabold tracking-tight text-heading md:text-5xl xl:text-6xl">The Internet-scale port scanner, for programs and agents</h1>
 <p class="mb-8 max-w-2xl text-xl leading-8">masscan as you know it, with a typed server in front of it. Every function over HTTP, MCP, WebMCP, GraphQL and the command line, inside a scope that no caller can widen.</p>
@@ -97,7 +97,7 @@ ${Object.entries(groups).map(([id, [title, about]]) => `<div class="mt-16">${hea
   });
 
   pages.push({
-    route: 'features/', title: 'Features', lead: `What the fork adds to masscan, in ${features.length} features, each with a page of its own.`,
+    kind: 'features', route: 'features/', title: 'Features', lead: `What the fork adds to masscan, in ${features.length} features, each with a page of its own.`,
     html: (root) => Object.entries(groups).map(([id, [title, about]]) => `<section class="mb-14" id="${id}">${headline(title, about)}${cards(root, features.filter((f) => f.group === id))}</section>`).join('\n'),
   });
   features.forEach((f, i) => {
@@ -105,8 +105,8 @@ ${Object.entries(groups).map(([id, [title, about]]) => `<div class="mt-16">${hea
     const to = (root, kind, names, shown = (n) => n) => list((names ?? []).map((n) => a(`${root}${kind}/${n}/`, mono(shown(n)), 'row')));
     const next = features[(i + 1) % features.length];
     pages.push({
-      route: `features/${f.id}/`, title: f.title, heading: f.claim, lead: f.about, toc: true, trail: [['features/', 'Features']], html: (root) => `
-<div class="grid gap-4 md:grid-cols-2"><section class="rounded-base border border-default bg-neutral-secondary-soft p-6"><h2 id="without" class="mb-3 flex items-center gap-2 text-xl font-bold text-heading">Without it</h2><p class="leading-7">${rich(f.problem)}</p></section>
+      kind: 'feature', subject: f, route: `features/${f.id}/`, title: f.title, heading: f.claim, lead: f.about, toc: true, trail: [['features/', 'Features']], html: (root) => `
+<div class="grid gap-4 md:grid-cols-2"><section class="rounded-base border border-default bg-neutral-secondary-soft p-6"><h2 id="without" class="mb-3 flex items-center gap-2 text-xl font-bold text-heading">Without it</h2><p class="leading-7">${rich(f.problem, '../../', matrix)}</p></section>
 <section class="rounded-base border border-success bg-neutral-primary-soft p-6"><h2 id="with" class="mb-3 flex items-center gap-2 text-xl font-bold text-heading">With it</h2><ul class="space-y-3">${f.points.map(([name, ...words]) => `<li class="flex items-start gap-3 leading-7"><span class="mt-1 text-fg-success-strong">${icon('check')}</span><span><strong class="font-semibold text-heading">${esc(name)}.</strong> ${esc(words.join(', ').replace(/^[a-z]/, (c) => c.toUpperCase()).replace(/[^.?!]$/, '$&.'))}<span class="mt-1 block text-base"><span class="sr-only">Proved by </span>${f.proofs[name].map((t) => proved(root, proof(t, d))).join('')}</span></span></li>`).join('')}</ul></section></div>
 <h2 class="${css.h2}" id="how">How it works</h2>${f.answer.map((p) => `<p class="my-4 max-w-3xl leading-7">${rich(p, root, matrix)}</p>`).join('')}${f.flow ? diagram(f.flow, `${f.title}, step by step`, root, d.leads) : ''}
 <h2 class="${css.h2}" id="try"><a href="${root}${stages[f.figure]}" class="${css.lead}">Try it</a></h2>${figures[f.figure](d, f)}
@@ -119,13 +119,13 @@ ${f.switches?.length ? `<h2 class="${css.h2}" id="switches">Switches of the oper
   });
 
   pages.push({
-    route: 'tutorial/', title: 'Tutorial', lead: `From nothing to a scan an agent plans, in ${tutorial.length} steps. Only the last one sends packets.`, toc: true,
+    kind: 'tutorial', route: 'tutorial/', title: 'Tutorial', lead: `From nothing to a scan an agent plans, in ${tutorial.length} steps. Only the last one sends packets.`, toc: true,
     html: (root) => stepper(tutorial.map((s) => ({ id: s.id, title: s.title, html: `<p class="max-w-3xl leading-7">${rich(s.why, root, matrix)}</p>${code((s.run ?? s.show).trim(), s.language ?? 'sh')}${s.said ? `<details class="mb-4">${summary('What it answers')}${code(s.said, 'json')}</details>` : ''}${s.note ? note(rich(s.note)) : ''}`, next: s.learn ? a(root + s.learn[0], `${esc(s.learn[1])} ${arrow}`, 'row') : '' }))),
   });
 
   const effects = { read: 'Reads the state of the server', process: 'Runs masscan here, sends nothing', state: 'Changes jobs', network: 'May transmit' };
   pages.push({
-    route: 'claude/', title: 'Use it in Claude', lead: 'Install it with one command, choose what it may scan, and ask. Every configuration below is made from your own values, in your browser.', toc: true,
+    kind: 'claude', route: 'claude/', title: 'Use it in Claude', lead: 'Install it with one command, choose what it may scan, and ask. Every configuration below is made from your own values, in your browser.', toc: true,
     html: (root) => `
 <h2 class="${css.h2}" id="install">Install it</h2><p class="max-w-3xl leading-7">The script checks for git, make, a C compiler and Rust, builds both programs into your home directory and, with ${mono('--claude')}, registers the server with Claude Code. It asks for no administrator and allows no network but the one you name.</p>${code(oneliner(site), 'sh')}
 <p>${a(`${root}install.sh`, 'Read the script', 'row')}</p>
@@ -149,7 +149,7 @@ ${f.switches?.length ? `<h2 class="${css.h2}" id="switches">Switches of the oper
     ['compose/', 'Compose a call', `Choose one of ${matrix.operations.length} operations, fill in its input, and take the same call for ${Object.values(surfaces).slice(0, 4).join(', ')} or the command line.`, () => play.compose(d), (root) => `<p class="max-w-3xl leading-7">The form comes from the schema of the operation, the checks are those of the server, and the address of this page holds what you filled in. ${a(`${root}operations/`, 'All operations as a table')}.</p>`],
     ['plan/', 'Would it run?', 'Put a request beside the limits of an operator, and see the verdict, the number of probes and the time.', play.plan, (root) => `<h2 class="${css.h2}">How the server decides</h2>${diagram(byId.get('scope').flow, 'From a request to a verdict', root, d.leads)}<p class="max-w-3xl leading-7">This page computes what ${a(`${root}operations/scan.plan/`, mono('scan.plan'))} answers, and a test compares the two. ${a(`${root}features/scope/`, 'How the scope works')}.</p>`],
     ['job/', 'Follow a job', 'A scan is a job with numbered events. Drive one, lose the connection, and see why nothing is lost.', play.job, (root) => `<h2 class="${css.h2}">The states of a job</h2>${written(root, section(d, 'jobs', 'States'))}`],
-  ]) pages.push({ route, title, lead, html: (root) => `${figure(d)}${under(root)}` });
+  ]) pages.push({ kind: 'simulator', route, title, lead, html: (root) => `${figure(d)}${under(root)}` });
   return pages;
 }
 

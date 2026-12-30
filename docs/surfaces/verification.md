@@ -25,7 +25,7 @@ Each line has its own denominator, because "everything" means something else in 
 | Operations called through a running WebMCP | 29 of 29 | `tests/surfaces/parity.test.mjs` |
 | Operations called through a running GraphQL | 29 of 29 | `tests/surfaces/parity.test.mjs` |
 | Operations called through a running Command line | 29 of 29 | `tests/surfaces/parity.test.mjs` |
-| Options sent through all 5 surfaces with one result | 88 of 88 | the same |
+| Options sent through all 5 surfaces with one result | 87 of 88 | the same; not possible on that machine: --script: no Lua 5.3 library on this host; CI has it |
 | Tools a native WebMCP browser registered | 29 of 29 | `tests/web/page.test.mjs`, Chrome 159 |
 | Lines of `rust/masscand/src` that a test ran | 3,714 of 3,714 | cargo llvm-cov, 115 tests |
 | Lines of the server's page that a test ran | 444 of 444 | `tests/web/page.test.mjs`, 21 tests |
@@ -47,6 +47,30 @@ Measured on 2026-12-18. Answered with a refusal, the same on every surface: `sca
   <img alt="Bar chart: how the 149 options of masscan are reached, by group" src="../figures/options-light.svg" width="100%">
 </picture>
 <!-- end figure options -->
+
+## Every suite
+
+Each has a page of its own with what every one of its tests did.
+
+<!-- begin suites -->
+| Suite | It proves | Run it |
+|---|---|---|
+| Server, contract and protocols | The contract closes over masscan's C source, and the engine, HTTP, MCP, GraphQL and the command line behave, refusals included. | `cargo llvm-cov --manifest-path rust/Cargo.toml --locked --fail-uncovered-lines 0` |
+| One answer on every surface | Every operation and every option, sent through HTTP, the official MCP client, native WebMCP, GraphQL and the command line, gives one answer. | `tests/surfaces/parity.test.mjs` |
+| The web page and native WebMCP | The server's page works in a real Chrome, by mouse, keyboard and phone, and registers every tool with the browser itself. | `tests/web/page.test.mjs` |
+| The examples | Each example of the documentation runs as it is printed. | `tests/surfaces/examples.test.mjs` |
+| Types for a client | The generated TypeScript types describe the running HTTP API, and the compiler refuses a wrong use of them. | `tests/surfaces/types.test.mjs` |
+| Public functions of the C code | Each public function is reached by masscan's command line, and so by every surface, or is listed with the reason it is not. | `tests/surfaces/functions.test.mjs` |
+| A checkout to work in | Entering the checkout puts its own masscan first, and make doctor says what is missing or stale and what to run next. | `tests/surfaces/checkout.test.mjs` |
+| No wait without an end | Every job of CI has a time limit, and every loop that pauses in a test, a benchmark, an example, a script or a workflow ends. | `tests/surfaces/waits.test.mjs` |
+| This site | Every kind of page works in a real Chrome, nothing is missing or leaked, and the order of probes is masscan's own. | `tests/web/site.test.mjs` |
+| The first hour | The install script installs, connects and removes what it says and refuses the rest, each step of the tutorial answers as printed, and every command, call and answer of the example session is what the programs say. | `tests/web/guide.test.mjs` |
+| The results themselves | What this site says of tests and coverage is what the tools said: a failed or skipped test stays one, and a line counts once. | `tests/web/evidence.test.mjs` |
+| The README and the wiki | The banner, the terminal and the map lose nothing of the data they are drawn from, move in a real Chrome and stand still for whoever asked for less motion, and every link of the wiki leads somewhere. | `tests/web/readme.test.mjs` |
+| A real network | A real scan finds the open ports that ordinary TCP connections find, and no other. | `tests/lan/lan.test.mjs` |
+| A real systemd service | The service installs, starts, scans, stops in the middle of a scan, recovers from a kill and is removed, under a real systemd, for the machine and for a user. | `tests/service/systemd.test.mjs` |
+| The install command, for real | The command every page shows fetches the script, builds both programs from source and installs them; they run, the server registered with Claude Code offers its tools, and it all comes off again. | `tests/service/install.test.mjs` |
+<!-- end suites -->
 
 ## Run it
 

@@ -18,6 +18,9 @@ import { address, judge as planned, span, time } from '../../web/site/client/jud
 import { clients, usual } from '../../web/site/clients.mjs';
 import { flow } from '../../web/site/flow.mjs';
 import { document as described } from '../../web/site/parts.mjs';
+import { bars, limits, mastheads, sections, unstated } from '../../web/site/mastheads.mjs';
+import { connections, islands } from '../../web/site/connections.mjs';
+import { routes } from '../../web/site/pages.mjs';
 import { judge, pages, wired } from '../../web/site/published.mjs';
 import { serve } from '../../web/site/serve.mjs';
 import { unknown } from '../../web/site/showcase.mjs';
@@ -54,10 +57,12 @@ async function visit(route, options = {}) {
   page.on('console', (m) => { if (m.type() === 'error') faults.push(`console ${m.text()}`); });
   page.on('request', (r) => asked.push(r.url()));
   await page.coverage.startJSCoverage({ resetOnNavigation: false });
-  await page.goto(base + route);
+  // A page that does not exist passes every look at it, so it is not looked at.
+  const open = async (to) => { const answer = await page.goto(base + to); assert.ok(!answer || answer.ok(), `${to} answers ${answer?.status()}`); };
+  await open(route);
   // The browser forgets what a page ran when the page is left, so it is asked before.
   const keep = async () => { loads.push(await page.coverage.stopJSCoverage()); await page.coverage.startJSCoverage({ resetOnNavigation: false }); };
-  return { page, faults, asked, keep, go: async (to) => { await keep(); await page.goto(base + to); }, close: async () => { loads.push(await page.coverage.stopJSCoverage()); await context.close(); } };
+  return { page, faults, asked, keep, go: async (to) => { await keep(); await open(to); }, close: async () => { loads.push(await page.coverage.stopJSCoverage()); await context.close(); } };
 }
 const ready = (page, id) => page.locator(`#${id}[data-ready]`).waitFor();
 
@@ -65,14 +70,21 @@ test('every entity of the contract has its page, and every page its entity', () 
   const routes = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => f.slice(0, -10));
   const { matrix } = data;
   for (const [kind, all] of [['operations', matrix.operations.map((o) => o.id)], ['options', matrix.options.map((o) => o.name)], ['switches', matrix.switches.map((s) => s.name)], ['examples', data.samples.map((s) => s.name)], ['docs', data.documents.map((d) => d.name)], ['tests', data.suites.map((s) => s.id)], ['features', data.features.map((f) => f.id)]]) {
-    assert.deepEqual(routes.filter((r) => r.startsWith(`${kind}/`) && r !== `${kind}/`).sort(), all.map((id) => `${kind}/${id}/`).sort(), kind);
+    // A part of a document stands one step below it.
+    assert.deepEqual(routes.filter((r) => r.startsWith(`${kind}/`) && r.split('/').length === 3).sort(), all.map((id) => `${kind}/${id}/`).sort(), kind);
   }
   assert.equal(data.samples.length, 7);
 });
 
 test('a page of each kind is drawn without an error, in light and dark, and axe finds nothing', async () => {
   const axe = readFileSync(load.resolve('axe-core/axe.min.js'), 'utf8');
-  const kinds = ['', 'features/', ...data.features.map((f) => `features/${f.id}/`), 'tutorial/', 'claude/', 'compose/', 'plan/', 'job/', 'operations/', 'operations/scan.run/', 'operations/system.adapter_check/', 'options/', 'options/rate/', 'options/regress/', 'switches/', 'switches/allow/', 'examples/', 'examples/05-stream/', 'docs/', 'docs/fork/', 'docs/verification/', 'docs/paper/', 'graph/', 'order/', 'tests/', 'tests/rust/', 'coverage/', 'matrix/', 'data/', 'search/'].filter((r) => existsSync(join(dir, r, 'index.html')));
+  const at = new Map(routes({ ...data, existence: [] }).map((p) => [p.route, p]));
+  const kinds = ['', 'features/', ...data.features.map((f) => `features/${f.id}/`), 'tutorial/', 'claude/', 'compose/', 'plan/', 'job/', 'operations/', 'operations/scan.run/', 'operations/system.adapter_check/', 'options/', 'options/rate/', 'options/selftest/', 'switches/', 'switches/allow/', 'examples/', 'examples/05-stream/', 'docs/', 'docs/fork/', 'docs/verification/', 'docs/paper/', 'graph/', 'order/', 'tests/', 'tests/rust/', 'coverage/', 'matrix/', 'data/', 'search/'].filter((r) => existsSync(join(dir, r, 'index.html')));
+  // One page of each kind at least: a kind that is added is looked at without anybody naming it here.
+  for (const kind of Object.keys(mastheads)) if (!kinds.some((route) => at.get(route).kind === kind)) kinds.push([...at.values()].find((p) => p.kind === kind).route);
+  // What the audit allows, with its reason, is no news here: the markup of Swagger UI and GraphiQL.
+  const allowed = JSON.parse(readFileSync(join(root, 'web/site/allowed.json'), 'utf8'));
+  const known = (scheme, route, rule) => allowed.some((a) => a.check === `a11y.axe-${scheme}` && a.page === `/${route}` && a.rule === rule);
   const found = [];
   for (const colorScheme of ['light', 'dark']) {
     for (const route of kinds) {
@@ -82,11 +94,69 @@ test('a page of each kind is drawn without an error, in light and dark, and axe 
       await page.evaluate(axe);
       const { violations } = await page.evaluate(() => globalThis.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] }));
       found.push(...asked.filter((url) => !url.startsWith(base) && !/^(data|blob):/.test(url)).map((url) => `${route} asks ${url}`));
-      found.push(...violations.map((v) => `${colorScheme} ${route} ${v.id}: ${v.nodes[0].html.slice(0, 200)}`), ...faults.map((f) => `${colorScheme} ${route} ${f}`));
+      found.push(...violations.filter((v) => !known(colorScheme, route, v.id)).map((v) => `${colorScheme} ${route} ${v.id}: ${v.nodes[0].html.slice(0, 200)}`), ...faults.map((f) => `${colorScheme} ${route} ${f}`));
       await close();
     }
   }
   assert.deepEqual([...new Set(found)], []);
+});
+
+test('every page shows its subject at its top, from its own data', async () => {
+  const d = { ...data, existence: operations({ ...data, graphql: data.schema, reference: '', pages: new Set() }) };
+  const all = routes(d);
+  assert.deepEqual(all.faults(), []);
+  for (const p of all.filter(({ route }) => route)) {
+    const html = readFileSync(join(dir, p.route, 'index.html'), 'utf8');
+    assert.match(html, new RegExp(`<header data-kind="${p.kind}"`), p.route);
+    const why = typeof mastheads[p.kind].figure(p.subject, d, '') !== 'string';
+    assert.equal(html.includes('<figure data-shape'), !why, `${p.route}: a figure, or a reason for none`);
+  }
+  const page = { route: 'x/', kind: 'option', subject: data.matrix.options[0] };
+  const said = (change, kinds) => unstated([{ ...page, ...change }], data, kinds).filter((fault) => !fault.startsWith('no page is of the kind'));
+  assert.deepEqual(said({}), []);
+  assert.deepEqual(said({ kind: undefined }), ['the page x/ is of no kind: undefined']);
+  const { option } = mastheads;
+  assert.deepEqual(said({}, { option: { ...option, icon: 'none' } }), ['the page x/ has no icon none']);
+  assert.deepEqual(said({}, { option: { ...option, figure: () => bars('Empty', []) } }), ['the page x/ shows nothing of its subject and gives no reason']);
+  assert.deepEqual(said({}, { option: { ...option, figure: () => ({}) } }), ['the page x/ shows nothing of its subject and gives no reason']);
+  assert.deepEqual(unstated([page], data, { option, other: option }), ['no page is of the kind other']);
+  assert.deepEqual(limits({ type: 'array', maxItems: 4096, uniqueItems: true, items: { type: 'string', maxLength: 9 } }), ['up to 4,096 entries', 'up to 9 characters', 'each entry once']);
+  assert.deepEqual(limits(), []);
+  assert.deepEqual(sections('Before.\n\n## The `first`\n\nTwo words.\n\n```sh\n## no heading\n```\n').map(({ id, title }) => [id, title]), [['the-first', 'The first']]);
+});
+
+test('an option page says what masscan understood, and never more than it said', async () => {
+  const { page, go, close } = await visit('options/top-ports/');
+  const figure = page.locator('header figure');
+  for (const line of data.verified.echo['top-ports']) await figure.getByText(line, { exact: true }).waitFor();
+  const silent = Object.entries(data.verified.echo).find(([, heard]) => !heard.length)[0];
+  await go(`options/${silent}/`);
+  await figure.getByText('reads the same as without it').waitFor();
+  await go('options/selftest/');
+  await figure.getByRole('link', { name: /^Open / }).click();
+  await page.waitForURL(/operations\//);
+  await go('options/');
+  await page.locator('header figure').getByRole('link').first().click();
+  await page.waitForURL(/\?f2=/);
+  await page.locator('[data-ready] [role=status]', { hasText: `from ${data.matrix.options.length} in all` }).waitFor();
+  await close();
+});
+
+test('a page names the pages that speak of it, and none stands alone', async () => {
+  const link = (to) => (root) => `<a href="${root}${to}">x</a>`;
+  const some = [
+    { route: 'options/a/', kind: 'option', title: 'A', html: () => '' }, { route: 'options/b/', kind: 'option', title: 'B', html: () => '' },
+    { route: 'docs/c/', kind: 'document', title: 'C', html: link('options/a/') }, { route: 'docs/', kind: 'documents', title: 'D', html: link('options/b/') },
+    { route: 'docs/e/', kind: 'document', title: 'E', html: (root) => `<nav>${link('options/b/')(root)}</nav>` },
+  ];
+  assert.deepEqual(islands(connections(some)).map((fault) => fault.split(' ')[2]), ['options/b/', 'docs/e/']);
+  const { page, close } = await visit('switches/allow/');
+  const mentioned = page.locator('section', { has: page.locator('#mentions') });
+  assert.ok(await mentioned.getByRole('link').count() > 2);
+  await mentioned.getByRole('link').first().click();
+  await page.waitForLoadState();
+  assert.ok(await page.locator('main a[href*="switches/allow/"]').count() > 0, 'the page it names does speak of it');
+  await close();
 });
 
 test('on a phone nothing is wider than the screen and the menu opens', async () => {
@@ -848,6 +918,10 @@ test('Swagger UI and GraphiQL show the published contract and send nothing', asy
   // On a slow network its buttons come before its editors; the first press has to count there too.
   await page.route('**/*.js', async (route) => { await new Promise((done) => setTimeout(done, 300)); await route.continue(); });
   await page.goto(`${base}graphiql/`);
+  await page.locator('#tool[data-ready]').waitFor();
+  // Ready means the query editor holds its query: on production a click on Execute right after
+  // readiness ran nothing, because GraphiQL's editors are drawn after render() returns.
+  assert.match(await page.evaluate(() => document.querySelector('.graphiql-query-editor .CodeMirror-code')?.textContent ?? ''), /systemStatus/);
   await page.getByRole('button', { name: /^Execute query/ }).click();
   await page.locator('.result-window').getByText('This page has no server').waitFor();
   await page.getByRole('button', { name: 'Show Documentation Explorer' }).click();

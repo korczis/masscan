@@ -371,7 +371,7 @@ their results or not at all:
 <!-- begin figure proof -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/proof-dark.svg">
-  <img alt="Bar chart: the tests of each suite, 257 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
+  <img alt="Bar chart: the tests of each suite, 271 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
 </picture>
 <!-- end figure proof -->
 

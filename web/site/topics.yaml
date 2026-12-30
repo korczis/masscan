@@ -293,7 +293,7 @@ learn:
       icon: terminal
       names: [Call it, Set it]
       text:
-        - An operation is a route over HTTP, a tool over MCP, a field in GraphQL and a command in a shell. Its page shows the call for each.
+        - An operation is a route over HTTP, a tool over MCP, a field in GraphQL and a command in a shell. Its page shows the call for each. Start with `system.version`, which only reads, or `scan.plan`, which says what a scan would do.
         - The call needs a running server on every surface but one. The command line can also work alone.
       figure: compose
       see: [operations/, compose/]

@@ -8,7 +8,9 @@ import { plain } from './parts.mjs';
 import * as play from './play.mjs';
 import { element, inside, named, parse, text } from './speak.mjs';
 
-const hubs = ['why', 'for', 'learn', 'questions'];
+/** The groups of topics, and what kind of page each topic of one is. */
+const ones = { why: 'reason', for: 'reader', learn: 'word', questions: 'question' };
+const hubs = Object.keys(ones);
 const arrow = icon('right', 'size-4');
 const paragraphs = (texts, root, matrix) => texts.map((p) => `<p class="my-4 max-w-3xl text-lg leading-8">${rich(p, root, matrix)}</p>`).join('');
 
@@ -20,10 +22,6 @@ export const tiles = (root, some) => `<div class="grid gap-4 md:grid-cols-2 lg:g
 
 /** The topics of one group, as tiles show them. */
 export const under = (topics, hub) => topics[hub].topics.map((t) => ({ ...t, to: `${hub}/${t.id}/` }));
-
-/** The way on, after a page that stands in a row. */
-const row = (root, around, label) => `<nav class="mt-12 flex flex-wrap justify-between gap-4 border-t border-default pt-6" aria-label="${label}">${around[0] ? a(`${root}${around[0].to}`, `← ${esc(around[0].title)}`, 'row') : '<span></span>'}${around[1] ? a(`${root}${around[1].to}`, `${esc(around[1].title)} →`, 'row') : ''}</nav>`;
-const beside = (all, i) => [all[i - 1], all[i + 1]];
 
 /** A document in its parts, by its headings of the second level. A line of code is no heading. */
 export function parts(doc) {
@@ -57,49 +55,49 @@ export function explained(d, { written, list, feature, facts, groups, proof, pro
   for (const hub of hubs) {
     const { title, heading, about, text: told, topics: all } = topics[hub];
     const tiled = under(topics, hub);
-    add({ route: `${hub}/`, title, heading, lead: about, ...(hub === 'questions' ? { facts: { '@type': 'FAQPage', mainEntity: all.map((t) => ({ '@type': 'Question', name: t.title, acceptedAnswer: { '@type': 'Answer', text: t.about } })) } } : {}), html: (root) => `${paragraphs(told, root, matrix)}<div class="mt-8">${tiles(root, tiled)}</div>` });
-    all.forEach((t, i) => add({
-      route: `${hub}/${t.id}/`, title: t.title, lead: t.about, trail: [[`${hub}/`, title]],
+    add({ kind: 'topics', subject: topics[hub], route: `${hub}/`, title, heading, lead: about, ...(hub === 'questions' ? { facts: { '@type': 'FAQPage', mainEntity: all.map((t) => ({ '@type': 'Question', name: t.title, acceptedAnswer: { '@type': 'Answer', text: t.about } })) } } : {}), html: (root) => `${paragraphs(told, root, matrix)}<div class="mt-8">${tiles(root, tiled)}</div>` });
+    all.forEach((t) => add({
+      kind: ones[hub], subject: t, route: `${hub}/${t.id}/`, title: t.title, lead: t.about, trail: [[`${hub}/`, title]],
       ...(hub === 'learn' ? { facts: { '@type': 'DefinedTerm', name: t.title, description: t.about, inDefinedTermSet: 'learn/' } } : {}),
-      html: (root) => `${t.before ? `<div class="grid gap-4 md:grid-cols-2"><section class="rounded-base border border-default bg-neutral-secondary-soft p-6"><h2 class="mb-3 text-xl font-bold text-heading">masscan alone</h2><p class="leading-7">${rich(t.before)}</p></section><section class="rounded-base border border-success bg-neutral-primary-soft p-6"><h2 class="mb-3 text-xl font-bold text-heading">With this fork</h2><p class="leading-7">${rich(t.after)}</p></section></div>` : ''}${paragraphs(t.text, root, matrix)}${t.command ? code(`curl -fsSL ${d.config.site}install.sh | sh -s -- ${t.command}`, 'sh') : ''}${t.figure ? play[t.figure](d) : ''}
+      html: (root) => `${paragraphs(t.text, root, matrix)}${t.command ? code(`curl -fsSL ${d.config.site}install.sh | sh -s -- ${t.command}`, 'sh') : ''}${t.figure ? play[t.figure](d) : ''}
 ${t.features ? `<div class="my-8 grid gap-4 md:grid-cols-2">${features.filter((f) => f.group === t.features).map((f) => feature(root, { ...f, ...facts(f, d) })).join('')}</div>` : ''}
-${t.proofs ? `<h2 class="${css.h2}" id="proof">Proof</h2><p class="max-w-3xl">These tests passed on ${d.verified.date}.</p>${t.proofs.map((p) => proved(root, proof(p, d))).join('')}` : ''}${on(root, t.see)}${row(root, beside(tiled, i), title)}`,
+${t.proofs ? `<h2 class="${css.h2}" id="proof">Proof</h2><p class="max-w-3xl">These tests passed on ${d.verified.date}.</p>${t.proofs.map((p) => proved(root, proof(p, d))).join('')}` : ''}${on(root, t.see)}`,
     }));
   }
 
   for (const doc of documents) {
     const all = parts(doc);
-    all.forEach((s, i) => add({
-      route: s.to, title: s.title, lead: s.lead, trail: [['docs/', 'Docs'], [`docs/${doc.name}/`, doc.title]],
-      html: (root) => `${written(root, { path: doc.path, text: s.text, home: `docs/${doc.name}/`, name: s.title })}<p class="mt-8">${a(`${root}docs/${doc.name}/#${s.id}`, 'Read it in the whole document', 'row')}</p>${row(root, beside(all, i), esc(doc.title))}`,
+    all.forEach((s) => add({
+      kind: 'part', subject: s, route: s.to, title: s.title, lead: s.lead, trail: [['docs/', 'Docs'], [`docs/${doc.name}/`, doc.title]],
+      html: (root) => `${written(root, { path: doc.path, text: s.text, home: `docs/${doc.name}/`, name: s.title })}<p class="mt-8">${a(`${root}docs/${doc.name}/#${s.id}`, 'Read it in the whole document', 'row')}</p>`,
     }));
   }
 
   const all = claimed(features);
-  all.forEach((c, i) => add({
-    route: c.to, title: c.name, lead: `${c.words}. A claim of the feature ${c.f.title}, with the tests that prove it.`, trail: [['claims/', 'Claims']],
+  all.forEach((c) => add({
+    kind: 'claim', subject: c, route: c.to, title: c.name, lead: `${c.words}. A claim of the feature ${c.f.title}, with the tests that prove it.`, trail: [['claims/', 'Claims']],
     html: (root) => `<div class="max-w-3xl">${c.f.proofs[c.name].map((t) => { const p = proof(t, d); return `<section class="${css.card} mb-4"><p class="mb-2">${badge(p.test.state, 'good')} ${a(`${root}tests/${p.suite.id}/`, esc(p.suite.name))}</p>${proved(root, p)}<p>${a(`${repository}/blob/master/${p.test.file}${p.test.line ? `#L${p.test.line}` : ''}`, 'Its source', 'row')}</p><p class="font-medium text-heading">Run it yourself</p>${code(p.suite.run, 'sh')}</section>`; }).join('')}</div>
-<div class="mt-10 max-w-xl">${feature(root, { ...c.f, ...facts(c.f, d) })}</div>${row(root, beside(all.map((x) => ({ ...x, title: x.name })), i), 'Claims')}`,
+<div class="mt-10 max-w-xl">${feature(root, { ...c.f, ...facts(c.f, d) })}</div>`,
   }));
 
   const steps = tutorial.map((s) => ({ ...s, to: `tutorial/${s.id}/` }));
   steps.forEach((s, i) => add({
-    route: s.to, title: s.title, lead: `Step ${i + 1} of the tutorial. ${s.why}`.replace(/`/g, ''), trail: [['tutorial/', 'Tutorial']],
-    html: (root) => `${code((s.run ?? s.show).trim(), s.language ?? 'sh')}${s.said ? `<h2 class="${css.h2}" id="answer">Answer</h2>${code(s.said, 'json')}` : ''}${s.note ? note(rich(s.note)) : ''}${s.learn ? `<p>${a(root + s.learn[0], `${esc(s.learn[1])} ${arrow}`, 'row')}</p>` : ''}${row(root, beside(steps, i), 'Tutorial')}`,
+    kind: 'step', subject: s, route: s.to, title: s.title, lead: `Step ${i + 1} of the tutorial. ${s.why}`.replace(/`/g, ''), trail: [['tutorial/', 'Tutorial']],
+    html: (root) => `${code((s.run ?? s.show).trim(), s.language ?? 'sh')}${s.said ? `<h2 class="${css.h2}" id="answer">Answer</h2>${code(s.said, 'json')}` : ''}${s.note ? note(rich(s.note)) : ''}${s.learn ? `<p>${a(root + s.learn[0], `${esc(s.learn[1])} ${arrow}`, 'row')}</p>` : ''}`,
   }));
 
   const asked = prompts.map((p) => ({ ...p, to: `prompts/${p.id}/` }));
-  add({ route: 'prompts/', title: 'Prompts to start from', lead: 'Texts to give an agent that has the tools of this server. Each names the operations to use and says when to wait for you.', html: (root) => tiles(root, asked.map((p) => ({ ...p, icon: p.sends ? 'job' : 'plan' }))) });
-  asked.forEach((p, i) => add({
-    route: p.to, title: p.title, lead: `${p.about} ${p.sends ? 'It may transmit, after your yes.' : 'It sends nothing.'}`, trail: [['prompts/', 'Prompts']],
-    html: (root) => `${code(p.text.trim(), 'text')}<h2 class="${css.h2}" id="operations">Operations</h2>${list(p.uses.map((id) => a(`${root}operations/${id}/`, mono(id), 'row')))}${row(root, beside(asked, i), 'Prompts')}`,
+  add({ kind: 'prompts', route: 'prompts/', title: 'Prompts to start from', lead: 'Texts to give an agent that has the tools of this server. Each names the operations to use and says when to wait for you.', html: (root) => tiles(root, asked.map((p) => ({ ...p, icon: p.sends ? 'job' : 'plan' }))) });
+  asked.forEach((p) => add({
+    kind: 'prompt', subject: p, route: p.to, title: p.title, lead: `${p.about} ${p.sends ? 'It may transmit, after your yes.' : 'It sends nothing.'}`, trail: [['prompts/', 'Prompts']],
+    html: (root) => `${code(p.text.trim(), 'text')}<h2 class="${css.h2}" id="operations">Operations</h2>${list(p.uses.map((id) => a(`${root}operations/${id}/`, mono(id), 'row')))}`,
   }));
 
   const scenes = demo.scenes.map((s) => ({ ...s, to: `session/${slug(s.title)}/` }));
-  add({ route: 'session/', title: 'An example session', heading: demo.title, lead: demo.about, html: (root) => `${play.cinema(d)}${tiles(root, scenes.map((s) => ({ ...s, icon: 'terminal' })))}` });
+  add({ kind: 'session', route: 'session/', title: 'An example session', heading: demo.title, lead: demo.about, html: (root) => `${play.cinema(d)}${tiles(root, scenes.map((s) => ({ ...s, icon: 'terminal' })))}` });
   scenes.forEach((s, i) => add({
-    route: s.to, title: `Session: ${s.title}`, lead: s.about, trail: [['session/', 'Session']],
-    html: (root) => `${play.transcript(s, root)}<p class="mt-6">${a(`${root}session/?scene=${i + 1}`, 'Play it', 'row')}</p>${row(root, beside(scenes, i), 'Session')}`,
+    kind: 'scene', subject: s, route: s.to, title: `Session: ${s.title}`, lead: s.about, trail: [['session/', 'Session']],
+    html: (root) => `${play.transcript(s, root)}<p class="mt-6">${a(`${root}session/?scene=${i + 1}`, 'Play it', 'row')}</p>`,
   }));
   return pages;
 }

@@ -70,6 +70,14 @@ export function accordion(parts) {
   return `<div id="${id}" data-accordion="collapse" data-active-classes="text-heading" data-inactive-classes="text-heading" class="my-4">${parts.map(([question, html, link = ''], i) => `<h3 id="${id}-h${i}"><button type="button" class="flex min-h-14 w-full items-center justify-between gap-3 border-b border-default py-4 text-start text-lg font-medium text-heading hover:text-fg-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium" data-accordion-target="#${id}-${i}" aria-expanded="false" aria-controls="${id}-${i}"><span class="flex flex-wrap items-center gap-x-3 gap-y-1">${question}</span>${icon('down', 'size-5', 'data-accordion-icon')}</button></h3><div id="${id}-${i}" class="hidden" aria-labelledby="${id}-h${i}"><div class="max-w-3xl border-b border-default py-4 text-base leading-7">${html}${link && `<p class="mt-2">${link}</p>`}</div></div>`).join('\n')}</div>`;
 }
 
+/** What is true of one thing, as cards beside each other. `rows` are [name, markup]; those with much
+    to say take the whole width and come last, so that no row is left with a hole. */
+export function definitions(caption, rows) {
+  const long = ([, html]) => words(html).length > 90;
+  const shown = [...rows.filter((row) => !long(row)), ...rows.filter(long)];
+  return `<dl aria-label="${esc(caption)}" class="my-6 flex flex-wrap gap-3">${shown.map((row) => `<div class="min-w-0 grow rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs ${long(row) ? 'basis-full' : 'basis-full sm:basis-64'}"><dt class="mb-1 text-sm font-semibold text-body">${row[0]}</dt><dd class="wrap-anywhere text-heading">${row[1]}</dd></div>`).join('')}</dl>`;
+}
+
 /** A card that leads somewhere, its whole face the target of its link. */
 export const feature = (root, f) => `<article class="group relative flex flex-col ${css.card} transition hover:border-brand hover:shadow-md motion-reduce:transition-none">
 <span class="mb-4 inline-flex size-11 items-center justify-center rounded-base bg-brand-softer text-fg-brand-strong">${icon(f.icon, 'size-6')}</span>

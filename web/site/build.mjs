@@ -116,10 +116,12 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   for (const suite of data.suites) for (const t of suite.tests) if (t.state === 'failed') faults.push(`${suite.id}: ${t.name}`);
   faults.push(...astray(data, paths));
   if (faults.length) throw new Error(faults.join('\n'));
+  const pages = routes({ ...data, existence: rows });
+  const mute = pages.faults();
+  if (mute.length) throw new Error(mute.join('\n'));
 
   rmSync(out, { recursive: true, force: true });
   const put = (path, content) => { mkdirSync(dirname(join(out, path)), { recursive: true }); writeFileSync(join(out, path), content); };
-  const pages = routes({ ...data, existence: rows });
   const lost = [];
   for (const p of pages) put(`${p.route}index.html`, serialize(p.render(lost)));
   if (lost.length) throw new Error(lost.join('\n'));
