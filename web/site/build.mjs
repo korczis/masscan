@@ -141,7 +141,7 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
     lost.push(...short(p.route, p.html));
   }
   const client = [...readdirSync(join(here, 'client')).map((file) => join(here, 'client', file)), join(here, 'clients.mjs'), join(here, '../figures.mjs')].flatMap((file) => spoken(readFileSync(file, 'utf8')));
-  const named = names(data.matrix, data.suites);
+  const named = names(data.matrix, data.suites, [...Object.keys(data.data), ...clients(usual, data.matrix.operations).map(({ name }) => name), ...data.samples.map(({ path }) => path.split('/').pop()), ...data.documents.map(({ path }) => path.split('/').pop())]);
   const others = languages().map((language) => ({ ...language, ...speak(language, pages, { client, names: named, graph: JSON.parse(data.data['graph.json'][1]), maps: JSON.parse(data.data['maps.json'][1]) }) }));
   lost.push(...others.flatMap(({ faults: found }) => found));
   for (const p of pages) {

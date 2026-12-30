@@ -77,6 +77,12 @@ test('a version and the number of a heading are no quantity and stay as they are
   assert.equal(put('<p>Rust 1.100 or newer</p>', cs('Rust <n1/> or newer', { one: 'Rust <n1/> nebo novější', few: 'Rust <n1/> nebo novější', many: 'Rust <n1/> nebo novější', other: 'Rust <n1/> nebo novější' })), '<p>Rust 1.100 nebo novější</p>');
 });
 
+test('one of a thing is found under many of it, and has no entry of its own', () => {
+  const forms = [{ en: '<n1/> switches', cs: { one: '<n1/> přepínač', few: '<n1/> přepínače', many: '<n1/> přepínače', other: '<n1/> přepínačů' } }, { en: '<n1/> minutes to read', cs: 'Doba čtení: <n1/> min' }];
+  assert.equal(put('<p>1 switch</p><p>1 minute to read</p>', forms), '<p>1 přepínač</p><p>Doba čtení: 1 min</p>');
+  assert.deepEqual(catalogue([['cs/x.yaml', [...forms, { en: '<n1/> switch', cs: '<n1/> přepínač' }]]]).faults, ['cs/x.yaml: "<n1/> switch" is found under "<n1/> switches" and needs no entry']);
+});
+
 test('an attribute is translated, with its numbers', () => {
   assert.equal(put('<img alt="A drawing of 1,000 probes">', [{ en: 'A drawing of <n1/> probes', cs: 'Kresba <n1/> sond' }]), '<img alt="Kresba 1&nbsp;000 sond">');
 });

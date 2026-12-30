@@ -25,17 +25,11 @@
 "rate <n1/> is above the operator's --max-rate <n2/>": "rychlost <n1/> je nad --max-rate <n2/>, který určil správce"
 "outside the scope the operator allows with --allow": "mimo rozsah, který správce povolil pomocí --allow"
 "the rate must be above <n1/>": "rychlost musí být větší než <n1/>"
-"<n1/> year": "<n1/> rok"
 "<n1/> years": { one: "<n1/> rok", few: "<n1/> roky", many: "<n1/> roku", other: "<n1/> let" }
-"<n1/> day": "<n1/> den"
 "<n1/> days": { one: "<n1/> den", few: "<n1/> dny", many: "<n1/> dne", other: "<n1/> dnů" }
-"<n1/> hour": "<n1/> hodina"
 "<n1/> hours": { one: "<n1/> hodina", few: "<n1/> hodiny", many: "<n1/> hodiny", other: "<n1/> hodin" }
-"<n1/> minute": "<n1/> minuta"
 "<n1/> minutes": { one: "<n1/> minuta", few: "<n1/> minuty", many: "<n1/> minuty", other: "<n1/> minut" }
-"<n1/> second": "<n1/> sekunda"
 "<n1/> seconds": { one: "<n1/> sekunda", few: "<n1/> sekundy", many: "<n1/> sekundy", other: "<n1/> sekund" }
-"<n1/> millisecond": "<n1/> milisekunda"
 "<n1/> milliseconds": { one: "<n1/> milisekunda", few: "<n1/> milisekundy", many: "<n1/> milisekundy", other: "<n1/> milisekund" }
 "<n1/>, port <n2/> is open": "<n1/>, port <n2/> je otevřený"
 "<n1/> %, <n2/> of <n3/> probes": "<n1/> %, sondy <n2/> z <n3/>"

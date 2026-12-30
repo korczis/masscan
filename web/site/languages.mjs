@@ -81,10 +81,12 @@ export function drawing(parts, say, to) {
     edges: parts.edges.map((e) => (e.label ? { ...e, label: say(e.label) } : e)) };
 }
 
-/** What is called the same in every language: the tests, and the names the contract gives. They come
+/** What is called the same in every language: the tests, the published files, and the names the contract gives. They come
  *  and go with the data, so no catalogue lists them and a new one is no gap. */
-export const names = ({ operations, options, switches }, suites) => new Set([
-  ...Object.values(suites).flatMap(({ tests }) => tests.flatMap(({ name, file }) => [name, file, file.split('/').pop()])),
+export const names = ({ operations, options, switches }, suites, files = []) => new Set([
+  ...files,
+  ...suites.flatMap(({ coverage = [] }) => coverage.flatMap(({ file }) => [file, file.split('/').pop()])),
+  ...suites.flatMap(({ tests }) => tests.flatMap(({ name, file }) => [name, file, file.split('/').pop()])),
   ...operations.flatMap(({ id, http, mcp, webmcp, graphql, cli }) => [id, `operations/${id}/`, http, mcp, webmcp, graphql, cli]),
   ...options.flatMap(({ name, aliases }) => [name, ...aliases ?? []].map((x) => `--${x}`)), ...switches.map(({ name }) => `--${name}`),
 ].filter(Boolean).map(keyed));

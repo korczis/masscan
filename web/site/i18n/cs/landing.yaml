@@ -145,10 +145,7 @@
 "<n1/> tests": { one: "<n1/> test", few: "<n1/> testy", many: "<n1/> testu", other: "<n1/> testů" }
 "Know what a scan would do, limit it, follow it, and read what it found.": "Zjistěte, co by sken udělal, omezte ho, sledujte ho a přečtěte si, co našel."
 "<n1/> switches": { one: "<n1/> přepínač", few: "<n1/> přepínače", many: "<n1/> přepínače", other: "<n1/> přepínačů" }
-"<n1/> option": "<n1/> volba"
 "Why you can leave it running, and how you can check that yourself.": "Proč ho můžete nechat běžet a jak si to sami ověříte."
-"<n1/> switch": "<n1/> přepínač"
-"<n1/> test": { same: true }
 "Why this fork": "Proč tento fork"
 "The reasons to put a server in front of masscan, each with what it was like before and the test that proves it.": "Důvody, proč dát před masscan server. U každého je, jak to bylo dřív, a test, který ho dokládá."
 "Your limits, not the caller's": "Limity určujete vy, ne volající"

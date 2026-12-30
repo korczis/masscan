@@ -128,8 +128,8 @@ test('the catalogues of the site can be read, and none has a fault', () => {
 
 test('a name from the data needs no translation, and an entry for one is refused', () => {
   const contract = { operations: [{ id: 'scan.run', http: 'POST /api/v1/scans/run', mcp: 'masscan_scan_run', cli: 'masscand scan run', graphql: null }], options: [{ name: 'rate', aliases: ['max-rate'] }, { name: 'ports' }], switches: [{ name: 'allow' }] };
-  const called = names(contract, [{ tests: [{ name: 'two of 3 doors are closed', file: 'tests/web/a.test.mjs' }] }]);
-  for (const name of ['scan.run', 'operations/scan.run/', 'POST /api/v1/scans/run', '--max-rate', '--ports', '--allow', 'a.test.mjs', 'two of <n1/> doors are closed']) assert.ok(called.has(name), name);
+  const called = names(contract, [{ tests: [{ name: 'two of 3 doors are closed', file: 'tests/web/a.test.mjs' }], coverage: [{ file: 'web/site/b.mjs' }] }], ['tests.json']);
+  for (const name of ['scan.run', 'operations/scan.run/', 'POST /api/v1/scans/run', '--max-rate', '--ports', '--allow', 'a.test.mjs', 'b.mjs', 'tests.json', 'two of <n1/> doors are closed']) assert.ok(called.has(name), name);
   const own = [...pages.slice(0, 1), { ...pages[1], title: 'scan.run', html: page('<p>Why</p><p>two of 3 doors are closed</p><p>--allow</p>', '../') }];
   const told = (more) => speak({ id: 'cs', pending: [], words: words(more) }, own, { client: [], names: called });
   assert.deepEqual(told().faults, []);

@@ -74,7 +74,6 @@
 "your shell": "váš shell"
 ".mcp.json in the project": ".mcp.json v projektu"
 ".claude/settings.json": { same: true }
-"claude_desktop_config.json": { same: true }
 ".cursor/mcp.json": { same: true }
 ".vscode/mcp.json": { same: true }
 "~/.codex/config.toml": { same: true }

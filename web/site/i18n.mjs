@@ -138,6 +138,11 @@ export function entry({ en, cs, same }, forms) {
   return faults;
 }
 
+/** The entry of a text. One of a thing (<n1/> file) is found under many of it (<n1/> files), which has
+ *  the form for one: how many there are is up to the data, and no build may depend on it. */
+const several = (key) => (/^<n1\/> \w/.test(key) ? [`${key}s`, `${key}es`, key.replace(/^(<n1\/> \w+)/, '$1s')] : []);
+const entryOf = (known, key) => known.get(key) ?? several(key).map((many) => known.get(many)).find(Boolean);
+
 /** The catalogues of a language as one: `files` are [name, entries]. */
 export function catalogue(files, language = 'cs') {
   const forms = new Intl.PluralRules(language).resolvedOptions().pluralCategories;
@@ -148,6 +153,7 @@ export function catalogue(files, language = 'cs') {
     faults.push(...entry(one, forms).map((fault) => `${name}: ${fault}`));
     known.set(one.en, { ...one, name, used: false });
   }
+  for (const { en, name } of known.values()) { const many = several(en).find((key) => known.has(key)); if (many) faults.push(`${name}: "${en}" is found under "${many}" and needs no entry`); }
   return { language, known, faults };
 }
 
@@ -168,7 +174,7 @@ export const keyed = (text) => read([{ nodeName: '#text', value: text }]).key;
 export function translate(document, { language, known, names }) {
   const lost = [];
   for (const unit of texts(document)) {
-    const found = known.get(unit.key);
+    const found = entryOf(known, unit.key);
     if (!found && names?.has(unit.key)) continue;
     if (!found) {
       const near = [...known.values()].map((e) => [distance(e.en, unit.key), e.en]).sort(([a], [b]) => b - a)[0];
@@ -203,7 +209,7 @@ export function translate(document, { language, known, names }) {
 export function said({ language, known, names }, text) {
   const unit = read([{ nodeName: '#text', value: text }]);
   if (!speaks(unit)) return text;
-  const found = known.get(/<n\d\/>/.test(text) ? text : unit.key);
+  const found = entryOf(known, /<n\d\/>/.test(text) ? text : unit.key);
   if (!found) return names?.has(unit.key) ? text : undefined;
   found.used = true;
   if (/<n\d\/>/.test(text)) return found.cs;

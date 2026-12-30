@@ -660,12 +660,7 @@
 "The generated files the documentation, the tests and this site are made from. Each has a stable address.": "Vygenerované soubory, ze kterých vzniká dokumentace, testy i tento web. Každý má stálou adresu."
 "<n1/> files": { one: "<n1/> soubor", few: "<n1/> soubory", many: "<n1/> souboru", other: "<n1/> souborů" }
 "What the files weigh": "Kolik soubory zabírají"
-"openapi.json": { same: true }
 "<n1/> KB": { same: true }
-"webmcp.json": { same: true }
-"mcp-tools.json": { same: true }
-"api.d.ts": { same: true }
-"schema.graphql": { same: true }
 "Files": "Soubory"
 "What it holds": "Co obsahuje"
 "Size": "Velikost"

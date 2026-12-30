@@ -2,7 +2,6 @@
 "Which one": "Který zvolit"
 "Part of a document": "Část dokumentu"
 "Which one, a part of the document Use it from an agent. An agent reaches masscan in one of two ways: over MCP, when it runs beside you in a terminal or an editor, or over WebMCP, when it lives in the browser and the page offers the tools itself. Both carry the same operations, the same types and the same refusals.": "Který zvolit, část dokumentu Použití s agentem. Agent se k masscanu dostane jedním ze dvou způsobů: přes MCP, když běží vedle vás v terminálu nebo editoru, nebo přes WebMCP, když žije v prohlížeči a nástroje nabízí sama stránka. Oba nesou stejné operace, stejné typy a stejná odmítnutí."
-"<n1/> minute to read": "Doba čtení: <n1/> min"
 "Its place in Use it from an agent": "Místo v dokumentu Použití s agentem"
 "<n1/> words": { one: "<n1/> slovo", few: "<n1/> slova", many: "<n1/> slova", other: "<n1/> slov" }
 "Install it into Claude Code": "Instalace do Claude Code"
@@ -28,20 +27,13 @@
 "<t1><t2/></t1> builds both programs from source into your home directory and calls <t3/>. It asks for no administrator, gives masscan no right to send, and allows only the networks you name. <t4/> takes all of it back.": "<t1><t2/></t1> sestaví oba programy ze zdrojového kódu do vašeho domovského adresáře a zavolá <t3/>. Nechce práva správce počítače, nedává masscanu právo vysílat a povolí jen sítě, které uvedete. <t4/> to všechno zase odstraní."
 "The files are in examples/clients/, and the site makes them from your own values.": "Soubory jsou v examples/clients/ a tento web je vytvoří z vašich vlastních hodnot."
 "Note": "Poznámka"
-"claude-code.sh": { same: true }
 "One command. Add --scope user to have it in every project.": "Jediný příkaz. S --scope user ho budete mít v každém projektu."
-"mcp.json": { same: true }
 "Everyone who opens the project is asked whether to use it.": "Každý, kdo projekt otevře, dostane dotaz, zda ho chce používat."
-"claude-settings.json": { same: true }
 "Derived from the effect of each operation. What only reads runs without a question; what transmits or changes a job asks first.": "Odvozeno z účinku každé operace. Co jen čte, běží bez dotazu. Co vysílá nebo mění úlohu, se nejdřív zeptá."
 "Open it from Settings, Developer, Edit Config. It starts the program itself, so it always uses standard streams.": "Otevřete ho přes Settings, Developer, Edit Config. Program spouští sám, takže vždy používá standardní vstup a výstup."
-"cursor.json": { same: true }
 "In the project, or in your home directory for all projects.": "V projektu, nebo ve vašem domovském adresáři pro všechny projekty."
-"vscode.json": { same: true }
 "VS Code names the list servers, not mcpServers.": "VS Code nazývá seznam servers, ne mcpServers."
-"codex.toml": { same: true }
 "Codex reads TOML.": "Codex čte TOML."
-"gemini.json": { same: true }
 "An address goes under httpUrl.": "Adresa patří pod httpUrl."
 "Connect to a service that runs": "Připojení k běžící službě"
 "When masscan runs <t1>as a service</t1>, a client needs its address and nothing else. Scans then go on when the client ends, and several agents share one queue, one rate and one scope:": "Když masscan běží <t1>jako služba</t1>, stačí klientovi jeho adresa. Skeny pak pokračují, i když klient skončí, a několik agentů sdílí jednu frontu, jednu rychlost a jeden rozsah:"
@@ -639,27 +631,16 @@
 "One process serves what you choose, on one address, until it is told to stop. It stays in the foreground, so a terminal, systemd or a container can watch it. It starts no scan by itself.": "Jeden proces nabízí, co si zvolíte, na jedné adrese, dokud ho nezastavíte. Zůstává na popředí, takže na něj může dohlížet terminál, systemd nebo kontejner. Sám od sebe žádný sken nespouští."
 "<t1/> is the server this fork adds. It runs masscan as a separate process and gives every function of its command line five more doors. One contract describes the functions; the doors are derived from it.": "<t1/> je server, který přidává tento fork. Spouští masscan jako samostatný proces a každé funkci jeho příkazové řádky dává pět dalších dveří. Funkce popisuje jeden kontrakt a dveře jsou z něj odvozené."
 "Read": "Přečtěte si"
-"fork.md": { same: true }
 "learn what this fork changes, and why": "zjistit, co tento fork mění a proč"
-"install.md": { same: true }
 "build and install it": "sestavit a nainstalovat ho"
-"service.md": { same: true }
 "choose what it serves, keep it running with systemd, stop it": "zvolit, co nabízí, udržet ho v chodu se systemd, zastavit ho"
-"operate.md": { same: true }
 "allow a scope, set limits, give masscan its rights, find out what is wrong": "povolit rozsah, nastavit limity, dát masscanu jeho oprávnění, zjistit, co je špatně"
-"jobs.md": { same: true }
 "follow a scan: states, events, cursors, cancelling, resuming, errors": "sledovat sken: stavy, události, kurzory, rušení, obnovení, chyby"
-"scripting.md": { same: true }
 "do several steps in one request, and use the editor": "udělat několik kroků v jednom požadavku a používat editor"
-"bpf.md": { same: true }
 "keep packets that are no answer out of a scan": "nepustit do skenu pakety, které nejsou odpovědí"
-"agents.md": { same: true }
 "use it from Claude Code, another MCP client or the browser's agent": "používat ho z Claude Code, z jiného klienta MCP nebo z agenta v prohlížeči"
-"integrate.md": { same: true }
 "connect a program, an agent or a browser; seven tested examples": "připojit program, agenta nebo prohlížeč; sedm otestovaných příkladů"
-"paper.md": { same: true }
 "read the design as a technical report: the problem, the method, the measurements, the limits": "přečíst si návrh jako technickou zprávu: problém, metoda, měření, meze"
-"verification.md": { same: true }
 "see what is tested, what is not, and what it costs": "podívat se, co je otestováno, co ne a kolik to stojí"
 "options": "volby"
 "switches": "přepínače"
