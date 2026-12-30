@@ -11,8 +11,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 
 export default async function* report(source) {
   const tests = [];
+  // Node reports the file itself as a test too. A test may be named after another file, as those of the examples are.
   for await (const { type, data } of source) {
-    if ((type !== 'test:pass' && type !== 'test:fail') || data.details.type === 'suite' || (data.nesting === 0 && data.name.endsWith('.mjs'))) continue;
+    if ((type !== 'test:pass' && type !== 'test:fail') || data.details.type === 'suite' || (data.nesting === 0 && data.name.endsWith('.test.mjs'))) continue;
     tests.push({ name: data.name, part: data.nesting > 0, file: relative(root, data.file), line: data.line, ms: Math.round(data.details.duration_ms),
       state: data.skip !== undefined ? 'skipped' : type === 'test:pass' ? 'passed' : 'failed', ...(typeof data.skip === 'string' ? { why: data.skip } : {}) });
   }

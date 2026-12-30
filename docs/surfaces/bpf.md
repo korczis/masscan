@@ -2,8 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "Packet filters"
 description: "A packet filter is a small program the kernel runs on every packet before anyone else sees it. A scan on a busy link spends most of its receiving on packets that are no answer to it, and a filter drops them where that is cheapest."
-features: [packet-filters, editor]
-operations: [bpf.compile, bpf.run, bpf.derive, bpf.language]
+tags: [feature/packet-filters, feature/editor, operation/bpf.compile, operation/bpf.run, operation/bpf.derive, operation/bpf.language]
 ---
 
 # Packet filters

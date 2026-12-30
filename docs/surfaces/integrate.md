@@ -2,8 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "Integrate"
 description: "Start a server to try the examples. It transmits nothing without --allow, and every example scans offline unless you set SCAN:"
-features: [http-api, mcp, webmcp, graphql]
-operations: [scan.start, scan.plan, jobs.list, system.status, script.check]
+tags: [feature/http-api, feature/mcp, feature/webmcp, feature/graphql, operation/scan.start, operation/scan.plan, operation/jobs.list, operation/system.status, operation/script.check]
 ---
 
 # Integrate

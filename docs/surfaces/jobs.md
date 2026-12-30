@@ -2,8 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "Jobs, events and errors"
 description: "A scan is a job, whichever way it was asked for. What differs is who waits."
-features: [jobs, results, errors]
-operations: [scan.run, scan.start, scan.stream, scan.resume, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel, script.stream]
+tags: [feature/jobs, feature/results, feature/errors, operation/scan.run, operation/scan.start, operation/scan.stream, operation/scan.resume, operation/jobs.results, operation/jobs.events, operation/jobs.stream, operation/jobs.artifact, operation/jobs.cancel, operation/script.stream]
 ---
 
 # Jobs, events and errors

@@ -2,7 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "Use it from an agent"
 description: "An agent reaches masscan in one of two ways: over MCP, when it runs beside you in a terminal or an editor, or over WebMCP, when it lives in the browser and the page offers the tools itself. Both carry the same operations, the same types and the same refusals."
-operations: [scan.run, scan.plan, scan.resume, config.parse, jobs.list, jobs.results, jobs.stream, system.status]
+tags: [operation/scan.run, operation/scan.plan, operation/scan.resume, operation/config.parse, operation/jobs.list, operation/jobs.results, operation/jobs.stream, operation/system.status]
 ---
 
 # Use it from an agent

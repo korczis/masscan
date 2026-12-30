@@ -1,6 +1,7 @@
 // What stands at the top of a page: what kind of thing it is about, its facts, and a figure drawn
 // from its own data. One entry for each kind of page, a few shapes for all of them, and nothing
 // typed for a single page. `unstated` names what a page fails to say, and the build refuses it.
+import { everywhere } from '../existence.mjs';
 import { switched } from './calls.mjs';
 import { a, css, esc, mono, rich, slug } from './html.mjs';
 import { icon, names } from './icons.mjs';
@@ -104,7 +105,7 @@ export const mastheads = {
     facts: (o, d) => [[effects[o.effect], `operations/${narrowed(3)(o.effect)}`], [`answers ${answers[o.mode]}`, `operations/${narrowed(4)({ sync: 'at once', job: 'as a job', stream: 'as a stream' }[o.mode])}`], [plural(d.named[o.id].length, 'test'), `operations/${o.id}/#proof`]],
     figure: (o, d) => bars('What a call costs', Object.entries(surfaces).map(([s, name]) => ({ name, value: d.bench.operations[o.id][s].p50, said: `${d.bench.operations[o.id][s].p50} ms` })), `Median of ${d.bench.operations[o.id].http.n} runs on ${esc(d.bench.measured)}. <a href="#cost" class="${css.link}">All numbers</a>`),
   },
-  options: { icon: 'records', name: 'Overview', facts: (_, d) => [[`${d.verified.options.understood} understood on every surface`, 'tests/parity/']], figure: (_, d) => bars('Where they belong', tally(d.matrix.options, (o) => o.group, narrowed(2)).slice(0, 6), 'Choose a group to narrow the table.') },
+  options: { icon: 'records', name: 'Overview', facts: (_, d) => [[`${everywhere(d).length} answered on every surface`, 'tests/parity/']], figure: (_, d) => bars('Where they belong', tally(d.matrix.options, (o) => o.group, narrowed(2)).slice(0, 6), 'Choose a group to narrow the table.') },
   option: { icon: 'terminal', name: 'Option', facts: (o, d) => [[`${o.group}: ${plural(d.matrix.options.filter((x) => x.group === o.group).length, 'option')}`, `options/${narrowed(2)(o.group)}`]], figure: optionFigure },
   switches: { icon: 'shield', name: 'Overview', facts: () => [['set by the operator', 'docs/operate/']], figure: (_, d) => bars('When they can be said', tally(d.matrix.switches, (s) => ({ surface: 'which surfaces to serve', setting: 'as a setting, also in a file', start: 'only at the start' }[s.role]))) },
   switch: {

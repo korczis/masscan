@@ -18,7 +18,7 @@ import { init, use } from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import openapiTS, { astToString } from 'openapi-typescript';
 import { absent, measured } from './evidence.mjs';
-import { gaps, naming, operations as existing } from './existence.mjs';
+import { everywhere, gaps, naming, operations as existing } from './existence.mjs';
 import { clients, usual } from './site/clients.mjs';
 import { document, plain } from './site/parts.mjs';
 import { figures as drawn, number, reach, surfaces, themes, ways } from './figures.mjs';
@@ -53,7 +53,7 @@ if (at > 0) {
   const suites = Object.fromEntries(Object.keys(json('web/suites.json')).map((id) => [id, ready(id) ? read(`suite-${id}.json`) : before[id]]));
   for (const id of ['page', 'ide', 'site'].filter(ready)) suites[id].coverage = read(`coverage-${id}.json`);
   for (const name of shots) put(`docs/figures/${name}`, readFileSync(join(from, 'shots', name)));
-  const ran = (id) => suites[id].tests.filter((t) => t.state === 'passed').length;
+  const ran = suites.examples.tests.filter((t) => t.state === 'passed' && existsSync(join(root, 'examples/surfaces', t.name)) && /^\d/.test(t.name)).length;
   put('docs/generated/tests.json', `${JSON.stringify(suites, null, 1)}\n`);
   put('docs/generated/verified.json', `${JSON.stringify({
     contract: matrix.fingerprint,
@@ -62,8 +62,8 @@ if (at > 0) {
     refused: Object.entries(operations).filter(([, o]) => o.refused).map(([id, o]) => `${id}: ${o.refused}`),
     options: { sent: Object.keys(options).length, understood: Object.values(options).filter((n) => n === Object.keys(surfaces).length).length,
       blocked: Object.entries(options).filter(([, n]) => typeof n === 'string').map(([name, why]) => `--${name}: ${why.replace('blocked: ', '')}`) },
-    ...Object.fromEntries(measured.map((name) => [name, read(`${name}.json`)])), examples: ran('examples'),
-    'by-operation': operations, 'by-option': options, echo: read('parity-echo.json'),
+    ...Object.fromEntries(measured.map((name) => [name, read(`${name}.json`)])), examples: ran,
+    'by-operation': operations, 'by-option': options, placed: read('parity-places.json'), echo: read('parity-echo.json'),
   }, null, 2)}\n`);
 }
 // The types of the HTTP API for a TypeScript client.
@@ -231,10 +231,7 @@ const regions = {
     const hidden = effects.filter(([, e]) => e.only).map(([name]) => `\`${name}\``);
     return table(['What', 'How much', 'Shown by'], [
     ['Names masscan\'s parser knows that are in the contract', 'all; a new one fails the build', '`masscand closure`, `rust/masscand/tests/closure.rs`'],
-    ['Options a caller can set', `${count(reach['a typed option of an operation'])} of ${matrix.options.length}`, `[options.md](${relative(dirname(from), 'docs/generated/options.md')}) names the place of each`],
-    ['Options that are an operation', `${count(['operation'])} of ${matrix.options.length}`, 'the same'],
-    ['Options the operator or the server sets', `${count(['managed'])} of ${matrix.options.length}`, 'the same'],
-    ['Options refused or without effect in masscan', `${count(['refused', 'inert'])} of ${matrix.options.length}`, 'the same, each with its reason'],
+    ['Options of masscan that every surface answers for', `${everywhere({ matrix, verified }).length} of ${matrix.options.length}: ${Object.entries(reach).map(([what, uses]) => `${count(uses)} ${what}`).join(', ')}`, `\`tests/surfaces/parity.test.mjs\`; [options.md](${relative(dirname(from), 'docs/generated/options.md')}) names the place of each`],
     ...Object.entries(surfaces).map(([s, name]) => [`Operations called through a running ${name}`, `${verified.operations[s]} of ${total}`, '`tests/surfaces/parity.test.mjs`']),
     [`Options sent through all ${Object.keys(surfaces).length} surfaces with one result`, `${verified.options.understood} of ${verified.options.sent}`, `the same${verified.options.blocked.length ? `; not possible on that machine: ${verified.options.blocked.join(', ')}; CI has it` : ''}`],
     ['Tools a native WebMCP browser registered', `${verified.webmcp.registered} of ${verified.webmcp.contract}`, `\`tests/web/page.test.mjs\`, Chrome ${verified.webmcp.browser.split('.')[0]}`],
@@ -254,7 +251,7 @@ const regions = {
   },
   suites: () => table(['Suite', 'It proves', 'Run it'], Object.values(json('web/suites.json')).map((s) => [s.name, s.proves, `\`${s.run.match(/tests\/\w+\/\w+\.test\.mjs/)?.[0] ?? s.run}\``])),
   verified: () => `Measured on ${verified.date}. Answered with a refusal, the same on every surface: ${verified.refused.map((r) => `\`${r}\``).join(', ') || 'none'}.`,
-  summary: () => `**${total} operations**, each on **${Object.keys(surfaces).length} surfaces**; **${count(reach['a typed option of an operation'])}** of masscan's **${matrix.options.length} options** are typed inputs, ${count(['operation'])} became operations, ${count(['managed'])} belong to the operator, and ${count(['refused', 'inert'])} are refused or have no effect in masscan itself, each with its reason.`,
+  summary: () => `**${total} operations**, each on **${Object.keys(surfaces).length} surfaces**; all **${matrix.options.length} options** of masscan have their place: ${count(reach['a typed option of an operation'])} are typed inputs, ${count(['operation'])} became operations, ${count(['managed'])} belong to the operator, and ${count(['refused', 'inert'])} are refused or have no effect in masscan itself, each with its reason.`,
   operations: () => table(['Operation', 'HTTP', 'MCP and WebMCP tool', 'GraphQL', 'Command'], matrix.operations.map((o) => [`[\`${o.id}\`](${site}operations/${o.id}/)`, `\`${o.http}\``, `\`${o.mcp}\``, `\`${o.graphql}\``, `\`${o.cli}\``])),
   machine: () => `Measured on ${bench.measured}: ${bench.machine.cpu}, ${bench.machine.cores} cores, ${bench.machine['memory-gib']} GiB, ${bench.machine.os}, Node ${bench.versions.node}, Chrome ${bench.versions.chrome.split('.')[0]}. The machine was shared: its load average was ${bench.machine['load-before-and-after'].join(' before and ')} after, so read the figures as an upper bound.`,
   latency: () => table(['Asked through', '`system.status` p50', 'p95', '`targets.cidr` p50', 'p95'], [
@@ -286,8 +283,9 @@ function headed(path, content) {
   const name = path.match(/(\w+)\.md$/)[1];
   const list = (key, names) => (names.length ? [`${key}: [${names.join(', ')}]`] : []);
   const head = [`title: ${JSON.stringify(title)}`, `description: ${JSON.stringify(plain(first))}`,
-    ...list('features', features.filter((f) => f.documents?.includes(name)).map((f) => f.id)),
-    ...list('operations', matrix.operations.filter((o) => new RegExp(`[^\\w.]${o.id.replace('.', '\\.')}[^\\w.]`).test(body)).map((o) => o.id))];
+    // Tags, because Majordomus reads a document with any other key as none at all.
+    ...list('tags', [...features.filter((f) => f.documents?.includes(name)).map((f) => `feature/${f.id}`),
+      ...matrix.operations.filter((o) => new RegExp(`[^\\w.]${o.id.replace('.', '\\.')}[^\\w.]`).test(body)).map((o) => `operation/${o.id}`)])];
   return `---\n# Derived by web/docs.mjs from this text and web/site/features.yaml.\n${head.join('\n')}\n---\n\n# ${title}\n${body}`;
 }
 const used = new Set();

@@ -63,13 +63,14 @@ test('results nobody has taken over yet are named', () => {
 
 test('a failed test and a skipped one stay what they are', () => {
   const file = join(dir, 'some.test.mjs');
-  writeFileSync(file, "import { test } from 'node:test';\ntest('good', (t) => t.test('a part', () => {}));\ntest('bad', () => { throw new Error('x'); });\ntest('left out', { skip: 'needs a network' }, () => {});\n");
+  writeFileSync(file, "import { test } from 'node:test';\ntest('good', (t) => t.test('a part', () => {}));\ntest('bad', () => { throw new Error('x'); });\ntest('left out', { skip: 'needs a network' }, () => {});\ntest('04-events.mjs', () => {});\n");
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT; // or the run would report to the one it is in
   const { status, stdout } = spawnSync(process.execPath, ['--test', '--test-reporter', reader, '--test-reporter-destination', 'stdout', file], { encoding: 'utf8', env });
   assert.equal(status, 1);
   assert.deepEqual(JSON.parse(stdout).tests.map(({ name, part, line, state, why }) => [name, part, line, state, why]), [
     ['a part', true, 2, 'passed', undefined], ['good', false, 2, 'passed', undefined], ['bad', false, 3, 'failed', undefined], ['left out', false, 4, 'skipped', 'needs a network'],
+    ['04-events.mjs', false, 5, 'passed', undefined],
   ]);
 });
 

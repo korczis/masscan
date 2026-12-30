@@ -1,7 +1,7 @@
 // Every page of the site, from the data. This is the only list of routes: the navigation, search,
 // sitemap and llms.txt all come from it. An operation, option, switch, example, document or test
 // suite that appears in the data has a page the next time the site is built.
-import { columns, gaps } from '../existence.mjs';
+import { answered, answers, columns, everywhere, gaps } from '../existence.mjs';
 import { number, reach, surfaces } from '../figures.mjs';
 import { connections, islands, neighbours } from './connections.mjs';
 import { alone, calls as said, needs, opened, switched, usual } from './calls.mjs';
@@ -53,7 +53,7 @@ export function routes(d) {
   const pages = [];
   const add = (p) => pages.push(p);
 
-  const stats = (root) => [[matrix.operations.length, 'operations on every surface', `${root}operations/`], [`${settable.length} of ${matrix.options.length}`, 'options of masscan are typed inputs', `${root}options/`], [`${count('passed')} of ${tests.length}`, 'tests passed', `${root}tests/`], [percent(ran, lines), 'of lines run by a test', `${root}coverage/`]];
+  const stats = (root) => [[matrix.operations.length, 'operations on every surface', `${root}operations/`], [`${everywhere(d).length} of ${matrix.options.length}`, 'options of masscan answered on every surface', `${root}options/`], [`${count('passed')} of ${tests.length}`, 'tests passed', `${root}tests/`], [percent(ran, lines), 'of lines run by a test', `${root}coverage/`]];
   showcase(d, { written, tiles, list, stats }).forEach(add);
   explained(d, { written, list, feature, facts, proof, proved }).forEach(add);
 
@@ -85,9 +85,10 @@ ${table('Benchmark', ['Surface', 'Median', '95th percentile', 'Longest'], ['http
   });
 
   const uses = { input: 'typed input', content: 'typed input, the content of a file', artifact: 'typed input, kept as a file of the job', operation: 'an operation of its own', managed: 'set by the operator or the server', refused: 'refused by masscan itself', inert: 'accepted by masscan without effect' };
+  const instead = { input: 'sets it by its name, with its type checked', content: 'sends the content, because no caller names a file of the server', artifact: 'asks for it and fetches the file from the job', operation: 'calls the operation', managed: 'is told that the operator decides, and can widen nothing', refused: 'is told why; masscan itself carries out none of them', inert: 'is told that it would change nothing' };
   add({
     kind: 'options', route: 'options/', title: 'Options', lead: `Every one of the ${matrix.options.length} options masscan's command line and configuration file know, and where it went.`,
-    html: (root) => `${grid('Options', ['Option', 'Also', { name: 'Group', facet: true }, { name: 'Reached as', facet: true }, 'Meaning'], matrix.options.map((o) => [{ html: a(`${root}options/${o.name}/`, mono(o.name), 'row'), value: o.name }, [...(o.aliases ?? []), ...(o.short ?? [])].map(mono).join(' '), esc(o.group), uses[o.use], rich(o.summary ?? o.reason ?? operation.get(o.operation).summary)]), { file: 'masscan-options' })}${play.maps.options()}${play.maps.flow()}${chart('options', figures.options, root)}`,
+    html: (root) => `${table('Where the options went', ['Options', 'Went to', 'So a caller'], Object.entries(uses).map(([use, name]) => [String(matrix.options.filter((o) => o.use === use).length), a(`?f3=${encodeURIComponent(name)}`, name, 'row'), instead[use]]))}${grid('Options', ['Option', 'Also', { name: 'Group', facet: true }, { name: 'Reached as', facet: true }, 'Meaning', { name: 'Surfaces', number: true }, { name: 'HTTP, ms', number: true }], matrix.options.map((o) => [{ html: a(`${root}options/${o.name}/`, mono(o.name), 'row'), value: o.name }, [...(o.aliases ?? []), ...(o.short ?? [])].map(mono).join(' '), esc(o.group), uses[o.use], rich(o.summary ?? o.reason ?? operation.get(o.operation).summary), String(answered(o, verified)), String(bench.operations[answers(o)].http.p50)]), { file: 'masscan-options' })}${play.maps.options()}${play.maps.flow()}${chart('options', figures.options, root)}`,
   });
   const echo = tool.get('config.echo');
   for (const o of matrix.options) {
@@ -98,7 +99,9 @@ ${table('Benchmark', ['Surface', 'Median', '95th percentile', 'Longest'], ['http
       kind: 'option', subject: o, route: `options/${o.name}/`, title: `Option ${o.name}`, lead: sentence(o.summary ?? o.reason ?? `An operation of its own here: ${target.title.toLowerCase()}.`), trail: [['options/', 'Options']], html: (root) => `
 ${definitions('Facts', [['Names', [o.name, ...(o.aliases ?? [])].map((n) => mono(`--${n}`)).concat((o.short ?? []).map(mono)).join(' ')], ['Reached as', uses[o.use]], ['Group', `<span translate="no">${esc(o.group)}: ${matrix.options.filter((x) => x.group === o.group && x !== o).map((x) => a(`${root}options/${x.name}/`, esc(x.name))).join(', ')}</span>`],
     ...(target ? [['Operation', toOperation(root, target.id)]] : []), ...(o.reason ? [['Why', esc(o.reason)]] : []), ...(o.requires ? [['Needs', esc(o.requires)]] : []), ...(o.secret ? [['Secret', 'never shown again by any surface']] : []),
-    ...(set ? [['Type', [type(o.schema), ...limits(o.schema)].join(', ')], ['Taken by', matrix.operations.filter((x) => tool.get(x.id).inputSchema.properties?.[o.name]).map((x) => a(`${root}operations/${x.id}/`, mono(x.id))).join(' ')], ['Understood the same by', `${verified['by-option'][o.name]} surfaces in ${a(`${root}tests/parity/`, 'the parity test')}`]] : [])])}
+    ['Measured', `${bench.operations[answers(o)].http.p50} ms over HTTP, for ${toOperation(root, answers(o))}, which answers for it`],
+    ...(set ? [] : [['Answered the same by', `${answered(o, verified)} surfaces in ${a(`${root}tests/parity/`, 'the parity test')}`]]),
+    ...(set ? [['Type', [type(o.schema), ...limits(o.schema)].join(', ')], ['Taken by', matrix.operations.filter((x) => tool.get(x.id).inputSchema.properties?.[o.name]).map((x) => a(`${root}operations/${x.id}/`, mono(x.id))).join(' ')], ['Understood the same by', `${answered(o, verified)} surfaces in ${a(`${root}tests/parity/`, 'the parity test')}`]] : [])])}
 ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOperation(root, 'config.echo')} says what masscan understood and transmits nothing. ${ways(root, 'config.echo', input)}</p>${calls(echo, input, '', o.requires && `--${o.requires}`)}` : ''}`,
     });
   }

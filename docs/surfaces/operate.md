@@ -2,8 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "Operate"
 description: "Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right to it."
-features: [scope, plans, separation, service]
-operations: [system.status, bpf.compile, bpf.derive, script.run]
+tags: [feature/scope, feature/plans, feature/separation, feature/service, operation/system.status, operation/bpf.compile, operation/bpf.derive, operation/script.run]
 ---
 
 # Operate

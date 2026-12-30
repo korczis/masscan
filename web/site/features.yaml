@@ -28,7 +28,7 @@
     - A test reads masscan's C source again. A name that is in the parser and not in the contract fails the build, so the list cannot fall behind.
   points:
     - [Typed inputs, each option has a type, limits and an example]
-    - [No hidden gaps, an option that is refused says why]
+    - [No hidden gaps, every option a caller cannot set says on every surface where it went]
     - [One change, a new option appears on every surface without code]
   proofs:
     Typed inputs:
@@ -36,7 +36,7 @@
       - 'parity: every option of a scan arrives the same from every surface'
     No hidden gaps:
       - 'rust: every name masscan parses is in the contract and nothing else is'
-      - 'parity: an option that is refused says why'
+      - 'parity: every option a caller cannot set says on every surface where it went'
     One change:
       - 'rust: what the contract gains every surface gains'
   flow: |

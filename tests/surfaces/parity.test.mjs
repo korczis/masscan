@@ -138,13 +138,19 @@ test('every option of a scan arrives the same from every surface', async () => {
   assert.match(heard['top-ports'].join(), /^ports = \d[\d,-]+$/, 'a number of ports becomes the ports');
 });
 
-test('an option that is refused says why', async () => {
-  const out = options.filter((o) => ['refused', 'managed', 'inert'].includes(o.use));
-  assert.ok(out.length > 10, `${out.length} options are refused`);
-  assert.deepEqual(out.filter((o) => !(o.reason?.length > 10)).map((o) => o.name), []);
-  const text = `${out[0].name} = 1\n`;
-  const { skipped } = await surfaces.http(named('config.parse'), { text });
-  assert.deepEqual(skipped.map(({ name, reason }) => [name, reason]), [[out[0].name, out[0].reason]]);
+test('every option a caller cannot set says on every surface where it went', async () => {
+  const out = options.filter((o) => !['input', 'content', 'artifact'].includes(o.use));
+  assert.ok(out.length > 10, `${out.length} options are no input`);
+  assert.deepEqual(out.filter((o) => !o.operation && !(o.reason?.length > 10)).map((o) => o.name), []);
+  // By each of its names, because a configuration file may use any of them.
+  const lines = out.flatMap((o) => [o.name, ...(o.aliases ?? [])].map((name) => ({ o, name, reason: o.reason ?? `use the operation ${o.operation}` })));
+  const placed = Object.fromEntries(out.map((o) => [o.name, 0]));
+  for (const [surface, ask] of Object.entries(surfaces)) {
+    const { options: taken, skipped } = await ask(named('config.parse'), { text: lines.map(({ name }) => `${name} = 1\n`).join('') });
+    assert.deepEqual([taken, skipped.map(({ name, reason }) => [name, reason])], [{}, lines.map(({ name, reason }) => [name, reason])], surface);
+    for (const o of out) placed[o.name] += 1;
+  }
+  save('parity-places.json', placed);
 });
 
 test('a plan starts no job', async () => {

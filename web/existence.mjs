@@ -48,14 +48,23 @@ export function naming(files, matrix) {
     .map(({ file, line, name }) => ({ file, line, name }))]));
 }
 
-/** One row per option a caller can set: the surfaces that understood it, and its page. */
-export function options({ matrix, verified, pages }) {
-  return matrix.options.map((o) => {
-    const set = ['input', 'content', 'artifact'].includes(o.use);
-    const seen = verified['by-option'][o.name];
-    const reason = o.operation ?? o.reason;
-    return { id: o.name, reached: set ? 'typed input' : reason ?? null, tested: set ? (seen ? String(seen) : null) : 'not an input', page: pages.has(`options/${o.name}/`) ? `options/${o.name}/` : null };
-  });
+const typed = (o) => ['input', 'content', 'artifact'].includes(o.use);
+/** The operation that answers for an option: it carries the option out, echoes it, or says where it went. */
+export const answers = (o) => o.operation ?? (typed(o) ? 'config.echo' : 'config.parse');
+/** How many surfaces gave a test the same answer about an option. */
+export const answered = (o, verified) => verified[typed(o) ? 'by-option' : 'placed']?.[o.name] ?? 0;
+/** The options every surface answered for. */
+export const everywhere = ({ matrix, verified }) => matrix.options.filter((o) => answered(o, verified) === Object.keys(surfaces).length);
+
+/** One row per option of masscan, whether a caller sets it or not: where it went, the surfaces that
+ *  answered for it, what the answer costs, and its page. */
+export function options({ matrix, verified, bench, pages }) {
+  return matrix.options.map((o) => ({
+    id: o.name, reached: typed(o) ? 'typed input' : o.operation ?? o.reason ?? null,
+    tested: everywhere({ matrix: { options: [o] }, verified }).length ? String(answered(o, verified)) : null,
+    bench: bench.operations[answers(o)]?.http?.p50 >= 0 ? answers(o) : null,
+    page: pages.has(`options/${o.name}/`) ? `options/${o.name}/` : null,
+  }));
 }
 
 export const gaps = (rows) => rows.flatMap((row) => Object.entries(row).filter(([, v]) => !v).map(([column]) => `${row.id} has no ${columns[column] ?? column}`));

@@ -2,7 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "Install"
 description: "The short way builds both programs from source into ~/.local/bin, without an administrator:"
-features: [separation]
+tags: [feature/separation]
 ---
 
 # Install

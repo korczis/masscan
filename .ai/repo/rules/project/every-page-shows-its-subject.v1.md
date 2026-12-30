@@ -31,6 +31,8 @@ in one component, and no ornament.
 - A heading leads to the page of what it names. A word, a reason or a question that headings use is an entry of
   `topics.yaml`, which has a page. Each claim, each part of a document and each step has a page too.
 - A number on a card leads to the list it counts, and a call the site shows opens with its values filled in.
+- A count short of the whole ("340 of 368") says in the same sentence what the others are. A tile counts what is
+  covered, so an option masscan refuses counts when every surface says that it does.
 - Which pages mention a page is read from the links. Nobody writes such a list.
 
 # Failure behaviour
@@ -38,7 +40,7 @@ in one component, and no ornament.
 `node web/site/build.mjs` ends with exit 1 and names the page that is of no kind, that shows nothing
 of its subject, that has an unknown icon, or that is an island: it leads to no other subject, and none leads
 to it. It also names a kind no page uses, a heading that leads nowhere, and a topic that names a page,
-a figure or a test that does not exist. The gate `site` runs it in CI before every publication, and
+a figure or a test that does not exist, and a count short of the whole that is silent about the rest. The gate `site` runs it in CI before every publication, and
 the pre-push hook on this machine.
 
 # Verification

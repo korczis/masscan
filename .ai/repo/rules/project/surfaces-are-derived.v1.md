@@ -29,7 +29,8 @@ adr-0009, adr-0011. A surface written by hand forgets an option or a check soone
   no scan, and a stop leaves none running.
 - An operation has, on every surface that applies, its types, an example, a call by
   `tests/surfaces/parity.test.mjs`, a benchmark, and a page of the site; and at least one test that names
-  it. `web/existence.mjs` computes this matrix, and no gap in it can be listed as an exception.
+  it. `web/existence.mjs` computes this matrix, and no gap in it can be listed as an exception. The same holds for each option of
+  masscan, also one that no caller sets: every surface answers for it, the answer has a benchmark, and it has a page.
 - Every operation does its real work in a test over every surface, and every parameter of the OpenAPI
   document is in a successful request over HTTP, MCP and WebMCP. An option of a scan is judged by its
   effect on a real scan. `tests/lan/endpoints.test.mjs` compares what was sent with the served document.

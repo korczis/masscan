@@ -2,8 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "The fork"
 description: "masscan is a port scanner you start in a terminal. This fork keeps it as it is and adds a typed server in front of it, so that a program, an agent or a browser can use all of it safely."
-features: [one-contract]
-operations: [scan.plan]
+tags: [feature/one-contract, operation/scan.plan]
 ---
 
 # The fork

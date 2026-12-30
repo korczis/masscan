@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { TraceMap, originalPositionFor } from '../../web/node_modules/@jridgewell/trace-mapping/dist/trace-mapping.mjs';
-import { gaps, naming, operations } from '../../web/existence.mjs';
-import { build, old, read } from '../../web/site/build.mjs';
+import { answers, everywhere, gaps, naming, operations, options } from '../../web/existence.mjs';
+import { build, old, read, short } from '../../web/site/build.mjs';
 import { leaks } from '../../web/site/leaks.mjs';
 import { judge as audited } from '../../web/site/audit.mjs';
 import { model } from '../../web/site/client/job.mjs';
@@ -652,11 +652,16 @@ test('a table is searched, narrowed, sorted, turned, reduced to some columns and
   await menu('Columns', (list) => list.getByLabel('Also').uncheck());
   const [name, csv] = await save('CSV');
   assert.equal(name, 'masscan-options.csv');
-  assert.equal(csv.split('\n')[0], 'Option,Group,Reached as,Meaning');
+  assert.equal(csv.split('\n')[0], 'Option,Group,Reached as,Meaning,Surfaces,"HTTP, ms"');
   assert.equal(csv.trim().split('\n').length, http.length + 1);
   await menu('Columns', (list) => list.getByLabel('Also').check());
   const [, json] = await save('JSON');
   assert.deepEqual(JSON.parse(json).map((o) => o.Option).sort(), [...http].sort());
+  await go('options/');
+  // The table of where they went leads to exactly the options it counts.
+  const refused = data.matrix.options.filter((o) => o.use === 'refused').length;
+  await page.getByRole('table', { name: 'Where the options went' }).getByRole('link', { name: 'refused by masscan itself' }).click();
+  await says(`1 to ${refused} of ${refused}, from ${all} in all`);
   await go('options/');
   await says(`1 to 25 of ${all}`);
   await button('Next').click();
@@ -1017,6 +1022,16 @@ test('a gap, a failed test, old figures and a private word each stop the build',
   assert.deepEqual(without({ bench: { ...data.bench, operations: { ...data.bench.operations, [op.id]: {} } } }), [`${op.id} has no Benchmark on every surface`]);
   assert.deepEqual(without({ verified: { ...data.verified, 'by-operation': { ...data.verified['by-operation'], [op.id]: { surfaces: ['http'] } } } }), [`${op.id} has no Called by a test on every surface`]);
   assert.deepEqual(without({ named: { ...data.named, [op.id]: [] } }), [`${op.id} has no Tests of its own`]);
+  // Each option of masscan is held to the same, whether a caller sets it or not.
+  assert.deepEqual(gaps(options(facts)).filter((g) => !g.endsWith('Public page')), []);
+  assert.equal(everywhere(data).length, data.matrix.options.length);
+  const some = (use) => data.matrix.options.find((o) => o.use === use);
+  assert.deepEqual([some('input'), some('operation'), some('refused')].map(answers), ['config.echo', some('operation').operation, 'config.parse']);
+  assert.deepEqual(gaps(options({ ...facts, verified: { ...data.verified, placed: { ...data.verified.placed, [some('refused').name]: 4 } } })).filter((g) => !g.endsWith('Public page')), [`${some('refused').name} has no Called by a test on every surface`]);
+  assert.deepEqual(gaps(options({ ...facts, bench: { ...data.bench, operations: { ...data.bench.operations, 'config.parse': {} } } })).filter((g) => g.endsWith('Benchmark on every surface')).length, data.matrix.options.filter((o) => answers(o) === 'config.parse').length);
+  // A count short of the whole reads as work left undone, unless it says what the others are.
+  assert.deepEqual(short('', '<dd>88 of 149</dd><p>all 149 of 149, 1,024 of 1,024</p><pre>1 of 2</pre>'), ['the page / says "88 of 149" and nothing of the rest']);
+  assert.deepEqual(short('x/', '<td>340 of 368; the others are listed</td>'), []);
   assert.deepEqual(naming({ 'a.test.mjs': "test('one', () => {\n  call('scan.run');\n});\ntest('two', () => {});\n" }, data.matrix)['scan.run'], [{ file: 'a.test.mjs', line: 1, name: 'one' }]);
   const refuses = (change, says) => assert.rejects(build({ out: join(dir, '../never-written'), data: { ...data, ...change } }), says);
   await refuses({ bench: { ...data.bench, measured: '2020-01-01' } }, /the benchmarks are from 2020-01-01/);

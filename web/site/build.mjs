@@ -102,6 +102,15 @@ export function old({ bench, verified }, policy) {
   return [['benchmarks', bench.measured], ['tests', verified.date]].filter(([name, since]) => days(since) > policy[`${name}-older-than-days`]).map(([name, since]) => `the ${name} are from ${since}, and the policy allows ${policy[`${name}-older-than-days`]} days`);
 }
 
+/** What a page counts short of the whole, such as "88 of 149", without a word about the others: its
+ *  reader takes it for work left undone. */
+export function short(route, html) {
+  const texts = html.replace(/<(script|style|template|pre)\b[\s\S]*?<\/\1>/g, '').split(/<[^>]+>/);
+  const number = (n) => Number(n.replaceAll(',', ''));
+  return texts.filter((t) => [...t.matchAll(/([\d,]*\d) of (?:the )?([\d,]*\d)/g)].some(([, n, all]) => number(n) < number(all)) && !/\b(others?|rest|only)\b/.test(t))
+    .map((t) => `the page ${route || '/'} says "${t.trim().slice(0, 80)}" and nothing of the rest`);
+}
+
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
 
 export async function build({ out = join(root, 'web/public'), commit, data = read({ commit }) } = {}) {
@@ -123,7 +132,11 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   rmSync(out, { recursive: true, force: true });
   const put = (path, content) => { mkdirSync(dirname(join(out, path)), { recursive: true }); writeFileSync(join(out, path), content); };
   const lost = [];
-  for (const p of pages) put(`${p.route}index.html`, serialize(p.render(lost)));
+  for (const p of pages) {
+    const html = serialize(p.render(lost));
+    lost.push(...short(p.route, html));
+    put(`${p.route}index.html`, html);
+  }
   if (lost.length) throw new Error(lost.join('\n'));
   for (const [name, [, content]] of Object.entries(data.data)) put(`data/${name}`, content);
   put('data/search.json', JSON.stringify(pages.filter((p) => p.route).map(({ route, title, lead }) => ({ route, title, lead }))));

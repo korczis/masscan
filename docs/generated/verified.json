@@ -1,6 +1,6 @@
 {
   "contract": "a010ea6eea0d3cb57b3131b2f9828dca87ca2da86924a88190ae87205f4db90c",
-  "date": "2026-12-19",
+  "date": "2026-12-30",
   "operations": {
     "http": 38,
     "mcp": 38,
@@ -28,11 +28,11 @@
     "listed": 29
   },
   "install": {
-    "ms": 139166,
+    "ms": 101502,
     "runs": [
-      155126,
-      138894,
-      139166
+      109604,
+      101502,
+      100704
     ],
     "cores": 4,
     "os": "Linux x64"
@@ -1056,17 +1056,17 @@
     "probes": 120,
     "found": 4,
     "expected": 4,
-    "date": "2026-12-19"
+    "date": "2026-12-30"
   },
   "systemd": {
     "systemd": 259,
-    "start-ms": 306,
+    "start-ms": 235,
     "scanned-for-real": true,
-    "stop-ms": 2001,
+    "stop-ms": 1996,
     "user": true,
-    "date": "2026-12-19"
+    "date": "2026-12-30"
   },
-  "examples": 6,
+  "examples": 7,
   "by-operation": {
     "scan.run": {
       "surfaces": [
@@ -1079,16 +1079,16 @@
       "refused": null,
       "answer": {
         "job": {
-          "id": "20261230003610-61564b14b1e1",
+          "id": "20261230013534-87f6968de808",
           "operation": "scan.run",
           "state": "succeeded",
           "partial": false,
           "reason": null,
           "label": null,
           "caller": "http",
-          "created": 1798590970103,
-          "started": 1798590970111,
-          "finished": 1798590972991,
+          "created": 1798594534169,
+          "started": 1798594534172,
+          "finished": 1798594537048,
           "records": 0,
           "progress": {
             "percent": 100,
@@ -1132,14 +1132,14 @@
       ],
       "refused": null,
       "answer": {
-        "id": "20261230003624-52e9f5b688c4",
+        "id": "20261230013548-adce8c6357a3",
         "operation": "scan.start",
         "state": "queued",
         "partial": false,
         "reason": null,
         "label": null,
         "caller": "http",
-        "created": 1798590984643,
+        "created": 1798594548596,
         "started": null,
         "finished": null,
         "records": 0,
@@ -1183,16 +1183,16 @@
       "refused": null,
       "answer": {
         "job": {
-          "id": "20261230003624-e7d16c09753a",
+          "id": "20261230013548-769a164773d6",
           "operation": "scan.stream",
           "state": "succeeded",
           "partial": false,
           "reason": null,
           "label": null,
           "caller": "http",
-          "created": 1798590984710,
-          "started": 1798590990435,
-          "finished": 1798590993315,
+          "created": 1798594548638,
+          "started": 1798594554354,
+          "finished": 1798594557224,
           "records": 0,
           "progress": {
             "percent": 100,
@@ -1347,7 +1347,7 @@
       ],
       "refused": null,
       "answer": {
-        "text": "seed = 11286309933164209709\nrate = 100       \nshard = 1/1\nnocapture = servername\n\n\n# TARGET SELECTION (IP, PORTS, EXCLUDES)\nports = 80\nrange = 10.0.0.0/30\n"
+        "text": "seed = 17031927257816427709\nrate = 100       \nshard = 1/1\nnocapture = servername\n\n\n# TARGET SELECTION (IP, PORTS, EXCLUDES)\nports = 80\nrange = 10.0.0.0/30\n"
       },
       "cut": false
     },
@@ -1402,16 +1402,16 @@
       "answer": {
         "jobs": [
           {
-            "id": "20261230003656-211df3f009b0",
+            "id": "20261230013620-fb4873e104ad",
             "operation": "scan.run",
             "state": "succeeded",
             "partial": false,
             "reason": null,
             "label": null,
             "caller": "http",
-            "created": 1798591016870,
-            "started": 1798591016880,
-            "finished": 1798591019778,
+            "created": 1798594580312,
+            "started": 1798594580314,
+            "finished": 1798594583184,
             "records": 0,
             "progress": {
               "percent": 100,
@@ -1443,16 +1443,16 @@
             "resumable": false
           },
           {
-            "id": "20261230003653-0729cf58d012",
+            "id": "20261230013617-711d0ee8754e",
             "operation": "scan.run",
             "state": "succeeded",
             "partial": false,
             "reason": null,
             "label": null,
             "caller": "http",
-            "created": 1798591013973,
-            "started": 1798591013979,
-            "finished": 1798591016857,
+            "created": 1798594577433,
+            "started": 1798594577435,
+            "finished": 1798594580306,
             "records": 0,
             "progress": {
               "percent": 100,
@@ -1484,16 +1484,16 @@
             "resumable": false
           },
           {
-            "id": "20261230003650-a878cfad57d7",
+            "id": "20261230013614-569f2be533bf",
             "operation": "scan.run",
             "state": "succeeded",
             "partial": false,
             "reason": null,
             "label": null,
             "caller": "http",
-            "created": 1798591010807,
-            "started": 1798591010815,
-            "finished": 1798591013960,
+            "created": 1798594574549,
+            "started": 1798594574552,
+            "finished": 1798594577422,
             "records": 0,
             "progress": {
               "percent": 100,
@@ -1539,16 +1539,16 @@
       ],
       "refused": null,
       "answer": {
-        "id": "20261230003700-339907f6d695",
+        "id": "20261230013623-f4f440d9baa5",
         "operation": "scan.run",
         "state": "succeeded",
         "partial": false,
         "reason": null,
         "label": null,
         "caller": "http",
-        "created": 1798591020172,
-        "started": 1798591020178,
-        "finished": 1798591023060,
+        "created": 1798594583425,
+        "started": 1798594583428,
+        "finished": 1798594586298,
         "records": 0,
         "progress": {
           "percent": 100,
@@ -1610,7 +1610,7 @@
         "events": [
           {
             "seq": 1,
-            "time": 1798591049173,
+            "time": 1798594612239,
             "type": "state",
             "data": {
               "state": "queued",
@@ -1620,7 +1620,7 @@
           },
           {
             "seq": 2,
-            "time": 1798591049180,
+            "time": 1798594612241,
             "type": "state",
             "data": {
               "state": "running",
@@ -1630,10 +1630,10 @@
           },
           {
             "seq": 3,
-            "time": 1798591049192,
+            "time": 1798594612258,
             "type": "log",
             "data": {
-              "line": "Starting masscan 1.3.9-integration (http://bit.ly/14GZzcT) at 2026-12-30 00:37:29 GMT"
+              "line": "Starting masscan 1.3.9-integration (http://bit.ly/14GZzcT) at 2026-12-30 01:36:52 GMT"
             }
           }
         ],
@@ -1654,16 +1654,16 @@
       "refused": null,
       "answer": {
         "job": {
-          "id": "20261230003743-dfd103c76e23",
+          "id": "20261230013706-b0261260b5dc",
           "operation": "scan.run",
           "state": "succeeded",
           "partial": false,
           "reason": null,
           "label": null,
           "caller": "http",
-          "created": 1798591063661,
-          "started": 1798591063667,
-          "finished": 1798591066561,
+          "created": 1798594626650,
+          "started": 1798594626652,
+          "finished": 1798594629523,
           "records": 0,
           "progress": {
             "percent": 100,
@@ -1727,16 +1727,16 @@
       ],
       "refused": null,
       "answer": {
-        "id": "20261230003812-92eff2c660bd",
+        "id": "20261230013735-560163101c72",
         "operation": "scan.run",
         "state": "succeeded",
         "partial": false,
         "reason": null,
         "label": null,
         "caller": "http",
-        "created": 1798591092856,
-        "started": 1798591092862,
-        "finished": 1798591095763,
+        "created": 1798594655473,
+        "started": 1798594655475,
+        "finished": 1798594658346,
         "records": 0,
         "progress": {
           "percent": 100,
@@ -1779,7 +1779,7 @@
       ],
       "refused": null,
       "answer": {
-        "deleted": "20261230003827-e5443eb710ea"
+        "deleted": "20261230013749-cf3a5b3b82a6"
       },
       "cut": false
     },
@@ -1821,7 +1821,7 @@
             "mcp",
             "webmcp"
           ],
-          "address": "http://127.0.0.1:61689",
+          "address": "http://127.0.0.1:36865",
           "stopping": false,
           "transport": "http",
           "contract": "a010ea6eea0d3cb57b3131b2f9828dca87ca2da86924a88190ae87205f4db90c"
@@ -1830,8 +1830,8 @@
           "available": true,
           "reason": null,
           "required": true,
-          "raw-packets": true,
-          "how": "this user may open the packet devices /dev/bpf*"
+          "raw-packets": false,
+          "how": "masscan's file has no CAP_NET_RAW (setcap cap_net_raw,cap_net_admin+ep)"
         },
         "job-defaults": {}
       },
@@ -1869,11 +1869,11 @@
       "answer": {
         "version": "1.3.9-integration",
         "details": {
-          "Compiled on": "Dec 19 2026 00:53:21",
-          "Compiler": "clang Apple LLVM 21.0.0 (clang-2100.1.1.101)",
-          "OS": "Apple",
-          "CPU": "unknown (64 bits)",
-          "GIT version": "1.3.2-336-g9190704"
+          "Compiled on": "Dec 30 2026 01:31:27",
+          "Compiler": "gcc 15.2.0",
+          "OS": "Linux",
+          "CPU": "x86 (64 bits)",
+          "GIT version": "unknown"
         }
       },
       "cut": false
@@ -1903,7 +1903,7 @@
       ],
       "refused": null,
       "answer": {
-        "text": "=== benchmarking (64-bits) ===\n\n-- blackrock-1 -- \nrounds = 14\niterations/second = 0.797-million\n\n-- blackrock-2 -- \nrounds = 14\niterations/second = 1.403-million\n\n-- smack-1 -- \nbits/second = 12949.490-million\nclocks/byte = 0.000\nclockrate = 0.000-GHz\n"
+        "text": "=== benchmarking (64-bits) ===\n\n-- blackrock-1 -- \nrounds = 14\niterations/second = 7.293-million\n\n-- blackrock-2 -- \nrounds = 14\niterations/second = 7.958-million\n\n-- smack-1 -- \nbits/second = 3664.936-million\nclocks/byte = 0.000\nclockrate = 0.000-GHz\n"
       },
       "cut": false
     },
@@ -2221,10 +2221,10 @@
             "operation": "scan.plan",
             "ok": true,
             "error": null,
-            "ms": 5.8655
+            "ms": 2.895033
           }
         ],
-        "ms": 6.025458
+        "ms": 2.9380819999999996
       },
       "cut": false
     },
@@ -2251,16 +2251,16 @@
             "operation": "scan.plan",
             "ok": true,
             "error": null,
-            "ms": 7.434167
+            "ms": 2.5751150000000003
           },
           {
             "operation": "scan.plan",
             "ok": true,
             "error": null,
-            "ms": 6.891292
+            "ms": 2.53017
           }
         ],
-        "ms": 14.70225
+        "ms": 5.184832999999999
       },
       "cut": false
     },
@@ -2628,7 +2628,7 @@
     "nmap-payloads": 5,
     "pcap-payloads": 5,
     "pcap-filename": 5,
-    "script": "blocked: no Lua 5.3 library on this host",
+    "script": 5,
     "verbosity": 5,
     "packet-trace": 5,
     "debug-tcp": 5
@@ -2833,16 +2833,86 @@
     "pfring": [],
     "sendq": [],
     "nmap-payloads": [
-      "nmap-payloads = /private/var/folders/kf/wdy_qjjd66707gpgsl7m1d6r0000gn/T/masscand-web-5C0KlV/state/tmp/x/nmap-payloads.in"
+      "nmap-payloads = /tmp/masscand-web-ttFVLf/state/tmp/x/nmap-payloads.in"
     ],
     "pcap-payloads": [
-      "pcap-payloads = /private/var/folders/kf/wdy_qjjd66707gpgsl7m1d6r0000gn/T/masscand-web-5C0KlV/state/tmp/x/pcap-payloads.in"
+      "pcap-payloads = /tmp/masscand-web-ttFVLf/state/tmp/x/pcap-payloads.in"
     ],
     "pcap-filename": [
       "pcap-filename = capture.pcap"
     ],
+    "script": [
+      "script = /tmp/masscand-web-ttFVLf/state/tmp/x/script.in"
+    ],
     "verbosity": [],
     "packet-trace": [],
     "debug-tcp": []
+  },
+  "placed": {
+    "randomize-hosts": 5,
+    "reason": 5,
+    "output-filename": 5,
+    "output-append": 5,
+    "output-flush": 5,
+    "rotate-dir": 5,
+    "ndjson-status": 5,
+    "status": 5,
+    "nostatus": 5,
+    "interactive": 5,
+    "nointeractive": 5,
+    "json-status": 5,
+    "data-length": 5,
+    "min-packet": 5,
+    "nmap-service-probes": 5,
+    "conf": 5,
+    "resume": 5,
+    "readscan": 5,
+    "readrange": 5,
+    "list-scan": 5,
+    "echo": 5,
+    "echo-all": 5,
+    "echo-cidr": 5,
+    "iflist": 5,
+    "debug": 5,
+    "selftest": 5,
+    "benchmark": 5,
+    "banner1": 5,
+    "version": 5,
+    "help": 5,
+    "nmap": 5,
+    "datadir": 5,
+    "backtrace": 5,
+    "test": 5,
+    "send-eth": 5,
+    "release-memory": 5,
+    "min-rate": 5,
+    "nmap-defaults": 5,
+    "send-ip": 5,
+    "dns-servers": 5,
+    "system-dns": 5,
+    "host-timeout": 5,
+    "ip-options": 5,
+    "log-errors": 5,
+    "min-hostgroup": 5,
+    "min-parallelism": 5,
+    "min-rtt-timeout": 5,
+    "scan-delay": 5,
+    "mtu": 5,
+    "osscan-limit": 5,
+    "privileged": 5,
+    "port-ratio": 5,
+    "scanflags": 5,
+    "traceroute": 5,
+    "version-intensity": 5,
+    "nmap-refused": 5,
+    "api": 5,
+    "mcp": 5,
+    "webmcp": 5,
+    "mcp-transport": 5,
+    "server-config": 5,
+    "check-server-config": 5,
+    "systemd-unit": 5,
+    "service-executable": 5,
+    "call": 5
   }
 }

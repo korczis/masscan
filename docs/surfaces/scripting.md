@@ -2,8 +2,7 @@
 # Derived by web/docs.mjs from this text and web/site/features.yaml.
 title: "Scripts and the editor"
 description: "Some questions take more than one call: look for open ports, then ask only those hosts for banners; compare three rates; go through a network block by block and note what was refused. A script does that next to the server, in one request."
-features: [scripts, editor]
-operations: [scan.plan, script.run, script.stream, script.check, script.functions, script.library]
+tags: [feature/scripts, feature/editor, operation/scan.plan, operation/script.run, operation/script.stream, operation/script.check, operation/script.functions, operation/script.library]
 ---
 
 # Scripts and the editor

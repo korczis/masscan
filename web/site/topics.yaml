@@ -419,7 +419,7 @@ learn:
       icon: play
       names: [What it costs]
       text:
-        - The median is the time half of the calls stayed under. The 95th percentile is the time 95 of 100 stayed under, and it tells you about the slow ones.
+        - The median is the time half of the calls stayed under. The 95th percentile is the time 95 of 100 stayed under; the other five took longer, and it tells you about them.
         - The numbers say what the server adds to a call. They do not say how fast a scan is on your network.
       see: [docs/verification/benchmarks/, operations/]
     - id: source
