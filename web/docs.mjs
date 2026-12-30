@@ -18,7 +18,7 @@ import { init, use } from 'echarts/core';
 import { SVGRenderer } from 'echarts/renderers';
 import openapiTS, { astToString } from 'openapi-typescript';
 import { absent, measured } from './evidence.mjs';
-import { everywhere, gaps, naming, operations as existing } from './existence.mjs';
+import { everywhere, gaps, naming, operations as existing, options as everyOption } from './existence.mjs';
 import { clients, usual } from './site/clients.mjs';
 import { document, plain } from './site/parts.mjs';
 import { figures as drawn, number, reach, surfaces, themes, ways } from './figures.mjs';
@@ -233,7 +233,7 @@ const regions = {
     ['Names masscan\'s parser knows that are in the contract', 'all; a new one fails the build', '`masscand closure`, `rust/masscand/tests/closure.rs`'],
     ['Options of masscan that every surface answers for', `${everywhere({ matrix, verified }).length} of ${matrix.options.length}: ${Object.entries(reach).map(([what, uses]) => `${count(uses)} ${what}`).join(', ')}`, `\`tests/surfaces/parity.test.mjs\`; [options.md](${relative(dirname(from), 'docs/generated/options.md')}) names the place of each`],
     ...Object.entries(surfaces).map(([s, name]) => [`Operations called through a running ${name}`, `${verified.operations[s]} of ${total}`, '`tests/surfaces/parity.test.mjs`']),
-    [`Options sent through all ${Object.keys(surfaces).length} surfaces with one result`, `${verified.options.understood} of ${verified.options.sent}`, `the same${verified.options.blocked.length ? `; not possible on that machine: ${verified.options.blocked.join(', ')}; CI has it` : ''}`],
+    [`Options sent through all ${Object.keys(surfaces).length} surfaces with one result`, `${verified.options.understood} of ${verified.options.sent}`, 'the same'],
     ['Tools a native WebMCP browser registered', `${verified.webmcp.registered} of ${verified.webmcp.contract}`, `\`tests/web/page.test.mjs\`, Chrome ${verified.webmcp.browser.split('.')[0]}`],
     ...[['rust', '`rust/masscand/src`', 'cargo llvm-cov'], ['page', 'the server\'s page', '`tests/web/page.test.mjs`'], ['ide', 'its editor', '`tests/web/ide.test.mjs`'], ['site', 'the public site', '`tests/web/site.test.mjs`']].map(([id, what, by]) => {
       const sum = (key) => tests[id].coverage.reduce((n, f) => n + f[key], 0);
@@ -309,8 +309,8 @@ for (const path of documents) {
 const sources = () => Object.fromEntries(['rust/masscand/tests', 'tests/surfaces', 'tests/web'].flatMap((dir) => readdirSync(join(root, dir)).filter((f) => /\.(rs|test\.mjs)$/.test(f)).map((f) => [`${dir}/${f}`, text(`${dir}/${f}`)])));
 // Nothing the contract names may lack a surface, an example, a test, a benchmark or its reason.
 const found = { matrix, verified, bench, openapi: json('docs/generated/openapi.json'), mcp: json('docs/generated/mcp-tools.json'), webmcp: json('docs/generated/webmcp.json'), graphql: text('docs/generated/schema.graphql'), reference: text('docs/generated/operations.md'),
-  named: naming(sources(), matrix), pages: new Set(matrix.operations.map((o) => `operations/${o.id}/`)) };
-faults.push(...gaps(existing(found)));
+  named: naming(sources(), matrix), pages: new Set([...matrix.operations.map((o) => `operations/${o.id}/`), ...matrix.options.map((o) => `options/${o.name}/`)]) };
+faults.push(...gaps(existing(found)), ...gaps(everyOption(found)));
 for (const name of Object.keys(regions)) if (!used.has(name)) faults.push(`region "${name}" is shown nowhere`);
 
 console.log(`docs: ${stale.length ? stale.join(', ') : 'nothing'} ${check ? 'stale' : 'written'}`);

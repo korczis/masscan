@@ -105,10 +105,12 @@ export function old({ bench, verified }, policy) {
 /** What a page counts short of the whole, such as "88 of 149", without a word about the others: its
  *  reader takes it for work left undone. */
 export function short(route, html) {
-  const texts = html.replace(/<(script|style|template|pre)\b[\s\S]*?<\/\1>/g, '').split(/<[^>]+>/);
+  // What is bold or a link stands in the same sentence; every other tag ends one.
+  const texts = html.replace(/<(script|style|template|pre)\b[\s\S]*?<\/\1>/g, ' <br> ').replace(/<\/?(a|b|code|em|i|span|strong)\b[^>]*>/g, '').split(/<[^>]+>/);
   const number = (n) => Number(n.replaceAll(',', ''));
-  return texts.filter((t) => [...t.matchAll(/([\d,]*\d) of (?:the )?([\d,]*\d)/g)].some(([, n, all]) => number(n) < number(all)) && !/\b(others?|rest|only)\b/.test(t))
-    .map((t) => `the page ${route || '/'} says "${t.trim().slice(0, 80)}" and nothing of the rest`);
+  const silent = (text) => [...text.matchAll(/(?<![\d.,])(\d[\d,]*) (?:out )?of (?:[\w’']+ ){0,2}?(\d[\d,]*)(?![\d.])/g)]
+    .some((m) => number(m[1]) < number(m[2]) && !/^[^.]*[;,:][^.]*\b(others?|rest|only|skipped)\b/.test(text.slice(m.index + m[0].length)));
+  return texts.filter(silent).map((t) => `the page ${route || '/'} says "${t.trim().slice(0, 80)}" and nothing of the rest`);
 }
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));

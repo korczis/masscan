@@ -652,7 +652,7 @@ test('a table is searched, narrowed, sorted, turned, reduced to some columns and
   await menu('Columns', (list) => list.getByLabel('Also').uncheck());
   const [name, csv] = await save('CSV');
   assert.equal(name, 'masscan-options.csv');
-  assert.equal(csv.split('\n')[0], 'Option,Group,Reached as,Meaning,Surfaces,"HTTP, ms"');
+  assert.equal(csv.split('\n')[0], 'Option,Group,Reached as,Meaning,Surfaces,"Its operation, ms"');
   assert.equal(csv.trim().split('\n').length, http.length + 1);
   await menu('Columns', (list) => list.getByLabel('Also').check());
   const [, json] = await save('JSON');
@@ -1031,7 +1031,12 @@ test('a gap, a failed test, old figures and a private word each stop the build',
   assert.deepEqual(gaps(options({ ...facts, bench: { ...data.bench, operations: { ...data.bench.operations, 'config.parse': {} } } })).filter((g) => g.endsWith('Benchmark on every surface')).length, data.matrix.options.filter((o) => answers(o) === 'config.parse').length);
   // A count short of the whole reads as work left undone, unless it says what the others are.
   assert.deepEqual(short('', '<dd>88 of 149</dd><p>all 149 of 149, 1,024 of 1,024</p><pre>1 of 2</pre>'), ['the page / says "88 of 149" and nothing of the rest']);
-  assert.deepEqual(short('x/', '<td>340 of 368; the others are listed</td>'), []);
+  for (const said of ['<b>84</b> of masscan’s <b>149 options</b> are typed inputs', 'only 88 of 149 options', '88 of 149 options on the other surfaces', '88 of <a href="x">149</a>', '88 out of 149']) assert.equal(short('x/', `<p>${said}</p>`).length, 1, said);
+  for (const said of ['340 of 368; the others are listed', '82 of 84; only accepted: <code>x</code>', '420 of 421 tests passed, 0 failed and 1 were skipped', '149 of 149', 'port 80 of 10.0.0.1']) assert.deepEqual(short('x/', `<td>${said}</td>`), [], said);
+  // A test that was skipped is published as one, on the pages that count tests too.
+  const lame = data.suites.map((s, i) => (i ? s : { ...s, tests: s.tests.map((t, n) => (n ? t : { ...t, state: 'skipped', why: 'needs a network' })) }));
+  for (const p of routes({ ...data, suites: lame, existence: [] }).filter(({ route }) => ['', 'tests/'].includes(route))) assert.deepEqual(short(p.route, serialize(p.render([]))), [], p.route);
+  assert.match(serialize(routes({ ...data, existence: [] }).find((p) => p.route === 'options/debug/').render([])), /the time of the refusal/);
   assert.deepEqual(naming({ 'a.test.mjs': "test('one', () => {\n  call('scan.run');\n});\ntest('two', () => {});\n" }, data.matrix)['scan.run'], [{ file: 'a.test.mjs', line: 1, name: 'one' }]);
   const refuses = (change, says) => assert.rejects(build({ out: join(dir, '../never-written'), data: { ...data, ...change } }), says);
   await refuses({ bench: { ...data.bench, measured: '2020-01-01' } }, /the benchmarks are from 2020-01-01/);
