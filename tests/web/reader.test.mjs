@@ -133,7 +133,7 @@ test('a page that shows a request to the server shows first how to start it', ()
   const missing = pages.filter(({ html }) => {
     const text = plain(html.replace(/<script[^]*?<\/script>/g, ''));
     const asks = text.search(new RegExp(`(?:curl[^\\n]*|--server )'?http://${usual.replaceAll('.', '\\.')}`));
-    const begins = text.search(/\bmasscand? --api\b/);
+    const begins = text.search(/masscand? --api\b/);
     return asks >= 0 && (begins < 0 || begins > asks);
   }).map(({ where }) => where);
   assert.deepEqual(missing, []);
@@ -164,28 +164,41 @@ function job(id) {
   return id === 'jobs.cancel' ? ask('/scans', { ...quick, wait: 30 }).id : ask('/scans/run', quick).job.id;
 }
 
-test('each request a page shows is answered by the server, on every operation and option', () => {
+/** A masscan that finds no Lua library cannot be asked about a script, as in the parity suite. */
+const lacks = (command, code) => code === 'prerequisite_missing' && command.includes('"script":');
+
+/** What the pages were seen to call, over HTTP and on the command line. */
+const reached = new Set();
+const unseen = (way) => tools.filter(({ route }) => !reached.has(`${route.id} ${way}`)).map(({ route }) => route.id);
+
+/** The switches the start command of a page has beyond the usual ones: what its request needs. */
+const beyond = (where) => plain(pages.find((page) => page.where === where)?.html ?? '').match(/masscand --api --mcp --webmcp --listen \S+ (--[^\n]+)/)?.[1];
+
+test('each request a page shows is answered by the server, on every operation and option', async () => {
   const requests = [...shown.keys()].filter((command) => command.includes(`http://${usual}`) && !/--listen|^claude|^export/.test(command) && !reason(command));
   const { refused } = json('docs/generated/verified.json');
   const faults = [];
-  const reached = new Set();
   for (const command of requests) {
     const tool = tools.find(({ route, name }) => command.startsWith(`${route.cli} `) || command.includes(`"${name}"`))
       ?? tools.find(({ route }) => new RegExp(`X ${route.method} '?http://[^/]+${route.path.replace(/\{.+?\}/g, '[^/?\']+')}['?\\s]`).test(`${command} `));
     const example = tool?.inputSchema.examples[0].job;
-    const here = command.replaceAll(usual, address).replaceAll(example ?? '\0', example ? job(tool.route.id) : '');
+    const more = beyond(shown.get(command)[0]);
+    const wider = more && await serve(`masscand --api --mcp --webmcp --listen 127.0.0.1:0 ${more} --state-dir "${mkdtempSync(join(temporary, 'state-'))}"`);
+    const here = command.replaceAll(usual, wider?.address ?? address).replaceAll(example ?? '\0', example ? job(tool.route.id) : '');
     const { status, stdout: printed, stderr } = run(here.replace(/^(?:bin\/)?(masscand?) /, '$1 '));
+    await wider?.stop();
     const file = here.match(/ > (\S+)$/)?.[1];
     const stdout = file && existsSync(join(desk, file)) ? readFileSync(join(desk, file), 'utf8') : printed;
     if (tool) reached.add(`${tool.route.id} ${command.startsWith('curl') ? 'http' : 'cli'}`);
     const code = (stdout + stderr).match(/"code":\s*"(\w+)"/)?.[1];
-    const expected = tool && refused.includes(`${tool.route.id}: ${code}`);
+    const expected = (tool && refused.includes(`${tool.route.id}: ${code}`)) || lacks(command, code);
     if (!(stdout + stderr).trim() && tool?.route.id !== 'jobs.delete') faults.push(`${command}\n    says nothing, exit ${status}`);
     else if (code && !expected) faults.push(`${command}\n    ${code}: ${(stdout + stderr).slice(0, 300)}`);
     else if (status !== 0 && !expected) faults.push(`${command}\n    exit ${status}: ${(stdout + stderr).slice(0, 300)}`);
   }
   assert.deepEqual(faults, []);
-  assert.deepEqual(tools.flatMap(({ route }) => ['http', 'cli'].map((way) => `${route.id} ${way}`)).filter((way) => !reached.has(way)), [], 'shown on no page');
+  assert.ok([...shown.values()].some(([where]) => beyond(where)), 'no page has a request that needs more than the usual');
+  assert.deepEqual(unseen('http'), [], 'shown on no page');
 });
 
 test('each command that starts a server starts one', async () => {
@@ -204,13 +217,25 @@ test('each command that starts a server starts one', async () => {
   assert.deepEqual(faults, []);
 });
 
-test('each other masscan command runs as it is shown and sends nothing', () => {
+test('each other masscan command runs as it is shown and sends nothing', async () => {
+  // They need no server, so none runs: a command would ask the one that does, with its limits.
+  await server?.stop();
+  server = undefined;
+  const { refused } = json('docs/generated/verified.json');
   const faults = [];
   for (const command of [...shown.keys()].filter((line) => /^(?:bin\/)?masscand? /.test(line) && !/--(?:api|mcp|webmcp|server-config)\b/.test(line) && !line.includes(usual) && !reason(line))) {
     const { status, stdout, stderr } = run(command.replace(/^bin\//, ''));
+    // What the operator must allow first is refused in words, and its page shows that answer.
+    // Only for the very input that was refused when the answer on that page was recorded.
+    const tool = tools.find(({ route }) => command.startsWith(`${route.cli} `));
+    if (tool) reached.add(`${tool.route.id} cli`);
+    const code = (stdout + stderr).match(/"code":\s*"(\w+)"/)?.[1];
+    const recorded = tool && refused.includes(`${tool.route.id}: ${code}`) && command.includes(`'${JSON.stringify(tool.inputSchema.examples[0])}'`);
+    if (recorded || lacks(command, code)) continue;
     if (status !== 0 || !(stdout + stderr).trim()) faults.push(`${command}\n    exit ${status}: ${(stdout + stderr).slice(0, 300)}`);
   }
   assert.deepEqual(faults, []);
+  assert.deepEqual(unseen('cli'), [], 'shown on no page');
 });
 
 test('a command that is not run here says why, and nothing is excused that nobody shows', () => {

@@ -38,6 +38,11 @@ export function grid(size, file) {
       this.$root.querySelector('table').append(...shown.map((row) => row.el));
       this.says = shown.length ? `${from + 1} to ${from + here.size} of ${shown.length}${shown.length < rows.length ? `, from ${rows.length} in all` : ''}` : `None of ${rows.length} rows fits`;
     },
+    /** The pages to offer: the first, the last, the ones beside this one, and a gap where some are left out. */
+    get near() {
+      const some = [...new Set([1, this.page - 1, this.page, this.page + 1, this.pages])].filter((n) => n >= 1 && n <= this.pages);
+      return some.flatMap((n, i) => (i && n - some[i - 1] > 1 ? [{ at: n - 0.5, to: n - some[i - 1] === 2 ? n - 1 : 0 }, { at: n, to: n }] : [{ at: n, to: n }]));
+    },
     by(column) {
       [this.down, this.sort] = [this.sort === column && !this.down, column];
       query.set('sort', String((column + 1) * (this.down ? -1 : 1)));
