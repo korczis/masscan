@@ -1543,6 +1543,8 @@ template_set_ttl(struct TemplateSet *tmplset, unsigned ttl)
         unsigned char *px = tmpl->ipv4.packet;
         unsigned offset = tmpl->ipv4.offset_ip;
 
+        if (tmpl->proto == Proto_ARP)
+            continue; /* no IP header, so no TTL */
         px[offset+8] = (unsigned char)(ttl);
         tmpl->ipv4.checksum_ip = ip_header_checksum(    tmpl->ipv4.packet,
                                                     tmpl->ipv4.offset_ip,
@@ -1623,6 +1625,15 @@ template_selftest(void)
                        "\xff\xff\xff\xff\xff\xff\x00\x11\x22\x33\x44\x55", 12) != 0;
     failures += memcmp(tmplset->pkts[Proto_TCP].ipv4.packet,
                        "\x66\x55\x44\x33\x22\x11\x00\x11\x22\x33\x44\x55", 12) != 0;
+
+    /* A TTL belongs to IP: it isn't written into the sender's address of an
+     * ARP request, also not behind a VLAN tag */
+    template_set_ttl(tmplset, 33);
+    failures += tmplset->pkts[Proto_TCP].ipv4.packet[14 + 8] != 33;
+    failures += memcmp(tmplset->pkts[Proto_ARP].ipv4.packet + 14 + 8, "\x00\x11\x22\x33\x44\x55", 6) != 0;
+    template_set_vlan(tmplset, 10);
+    failures += memcmp(tmplset->pkts[Proto_ARP].ipv4.packet,
+                       "\xff\xff\xff\xff\xff\xff\x00\x11\x22\x33\x44\x55\x81\x00\x00\x0a\x08\x06", 18) != 0;
 
     /* The same packets behind the header of a loopback or VPN interface,
      * which is also what "--offline" uses. Building them exits the program
