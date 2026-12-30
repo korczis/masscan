@@ -235,10 +235,124 @@ fn an_address_in_use_is_an_error_and_never_another_address() {
     let (code, why) = refusal(&other, &["--mcp", "--listen", address]);
     assert_eq!(code, 5, "{why}");
     assert!(why.contains(&format!("--listen {address}")), "{why}");
-    assert!(why.contains("give --listen another port, or port 0 for any free one"), "{why}");
+    // It offers an address that works as it is printed.
+    let (_, free) = why.split_once("this one is free: --listen ").expect(&why);
+    let free = free.split(['"', '\\', ' ']).next().unwrap();
+    assert_ne!(free, address);
+    let mut offered = Service::new(&other, &["--mcp", "--listen", free]);
+    assert_eq!(offered.url, format!("http://{free}"));
+    offered.stop("-TERM");
     // The same state directory is the other thing only one service can have; it says who does.
     let (code, why) = refusal(&dir, &["--api", "--listen", "127.0.0.1:0"]);
     assert!(code == 5 && why.contains(&first.url), "{why}");
+}
+
+/// An MCP client that starts masscan for itself, as Claude Code does, and goes on holding it.
+fn held_by_a_client(dir: &Dir) -> (Child, String) {
+    let mut client = program(dir, &["--mcp", "--mcp-transport=stdio"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let ping = json!({"jsonrpc": "2.0", "id": 1, "method": "ping"});
+    writeln!(client.stdin.as_mut().unwrap(), "{ping}").unwrap();
+    let mut answer = String::new();
+    BufReader::new(client.stdout.as_mut().unwrap()).read_line(&mut answer).unwrap();
+    (client, answer)
+}
+
+#[test]
+fn a_service_starts_beside_a_masscan_that_an_mcp_client_started() {
+    let dir = Dir::new();
+    let usual = dir.0.join("xdg/masscand");
+    let (mut client, answer) = held_by_a_client(&dir);
+    assert!(answer.contains("result") && usual.join("lock").exists(), "{answer}");
+    // A command works too, and says where its jobs are.
+    let (code, _, note) = say(&dir, &["jobs", "list"]);
+    assert!(code == 0 && note.contains("masscand-2"), "{code}: {note}");
+    // It plans, and it transmits nothing: one --max-rate counts for both. No adapter has this name,
+    // so nothing would leave this machine if it tried.
+    let masscan = real();
+    let masscan = ["--masscan", masscan.to_str().unwrap()];
+    let scope = [&masscan[..], &["--adapter", "nosuch0", "--allow", "10.20.0.0/24"]].concat();
+    let asked = |words: &[&str]| say(&dir, &[words, &scope].concat());
+    let (code, plan, _) = asked(&["scan", "plan", "10.20.0.0/30", "-p80"]);
+    let plan: Value = serde_json::from_str(&plan).unwrap();
+    let why = plan["refusal"].as_str().unwrap();
+    assert!(code == 0 && plan["admitted"] == false && why.contains("only the holder transmits"));
+    for words in [&["scan", "run", "10.20.0.0/30", "-p80"][..], &["system", "adapter-check"]] {
+        let (code, out, err) = asked(words);
+        assert!(code == 5 && out.is_empty() && err.contains("only the holder transmits"), "{err}");
+    }
+    let (code, _, err) = asked(&["scan", "run", "10.20.0.0/30", "-p80", "--offline"]);
+    assert_eq!(code, 0, "offline work goes on: {err}");
+    let mut command = program(&dir, &["--api", "--mcp", "--webmcp", "--listen", "127.0.0.1:0"]);
+    command.stderr(Stdio::piped());
+    let mut service = Service::start(command);
+    assert_eq!(service.get("/readyz").status, 200);
+    let status = service.get("/api/v1/system/status").json();
+    assert!(status["missing"].to_string().contains("only the holder transmits"), "{status}");
+    let mut note = String::new();
+    BufReader::new(service.child.stderr.take().unwrap()).read_line(&mut note).unwrap();
+    assert!(note.starts_with("note: ") && note.contains(usual.to_str().unwrap()), "{note}");
+    assert!(dir.0.join("xdg/masscand-2/lock").exists(), "{note}");
+    // A second client starts as well: whoever opens a second window is not turned away.
+    let (mut second, answer) = held_by_a_client(&dir);
+    assert!(answer.contains("result"), "{answer}");
+    assert!(dir.0.join("xdg/masscand-3/lock").exists());
+    for client in [&mut client, &mut second] {
+        drop(client.stdin.take());
+        assert!(client.wait().unwrap().success());
+    }
+    assert_eq!(service.stop("-TERM").0, Some(0));
+}
+
+#[test]
+fn a_service_is_one_and_the_next_is_told_where_it_is() {
+    let dir = Dir::new();
+    let service = Service::start(program(&dir, &["--api", "--listen", "127.0.0.1:0"]));
+    let (code, why) = refusal(&dir, &["--api", "--listen", "127.0.0.1:0"]);
+    assert!(code == 5 && why.contains(&format!("service at {}", service.url)), "{why}");
+    // The client of a service may still start masscan for itself.
+    let (mut client, answer) = held_by_a_client(&dir);
+    assert!(answer.contains("result"), "{answer}");
+    drop(client.stdin.take());
+    assert!(client.wait().unwrap().success());
+}
+
+#[test]
+fn a_state_directory_that_was_named_is_never_another_and_the_search_ends() {
+    let dir = Dir::new();
+    let xdg = dir.0.join("xdg");
+    let open = |name: &str| masscand::jobs::Store::open(&xdg.join(name), 1).unwrap();
+    let mut held = vec![open("masscand")];
+    let named = xdg.join("masscand");
+    let (code, why) = refusal(&dir, &["jobs", "list", "--state-dir", named.to_str().unwrap()]);
+    assert!(code == 5 && why.contains("another --state-dir"), "{why}");
+    assert!(!xdg.join("masscand-2").exists());
+    held.extend((2..=32).map(|n| open(&format!("masscand-{n}"))));
+    let (code, why) = refusal(&dir, &["jobs", "list"]);
+    assert!(code == 5 && why.contains("another --state-dir"), "{why}");
+    assert!(!xdg.join("masscand-33").exists());
+}
+
+/// `script` gives the program a terminal, with its other arguments in the order of each system.
+#[test]
+fn a_person_at_a_terminal_reads_a_sentence_and_a_program_reads_json() {
+    let dir = Dir::new();
+    let args = ["--api", "--listen", "nowhere"];
+    let mut command = Command::new("script");
+    if cfg!(target_os = "macos") {
+        command.args(["-q", "/dev/null", PROGRAM]).args(args);
+    } else {
+        command.args(["-qec", &format!("{PROGRAM} {}", args.join(" ")), "/dev/null"]);
+    }
+    let said = command.stdin(Stdio::null()).output().unwrap();
+    let said = String::from_utf8(said.stdout).unwrap();
+    let (code, why) = refusal(&dir, &args);
+    assert_eq!(code, 2, "{why}");
+    assert!(said.contains("masscan: ") && !said.contains('{'), "{said}");
 }
 
 #[test]
@@ -375,6 +489,27 @@ fn a_masscan_may_be_named_by_a_relative_path() {
     let said = command.current_dir(&dir.0).output().unwrap();
     let report: Value = serde_json::from_slice(&said.stdout).unwrap();
     assert_eq!(report["worker"]["available"], true, "{report}");
+}
+
+/// As a checkout is used: `bin/masscand`, from the directory above.
+#[test]
+fn a_masscand_started_by_a_relative_path_finds_the_masscan_beside_it() {
+    let dir = Dir::new();
+    let bin = dir.0.join("bin");
+    std::fs::create_dir(&bin).unwrap();
+    for (name, program) in [("masscand", Path::new(PROGRAM)), ("masscan", &real())] {
+        std::os::unix::fs::symlink(program, bin.join(name)).unwrap();
+    }
+    // Nothing is on the path, so no other masscan can stand in for it.
+    let mut command = Command::new("/bin/sh");
+    command
+        .env("PATH", "")
+        .args(["-c", "cd \"$1\" && shift && exec bin/masscand \"$@\"", "sh"])
+        .arg(&dir.0);
+    command.args(["scan", "plan", "10.0.0.0/30", "-p80", "--offline", "--state-dir", "state"]);
+    let Output { status, stdout, stderr } = command.output().unwrap();
+    assert!(status.success(), "{}", String::from_utf8_lossy(&stderr));
+    assert!(String::from_utf8_lossy(&stdout).contains("\"admitted\": true"));
 }
 
 #[test]

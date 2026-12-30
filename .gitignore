@@ -7,3 +7,5 @@ vs10/.vs/
 web/node_modules/
 rust/target/
 web/public/
+.direnv/
+.envrc.local

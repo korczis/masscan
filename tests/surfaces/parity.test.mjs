@@ -164,6 +164,13 @@ test('every option of a scan arrives the same from every surface', async () => {
   assert.deepEqual(inputs.map((o) => o.name).sort(), declared.sort());
   const wrong = [];
   const understood = {};
+  // What masscan says it understood with the option and does not say without it. What it draws by
+  // itself for each run is no answer to an option, unless that option asked for it.
+  const lines = ({ text }, name = '') => text.replaceAll(/\/tmp\/[0-9a-f]{16}\//g, '/tmp/x/').split('\n').map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#') && (!/^(seed|adapter-port|adapter-ip) =/.test(line) || line.startsWith(`${name} =`)));
+  const without = async (range) => lines(await overHttp(echo, { range: [range] }));
+  const [usual, elsewhere] = [await without('10.0.0.0/30'), await without('192.0.2.1')];
+  const heard = {};
   for (const option of inputs) {
     const value = typeof option.example === 'boolean' ? true : option.example;
     const input = { range: ['10.0.0.0/30'], [option.name]: value };
@@ -173,10 +180,14 @@ test('every option of a scan arrives the same from every surface', async () => {
     // A masscan that finds no Lua library cannot be asked about a script; CI has one.
     const blocked = option.name === 'script' && answers[0].error?.code === 'prerequisite_missing';
     if (others.some((o) => o !== http) || (answers[0].error && !blocked)) wrong.push({ option: option.name, value, answers: [http, ...others] });
+    if (!answers[0].error) heard[option.name] = lines(answers[0], option.name).filter((line) => !(option.name === 'range' ? elsewhere : usual).includes(line)).map((line) => line.slice(0, 200)).slice(0, 6);
     understood[option.name] = blocked ? 'blocked: no Lua 5.3 library on this host' : answers.filter((a) => !a.error).length;
   }
   save('parity-options.json', understood);
+  save('parity-echo.json', heard);
   assert.deepEqual(wrong, []);
+  assert.deepEqual(heard.range, ['range = 10.0.0.0/30']);
+  assert.match(heard['top-ports'].join(), /^ports = \d[\d,-]+$/, 'a number of ports becomes the ports');
 });
 
 const named = (id) => tools.find((t) => t.route.id === id);
@@ -203,12 +214,14 @@ test('every format is written by masscan itself', async () => {
   const convert = named('results.convert');
   const formats = convert.inputSchema.properties['output-format'].enum;
   assert.ok(formats.length > 5, String(formats));
+  // Two formats say when they were written, to the second, and the two are written one after the other.
+  const timeless = (bytes) => bytes.toString('latin1').replace(/(<nmaprun [^>]*?start=)"\d+"|(<finished )time="\d+" timestr="[^"]*" elapsed="\d+"|(# Masscan done at ).*/g, '$1$2$3');
   for (const format of formats) {
     // Certificates are printed, `none` writes nothing, everything else goes into the file.
     const { content, encoding } = await overHttp(convert, { data: readFileSync(saved, 'base64'), 'output-format': format });
     const file = join(server.dir, `own.${format}`);
     const { stdout } = await run(join(root, 'bin/masscan'), ['--readscan', saved, '--output-format', format, '--output-filename', file], big);
-    assert.deepEqual(Buffer.from(content, encoding === 'base64' ? 'base64' : 'utf8'), Buffer.concat([Buffer.from(stdout), existsSync(file) ? readFileSync(file) : Buffer.alloc(0)]), format);
+    assert.equal(timeless(Buffer.from(content, encoding === 'base64' ? 'base64' : 'utf8')), timeless(Buffer.concat([Buffer.from(stdout), existsSync(file) ? readFileSync(file) : Buffer.alloc(0)])), format);
   }
 });
 

@@ -339,13 +339,46 @@ impl Settings {
         let started = std::env::args_os().next().map(PathBuf::from);
         let started = started.filter(|p| p.parent().is_some_and(|dir| dir != Path::new("")));
         let beside = started.into_iter().chain(std::env::current_exe().ok());
-        let mut beside = beside.map(|p| p.with_file_name("masscan")).filter(|p| p.is_file());
+        // Whole, because masscan is started in a directory of its own.
+        let beside = beside.filter_map(|p| absolute(p.with_file_name("masscan")).ok());
+        let mut beside = beside.filter(|p| p.is_file());
         Ok(self.path("masscan")?.or_else(|| beside.next()).unwrap_or("masscan".into()))
     }
 
-    pub async fn engine(&self) -> Result<Arc<Engine>, Fault> {
+    /// The state directory, opened. The usual one may belong to a masscand that serves one program
+    /// alone, as an MCP client's does. Nobody can ask that one, so this process works beside it and
+    /// says so; it transmits nothing, because one rate limit counts for one holder. A service with
+    /// an address is named instead, unless this process serves one program alone itself (`aside`).
+    /// A directory the operator named is never replaced.
+    fn store(&self, keep: usize, aside: bool) -> Result<Store, Fault> {
+        let usual = self.state_dir()?;
+        let opened = Store::open(&usual, keep);
+        if self.one("state-dir").is_some() {
+            return opened;
+        }
+        let taken = match opened {
+            Ok(store) => {
+                store.take_over()?;
+                return Ok(store);
+            }
+            Err(f) if f.code != Code::Conflict || (!aside && !f.details.is_empty()) => {
+                return Err(f);
+            }
+            Err(f) => f,
+        };
+        let store = Store::beside(&usual, keep)?.ok_or(taken)?;
+        eprintln!(
+            "note: another masscand uses {}, so this one keeps its jobs in {} and transmits nothing",
+            usual.display(),
+            store.root().display()
+        );
+        Ok(store)
+    }
+
+    /// The engine on its state directory. `aside` is for a process that serves one program alone.
+    pub async fn engine(&self, aside: bool) -> Result<Arc<Engine>, Fault> {
         let policy = self.policy()?;
-        let store = Store::open(&self.state_dir()?, policy.keep_jobs)?;
+        let store = self.store(policy.keep_jobs, aside)?;
         let setup = Setup {
             masscan: self.masscan()?,
             required: self.one("masscan").is_some(),
