@@ -24,6 +24,8 @@ export function judge(report, allowed) {
     ...allowed.filter((a) => !findings.some((f) => fits(a, f))).map((a) => `${a.check} ${a.page}: ${a.rule} passes now, so take it off the list`),
     ...report.summary.budgetCut.map((what) => `not finished: ${what}`),
     ...(report.capped ? ['not finished: pages the audit never opened'] : []),
+    // A check that broke off lists what it found until then, which can be just what is allowed.
+    ...report.checks.filter((c) => c.status === 'ERROR' && c.evidence?.length).map((c) => `${c.id} did not finish: ${c.summary}`),
     ...report.checks.filter((c) => (c.evidenceTotal ?? 0) > (c.evidence?.length ?? 0)).map((c) => `${c.id} has more findings than it lists`),
   ];
 }

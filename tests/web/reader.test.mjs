@@ -49,6 +49,7 @@ export function commands(text) {
     if (command && !command.startsWith('#')) all.push(command);
     open = '';
   }
+  if (open) throw new Error(`a command never ends: ${open.trim()}`);
   return all;
 }
 
@@ -274,6 +275,8 @@ test('nothing that may transmit or change the machine is run', () => {
 
 test('the reader of this test sees what a page shows', () => {
   assert.ok(pages.length > 200 && shown.size > 250, `${pages.length} pages and ${shown.size} commands`);
+  assert.throws(() => commands("masscan --echo\necho don't\nmasscan --version"), /never ends: echo don't/);
+  assert.throws(() => commands('a \\'), /never ends/);
   assert.deepEqual(commands('# no\na \\\n  b   # why\n\nc'), ['a \\\n  b', 'c']);
   assert.deepEqual(commands("a '{\n  \"b\": 1\n}'\n# don't\nc \"it's\"  # isn't\nd"), ["a '{\n  \"b\": 1\n}'", 'c "it\'s"', 'd']);
   assert.equal(plain('<b>a</b> &lt;&#39;&amp;'), "a <'&");

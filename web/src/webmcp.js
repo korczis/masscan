@@ -150,12 +150,13 @@ export function named(search) {
 export function filled(spec, search) {
   const { id, input } = named(search);
   const operation = Object.values(spec.paths).flatMap((path) => Object.values(path)).find((o) => o.operationId === id);
-  if (!operation || !Object.keys(input).length) return spec;
+  if (!operation) return spec;
   for (const parameter of operation.parameters ?? []) if (Object.hasOwn(input, parameter.name)) parameter.example = input[parameter.name];
   const body = operation.requestBody?.content['application/json'];
-  if (body) {
+  const known = Object.entries(input).filter(([name]) => body && Object.hasOwn(body.schema.properties, name));
+  if (known.length) {
     delete body.examples;
-    body.example = Object.fromEntries(Object.entries(input).filter(([name]) => Object.hasOwn(body.schema.properties, name)));
+    body.example = Object.fromEntries(known);
   }
   return spec;
 }

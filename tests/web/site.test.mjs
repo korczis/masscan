@@ -991,7 +991,9 @@ test('a call opens in Swagger UI with its values, and from there at the reader\'
     if (Object.keys(input).length) assert.deepEqual(held, input, id);
   }
   assert.deepEqual(filled(read(), '?call=none&input={"a":1}'), read(), 'an operation nobody knows');
-  assert.deepEqual(filled(read(), '?call=scan.plan&input=nonsense'), read(), 'an input that is none');
+  for (const input of ['nonsense', 'null', '5', '[1]', '"abc"', '{"bogus":1}', '{"__proto__":{"a":1}}']) {
+    for (const id of ['scan.plan', 'targets.cidr']) assert.deepEqual(filled(read(), `?call=${id}&input=${encodeURIComponent(input)}`), read(), `${id} keeps its example at ${input}`);
+  }
   assert.deepEqual(at(filled(read(), '?call=scan.plan&input={"ports":"1","evil":2}'), 'scan.plan').requestBody.content['application/json'].example, { ports: '1' });
 
   const { page, close } = await visit('examples/');
@@ -1138,6 +1140,7 @@ test('the audit refuses a finding nobody allowed, an allowance nobody needs, and
   assert.deepEqual(audited({ ...report([known]), capped: true }, allowed), ['not finished: pages the audit never opened']);
   assert.match(audited(report([]), allowed).join(), /passes now, so take it off the list/);
   assert.deepEqual(audited(report([{ id: 'runtime.console', status: 'ERROR', summary: 'no answer' }]), []), ['runtime.console no answer']);
+  assert.deepEqual(audited(report([{ ...known, status: 'ERROR', summary: 'Target crashed' }]), allowed), ['a11y.axe-light did not finish: Target crashed']);
   assert.deepEqual(audited(report([], ['axe: stopped']), []), ['not finished: axe: stopped']);
   assert.deepEqual(audited(report([{ ...known, evidenceTotal: 9 }]), allowed), ['a11y.axe-light has more findings than it lists']);
 });
