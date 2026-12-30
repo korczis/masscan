@@ -93,8 +93,11 @@ test('a page of each kind is drawn without an error, in light and dark, and axe 
   const allowed = JSON.parse(readFileSync(join(root, 'web/site/allowed.json'), 'utf8'));
   const known = (scheme, route, rule) => allowed.some((a) => a.check === `a11y.axe-${scheme}` && a.page === `/${route}` && a.rule === rule);
   const found = [];
-  for (const colorScheme of ['light', 'dark']) {
-    for (const route of kinds) {
+  // Four at a time: no page knows of another, and a language more would double the wait.
+  const looks = ['light', 'dark'].flatMap((colorScheme) => kinds.map((route) => ({ colorScheme, route })));
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let next = looks.shift(); next; next = looks.shift()) {
+      const { colorScheme, route } = next;
       const { page, faults, asked, close } = await visit(route, { colorScheme, reducedMotion: 'reduce' });
       await page.waitForFunction(() => globalThis.Alpine);
       await page.waitForLoadState('networkidle');
@@ -104,7 +107,7 @@ test('a page of each kind is drawn without an error, in light and dark, and axe 
       found.push(...violations.filter((v) => !known(colorScheme, route, v.id)).map((v) => `${colorScheme} ${route} ${v.id}: ${v.nodes[0].html.slice(0, 200)}`), ...faults.map((f) => `${colorScheme} ${route} ${f}`));
       await close();
     }
-  }
+  }));
   assert.deepEqual([...new Set(found)], []);
 });
 
