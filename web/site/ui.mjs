@@ -33,7 +33,7 @@ export function grid(caption, columns, rows, { size = 25, file = 'table' } = {})
   return `<section id="${id}" x-data="grid(${size}, '${esc(file)}')" aria-label="${esc(caption)}" class="my-6 rounded-base border border-default bg-neutral-primary-soft shadow-xs">
 <div x-cloak class="flex flex-col gap-3 border-b border-default p-4 lg:flex-row lg:items-center lg:justify-between">
 <label class="relative block w-full lg:max-w-sm"><span class="sr-only">Filter ${rows.length} rows</span><span class="pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-body">${icon('search')}</span><input type="search" x-model="want" placeholder="Filter ${rows.length} rows" class="${css.field} ps-10"></label>
-<div class="flex flex-wrap items-center gap-2">
+<div class="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap">
 ${facets.map((f) => `<div class="max-sm:w-full"><button type="button" data-dropdown-toggle="${id}-f${f.i}" class="${tool}">${icon('filter', 'size-4')}${esc(f.name)}<span x-show="(picked[${f.i}] ?? []).length" x-text="(picked[${f.i}] ?? []).length" class="rounded-sm bg-brand-softer px-1.5 text-sm text-fg-brand-strong"></span></button>
 <div id="${id}-f${f.i}" class="${menu}"><fieldset><legend class="mb-2 text-base font-semibold text-heading">${esc(f.name)}</legend>${f.values.map(([value, count]) => `<label class="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" value="${esc(value)}" :checked="(picked[${f.i}] ?? []).includes($el.value)" @change="pick(${f.i}, $el.value)" class="${box}"><span class="flex-1 text-heading">${esc(value || 'none')}</span><span class="text-body">${count}</span></label>`).join('')}</fieldset></div></div>`).join('\n')}
 <div class="max-sm:w-full"><button type="button" data-dropdown-toggle="${id}-columns" class="${tool}">${icon('columns', 'size-4')}Columns</button>
@@ -46,28 +46,28 @@ ${facets.map((f) => `<div class="max-sm:w-full"><button type="button" data-dropd
 ${body}</table></div>
 <div x-cloak class="flex flex-col items-start justify-between gap-3 border-t border-default p-4 md:flex-row md:items-center"><p role="status" x-text="says" class="text-base"></p>
 <div class="flex flex-wrap items-center gap-3"><label class="inline-flex items-center gap-2"><span>Rows</span><select x-model.number="size" class="${css.field} w-auto pe-9">${[...new Set([10, size, 50, 100])].sort((x, y) => x - y).map((n) => `<option>${n}</option>`).join('')}<option value="100000">All</option></select></label>
-<nav aria-label="Pages of ${esc(caption)}" x-show="pages > 1" class="inline-flex"><button type="button" @click="turn(-1)" :disabled="page === 1" class="${tool} w-auto! rounded-e-none disabled:opacity-60">Previous</button><span class="inline-flex min-h-11 items-center border-y border-default-medium px-4 text-heading" x-text="page + ' of ' + pages"></span><button type="button" @click="turn(1)" :disabled="page === pages" class="${tool} w-auto! rounded-s-none disabled:opacity-60">Next</button></nav></div></div>
+<nav aria-label="Pages of ${esc(caption)}" x-show="pages > 1" class="inline-flex"><button type="button" @click="turn(-1)" :disabled="page === 1" class="${tool} w-auto! rounded-e-none disabled:opacity-60">Previous</button><span class="inline-flex min-h-11 items-center border-y border-default-medium px-4 text-heading md:hidden" x-text="page + ' of ' + pages"></span><template x-for="p in near" :key="p.at"><button type="button" @click="turn(p.to - page)" :disabled="!p.to" :aria-label="p.to ? 'Page ' + p.to : 'More pages'" :aria-current="p.to === page && 'page'" class="${css.segment} rounded-none! tabular-nums max-md:hidden -ms-px first-of-type:ms-0" :class="p.to === page && 'bg-brand-softer! text-fg-brand-strong!'" x-text="p.to || '…'"></button></template><button type="button" @click="turn(1)" :disabled="page === pages" class="${tool} w-auto! rounded-s-none disabled:opacity-60">Next</button></nav></div></div>
 </section>`;
 }
 
 /**
  * One of several ways to say the same: Flowbite's tabs, or a list to choose from where the box is
- * narrow. The choice holds for every page. `parts` are [name, markup].
+ * narrow. The choice holds for every page. `parts` are [name, markup]; `before` stands over each.
  */
-export function tabs(label, parts) {
+export function tabs(label, parts, before = '') {
   made += 1;
   const id = `tabs-${made}`;
   return `<div class="@container my-4" x-data="choice"><label class="mb-3 block @min-[40rem]:hidden"><span class="sr-only">${esc(label)}</span><select x-model="chosen" @change="show()" class="${css.field}">${parts.map(([name]) => `<option>${esc(name)}</option>`).join('')}</select></label>
 <div class="mb-4 hidden border-b border-default @min-[40rem]:block"><ul class="-mb-px flex flex-wrap text-center text-base font-medium" id="${id}" role="tablist" aria-label="${esc(label)}" data-tabs-toggle="#${id}-panels" data-tabs-active-classes="text-fg-brand border-brand" data-tabs-inactive-classes="text-body border-transparent hover:text-heading hover:border-default-medium">
 ${parts.map(([name], i) => `<li role="presentation"><button type="button" class="inline-flex min-h-11 items-center border-b-2 px-4" id="${id}-tab-${i}" data-tabs-target="#${id}-${i}" role="tab" aria-controls="${id}-${i}" aria-selected="${!i}" @click="keep('${esc(name)}')">${esc(name)}</button></li>`).join('')}</ul></div>
-<div id="${id}-panels">${parts.map(([name, html], i) => `<div id="${id}-${i}" role="tabpanel" aria-label="${esc(name)}"${i ? ' class="hidden"' : ''}>${html}</div>`).join('\n')}</div></div>`;
+${before}<div id="${id}-panels" class="[&>div>:first-child]:mt-0 [&>div>:last-child]:mb-0">${parts.map(([name, html], i) => `<div id="${id}-${i}" role="tabpanel" aria-label="${esc(name)}"${i ? ' class="hidden"' : ''}>${html}</div>`).join('\n')}</div></div>`;
 }
 
 /** Flowbite's accordion, flush. `parts` are [question, markup]. */
 export function accordion(parts) {
   made += 1;
   const id = `fold-${made}`;
-  return `<div id="${id}" data-accordion="collapse" data-active-classes="text-heading" data-inactive-classes="text-heading" class="my-4">${parts.map(([question, html], i) => `<h3 id="${id}-h${i}"><button type="button" class="flex min-h-14 w-full items-center justify-between gap-3 border-b border-default py-4 text-start text-lg font-medium text-heading" data-accordion-target="#${id}-${i}" aria-expanded="false" aria-controls="${id}-${i}"><span>${question}</span>${icon('down')}</button></h3><div id="${id}-${i}" class="hidden" aria-labelledby="${id}-h${i}"><div class="max-w-3xl border-b border-default py-4 text-base leading-7">${html}</div></div>`).join('\n')}</div>`;
+  return `<div id="${id}" data-accordion="collapse" data-active-classes="text-heading" data-inactive-classes="text-heading" class="my-4">${parts.map(([question, html], i) => `<h3 id="${id}-h${i}"><button type="button" class="flex min-h-14 w-full items-center justify-between gap-3 border-b border-default py-4 text-start text-lg font-medium text-heading hover:text-fg-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium" data-accordion-target="#${id}-${i}" aria-expanded="false" aria-controls="${id}-${i}"><span class="flex flex-wrap items-center gap-x-3 gap-y-1">${question}</span>${icon('down', 'size-5', 'data-accordion-icon')}</button></h3><div id="${id}-${i}" class="hidden" aria-labelledby="${id}-h${i}"><div class="max-w-3xl border-b border-default py-4 text-base leading-7">${html}</div></div>`).join('\n')}</div>`;
 }
 
 /** A card that leads somewhere, its whole face the target of its link. */
@@ -77,13 +77,13 @@ export const feature = (root, f) => `<article class="group relative flex flex-co
 <p class="mb-4 flex-1 text-base leading-7">${esc(f.about)}</p>
 <p class="flex flex-wrap gap-2 text-sm">${f.facts.map((fact) => `<span class="rounded-sm bg-neutral-tertiary px-2 py-0.5 text-heading">${esc(fact)}</span>`).join('')}</p></article>`;
 
-/** Flowbite's vertical stepper. `steps` are { id, title, html }; the reader ticks them off. */
+/** Flowbite's vertical stepper. `steps` are { id, title, html, next }; the reader ticks them off. */
 export const stepper = (steps) => `<ol x-data="steps" class="relative ms-5 border-s-2 border-default">${steps.map((s, i) => `<li class="mb-12 ms-9 last:mb-0"><span class="absolute -start-[1.35rem] flex size-10 items-center justify-center rounded-full border-4 border-neutral-primary bg-neutral-tertiary text-base font-bold text-heading" :class="done.includes('${s.id}') && 'bg-success-soft! text-fg-success-strong!'">${i + 1}</span>
 <h2 id="${s.id}" class="mb-2 scroll-mt-24 pt-1 text-2xl font-bold tracking-tight text-heading">${esc(s.title)}</h2>${s.html}
-<label class="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-3" x-cloak><input type="checkbox" :checked="done.includes('${s.id}')" @change="tick('${s.id}')" class="${box}"><span class="font-medium text-heading">Done</span></label></li>`).join('\n')}</ol>`;
+<div class="mt-2 flex max-w-3xl flex-wrap items-center justify-between gap-x-6">${s.next}<label class="inline-flex min-h-11 cursor-pointer items-center gap-3" x-cloak><input type="checkbox" :checked="done.includes('${s.id}')" @change="tick('${s.id}')" class="${box}"><span class="font-medium text-heading">Done</span></label></div></li>`).join('\n')}</ol>`;
 
 /** A band across the whole page, outside the column of text. */
-export const band = (html, tone = '') => `<section class="${tone} relative left-1/2 right-1/2 -mx-[50vw] w-screen"><div class="mx-auto max-w-screen-xl px-4 py-12 lg:px-6 lg:py-20">${html}</div></section>`;
+export const band = (html, tone = '') => `<section class="${tone} relative left-1/2 right-1/2 -mx-[50vw] w-screen"><div class="mx-auto max-w-screen-xl px-4 py-12 lg:px-6 lg:py-16">${html}</div></section>`;
 
 /** A headline of a band, with a line under it. */
 export const headline = (title, about) => `<div class="mb-8 max-w-3xl"><h2 class="mb-3 text-3xl font-extrabold tracking-tight text-heading md:text-4xl">${title}</h2><p class="text-lg leading-8">${about}</p></div>`;

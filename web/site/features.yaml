@@ -11,6 +11,8 @@
 #   problem     what it was like without it
 #   answer      paragraphs, with `code` in backticks
 #   points      what a reader gets, as [name, words]
+#   proofs      the tests that prove each point, as `suite: name of the test` in web/suites.json. The
+#               build refuses a point without one, and a test that is unknown or did not pass
 #   figure      an interactive figure of web/site/play.mjs
 #   flow        a Mermaid flow chart of how it works; web/site/flow.mjs says what it may hold
 
@@ -28,6 +30,15 @@
     - [Typed inputs, each option has a type, limits and an example]
     - [No hidden gaps, an option that is refused says why]
     - [One change, a new option appears on every surface without code]
+  proofs:
+    Typed inputs:
+      - 'rust: every input and every part of an answer is described'
+      - 'parity: every option of a scan arrives the same from every surface'
+    No hidden gaps:
+      - 'rust: every name masscan parses is in the contract and nothing else is'
+      - 'parity: an option that is refused says why'
+    One change:
+      - 'rust: what the contract gains every surface gains'
   flow: |
     flowchart LR
       P["masscan's parser<br>C source"] -->|"read by a test"| C["contract<br>options, operations, switches"]
@@ -58,6 +69,14 @@
     - [OpenAPI 3.1, with limits and a working example for each input]
     - [Swagger UI, served by the server itself at /swagger]
     - [Streams, server-sent events that survive proxies]
+  proofs:
+    OpenAPI 3.1:
+      - 'rust: the openapi document holds together'
+    Swagger UI:
+      - 'page: Swagger UI shows every operation with its example, and sends a real request'
+    Streams:
+      - 'rust: a stream carries every event and then the answer'
+      - 'rust: a quiet stream is kept alive'
   flow: |
     flowchart LR
       R["request<br>JSON or query"] --> T["types<br>schema of the operation"]
@@ -86,6 +105,14 @@
     - [Two transports, standard streams for a local client and HTTP for a shared server]
     - [Live progress, a streamed scan reports as it goes]
     - [Readable refusals, an agent gets the reason and whether to try again]
+  proofs:
+    Two transports:
+      - 'parity: every operation answers the same on every surface'
+      - 'parity: the official client works over standard streams too'
+    Live progress:
+      - 'rust: progress is streamed when it is asked for'
+    Readable refusals:
+      - 'rust: a tool refuses in words the model can read'
   flow: |
     flowchart LR
       U["you<br>a question"] --> A["agent<br>Claude, Cursor, Codex"]
@@ -116,6 +143,15 @@
     - [No imitation, the native interface or none]
     - [Same checks, a tool can do nothing the API refuses]
     - [Nothing to install, the server holds the page]
+  proofs:
+    No imitation:
+      - 'page: every tool of the contract is registered natively, and only those'
+      - 'page: a browser without WebMCP keeps the whole page and is told the truth'
+    Same checks:
+      - 'page: a native call runs the operation, streams it and reports a refusal as an answer'
+      - 'parity: every operation answers the same on every surface'
+    Nothing to install:
+      - 'page: the page alone is the whole product: no API, and no link to one'
   flow: |
     flowchart LR
       P["person<br>a button"] --> W["web page<br>forms from the contract"]
@@ -142,6 +178,15 @@
     - [GraphiQL, an editor that knows the schema]
     - [Subscriptions, over server-sent events]
     - [One schema file, to generate clients from]
+  proofs:
+    GraphiQL:
+      - 'page: GraphiQL knows the schema, asks it, and follows and stops a subscription'
+    Subscriptions:
+      - 'rust: a subscription tells each event and then the end'
+      - 'rust: a closed subscription cancels its scan'
+    One schema file:
+      - 'rust: the schema is typed from the contract'
+      - 'rust: generated documents are current and a stale one is refused'
   flow: |
     flowchart LR
       C["contract<br>effect and mode"] -->|"only reads"| Q["query"]
@@ -168,6 +213,15 @@
     - [Refused before it starts, not stopped halfway]
     - [A shared rate, jobs running side by side get no more than it together]
     - [A token, required as soon as the server listens beyond this machine]
+  proofs:
+    Refused before it starts:
+      - 'rust: the operator s limits refuse before anything runs'
+      - 'lan: nothing outside the scope is scanned, whoever asks'
+    A shared rate:
+      - 'rust: the queue keeps its order the number of jobs and the shared rate'
+    A token:
+      - 'rust: it listens where it is told and takes only addresses'
+      - 'rust: the doors are closed to other hosts pages and tokens'
   flow: |
     flowchart LR
       R["request<br>any surface"] --> E["masscan --echo<br>what it understood"]
@@ -198,9 +252,17 @@
     - '`scan.plan` takes the input of a scan and answers with the merged ranges, the number of addresses and probes, the least time and the verdict.'
     - The answer comes from masscan's own reading of the options, so a plan and the scan that follows cannot disagree.
   points:
-    - [Nothing leaves the host, a plan only reads]
+    - [Nothing leaves the host, a plan starts no scan and leaves no job]
     - [The reason, when the answer is no]
     - [The order, masscan's own sequence of probes can be listed first]
+  proofs:
+    Nothing leaves the host:
+      - 'parity: a plan starts no job'
+    The reason:
+      - 'rust: the operator s limits refuse before anything runs'
+      - 'guide: each step of the tutorial answers what it says, as it is printed'
+    The order:
+      - 'site: the order of probes is masscan''s own, for small, odd and large ranges'
   figure: plan
   operations: [scan.plan, targets.list, targets.ranges]
   options: [rate, retries, exclude, seed]
@@ -222,6 +284,15 @@
     - [Idempotency keys, the same request twice is one scan]
     - [Cancel and resume, from the next probe]
     - [Records on disk, complete and read page by page]
+  proofs:
+    Idempotency keys:
+      - 'rust: two equal requests with one key make one job'
+    Cancel and resume:
+      - 'rust: a paused scan is resumed where it stopped'
+      - 'systemd: stopping ends the scan and keeps it; only a request resumes it'
+    Records on disk:
+      - 'rust: records are read as they come and paged'
+      - 'rust: jobs survive their server and one under way is interrupted'
   figure: job
   operations: [scan.start, scan.stream, scan.resume, jobs.list, jobs.get, jobs.results, jobs.events, jobs.stream, jobs.artifact, jobs.cancel, jobs.delete]
   switches: [state-dir, keep-jobs]
@@ -242,7 +313,16 @@
   points:
     - [One shape, on every surface]
     - [Every format, masscan's own writers produce the files]
-    - [Banners are data, an agent should never follow what one says]
+    - [Banners are data, an agent is told never to follow what one says]
+  proofs:
+    One shape:
+      - 'parity: every operation answers the same on every surface'
+      - 'rust: result lines become records and other lines do not'
+    Every format:
+      - 'parity: every format is written by masscan itself'
+    Banners are data:
+      - 'parity: text from a scanned host is marked as untrusted'
+      - 'lan: a banner comes from the service itself'
   figure: compose
   operations: [results.convert, jobs.results, jobs.artifact]
   options: [banners, output-format]
@@ -264,6 +344,15 @@
     - [No shell, so nothing in a request can become a command]
     - [Own paths, a caller never chooses where a file goes]
     - [Honest results, a job succeeds only when masscan reported no error]
+  proofs:
+    No shell:
+      - 'rust: a value cannot smuggle in a line of configuration'
+      - 'examples: a command copied from a page hands the shell one value, whatever the value says'
+    Own paths:
+      - 'rust: files and rotation go where the server says'
+    Honest results:
+      - 'rust: complaints are found whatever the exit status says'
+      - 'rust: a masscan that answers oddly is a fault not an answer'
   flow: |
     flowchart LR
       N["network<br>callers"] -->|"requests"| D["masscand<br>listens, has no rights"]
@@ -291,6 +380,14 @@
     - [Any mix of surfaces, on one address]
     - [Health and readiness, at /healthz and /readyz without a token]
     - [A clean stop, no scan outlives the service and no place is lost]
+  proofs:
+    Any mix of surfaces:
+      - 'rust: every combination serves what it names and nothing else from one address'
+    Health and readiness:
+      - 'rust: readiness says what is missing and nothing private'
+    A clean stop:
+      - 'rust: no scan outlives the server however the server ends'
+      - 'systemd: stopping ends the scan and keeps it; only a request resumes it'
   flow: |
     flowchart LR
       U["settings<br>switches or a YAML file"] --> C["--check-server-config<br>what would be in effect"]
@@ -321,6 +418,16 @@
     - [The same everywhere, one test compares the surfaces]
     - [Safe to show, secrets in options never come back]
     - [Complete, every complaint of masscan is in the details]
+  proofs:
+    The same everywhere:
+      - 'parity: every operation answers the same on every surface'
+      - 'rust: a refusal is the same one with its facts'
+    Safe to show:
+      - 'rust: a secret is used and not kept'
+      - 'rust: a wrong file is refused without repeating it'
+    Complete:
+      - 'rust: a failed scan says why'
+      - 'rust: complaints are found whatever the exit status says'
   flow: |
     flowchart LR
       F["error<br>code, message, retry, details"] --> H["HTTP<br>status and JSON"]
@@ -348,6 +455,14 @@
     - [No uncovered line, in the server and in the pages]
     - [A real scan, compared with ordinary TCP connections]
     - [Checked daily, whether production still serves the trunk]
+  proofs:
+    No uncovered line:
+      - 'page: every line of the page was run by a test above'
+      - 'site: every line of the site’s scripts was run by a visit above'
+    A real scan:
+      - 'lan: a scan finds the ports that accept a connection, and no other'
+    Checked daily:
+      - 'site: this fork publishes its site, and each part it would need to stop is noticed'
   flow: |
     flowchart LR
       P["push<br>one commit"] --> T["tests<br>server, surfaces, page"]
