@@ -20,7 +20,7 @@
 
 ## Coverage
 
-- [Coverage](https://korczis.github.io/masscan/coverage/): 4,860 of 4,860 lines of the fork's own code were run by a test (100 %).
+- [Coverage](https://korczis.github.io/masscan/coverage/): 4,965 of 4,965 lines of the fork's own code were run by a test (100 %).
 
 ## Machine-readable
 
@@ -313,7 +313,8 @@
 
 ## Test results
 
-- [Test results](https://korczis.github.io/masscan/tests/): 272 of 272 tests passed, 0 failed and 0 were skipped, on 2026-12-30.
+- [Test results](https://korczis.github.io/masscan/tests/): 289 of 289 tests passed, 0 failed and 0 were skipped, on 2026-12-30.
+- [A checkout to work in](https://korczis.github.io/masscan/tests/checkout/): Entering the checkout puts its own masscan first, and make doctor says what is missing or stale and what to run next.
 - [The results themselves](https://korczis.github.io/masscan/tests/evidence/): What this site says of tests and coverage is what the tools said: a failed or skipped test stays one, and a line counts once.
 - [The examples](https://korczis.github.io/masscan/tests/examples/): Each example of the documentation runs as it is printed.
 - [Public functions of the C code](https://korczis.github.io/masscan/tests/functions/): Each public function is reached by masscan's command line, and so by every surface, or is listed with the reason it is not.

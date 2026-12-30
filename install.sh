@@ -29,7 +29,7 @@ recent() {
 
 main() {
   repository=${MASSCAN_REPOSITORY:-https://github.com/korczis/masscan}
-  ref=${MASSCAN_REF:-6f57c7cd2c13754fbe1a4f82cf1ae5f7c233d45a}
+  ref=${MASSCAN_REF:-4e8fbeef35c40a549189ddf844334ee63e0cc35b}
   prefix=$HOME/.local
   scope=user
   claude=
