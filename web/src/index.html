@@ -12,28 +12,29 @@
 <body class="bg-neutral-secondary-soft text-body antialiased">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-brand focus:p-3 focus:text-white">Skip to content</a>
   <nav class="fixed top-0 z-40 w-full border-b border-default bg-neutral-primary-soft" aria-label="Top">
-    <div class="flex h-16 items-center gap-3 px-4">
+    <div class="flex h-14 items-center gap-3 px-3 lg:h-12">
       <button type="button" data-drawer-target="sidebar" data-drawer-toggle="sidebar" aria-controls="sidebar" class="inline-flex size-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary focus:ring-4 focus:ring-neutral-tertiary lg:hidden">
         <span class="sr-only">Open the menu</span>
         <svg class="size-6" aria-hidden="true" fill="none" viewBox="0 0 24 24"><path stroke="currentColor" stroke-linecap="round" stroke-width="2" d="M5 7h14M5 12h14M5 17h10"/></svg>
       </button>
-      <a href="#/scan" class="flex min-h-11 items-center gap-3"><img src="/icon.svg" class="size-8" alt=""><span class="text-xl font-semibold text-heading">masscand</span></a>
-      <span id="readiness" class="ms-auto rounded-sm px-2 py-0.5 text-sm font-medium" role="status"></span>
+      <a href="#/scan" class="flex min-h-11 items-center gap-3"><img src="/icon.svg" class="size-6" alt=""><span class="text-base font-semibold text-heading">masscand</span></a>
+      <span id="scope" class="ms-auto hidden min-w-0 truncate text-sm text-body md:block"></span>
+      <span id="readiness" class="ms-auto md:ms-0 rounded-sm px-2 py-0.5 text-sm font-medium" role="status"></span>
       <button id="theme" type="button" class="inline-flex size-11 items-center justify-center rounded-base text-body hover:bg-neutral-tertiary focus:ring-4 focus:ring-neutral-tertiary">
         <span class="sr-only">Switch between light and dark</span>
         <svg class="size-5" aria-hidden="true" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a8 8 0 1 0 0 16V2Z"/><path fill-rule="evenodd" d="M10 1a9 9 0 1 1 0 18 9 9 0 0 1 0-18Zm0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z"/></svg>
       </button>
     </div>
   </nav>
-  <aside id="sidebar" class="fixed start-0 top-0 z-30 h-screen w-64 -translate-x-full border-e border-default bg-neutral-primary-soft pt-20 transition-transform lg:translate-x-0" aria-label="Sidebar">
-    <ul id="menu" class="space-y-2 px-3 font-medium"></ul>
-    <ul class="mt-4 space-y-2 border-t border-default px-3 pt-4 font-medium">
-      <li data-surface="api" hidden><a href="/swagger" class="flex min-h-11 items-center rounded-base px-3 text-body hover:bg-neutral-tertiary">Swagger UI</a></li>
-      <li data-surface="api" hidden><a href="/graphiql" class="flex min-h-11 items-center rounded-base px-3 text-body hover:bg-neutral-tertiary">GraphiQL</a></li>
+  <aside id="sidebar" class="fixed start-0 top-0 z-30 h-screen w-64 -translate-x-full border-e border-default bg-neutral-primary-soft pt-16 text-sm lg:w-44 lg:pt-14 transition-transform lg:translate-x-0" aria-label="Sidebar">
+    <ul id="menu" class="space-y-0.5 px-2 font-medium"></ul>
+    <ul class="mt-2 space-y-0.5 border-t border-default px-2 pt-2 font-medium">
+      <li data-surface="api" hidden><a href="/swagger" class="flex min-h-11 items-center rounded-base px-3 text-body hover:bg-neutral-tertiary lg:min-h-8">Swagger UI</a></li>
+      <li data-surface="api" hidden><a href="/graphiql" class="flex min-h-11 items-center rounded-base px-3 text-body hover:bg-neutral-tertiary lg:min-h-8">GraphiQL</a></li>
     </ul>
-    <p class="absolute bottom-0 p-4 text-sm text-body">AGPL-3.0. <a id="source" class="font-medium text-fg-brand underline" href="https://github.com/korczis/masscan">Source code</a></p>
+    <p class="absolute bottom-0 p-3 text-xs text-body">AGPL-3.0. <a id="source" class="font-medium text-fg-brand underline" href="https://github.com/korczis/masscan">Source code</a></p>
   </aside>
-  <main id="main" tabindex="-1" class="px-4 pb-10 pt-20 focus:outline-none lg:ms-64"></main>
+  <main id="main" tabindex="-1" class="px-3 pb-6 pt-17 focus:outline-none lg:ms-44 lg:pt-15"></main>
   <script src="/flowbite.js" defer></script>
   <script src="/app.js" type="module"></script>
 </body>

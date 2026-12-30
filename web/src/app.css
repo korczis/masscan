@@ -14,17 +14,36 @@
 }
 @layer components {
   .variants { @apply @container; }
-  .variants-tabs { @apply mb-4 hidden flex-wrap gap-2; }
-  .variants-tabs button { @apply inline-flex min-h-11 items-center rounded-base px-4 text-sm font-medium text-body hover:bg-neutral-tertiary hover:text-heading focus:outline-none focus:ring-4 focus:ring-brand-medium; }
+  .variants-tabs { @apply mb-3 hidden flex-wrap gap-1; }
+  .variants-tabs button { @apply inline-flex min-h-11 items-center rounded-base px-3 text-sm font-medium text-body hover:bg-neutral-tertiary hover:text-heading lg:min-h-8 focus:outline-none focus:ring-4 focus:ring-brand-medium; }
   .variants-tabs button[aria-selected=true] { @apply bg-brand text-white; }
   .variants-select { @apply mb-4; }
-  @container (width >= 40rem) { .variants-tabs { display: flex; } .variants-select { display: none; } }
+  @container (width >= 22rem) { .variants-tabs { display: flex; } .variants-select { display: none; } }
   .ui-table { @apply @container relative rounded-base border border-default; }
   .ui-table table { @apply w-full text-left text-sm; }
   .ui-table thead { @apply bg-neutral-secondary-medium text-heading; }
-  .ui-table th { @apply whitespace-nowrap px-4 py-3 font-medium; }
+  .ui-table th { @apply whitespace-nowrap px-3 py-1.5 font-medium; }
   .ui-table tbody tr { @apply border-t border-default; }
-  .ui-table td { @apply px-4 py-3 align-top wrap-anywhere; }
+  .ui-table td { @apply px-3 py-1.5 align-top tabular-nums wrap-anywhere; }
+  .ui-facts { @apply grid grid-cols-[repeat(auto-fit,minmax(7.5rem,1fr))] gap-x-4 gap-y-2; }
+  .ui-facts dt { @apply text-xs text-body; }
+  .ui-facts dd { @apply font-semibold tabular-nums text-heading wrap-anywhere; }
+  .ui-fields { @apply grid items-start gap-3 sm:grid-cols-2 2xl:grid-cols-3; }
+  .ui-fold { @apply rounded-base border border-default px-3 py-2 open:col-span-full; }
+  .ui-fold > summary { @apply min-h-7 cursor-pointer py-0.5 text-sm font-medium text-heading; }
+  .ui-bar { @apply h-1.5 overflow-hidden rounded-full bg-neutral-tertiary; }
+  .ui-bar > div { @apply h-full rounded-full bg-brand transition-[width] duration-300 motion-reduce:transition-none; }
+  /* Every row keeps a place for every common port, so the same port stands under itself. */
+  .ports { @apply flex flex-wrap gap-1; }
+  .ports > span { @apply min-w-12 rounded-sm px-1 text-center text-xs leading-5; }
+  .ports > .open { @apply bg-success-soft font-medium text-fg-success-strong; }
+  .ports > .closed { @apply bg-neutral-tertiary text-body; }
+  .ports > .none { @apply hidden; }
+  @container (width >= 40rem) { .ports > .none { display: block; } .ports > .none::before { content: '\00b7'; } }
+  /* One square for each address of a block of 256; the more open ports, the stronger. */
+  .addresses { @apply grid grid-cols-32 gap-px sm:gap-0.5; }
+  .addresses > span { @apply aspect-square rounded-xs bg-neutral-tertiary; }
+  .addresses > .found { background: color-mix(in oklab, var(--color-brand) var(--much), var(--color-neutral-tertiary)); }
   @container (width < 32rem) { .ui-table table { @apply ui-rows; } }
   @container (width < 64rem) { .ui-table table.wide { @apply ui-rows; } }
   /* It grows with its text, so a page has one thing that scrolls. */

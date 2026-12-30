@@ -95,10 +95,9 @@ test('a form becomes a plan, a job, progress and events', async () => {
   const { page, faults, close } = await open(chrome, server.url);
   await ready(page);
   await shot(page, 'scan');
-  await page.getByRole('button', { name: 'Plan' }).click();
+  // The plan follows the form by itself.
   await page.getByText('nothing is transmitted').waitFor();
   await page.getByLabel('offline').selectOption('');
-  await page.getByRole('button', { name: 'Plan' }).click();
   await page.getByText('outside the scope').first().waitFor();
   await page.getByRole('button', { name: 'Start' }).click();
   await page.getByRole('alert').filter({ hasText: 'scope_denied' }).waitFor();
@@ -107,6 +106,7 @@ test('a form becomes a plan, a job, progress and events', async () => {
   await page.getByRole('button', { name: 'Start' }).click();
   await page.waitForURL(/#\/jobs\/\d+/);
   // The badge shows a state only while it lasts; the event stays on the page.
+  await page.getByText(/^Events \(/).click();
   await page.getByText('"state":"running"').first().waitFor();
   await page.getByText('"line":').first().waitFor();
   await page.locator('#state', { hasText: 'succeeded' }).waitFor();
@@ -150,17 +150,71 @@ test('records are tabled and charted; the chart is fetched only then', async () 
   });
   assert.ok(!asked.includes('/echarts.js'));
   // Records as an earlier, real scan wrote them, put where this offline job keeps its own.
-  const record = { ip: '172.30.77.10', port: 80, proto: 'tcp', time: 1797606344, kind: 'status', status: 'open', reason: 'syn-ack', ttl: 64 };
-  const banner = { ip: '172.30.77.10', port: 80, proto: 'tcp', time: 1797606344, kind: 'banner', service: 'title', banner: '<img src=x onerror=alert(1)>' };
-  writeFileSync(join(server.dir, 'state/jobs', id, 'records.ndjson'), `${JSON.stringify(record)}\n${JSON.stringify(banner)}\n${JSON.stringify({ ...record, port: 443 })}\n`);
+  const seen = (host, port, more = {}) => ({ ip: `172.30.77.${host}`, port, proto: 'tcp', time: 1797606344, kind: 'status', status: 'open', reason: 'syn-ack', ttl: 64, ...more });
+  const said = (host, port, service, banner) => ({ ip: `172.30.77.${host}`, port, proto: 'tcp', time: 1797606344, kind: 'banner', service, banner });
+  const keep = (records) => writeFileSync(join(server.dir, 'state/jobs', id, 'records.ndjson'), records.map((r) => `${JSON.stringify(r)}\n`).join(''));
+  const lab = [[1, 53, 80], [10, 22, 80, 443], [11, 22, 80, 443], [20, 22, 5432], [21, 22, 6379], [40, 22, 445], [41, 445], [90, 80], [200, 22]].flatMap(([host, ...ports]) => ports.map((port) => seen(host, port)));
+  // The answer to a repeated probe is the same open port.
+  keep([...lab, ...lab, seen(20, 80, { status: 'closed', reason: 'rst-ack' }), said(10, 80, 'title', '<img src=x onerror=alert(1)>'), said(20, 22, 'ssh', 'SSH-2.0-OpenSSH_9.6')]);
   await visit(page, `#/jobs/${id}`);
-  await page.locator('[aria-label="Records per port: tcp/443 1, tcp/80 2"] svg').waitFor();
+  await page.locator('[aria-label="Addresses per open port: tcp/6379 1, tcp/5432 1, tcp/53 1, tcp/445 2, tcp/443 2, tcp/80 4, tcp/22 6"] svg').waitFor();
+  const fact = (name) => page.locator('dl div', { hasText: name }).locator('dd').textContent();
+  assert.deepEqual([await fact('Addresses'), await fact('Open ports')], ['9', '17'], 'a repeated answer counts once, a closed port is not open');
   await page.getByText('<img src=x onerror=alert(1)>').waitFor();
   assert.equal(await page.locator('#main img').count(), 0, 'a banner is text, never markup');
   assert.ok(asked.includes('/echarts.js'));
-  await page.setViewportSize({ width: 800, height: 900 });
+  assert.equal(await page.locator('.addresses .found').count(), 9);
+  const ink = () => page.locator('[aria-label^="Addresses per open port"] svg text').first().evaluate((el) => [getComputedStyle(el).fill, getComputedStyle(el.closest('[role=img]')).color]);
+  const light = await ink();
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  const dark = await ink();
+  assert.notEqual(dark[0], light[0], 'the chart follows the theme');
+  assert.equal(dark[0], dark[1]);
+  await page.getByRole('button', { name: 'Switch between light and dark' }).click();
+  assert.deepEqual(await page.locator('tbody tr').filter({ has: page.getByText('172.30.77.20', { exact: true }) }).locator('.ports span:not(.none)').allTextContents(), ['22', '80', '5432']);
+  await page.getByLabel('Filter the addresses').fill('openssh');
+  await page.getByText('1 of 9 addresses').waitFor();
+  assert.equal(await page.locator('tbody tr').count(), 1);
+  await page.getByLabel('Filter the addresses').fill('');
+  assert.deepEqual(await misfits(page), []);
+  await page.evaluate(readFileSync(load.resolve('axe-core/axe.min.js'), 'utf8'));
+  assert.deepEqual(await page.evaluate(async () => (await globalThis.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] })).violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 160)}`)), []);
+  await page.setViewportSize({ width: 1280, height: 900 });
   await shot(page, 'job');
+  // A large network: the first 200 addresses are drawn, all of them are counted, IPv6 has no map.
+  keep([...Array.from({ length: 250 }, (_, i) => seen(i, 80)), seen(0, 53, { ip: 'fd00::1', proto: 'udp' })]);
+  await visit(page, '#/jobs');
+  await visit(page, `#/jobs/${id}`);
+  await page.getByText('200 of 251 addresses').waitFor();
+  assert.equal(await page.locator('.addresses').count(), 1);
   assert.deepEqual(faults, []);
+  await close();
+});
+
+test('the page of a job follows it while it runs', async () => {
+  const { page, close } = await open(chrome, server.url);
+  await ready(page);
+  const id = await page.evaluate(async () => {
+    const body = JSON.stringify({ range: ['10.0.0.0/22'], ports: '1-200', offline: true, rate: 1000, wait: 0 });
+    return (await (await fetch('/api/v1/scans', { method: 'POST', body, headers: { 'content-type': 'application/json' } })).json()).id;
+  });
+  await visit(page, `#/jobs/${id}`);
+  const sent = async () => Number((await page.locator('dl div', { hasText: 'Probes' }).locator('dd').textContent()).split(' of ')[0].replaceAll(',', ''));
+  const first = await until('probes are counted while the scan runs', async () => (await sent()) || null, 20);
+  await until('the count goes on', async () => (await sent()) > first, 20);
+  assert.equal(await page.locator('#state').textContent(), 'running');
+  const known = await page.evaluate(async (job) => (await fetch(`/api/v1/jobs/${job}`)).json(), id);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.locator('#state', { hasText: 'cancelled' }).waitFor();
+  // What a scan finds is on the page before the scan has ended: this stream never says that it has.
+  const time = known.started;
+  const events = [['state', { state: 'running' }], ['progress', { ...known.progress, sent: 77 }], ['record', { ip: '172.30.77.10', port: 80, proto: 'tcp', time: 1797606344, kind: 'status', status: 'open', reason: 'syn-ack', ttl: 64 }]];
+  await page.route(`**/jobs/${id}`, (route) => route.fulfill({ json: { ...known, state: 'queued', started: null, finished: null } }));
+  await page.route(`**/jobs/${id}/stream`, (route) => route.fulfill({ contentType: 'text/event-stream', body: events.map(([type, data], seq) => `id: ${seq + 1}\nevent: ${type}\ndata: ${JSON.stringify({ seq: seq + 1, time, type, data })}\n\n`).join('') }));
+  await visit(page, '#/jobs');
+  await visit(page, `#/jobs/${id}`);
+  await page.locator('tbody tr', { hasText: '172.30.77.10' }).waitFor();
+  assert.deepEqual([await page.locator('#state').textContent(), await sent()], ['running', 77]);
   await close();
 });
 
@@ -337,6 +391,14 @@ test('a server with a token asks for it, uses it and forgets it', async () => {
   await page.getByRole('button', { name: 'Use' }).click();
   await page.locator('#readiness', { hasText: 'ready' }).waitFor();
   assert.ok(!page.url().includes('token-for'), 'the token is never in an address');
+  await visit(page, '#/scan');
+  assert.equal(await page.getByLabel('range', { exact: true }).inputValue(), '10.0.0.0/24', 'the form opens with what this server may scan');
+  await page.getByLabel('offline').selectOption('');
+  await page.getByText('Start sends packets to this network.').waitFor();
+  await page.getByLabel('rate', { exact: true }).fill('fast');
+  await page.getByLabel('rate', { exact: true }).blur();
+  await page.getByRole('alert').waitFor();
+  assert.match(await page.locator('#scope').textContent(), /^may scan 10\.0\.0\.0\/24 /);
   await visit(page, '#/jobs');
   await page.getByText('No job yet.').waitFor();
   await visit(page, '#/status');
@@ -476,6 +538,7 @@ test('every page fits every window, and what is copied is what is shown', async 
   for (const says of ['the page is', 'scrolls sideways', 'scrolls for nothing', 'lies over text']) assert.ok(faults.includes(says), `${says}: ${faults}`);
   await visit(page, '#/jobs');
   await visit(page, '#/status');
+  await page.getByText('All of it, as the API answers').click();
   await page.getByRole('button', { name: 'Copy' }).first().click();
   await page.getByRole('button', { name: 'Copied' }).waitFor();
   assert.equal(JSON.parse(await page.evaluate(() => navigator.clipboard.readText())).name, 'masscand');
