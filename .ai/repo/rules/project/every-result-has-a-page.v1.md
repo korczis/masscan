@@ -36,7 +36,7 @@ What is not enforced, tested in full, measured, proved, documented and deployed 
 
 The walk in `tests/web/page.test.mjs` fails for a line that leads nowhere, a link that does not arrive and
 two pages with one title. It fails at every width from a phone to a wide desk, in the font of the
-system and in a wide one, for text that leaves its
+system and in a wide one, for a torn word, a table without columns on a desk, for text that leaves its
 column or its line, and for a date or a number that is broken in two. The same suite fails for a line of the page's code no test ran. The gate `proofs`
 fails for a proof with a gap and for an answer of the code that is not the model's.
 

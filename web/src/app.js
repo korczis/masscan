@@ -374,7 +374,7 @@ const pages = {
     const list = listing('Operations', 'operations', {
       query, kind: (o) => o.effect, key: (o) => o.id, tools: [where], head: ['Operation', 'What it does', 'Effect', 'Its name there'],
       lead: (o) => h('a', { href: `#/operations/${o.id}`, className: 'font-medium text-fg-brand hover:underline' }, o.title),
-      cells: (o) => [o.summary, h('span', {}, ui.badge(o.effect, { network: 'bad', state: 'busy' }[o.effect] ?? 'none'), o['offline-only'] ? ' offline only here' : ''), h('code', { className: 'text-xs' }, o[names[where.value]])],
+      cells: (o) => [o.summary, h('span', {}, ui.badge(o.effect, { network: 'bad', state: 'busy' }[o.effect] ?? 'none'), o['offline-only'] ? [' ', ui.badge('offline only', 'none')] : ''), h('code', { className: 'text-xs' }, o[names[where.value]])],
     });
     list.set(state.operations);
     main.append(list.el);
@@ -385,7 +385,7 @@ const pages = {
     const list = listing('Options', 'options', {
       query, kind: (o) => o.use, key: (o) => o.name, head: ['Option', 'Meaning', 'Also', 'Use'],
       lead: (o) => h('a', { href: to('options', o.name), className: 'font-mono font-medium text-fg-brand hover:underline' }, o.name),
-      cells: (o) => [o.operation ? ui.link(`#/operations/${o.operation}`, o.operation) : o.summary ?? o.reason, [...(o.aliases ?? []), ...(o.short ?? [])].join(' '), o.use],
+      cells: (o) => [o.operation ? ui.link(`#/operations/${o.operation}`, o.operation) : o.summary ?? o.reason, [...(o.aliases ?? []), ...(o.short ?? [])].join(' '), ui.badge(o.use, { input: 'good', refused: 'bad' }[o.use] ?? 'none')],
     });
     list.set(state.options);
     main.append(list.el);

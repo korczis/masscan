@@ -159,7 +159,8 @@ export async function jobs({ h, ui, ask, state, main, count, kinds, lasted, ago 
   /** The ports most addresses have open, and where the rest of them are. */
   const chips = (hosts, href, all = perPort(hosts)) => h('span', { className: 'chips' }, all.slice(0, 6).map(([name, n]) => h('span', { title: `${name} is open on ${n}` }, chip(name), ' ', h('b', {}, String(n)))),
     all.length > 6 ? h('span', {}, h('a', { href, ariaLabel: `${all.length - 6} more ports` }, `+${all.length - 6}`)) : '');
-  const stateOf = (j) => h('span', { className: 'flex items-center gap-2' }, ui.badge(j.state, kinds[j.state]), active(j) ? h('span', { className: 'ui-bar w-16 rounded-full' }, h('span', { style: `width: ${j.progress.percent}%` })) : j.reason ?? '', active(j) ? `${Math.round(j.progress.percent)} %` : '');
+  /** What the reason only repeats is not said twice. */
+  const stateOf = (j) => h('span', { className: 'flex items-center gap-2' }, ui.badge(j.state, kinds[j.state]), active(j) ? h('span', { className: 'ui-bar w-16 rounded-full' }, h('span', { style: `width: ${j.progress.percent}%` })) : j.reason && j.reason !== j.state ? h('span', { className: 'max-w-48 truncate text-xs', title: j.reason }, j.reason) : '', active(j) ? `${Math.round(j.progress.percent)} %` : '');
   const figures = (hosts) => [cell(2, count(hosts.length), 'n'), cell(3, count(hosts.flatMap(open).length), 'n')];
   const scans = () => {
     const text = search.value.trim().toLowerCase();

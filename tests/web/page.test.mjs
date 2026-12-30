@@ -398,6 +398,21 @@ async function looked() {
   return { page, faults, close, over, jobs };
 }
 
+test('a job in the tree says once how it ended, and why when that is more', async () => {
+  const { page, faults, close, over, jobs } = await looked();
+  const why = 'the server stopped while the job was under way';
+  over.jobs = [{ ...jobs[1], state: 'interrupted', reason: why }, { ...jobs[3], reason: 'cancelled' }];
+  await visit(page, '#/jobs');
+  // The line of the network tells of its last scan, so that one stands there as well.
+  await page.getByTitle(why).nth(1).waitFor();
+  const states = await page.locator('.jobs td[data-label=State]').allTextContents();
+  assert.deepEqual(states.filter(Boolean).sort(), ['cancelled', `interrupted${why}`, `interrupted${why}`]);
+  assert.deepEqual(await misfits(page), []);
+  await shot(page, 'why');
+  assert.deepEqual(faults, []);
+  await close();
+});
+
 test('a network, an address and a port have a page each, and every line leads to one', async () => {
   const { page, faults, close, over, jobs } = await looked();
   const text = (selector) => page.locator(selector).allTextContents();
@@ -652,7 +667,7 @@ test('the pictures of the documents are the pages themselves, light and dark', a
   over.kept = Object.fromEntries(all.map(([j, records]) => [j.id, records]));
   await page.setViewportSize({ width: 1280, height: 640 });
   for (const mode of ['light', 'dark']) {
-    for (const [name, hash, last] of [['jobs', '#/jobs', '10.0.0.77'], ['network', '#/networks/10.0.0.0%2F24', '10.0.0.77']]) {
+    for (const [name, hash, last] of [['jobs', '#/jobs', '10.0.0.77'], ['network', '#/networks/10.0.0.0%2F24', '10.0.0.77'], ['port', '#/ports/tcp%2F22', '10.0.0.77']]) {
       await visit(page, '#/status');
       await visit(page, hash);
       await page.locator('#main tbody tr', { hasText: last }).first().waitFor();
@@ -1083,6 +1098,10 @@ test('every page fits every window, and what is copied is what is shown', async 
   for (const hash of ['#/scan?rate=50', '#/jobs', '#/operations', '#/operations/scan.start', '#/operations/bpf.run', '#/options', '#/ide', '#/ide/filter', '#/ide/nothing', '#/status']) {
     await visit(page, hash);
     found.push(...(await misfits(page)).map((fault) => `${hash} ${fault}`));
+    // On a phone a line of a list is a few lines of text, not a form.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const high = await page.locator('main tbody tr').evaluateAll((rows) => rows.reduce((sum, row) => sum + row.offsetHeight, 0) / (rows.length || 1));
+    if (!hash.startsWith('#/ide') && high > 90) found.push(`${hash} 390: a row is ${Math.round(high)} high`);
   }
   assert.deepEqual(found, []);
   // The check finds each fault it is there for.

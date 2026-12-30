@@ -24,7 +24,8 @@ anywhere else on the line. What is open, filtered and sorted stands in the addre
 kept or sent to somebody who may use the same server.
 
 The page of a network has a column for each scan, on a phone too: the scan is named once, with its label, and
-the open ports of an address stand under it as bars that begin at one line, so they compare.
+the open ports of an address stand under it as bars that begin at one line, so they compare. Every other list has columns on a desk; on a phone the name
+and the state of a line stand side by side, and what there is to say of it follows below.
 
 <!-- begin screen network -->
 <picture>

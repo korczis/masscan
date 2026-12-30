@@ -198,6 +198,13 @@ export async function misfits(page) {
         return rects;
       };
       const broken = (e) => new Set(lines(e).map((r) => Math.round(r.top / 8))).size > 1 && lines(e).some((r, i, all) => r.top >= all[0].bottom);
+      const torn = (e) => [...e.childNodes].some((text) => text.nodeType === 3 && [...text.data.matchAll(/\p{L}{2,}/gu)].some((word) => {
+        const range = document.createRange();
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        const [first, ...rest] = range.getClientRects();
+        return rest.some((r) => r.top >= first.bottom - 1);
+      }));
       // A name that ends in three dots stays in its column; its whole text is in the title.
       const cut = (e) => [...e.querySelectorAll('*')].filter((x) => getComputedStyle(x).textOverflow === 'ellipsis' && x.closest('[title]')?.title);
       const wide = (e) => { const ends = cut(e).flatMap(lines).map((r) => r.top); return getComputedStyle(e.closest('thead')).position !== 'absolute' && lines(e).some((r) => !ends.includes(r.top) && r.right > e.getBoundingClientRect().right + 1); };
@@ -208,6 +215,9 @@ export async function misfits(page) {
         // A state, a number, a time and the name of a network are read at one glance: none is broken in two, and no head runs into the next.
         ...shown.filter((e) => (e.matches('td.n, td .ui-badge') || (e.matches('.branch > :not(.more, button)') && !e.textContent.includes(':'))) && broken(e)).map((e) => `${name(e)} is broken in two`),
         ...shown.filter((e) => e.matches('th') && !e.closest('thead').matches('.sr-only') && wide(e)).map((e) => `${name(e)} is wider than its column`),
+        // A desk has room for columns, and no word is torn.
+        ...shown.filter((e) => w >= 1280 && e.matches('thead:not(.sr-only)') && getComputedStyle(e).position === 'absolute').map((e) => `${name(e)} has no columns on a desk`),
+        ...shown.filter((e) => e.matches('td, td *') && torn(e)).map((e) => `${name(e)} has a torn word`),
         ...shown.filter((e) => e.matches('thead') && getComputedStyle(e).position !== 'absolute' && lines(e).some((r) => r.height && r.bottom > e.getBoundingClientRect().bottom + 1)).map((e) => `${name(e)} is higher than its line`),
         ...shown.filter((e) => e.tagName === 'BUTTON' && covered(e)).map((e) => `${name(e)} lies over text`),
       ];

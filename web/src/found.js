@@ -136,10 +136,10 @@ async function portPage(kit, name) {
     }
   }
   if (!found.length) missing(Refused, `asked ${name} to the end or found it open`);
-  const rows = found.flatMap(({ j, has }) => has.map((x) => { const p = x.ports.get(name); return [h('a', { href: to('addresses', x.ip), className: 'font-mono font-medium text-fg-brand hover:underline' }, x.ip), ui.link(to('networks', network(j)), network(j)), [...p.says].join('; ') || '-', `TTL ${p.ttl ?? '-'}`, clock(p.seen)]; }));
+  const rows = found.flatMap(({ j, has }) => has.map((x) => { const p = x.ports.get(name); return [h('a', { href: to('addresses', x.ip), className: 'font-mono font-medium text-fg-brand hover:underline' }, x.ip), h('a', { href: to('networks', network(j)), className: 'beside font-mono text-xs hover:underline' }, network(j)), [...p.says].join('; ') || (p.reason ? `${p.reason}, TTL ${p.ttl}` : ''), clock(p.seen)]; }));
   main.append(strip(kit, name, [['#/jobs', 'Jobs']], [['Open on', `${count(rows.length)} addresses`], ['Networks that asked it', count(found.length)], ['Blocks', count(new Set(found.flatMap(({ has }) => has.map((x) => block(x.ip)))).size)]]), partly(kit, all),
     h('div', { className: 'grid items-start gap-x-2 xl:grid-cols-[minmax(0,1fr)_20rem]' },
-      ui.panel('Where it is open', [], rows.length ? ui.table('Where it is open', ['Address', 'Network', 'Says', 'Reply', 'Seen'], rows.slice(0, 500)) : h('p', { className: 'p-3 text-sm' }, 'Asked, and open nowhere.'), rows.length > 500 ? h('p', { className: 'p-3 text-sm' }, 'The first 500 of them.') : ''),
+      ui.panel('Where it is open', [], rows.length ? ui.table('Where it is open', ['Address', 'Network', 'What it said', 'Seen'], rows.slice(0, 500)) : h('p', { className: 'p-3 text-sm' }, 'Asked, and open nowhere.'), rows.length > 500 ? h('p', { className: 'p-3 text-sm' }, 'The first 500 of them.') : ''),
       ui.panel('Scans this comes from', [], each.length > NETWORKS ? h('p', { className: 'px-3 pt-3 text-sm' }, `Of the ${NETWORKS} networks scanned last; there are ${each.length}.`) : '', leads(kit, found.map(({ j, has }) => [to('jobs', j.id), `${network(j)}, ${ago(j.created)} ago`, has.length])))));
 }
 

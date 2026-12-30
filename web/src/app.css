@@ -52,6 +52,7 @@
   .ui-table tbody tr:first-child { @apply border-t-0; }
   .ui-table td { @apply px-2 py-1 align-top tabular-nums wrap-anywhere first:ps-3 last:pe-3; }
   .ui-table td .ui-badge { @apply whitespace-nowrap; }
+  .ui-table td > code, .ui-table td[data-label=State], .ui-table table:not(.matrix, .jobs) td:first-child { @apply [overflow-wrap:break-word]; }
   .ui-figures { @apply flex flex-wrap gap-x-5 gap-y-1 py-1.5 lg:ms-auto; }
   .ui-figures > div { @apply flex items-baseline gap-1.5; }
   .ui-figures dt { @apply text-xs text-body; }
@@ -202,7 +203,7 @@
   .addresses > .planned { @apply bg-neutral-tertiary; }
   .addresses > .found { @apply bg-brand; }
   .addresses > .silent { @apply border border-default-strong; }
-  @container (width < 32rem) { .ui-table table:not(.matrix, .jobs) { @apply ui-rows; } }
+  @container (width < 30rem) { .ui-table table:not(.matrix, .jobs) { @apply ui-rows; } }
   /* The tree of jobs in a narrow box: a name, and on the line under it what there is to say of it. */
   @container (width < 56rem) {
     .jobs, .jobs tbody { display: block; }
@@ -236,9 +237,15 @@
 @utility ui-rows {
   display: block;
   & thead { @apply sr-only; }
-  & :is(tbody, tr) { display: block; }
-  & tbody tr { @apply py-2; }
+  & tbody { display: block; }
+  /* Its name and its state on one line, what there is to say of it below. */
+  & tbody tr { @apply flex flex-wrap items-center gap-x-3 px-3 py-1.5; }
   & tbody tr:first-child { border-top: 0; }
-  & td { @apply block py-1; }
-  & td:not([data-label=""])::before { content: attr(data-label); @apply block font-medium text-heading; }
+  & td { @apply basis-full p-0 text-xs first:ps-0 last:pe-0; }
+  & td:empty { display: none; }
+  & td:first-child { @apply min-w-0 flex-1 basis-auto text-sm; }
+  & td:nth-child(n + 3) { @apply max-w-full basis-auto; }
+  & td:has(.ui-badge, > .beside) { @apply order-first ms-auto basis-auto; }
+  & td:first-child { @apply order-first ms-0; }
+  & td:nth-child(n + 3):not([data-label=""], :has(.ui-badge, > .beside))::before { content: attr(data-label) ' '; @apply text-heading; }
 }
