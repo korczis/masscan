@@ -128,7 +128,7 @@ slower than the server's own, so it stands beside the other times and is not sub
 | Operations called through a running WebMCP | 29 of 29 | `tests/surfaces/parity.test.mjs` |
 | Operations called through a running GraphQL | 29 of 29 | `tests/surfaces/parity.test.mjs` |
 | Operations called through a running Command line | 29 of 29 | `tests/surfaces/parity.test.mjs` |
-| Options sent through all 5 surfaces with one result | 88 of 88 | the same |
+| Options sent through all 5 surfaces with one result | 87 of 88 | the same; not possible on that machine: --script: no Lua 5.3 library on this host; CI has it |
 | Tools a native WebMCP browser registered | 29 of 29 | `tests/web/page.test.mjs`, Chrome 159 |
 | Lines of `rust/masscand/src` that a test ran | 3,714 of 3,714 | cargo llvm-cov, 115 tests |
 | Lines of the server's page that a test ran | 444 of 444 | `tests/web/page.test.mjs`, 21 tests |

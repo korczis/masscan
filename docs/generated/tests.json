@@ -772,7 +772,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 14382,
+    "ms": 14764,
     "state": "passed"
    },
    {
@@ -780,7 +780,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 34,
+    "ms": 75,
     "state": "passed"
    },
    {
@@ -788,7 +788,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 20060,
+    "ms": 20306,
     "state": "passed"
    },
    {
@@ -796,7 +796,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 27,
+    "ms": 62,
     "state": "passed"
    },
    {
@@ -804,7 +804,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 14362,
+    "ms": 14480,
     "state": "passed"
    },
    {
@@ -812,7 +812,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 31,
+    "ms": 164,
     "state": "passed"
    },
    {
@@ -820,7 +820,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 23,
+    "ms": 93,
     "state": "passed"
    },
    {
@@ -828,7 +828,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 22,
+    "ms": 92,
     "state": "passed"
    },
    {
@@ -836,7 +836,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 23,
+    "ms": 86,
     "state": "passed"
    },
    {
@@ -844,7 +844,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 18,
+    "ms": 36,
     "state": "passed"
    },
    {
@@ -852,7 +852,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 22,
+    "ms": 78,
     "state": "passed"
    },
    {
@@ -860,7 +860,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 20,
+    "ms": 38,
     "state": "passed"
    },
    {
@@ -868,7 +868,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 14360,
+    "ms": 14539,
     "state": "passed"
    },
    {
@@ -876,7 +876,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 14362,
+    "ms": 14520,
     "state": "passed"
    },
    {
@@ -884,7 +884,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 14365,
+    "ms": 14557,
     "state": "passed"
    },
    {
@@ -892,7 +892,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 14365,
+    "ms": 14770,
     "state": "passed"
    },
    {
@@ -900,7 +900,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 14363,
+    "ms": 14512,
     "state": "passed"
    },
    {
@@ -908,7 +908,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 14363,
+    "ms": 14523,
     "state": "passed"
    },
    {
@@ -916,7 +916,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 14363,
+    "ms": 14521,
     "state": "passed"
    },
    {
@@ -924,7 +924,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 19,
+    "ms": 32,
     "state": "passed"
    },
    {
@@ -932,7 +932,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 74,
+    "ms": 71,
     "state": "passed"
    },
    {
@@ -940,7 +940,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 15,
+    "ms": 23,
     "state": "passed"
    },
    {
@@ -948,7 +948,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 19,
+    "ms": 54,
     "state": "passed"
    },
    {
@@ -956,7 +956,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 3378,
+    "ms": 10780,
     "state": "passed"
    },
    {
@@ -964,7 +964,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 5938,
+    "ms": 32255,
     "state": "passed"
    },
    {
@@ -972,7 +972,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 22,
+    "ms": 49,
     "state": "passed"
    },
    {
@@ -980,7 +980,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 20,
+    "ms": 49,
     "state": "passed"
    },
    {
@@ -988,7 +988,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 15,
+    "ms": 21,
     "state": "passed"
    },
    {
@@ -996,7 +996,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 121,
-    "ms": 21,
+    "ms": 30,
     "state": "passed"
    },
    {
@@ -1004,7 +1004,7 @@
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 117,
-    "ms": 168739,
+    "ms": 197537,
     "state": "passed"
    },
    {
@@ -1012,15 +1012,47 @@
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 160,
-    "ms": 1265,
+    "ms": 2521,
+    "state": "passed"
+   },
+   {
+    "name": "an option that is refused says why",
+    "part": false,
+    "file": "tests/surfaces/parity.test.mjs",
+    "line": 195,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a plan starts no job",
+    "part": false,
+    "file": "tests/surfaces/parity.test.mjs",
+    "line": 204,
+    "ms": 22,
+    "state": "passed"
+   },
+   {
+    "name": "every format is written by masscan itself",
+    "part": false,
+    "file": "tests/surfaces/parity.test.mjs",
+    "line": 212,
+    "ms": 192,
+    "state": "passed"
+   },
+   {
+    "name": "text from a scanned host is marked as untrusted",
+    "part": false,
+    "file": "tests/surfaces/parity.test.mjs",
+    "line": 228,
+    "ms": 0,
     "state": "passed"
    },
    {
     "name": "the official client works over standard streams too",
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
-    "line": 182,
-    "ms": 3020,
+    "line": 233,
+    "ms": 3193,
     "state": "passed"
    }
   ]
@@ -1837,6 +1869,90 @@
     "file": "tests/web/evidence.test.mjs",
     "line": 66,
     "ms": 3,
+    "state": "passed"
+   }
+  ]
+ },
+ "readme": {
+  "tests": [
+   {
+    "name": "highlighted text is the text, and a verdict has its colour",
+    "part": false,
+    "file": "tests/web/readme.test.mjs",
+    "line": 41,
+    "ms": 5,
+    "state": "passed"
+   },
+   {
+    "name": "lines break at a space, keep a word of two colours whole, and cut only what cannot fit",
+    "part": false,
+    "file": "tests/web/readme.test.mjs",
+    "line": 48,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "the terminal shows every step of the session, in order, on lines that fit",
+    "part": false,
+    "file": "tests/web/readme.test.mjs",
+    "line": 57,
+    "ms": 37,
+    "state": "passed"
+   },
+   {
+    "name": "a session that fits the window does not scroll",
+    "part": false,
+    "file": "tests/web/readme.test.mjs",
+    "line": 74,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "in a browser the terminal types, scrolls and ends with the refusal; without motion it is at the end",
+    "part": false,
+    "file": "tests/web/readme.test.mjs",
+    "line": 79,
+    "ms": 5478,
+    "state": "passed"
+   },
+   {
+    "name": "the banner lights each probe once, in the order it was given",
+    "part": false,
+    "file": "tests/web/readme.test.mjs",
+    "line": 90,
+    "ms": 2247,
+    "state": "passed"
+   },
+   {
+    "name": "no letter of the banner leaves the card or lies on another",
+    "part": false,
+    "file": "tests/web/readme.test.mjs",
+    "line": 100,
+    "ms": 2422,
+    "state": "passed"
+   },
+   {
+    "name": "the map: cards apart, edges from card to card, letters inside, a refusal in its colour",
+    "part": false,
+    "file": "tests/web/readme.test.mjs",
+    "line": 110,
+    "ms": 2407,
+    "state": "passed"
+   },
+   {
+    "name": "every document is a page of the wiki, and every link of it leads somewhere",
+    "part": false,
+    "file": "tests/web/readme.test.mjs",
+    "line": 129,
+    "ms": 227,
+    "state": "passed"
+   },
+   {
+    "name": "a link keeps its anchor, and code is left as it is",
+    "part": false,
+    "file": "tests/web/readme.test.mjs",
+    "line": 156,
+    "ms": 2,
     "state": "passed"
    }
   ]
