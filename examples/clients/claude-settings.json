@@ -21,6 +21,13 @@
       "mcp__masscan__masscan_system_benchmark",
       "mcp__masscan__masscan_system_help",
       "mcp__masscan__masscan_system_capture_parse",
+      "mcp__masscan__masscan_bpf_compile",
+      "mcp__masscan__masscan_bpf_run",
+      "mcp__masscan__masscan_bpf_derive",
+      "mcp__masscan__masscan_bpf_language",
+      "mcp__masscan__masscan_script_check",
+      "mcp__masscan__masscan_script_functions",
+      "mcp__masscan__masscan_script_library",
       "mcp__masscan__masscan_contract_options",
       "mcp__masscan__masscan_contract_operations"
     ],
@@ -31,7 +38,9 @@
       "mcp__masscan__masscan_scan_resume",
       "mcp__masscan__masscan_jobs_cancel",
       "mcp__masscan__masscan_jobs_delete",
-      "mcp__masscan__masscan_system_adapter_check"
+      "mcp__masscan__masscan_system_adapter_check",
+      "mcp__masscan__masscan_script_run",
+      "mcp__masscan__masscan_script_stream"
     ]
   }
 }

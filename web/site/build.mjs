@@ -19,6 +19,8 @@ import { installer } from './installer.mjs';
 import { leaks } from './leaks.mjs';
 import { routes } from './pages.mjs';
 import { unknown } from './showcase.mjs';
+import { serialize } from './tree.mjs';
+import { astray } from './topics.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '../..');
@@ -68,7 +70,7 @@ export function read({ commit = git('rev-parse', 'HEAD'), evidence = 'docs/gener
   const source = { table: text('src/crypto-blackrock.c').match(/sbox\[256\] = \{([\s\S]*?)\};/)[1], rounds: Number(text('src/main.c').match(/blackrock_rounds = (\d+);/)[1]) };
   const { body: overview } = document(text('docs/surfaces/README.md'));
   return {
-    features, prompts: yaml('prompts'), tutorial: yaml('tutorial'), demo, leads: (label) => pagesOf.get(label.toLowerCase()), exists: (path) => existsSync(join(root, path)),
+    features, topics: yaml('topics'), prompts: yaml('prompts'), tutorial: yaml('tutorial'), demo, leads: (label) => pagesOf.get(label.toLowerCase()), exists: (path) => existsSync(join(root, path)),
     config: json('web/site/site-kit.json'), build: { commit, date: git('show', '-s', '--format=%cs', commit) },
     matrix, openapi, mcp, webmcp, verified, suites, bench, schema, answers, samples, documents, overview: { path: 'docs/surfaces/README.md', text: overview },
     named: naming(Object.fromEntries(tested.map((path) => [path, text(path)])), matrix), figures: figures(matrix, bench), rounds: source.rounds, table: [...source.table.matchAll(/0x([0-9a-f]{2})/g)].map(([, byte]) => parseInt(byte, 16)),
@@ -100,6 +102,17 @@ export function old({ bench, verified }, policy) {
   return [['benchmarks', bench.measured], ['tests', verified.date]].filter(([name, since]) => days(since) > policy[`${name}-older-than-days`]).map(([name, since]) => `the ${name} are from ${since}, and the policy allows ${policy[`${name}-older-than-days`]} days`);
 }
 
+/** What a page counts short of the whole, such as "88 of 149", without a word about the others: its
+ *  reader takes it for work left undone. */
+export function short(route, html) {
+  // What is bold or a link stands in the same sentence; every other tag ends one.
+  const texts = html.replace(/<(script|style|template|pre)\b[\s\S]*?<\/\1>/g, ' <br> ').replace(/<\/?(a|b|code|em|i|span|strong)\b[^>]*>/g, '').split(/<[^>]+>/);
+  const number = (n) => Number(n.replaceAll(',', ''));
+  const silent = (text) => [...text.matchAll(/(?<![\d.,])(\d[\d,]*) (?:out )?of (?:[\w’']+ ){0,2}?(\d[\d,]*)(?![\d.])/g)]
+    .some((m) => number(m[1]) < number(m[2]) && !/^[^.]*[;,:][^.]*\b(others?|rest|only|skipped)\b/.test(text.slice(m.index + m[0].length)));
+  return texts.filter(silent).map((t) => `the page ${route || '/'} says "${t.trim().slice(0, 80)}" and nothing of the rest`);
+}
+
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
 
 export async function build({ out = join(root, 'web/public'), commit, data = read({ commit }) } = {}) {
@@ -112,6 +125,7 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   const faults = [...gaps(rows), ...gaps(optionsExist(found)), ...old(data, policy)];
   if (data.verified.contract !== data.matrix.fingerprint) faults.push('the test results belong to another contract');
   for (const suite of data.suites) for (const t of suite.tests) if (t.state === 'failed') faults.push(`${suite.id}: ${t.name}`);
+  faults.push(...astray(data, paths));
   if (faults.length) throw new Error(faults.join('\n'));
   const pages = routes({ ...data, existence: rows });
   const mute = pages.faults();
@@ -119,7 +133,13 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
 
   rmSync(out, { recursive: true, force: true });
   const put = (path, content) => { mkdirSync(dirname(join(out, path)), { recursive: true }); writeFileSync(join(out, path), content); };
-  for (const p of pages) put(`${p.route}index.html`, p.render());
+  const lost = [];
+  for (const p of pages) {
+    const html = serialize(p.render(lost));
+    lost.push(...short(p.route, html));
+    put(`${p.route}index.html`, html);
+  }
+  if (lost.length) throw new Error(lost.join('\n'));
   for (const [name, [, content]] of Object.entries(data.data)) put(`data/${name}`, content);
   put('data/search.json', JSON.stringify(pages.filter((p) => p.route).map(({ route, title, lead }) => ({ route, title, lead }))));
   // The installer builds the commit this site was built from, and the configurations are files too.

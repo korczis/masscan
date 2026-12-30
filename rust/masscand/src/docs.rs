@@ -4,7 +4,7 @@ use crate::contract::{Contract, Role, Use};
 use crate::engine::describe_operations;
 use crate::service::{Surfaces, config_schema};
 use crate::systemd::{ACCOUNT, Manager, STATE, Unit};
-use crate::{graphql, http, mcp};
+use crate::{graphql, http, mcp, script};
 use serde_json::{Value, json};
 use std::path::Path;
 
@@ -181,6 +181,7 @@ pub fn write(root: &Path, check: bool) -> std::io::Result<Vec<String>> {
         ("mcp-tools.json", pretty(&json!({"tools": mcp::tools(c)}))),
         ("webmcp.json", pretty(&http::webmcp(c))),
         ("schema.graphql", graphql::schema(c).sdl()),
+        ("masscan.d.rhai", script::definitions(c)),
         ("matrix.json", pretty(&matrix(c))),
         ("server-config.schema.json", pretty(&config_schema(c))),
         ("masscan-user.service", unit(Manager::User)),

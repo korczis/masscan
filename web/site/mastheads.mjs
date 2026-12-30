@@ -1,8 +1,9 @@
 // What stands at the top of a page: what kind of thing it is about, its facts, and a figure drawn
 // from its own data. One entry for each kind of page, a few shapes for all of them, and nothing
 // typed for a single page. `unstated` names what a page fails to say, and the build refuses it.
+import { everywhere } from '../existence.mjs';
 import { switched } from './calls.mjs';
-import { a, css, esc, mono } from './html.mjs';
+import { a, css, esc, mono, rich, slug } from './html.mjs';
 import { icon, names } from './icons.mjs';
 
 // The shapes ------------------------------------------------------------------------------------
@@ -31,7 +32,7 @@ export const cells = (title, states, under) => {
 };
 
 /** Things that follow each other, each a link: { name, about, to }. */
-export const steps = (title, items, under) => frame(title, `<ol class="space-y-1">${items.map((s, i) => `<li><a href="${esc(s.to)}" class="flex min-h-11 items-center gap-3 rounded-base px-2 py-1 hover:bg-neutral-tertiary focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium"><span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-softer text-sm font-semibold text-fg-brand-strong">${i + 1}</span><span class="min-w-0"><span class="block wrap-anywhere font-medium text-heading">${esc(s.name)}</span>${s.about ? `<span class="block text-sm text-body">${esc(s.about)}</span>` : ''}</span></a></li>`).join('')}</ol>`, under);
+export const steps = (title, items, under, from = 0) => frame(title, `<ol class="space-y-1">${items.map((s, i) => `<li><a href="${esc(s.to)}" class="flex min-h-11 items-center gap-3 rounded-base px-2 py-1 hover:bg-neutral-tertiary focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium"><span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-softer text-sm font-semibold text-fg-brand-strong">${i + 1}</span><span class="min-w-0"><span class="block wrap-anywhere font-medium text-heading">${esc(s.name)}</span>${s.about ? `<span class="block text-sm text-body">${esc(s.about)}</span>` : ''}</span></a></li>`).join('')}</ol>`, under);
 
 // The kinds --------------------------------------------------------------------------------------
 
@@ -78,6 +79,13 @@ const optionFigure = (o, { matrix, verified, webmcp }, root) => {
 };
 
 const own = (why) => ({ why });
+/** One of a row, between those before and after it. */
+const around = (row) => {
+  const from = Math.max(0, Math.min(row.findIndex((x) => x.here) - 1, row.length - 4));
+  return steps('Where you are', row.slice(from, from + 4).map((x) => ({ ...x, about: x.here ? 'this page' : '' })), undefined, from);
+};
+/** Where to go from a topic, by the titles of the pages it names. */
+const onward = (t, d, root) => steps('Read on', t.see.map((to) => ({ name: d.titles.get(to), to: root + to })));
 /** Each kind: its icon, its name, its facts as [text, route], and its figure or the reason it has none. */
 export const mastheads = {
   landing: { icon: 'terminal', name: 'Home', facts: () => [], figure: () => own('the landing page opens with the calls of every surface') },
@@ -97,7 +105,7 @@ export const mastheads = {
     facts: (o, d) => [[effects[o.effect], `operations/${narrowed(3)(o.effect)}`], [`answers ${answers[o.mode]}`, `operations/${narrowed(4)({ sync: 'at once', job: 'as a job', stream: 'as a stream' }[o.mode])}`], [plural(d.named[o.id].length, 'test'), `operations/${o.id}/#proof`]],
     figure: (o, d) => bars('What a call costs', Object.entries(surfaces).map(([s, name]) => ({ name, value: d.bench.operations[o.id][s].p50, said: `${d.bench.operations[o.id][s].p50} ms` })), `Median of ${d.bench.operations[o.id].http.n} runs on ${esc(d.bench.measured)}. <a href="#cost" class="${css.link}">All numbers</a>`),
   },
-  options: { icon: 'records', name: 'Overview', facts: (_, d) => [[`${d.verified.options.understood} understood on every surface`, 'tests/parity/']], figure: (_, d) => bars('Where they belong', tally(d.matrix.options, (o) => o.group, narrowed(2)).slice(0, 6), 'Choose a group to narrow the table.') },
+  options: { icon: 'records', name: 'Overview', facts: (_, d) => [[`${everywhere(d).length} answered on every surface`, 'tests/parity/']], figure: (_, d) => bars('Where they belong', tally(d.matrix.options, (o) => o.group, narrowed(2)).slice(0, 6), 'Choose a group to narrow the table.') },
   option: { icon: 'terminal', name: 'Option', facts: (o, d) => [[`${o.group}: ${plural(d.matrix.options.filter((x) => x.group === o.group).length, 'option')}`, `options/${narrowed(2)(o.group)}`]], figure: optionFigure },
   switches: { icon: 'shield', name: 'Overview', facts: () => [['set by the operator', 'docs/operate/']], figure: (_, d) => bars('When they can be said', tally(d.matrix.switches, (s) => ({ surface: 'which surfaces to serve', setting: 'as a setting, also in a file', start: 'only at the start' }[s.role]))) },
   switch: {
@@ -119,6 +127,21 @@ export const mastheads = {
   coverage: { icon: 'proof', name: 'Evidence', facts: () => [['every line, or the build stops', 'tests/']], figure: (_, d, root) => bars('Lines a test ran', d.suites.filter((s) => s.coverage).map((s) => ({ name: s.name, value: s.coverage.reduce((n, f) => n + f.covered, 0), to: `${root}tests/${s.id}/` }))) },
   matrix: { icon: 'columns', name: 'Evidence', facts: (_, d) => [[plural(d.matrix.operations.length, 'operation'), 'operations/']], figure: (_, d) => bars('Operations called on each surface', Object.entries(d.verified.operations).map(([s, value]) => ({ name: surfaces[s] ?? 'Command line', value }))) },
   data: { icon: 'save', name: 'Reference', facts: (_, d) => [[plural(Object.keys(d.data).length, 'file'), 'data/']], figure: (_, d) => bars('What the files weigh', Object.entries(d.data).map(([name, [, content]]) => ({ name, value: content.length, said: `${Math.ceil(content.length / 1024)} KB`, to: name })).sort((x, y) => y.value - x.value).slice(0, 5)) },
+  topics: { icon: (t) => t.icon, name: 'Overview', facts: () => [], figure: (hub, d, root) => steps('Start here', hub.topics.slice(0, 5).map((t) => ({ name: t.title, to: `${root}${Object.keys(d.topics).find((id) => d.topics[id] === hub)}/${t.id}/` })), hub.topics.length > 5 ? `And ${hub.topics.length - 5} more below.` : '') },
+  reason: { icon: (t) => t.icon, name: 'Reason', facts: (t) => [[plural(t.proofs.length, 'test'), 'claims/']], figure: (t) => pair('What changes', { name: 'masscan alone', html: `<p class="text-heading">${rich(t.before)}</p>` }, { name: 'With this fork', tone: 'good', html: `<p class="text-heading">${rich(t.after)}</p>` }) },
+  reader: { icon: (t) => t.icon, name: 'For you', facts: () => [], figure: onward },
+  word: { icon: (t) => t.icon, name: 'Word', facts: () => [], figure: onward },
+  question: { icon: (t) => t.icon, name: 'Question', facts: () => [], figure: onward },
+  claim: { icon: 'proof', name: 'Claim', facts: (c) => [[c.f.title, `features/${c.f.id}/`]], figure: (c, d, root) => steps('Tests that prove it', c.f.proofs[c.name].map((t) => { const [id, name] = t.split(/: (.*)/s); return { name, about: d.suites.find((s) => s.id === id).name, to: `${root}tests/${id}/` }; })) },
+  part: { icon: 'book', name: 'Part of a document', facts: (x) => [[`${minutes(x.text)} to read`, 'docs/']], figure: (x, d, root) => {
+    const doc = d.documents.find((o) => x.to.startsWith(`docs/${o.name}/`));
+    return bars(`Its place in ${doc.title}`, sections(doc.text).slice(0, 6).map((s) => ({ name: s.title, value: s.words, said: `${s.words} words`, to: `${root}docs/${doc.name}/#${s.id}` })));
+  } },
+  step: { icon: 'play', name: 'Step', facts: (_, d) => [[`of ${d.tutorial.length} steps`, 'tutorial/']], figure: (s, d, root) => around(d.tutorial.map((x) => ({ name: x.title, to: `${root}tutorial/${x.id}/`, here: x.id === s.id }))) },
+  prompts: { icon: 'agent', name: 'Overview', facts: (_, d) => [[plural(d.prompts.length, 'prompt'), 'claude/#prompts']], figure: (_, d) => bars('Operations each one names', d.prompts.map((p) => ({ name: p.title, value: p.uses.length, to: `${p.id}/` })).sort((x, y) => y.value - x.value).slice(0, 6)) },
+  prompt: { icon: 'agent', name: 'Prompt', facts: (p) => [[p.sends ? 'may transmit, after your yes' : 'sends nothing', 'features/scope/']], figure: (p, d, root) => steps('What the agent calls', p.uses.map((id) => ({ name: d.matrix.operations.find((o) => o.id === id).title, about: id, to: `${root}operations/${id}/` }))) },
+  session: { icon: 'terminal', name: 'Session', facts: () => [], figure: () => own('the page plays the session') },
+  scene: { icon: 'terminal', name: 'Scene', facts: (_, d) => [[`of ${d.demo.scenes.length} scenes`, 'session/']], figure: (s, d, root) => around(d.demo.scenes.map((x) => ({ name: x.title, to: `${root}session/${slug(x.title)}/`, here: x.title === s.title }))) },
   search: { icon: 'search', name: 'Search', facts: () => [], figure: () => own('the page is the search itself') },
 };
 

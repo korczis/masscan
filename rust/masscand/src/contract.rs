@@ -100,7 +100,7 @@ impl Opt {
 pub fn camel(name: &str) -> String {
     let mut words = name.split(['-', '_', '.']);
     let first = words.next().unwrap_or_default().to_owned();
-    words.fold(first, |name, word| name + &pascal(word))
+    words.fold(first, |name, word| name + pascal(word).as_str())
 }
 
 /// `tcp-tsecho` as `TcpTsecho`, for types.

@@ -29,6 +29,13 @@ export const listens = (said) => { const port = Number(said.match(/^(?:[\w.-]+|\
 /** Whether a call means nothing without a server that runs: it asks about a job, or leaves one behind. */
 export const needs = (tool, input) => tool.route.mode === 'job' || 'job' in input;
 
+/** Where a call can be opened with its values in place: in the form of this site, and in Swagger UI,
+    which finds an operation by its group and its name. */
+export function opened(root, id, input) {
+  const asked = `?call=${id}&input=${encodeURIComponent(JSON.stringify(input))}`;
+  return { compose: `${root}compose/${asked}`, swagger: `${root}swagger/${asked}#/${id.split('.')[0]}/${id}` };
+}
+
 /** The call as [surface, language, text], for a server at `address`. `more` is a switch
     the operator must have given for it. */
 export function calls(tool, input, address = usual, more = '') {

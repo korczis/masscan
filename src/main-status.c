@@ -57,6 +57,13 @@ struct StatusLine {
     uint64_t total;
 };
 
+/** Retries and resumes send more than was counted: then nothing remains. */
+static uint64_t
+remaining_probes(const struct StatusLine *s)
+{
+    return s->sent < s->total ? s->total - s->sent : 0;
+}
+
 /** {"state":"*","rate":{"kpps":24.99,"pps":24985.49,"synps":27763,"ackps":4,"tcbps":4},"tcb":33,"syn":246648} */
 static int
 json_infinite(char *buf, size_t size, const struct StatusLine *s)
@@ -79,7 +86,7 @@ json_waiting(char *buf, size_t size, const struct StatusLine *s)
         "\"progress\":{\"percent\":%.2f,\"seconds\":%d,\"found\":%" PRIu64 ","
         "\"syn\":{\"sent\":%" PRIu64 ",\"total\":%" PRIu64 ",\"remaining\":%" PRIu64 "}}}\n",
         s->pps/1000.0, s->pps, s->percent_done, s->exiting, s->found,
-        s->sent, s->total, s->total - s->sent);
+        s->sent, s->total, remaining_probes(s));
 }
 
 /** {"state":"running","rate":{"kpps":24.92,"pps":24923.07},"progress":{"percent":9.77,"eta":{"hours":0,"mins":0,"seconds":55},"syn":{"sent":152510,"total":1561528,"remaining":1409018},"found":27}} */
@@ -94,7 +101,7 @@ json_running(char *buf, size_t size, const struct StatusLine *s)
         "\"found\":%" PRIu64 "}}\n",
         s->pps/1000.0, s->pps, s->percent_done,
         s->time_remaining/60/60, s->time_remaining/60%60, s->time_remaining%60,
-        s->sent, s->total, s->total - s->sent, s->found);
+        s->sent, s->total, remaining_probes(s), s->found);
 }
 
 /** Every field has a value of its own, so that a line which takes one for another differs. */
@@ -102,19 +109,23 @@ static int
 json_selftest(void)
 {
     static const struct StatusLine line = {1500.0, 11.0, 12.0, 13.0, 21.5, 3723, 7, 14, 15, 1000, 4000};
+    static const struct StatusLine over = {0, 0, 0, 0, 100.0, 0, 0, 0, 0, 5000, 4000};
     static const struct {
         int (*format)(char *buf, size_t size, const struct StatusLine *s);
+        const struct StatusLine *line;
         const char *expected;
     } tests[] = {
-        {json_infinite, "{\"state\":\"*\",\"rate\":{\"kpps\":1.50,\"pps\":1500.00,\"synps\":11,\"ackps\":12,\"tcbps\":13},\"tcb\":15,\"syn\":1000}\n"},
-        {json_waiting, "{\"state\":\"waiting\",\"rate\":{\"kpps\":1.50,\"pps\":1500.00},\"progress\":{\"percent\":21.50,\"seconds\":7,\"found\":14,\"syn\":{\"sent\":1000,\"total\":4000,\"remaining\":3000}}}\n"},
-        {json_running, "{\"state\":\"running\",\"rate\":{\"kpps\":1.50,\"pps\":1500.00},\"progress\":{\"percent\":21.50,\"eta\":{\"hours\":1,\"mins\":2,\"seconds\":3},\"syn\":{\"sent\":1000,\"total\":4000,\"remaining\":3000},\"found\":14}}\n"},
+        {json_infinite, &line, "{\"state\":\"*\",\"rate\":{\"kpps\":1.50,\"pps\":1500.00,\"synps\":11,\"ackps\":12,\"tcbps\":13},\"tcb\":15,\"syn\":1000}\n"},
+        {json_waiting, &line, "{\"state\":\"waiting\",\"rate\":{\"kpps\":1.50,\"pps\":1500.00},\"progress\":{\"percent\":21.50,\"seconds\":7,\"found\":14,\"syn\":{\"sent\":1000,\"total\":4000,\"remaining\":3000}}}\n"},
+        {json_running, &line, "{\"state\":\"running\",\"rate\":{\"kpps\":1.50,\"pps\":1500.00},\"progress\":{\"percent\":21.50,\"eta\":{\"hours\":1,\"mins\":2,\"seconds\":3},\"syn\":{\"sent\":1000,\"total\":4000,\"remaining\":3000},\"found\":14}}\n"},
+        {json_waiting, &over, "{\"state\":\"waiting\",\"rate\":{\"kpps\":0.00,\"pps\":0.00},\"progress\":{\"percent\":100.00,\"seconds\":0,\"found\":0,\"syn\":{\"sent\":5000,\"total\":4000,\"remaining\":0}}}\n"},
+        {json_running, &over, "{\"state\":\"running\",\"rate\":{\"kpps\":0.00,\"pps\":0.00},\"progress\":{\"percent\":100.00,\"eta\":{\"hours\":0,\"mins\":0,\"seconds\":0},\"syn\":{\"sent\":5000,\"total\":4000,\"remaining\":0},\"found\":0}}\n"},
     };
     size_t i;
 
     for (i = 0; i < sizeof(tests)/sizeof(tests[0]); i++) {
         char buf[512];
-        tests[i].format(buf, sizeof(buf), &line);
+        tests[i].format(buf, sizeof(buf), tests[i].line);
         if (strcmp(buf, tests[i].expected) != 0) {
             fprintf(stderr, "[-] status: line #%u: %s", (unsigned)i, buf);
             return 1;
@@ -234,7 +245,7 @@ status_print(
      * Calculate "percent-done", which is just the total number of
      * packets sent divided by the number we need to send.
      */
-    percent_done = (double)(count*100.0/max_count);
+    percent_done = count < max_count ? count*100.0/max_count : 100.0;
 
 
     /*

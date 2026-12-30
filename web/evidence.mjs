@@ -11,8 +11,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 
 export default async function* report(source) {
   const tests = [];
+  // Node reports the file itself as a test too. A test may be named after another file, as those of the examples are.
   for await (const { type, data } of source) {
-    if ((type !== 'test:pass' && type !== 'test:fail') || data.details.type === 'suite' || (data.nesting === 0 && data.name.endsWith('.mjs'))) continue;
+    if ((type !== 'test:pass' && type !== 'test:fail') || data.details.type === 'suite' || (data.nesting === 0 && data.name.endsWith('.test.mjs'))) continue;
     tests.push({ name: data.name, part: data.nesting > 0, file: relative(root, data.file), line: data.line, ms: Math.round(data.details.duration_ms),
       state: data.skip !== undefined ? 'skipped' : type === 'test:pass' ? 'passed' : 'failed', ...(typeof data.skip === 'string' ? { why: data.skip } : {}) });
   }
@@ -53,6 +54,17 @@ export function cargo(log, coverage) {
   });
   const files = coverage.data[0].files.map(({ filename, segments }) => ({ file: filename.replace(/^.*?(?=rust\/masscand\/)/, ''), ...counted(segments) }));
   return { tests, coverage: files };
+}
+
+/** What a suite measured beside its tests, each in a file of its own name, and kept in verified.json. */
+export const measured = ['webmcp', 'functions', 'install', 'endpoints', 'lan', 'systemd'];
+
+/** The results nobody has taken over yet: a new suite has none until CI ran it once. */
+export function absent(verified, tests, suites) {
+  return [
+    ...measured.filter((name) => !verified[name]).map((name) => `verified.json has no results of "${name}"`),
+    ...suites.filter((id) => !tests[id]).map((id) => `tests.json has no results of the suite "${id}"`),
+  ];
 }
 
 if (process.argv[2] === 'cargo') {

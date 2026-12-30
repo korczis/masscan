@@ -109,6 +109,16 @@ async fn a_query_speaks_graphql_and_masscan_hears_the_contract() {
     assert_ne!(help.await["systemHelp"], json!(null));
 }
 
+/// A script that fails has no value, and that is an answer and no fault of the server.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_script_without_a_value_is_answered() {
+    let s = Server::offline().await;
+    let run = "mutation { scriptRun(source: \"throw 1\") { state value error { message } } }";
+    let ended = &ask(&s, run, json!({})).await["scriptRun"];
+    assert_eq!((&ended["state"], &ended["value"]), (&json!("failed"), &json!(null)), "{ended}");
+    assert!(ended["error"]["message"].is_string(), "{ended}");
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_mutation_scans_and_the_jobs_are_queries() {
     let s = Server::offline().await;
@@ -244,7 +254,7 @@ async fn the_door_is_the_same_and_a_query_has_bounds() {
     assert!(many["errors"][0]["message"].as_str().unwrap().contains("complex"), "{many}");
     let deep = format!(
         "{{ __type(name: \"Job\") {{ name {} }} }}",
-        "ofType { name ".repeat(25) + &"}".repeat(25)
+        "ofType { name ".repeat(25) + "}".repeat(25).as_str()
     );
     let deep = post(&s, &[good], &deep, json!({})).await.json();
     assert!(deep["errors"][0]["message"].as_str().unwrap().contains("deep"), "{deep}");

@@ -11,6 +11,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { delimiter, join, relative } from 'node:path';
 import { after, before, test } from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 import { load, root } from './harness.mjs';
 
 const site = join(root, process.env.SITE ?? 'web/public');
@@ -25,17 +26,30 @@ const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'
 const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/&(#?\w+);/g, (all, name) => entities[name] ?? all);
 const starts = /^(?:curl|masscand?|bin\/masscand?|claude|make|sudo|git|yarn|node|npx|sh|cargo|systemctl|journalctl|openssl|umask|mkdir|export|[A-Z_]+=\S* \w)\b/;
 
-/** The commands of a block: one a line, unless a line goes on. Comments are for the reader. */
+/** Whether a text ends inside a quote, as the shell reads it, so that its command goes on. */
+function quoted(text) {
+  let open = '';
+  for (let i = 0; i < text.length; i += 1) {
+    if (open !== "'" && text[i] === '\\') i += 1;
+    else if (open) { if (text[i] === open) open = ''; }
+    else if (text[i] === "'" || text[i] === '"') open = text[i];
+    else if (text[i] === '#' && /^$|\s/.test(text[i - 1] ?? '')) i = text.indexOf('\n', i) < 0 ? text.length : text.indexOf('\n', i);
+  }
+  return Boolean(open);
+}
+
+/** The commands of a block: one a line, unless a line or a quote goes on. Comments are for the reader. */
 export function commands(text) {
   const all = [];
   let open = '';
   for (const line of text.split('\n')) {
     open += line;
-    if (line.endsWith('\\')) { open += '\n'; continue; }
-    const command = open.replace(/\s+#\s.*$/, '').trim();
+    if (line.endsWith('\\') || quoted(open)) { open += '\n'; continue; }
+    const command = (open.includes('\n') ? open.replace(/(?<=['"\w])\s+#\s[^\n'"]*$/, '') : open.replace(/\s+#\s.*$/, '')).trim();
     if (command && !command.startsWith('#')) all.push(command);
     open = '';
   }
+  if (open) throw new Error(`a command never ends: ${open.trim()}`);
   return all;
 }
 
@@ -167,6 +181,9 @@ function job(id) {
 /** A masscan that finds no Lua library cannot be asked about a script, as in the parity suite. */
 const lacks = (command, code) => code === 'prerequisite_missing' && command.includes('"script":');
 
+/** Whether a command gives this very input, however its JSON is laid out. */
+const gives = (command, input) => { const [, json] = command.match(/--json '([^]*?)'(?: |$)/) ?? []; return json !== undefined && isDeepStrictEqual(JSON.parse(json), input); };
+
 /** What the pages were seen to call, over HTTP and on the command line. */
 const reached = new Set();
 const unseen = (way) => tools.filter(({ route }) => !reached.has(`${route.id} ${way}`)).map(({ route }) => route.id);
@@ -230,7 +247,7 @@ test('each other masscan command runs as it is shown and sends nothing', async (
     const tool = tools.find(({ route }) => command.startsWith(`${route.cli} `));
     if (tool) reached.add(`${tool.route.id} cli`);
     const code = (stdout + stderr).match(/"code":\s*"(\w+)"/)?.[1];
-    const recorded = tool && refused.includes(`${tool.route.id}: ${code}`) && command.includes(`'${JSON.stringify(tool.inputSchema.examples[0])}'`);
+    const recorded = tool && refused.includes(`${tool.route.id}: ${code}`) && gives(command, tool.inputSchema.examples[0]);
     if (recorded || lacks(command, code)) continue;
     if (status !== 0 || !(stdout + stderr).trim()) faults.push(`${command}\n    exit ${status}: ${(stdout + stderr).slice(0, 300)}`);
   }
@@ -258,7 +275,10 @@ test('nothing that may transmit or change the machine is run', () => {
 
 test('the reader of this test sees what a page shows', () => {
   assert.ok(pages.length > 200 && shown.size > 250, `${pages.length} pages and ${shown.size} commands`);
+  assert.throws(() => commands("masscan --echo\necho don't\nmasscan --version"), /never ends: echo don't/);
+  assert.throws(() => commands('a \\'), /never ends/);
   assert.deepEqual(commands('# no\na \\\n  b   # why\n\nc'), ['a \\\n  b', 'c']);
+  assert.deepEqual(commands("a '{\n  \"b\": 1\n}'\n# don't\nc \"it's\"  # isn't\nd"), ["a '{\n  \"b\": 1\n}'", 'c "it\'s"', 'd']);
   assert.equal(plain('<b>a</b> &lt;&#39;&amp;'), "a <'&");
   assert.equal(relative(root, site).startsWith('..'), false);
 });

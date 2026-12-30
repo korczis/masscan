@@ -131,6 +131,19 @@ typedef int (*PCAP_SET_RFMON)(pcap_t *p, int rfmon);
 typedef int (*PCAP_CAN_SET_RFMON)(pcap_t *p);
 typedef int (*PCAP_ACTIVATE)(pcap_t *p);
 
+/* A compiled filter: libpcap's 'struct bpf_program' under a name of our own,
+ * because some systems' headers already define that one */
+struct pcap_filter_program {
+    unsigned bf_len;
+    void *bf_insns;
+};
+#define PCAP_FILTER_NETMASK_UNKNOWN 0xffffffff
+typedef int (*PCAP_SETNONBLOCK)(pcap_t *p, int nonblock, char *errbuf);
+typedef int (*PCAP_GET_SELECTABLE_FD)(pcap_t *p);
+typedef int (*PCAP_COMPILE)(pcap_t *p, struct pcap_filter_program *program, const char *expression, int is_optimized, unsigned netmask);
+typedef int (*PCAP_SETFILTER)(pcap_t *p, struct pcap_filter_program *program);
+typedef void (*PCAP_FREECODE)(struct pcap_filter_program *program);
+
 
 
 /*
@@ -198,6 +211,12 @@ struct PcapFunctions {
     PCAP_SET_RFMON           set_rfmon;
     PCAP_CAN_SET_RFMON       can_set_rfmon;
     PCAP_ACTIVATE            activate;
+
+    PCAP_SETNONBLOCK         setnonblock;
+    PCAP_GET_SELECTABLE_FD   get_selectable_fd;
+    PCAP_COMPILE             compile;
+    PCAP_SETFILTER           setfilter;
+    PCAP_FREECODE            freecode;
 
 };
 

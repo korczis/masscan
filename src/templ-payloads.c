@@ -759,6 +759,7 @@ payloads_read_pcap(const char *filename,
                 ports->list = range;
                 ports->count = 1;
                 ports->max = 1;
+                ports->is_sorted = 1; /* it is no heap memory that sorting may replace */
                 range->begin = parsed.port_dst;
                 range->end = range->begin;
                 
@@ -780,6 +781,7 @@ payloads_read_pcap(const char *filename,
                 ports->list = range;
                 ports->count = 1;
                 ports->max = 1;
+                ports->is_sorted = 1; /* it is no heap memory that sorting may replace */
                 range->begin = parsed.ip_protocol;
                 range->end = range->begin;
                 

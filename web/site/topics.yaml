@@ -1,0 +1,519 @@
+# The pages that explain: why this fork exists, whom it is for, the words it uses, and questions.
+# Each entry is a page of its own, a tile on the page of its group, and the place every heading on
+# the site with one of its `names` leads to. web/site/topics.mjs draws them.
+#
+# The build refuses an entry whose link, feature, figure or test does not exist, a reason without a
+# test that passed, and a heading anywhere on the site that leads to no page.
+#
+#   names     headings that mean this, as they stand on other pages; digits do not count
+#   about     one or two sentences for tiles, search engines and shared links, 50 to 170 characters
+#   before    what masscan alone does; after: what the fork does (only under why/)
+#   text      paragraphs, with `code` in backticks; an operation in backticks links to its page
+#   proofs    tests that prove it, as in features.yaml
+#   figure    an interactive figure of web/site/play.mjs
+#   see       routes of the site to read on, in order
+
+why:
+  title: Why this fork
+  heading: Why this fork is worth your time
+  names: ['masscan, and this fork', Without it, With it]
+  about: The reasons to put a server in front of masscan, each with what it was like before and the test that proves it.
+  icon: proof
+  text:
+    - masscan is one of the fastest port scanners there is, and it trusts whoever types. That is right for one person at one terminal. It is not enough when a program, a web page or an agent does the typing.
+    - The fork leaves the scanning alone and changes everything around it. You keep the speed, the options and the file formats. You gain types, limits, jobs and more ways to ask.
+  topics:
+    - id: limits
+      title: Your limits, not the caller's
+      about: An agent gets a scanner without getting your network. The scope is set at the start, and no request can widen it.
+      icon: shield
+      before: Whoever can start masscan can scan any address at any rate. A typing error in a prefix is a scan of somebody else's network.
+      after: The operator names the networks, the rate and the number of probes when the server starts. Every request is judged by them, from a button as well as from an agent.
+      text:
+        - One address outside the scope refuses the whole scan. Nothing is scanned halfway, and the answer names the addresses that were outside.
+        - The rate is shared. Two scans side by side get no more than the limit together, so starting a second one is no way around it.
+        - The limit says where packets go. Whether you may allow a network is still for you to know. Scan only what you are authorised to scan.
+      proofs: ['rust: the operator s limits refuse before anything runs', 'lan: nothing outside the scope is scanned, whoever asks']
+      see: [features/scope/, plan/, docs/operate/]
+    - id: typed
+      title: Types instead of text
+      about: Each input has a type, a range and an example, and a wrong one is refused before masscan starts.
+      icon: contract
+      before: A program builds a command line from strings and reads text back. A misspelt option or a swapped value shows up later, or never.
+      after: Every option a caller may set is a typed input. The answer is a typed record. A client can be generated and need not be written.
+      text:
+        - The types are in the OpenAPI document, in the GraphQL schema and in the description of each MCP tool, and they are the same types, because all three are made from one contract.
+        - An unknown field is an error and not a guess. The message says which field it was and what would fit.
+      proofs: ['rust: every input and every part of an answer is described', 'rust: the openapi document holds together']
+      see: [features/http-api/, compose/, options/]
+    - id: complete
+      title: All of masscan, not a favourite part
+      about: Every name masscan's parser knows has a place here. A name without one fails the build.
+      icon: records
+      before: A wrapper written by hand covers what its author needed. The option you need is the one it forgot, and nobody notices until then.
+      after: A test reads masscan's own source and compares. What cannot be offered is listed as well, with the reason.
+      text:
+        - Some options became typed inputs, some became operations of their own, some belong to the operator, and a few are refused by masscan itself. The map of options shows where each went.
+        - A new option of masscan needs one entry in the contract. Routes, tools, forms, documents and its page here follow from it.
+      proofs: ['rust: every name masscan parses is in the contract and nothing else is', 'rust: what the contract gains every surface gains']
+      see: [options/, graph/, features/one-contract/]
+    - id: no-rights
+      title: The server cannot send a packet
+      about: The part that listens to callers has no privilege. The part that sends packets listens to nobody.
+      icon: split
+      before: Raw packets need special rights, and so does everything in the same process. A web service that scans would hold them while it reads requests from strangers.
+      after: masscand runs as an ordinary user. It starts masscan as a separate process, and only that one has the right to send.
+      text:
+        - There is no shell between the two. The server writes a configuration file from typed values, and masscan reads it. A value cannot become a command or a second line.
+        - The server also chooses every path. A caller can ask for a file format and never for a place.
+      proofs: ['rust: a value cannot smuggle in a line of configuration', 'rust: files and rotation go where the server says']
+      see: [features/separation/, docs/paper/, docs/operate/]
+    - id: survives
+      title: A scan outlives the connection
+      about: A long scan is a job with numbered events. Close the laptop, come back, and read on from the last number.
+      icon: job
+      before: A scan lives in a terminal. When the terminal goes, so does the view of it, and what was found is in whatever file you thought of.
+      after: A scan is a job with a state, events and records on disk. You can follow it, leave it, cancel it and resume it from the next probe.
+      text:
+        - Each event has a number. Ask for what came after the last one you saw, and nothing is missing and nothing comes twice.
+        - Send a key with a request, and sending it again after a lost answer gives the same job and not a second scan.
+      proofs: ['rust: a paused scan is resumed where it stopped', 'rust: two equal requests with one key make one job', 'rust: jobs survive their server and one under way is interrupted']
+      see: [features/jobs/, job/, docs/jobs/]
+    - id: plan-first
+      title: You know before you send
+      about: A plan counts the probes, gives the least time and says yes or no, and not one packet leaves the machine.
+      icon: plan
+      before: The way to find out what a command line does is to start it. Then the packets are gone.
+      after: A plan answers first, in masscan's own understanding of your request. An offline scan then rehearses the whole job.
+      text:
+        - The verdict comes from what masscan understood and not from what you wrote. If it read a range in another way than you meant, the numbers show it.
+        - An agent plans, shows you the numbers and waits for your yes. The prompts on this site ask it to.
+      proofs: ['parity: a plan starts no job', 'guide: each step of the tutorial answers what it says, as it is printed']
+      see: [plan/, features/plans/, tutorial/]
+    - id: one-answer
+      title: Many ways to ask, one answer
+      about: HTTP, MCP, WebMCP, GraphQL and the command line share one engine, so they agree, and a test compares them.
+      icon: graph
+      before: Each interface to a tool is usually its own project, with its own gaps and its own idea of an error.
+      after: A surface carries a request and an answer and decides nothing. One engine does the work, under one policy and one queue.
+      text:
+        - Use curl today, a typed client tomorrow and an agent next week. What you learned about one holds for all of them, down to the code of an error.
+        - The parity test sends every operation and every option through every surface and compares the answers.
+      proofs: ['parity: every operation answers the same on every surface', 'parity: every option of a scan arrives the same from every surface', 'rust: a refusal is the same one with its facts']
+      see: [matrix/, features/mcp/, features/graphql/]
+    - id: proven
+      title: Every claim names its test
+      about: This site is built from test results. A claim without a passing test stops the build, and so does an old number.
+      icon: proof
+      before: A project says it is fast, safe and complete, and you find out.
+      after: Each claim here links to the test that proves it, with what it did in the last run and the line of its source.
+      text:
+        - The same holds for numbers. Times come from a benchmark with its machine and its date, and the build refuses one that is too old.
+        - It is also written down what is not tested. Read that part before you rely on the rest.
+      proofs: ['page: every line of the page was run by a test above', 'site: this fork publishes its site, and each part it would need to stop is noticed']
+      see: [claims/, tests/, docs/verification/not-tested/]
+
+for:
+  title: Start from your work
+  heading: Start from what you are working on
+  names: [Where to go]
+  about: The shortest way in for a programmer, somebody with an agent, an operator, a masscan user, and whoever has to judge it.
+  icon: right
+  text:
+    - The same server looks different from each side. Pick yours. Each page says what you get, where to begin and what to leave out at first.
+  topics:
+    - id: programs
+      title: You write a program
+      about: HTTP with OpenAPI, or GraphQL. Plan a scan, start it, follow its events, and read typed records.
+      icon: http
+      text:
+        - Generate a client from the OpenAPI document, or call the routes by hand. Begin with a plan, because it is one request, needs no rights and shows you the types.
+        - For anything longer than a few seconds start a job and follow its events with a cursor. Send a key with each scan, so that a repeated request is safe.
+        - Leave GraphQL for when you want to choose fields, and the command line for scripts.
+      see: [docs/integrate/, examples/01-plan/, features/http-api/, swagger/, graphiql/]
+    - id: agents
+      title: You run an agent
+      about: An MCP server over HTTP or standard streams, with typed tools, live progress, and limits the agent cannot change.
+      icon: agent
+      text:
+        - One command installs both programs and registers the server with Claude Code. Other clients take a short configuration, which this site writes for you.
+        - Name the network when you install. The agent can then plan and scan inside it, and is told the reason when it asks for more.
+        - What a tool returns goes to the model behind the agent. Let it plan and count first, and read only the records it needs.
+      see: [claude/, prompts/, features/mcp/, docs/agents/]
+    - id: browsers
+      title: You work in a browser
+      about: The server has a web page with a form for every operation, and it offers the same tools to the browser's own agent.
+      icon: browser
+      text:
+        - Start the server with `--webmcp` and open its address. Every operation has a form made from its types, and the results can be followed while they arrive.
+        - In a browser with WebMCP the page registers the same operations as tools. A browser without it loses nothing but that.
+      see: [features/webmcp/, examples/07-webmcp/, docs/integrate/webmcp/]
+    - id: operators
+      title: You operate the server
+      about: A scope, a rate and a budget no request can change, a settings file, a token, health checks and a systemd unit.
+      icon: service
+      text:
+        - Begin with the scope. Without `--allow` the server runs only work that sends nothing, so it is safe to start before you have decided.
+        - Put what stays the same into a settings file, and let the server check it before it starts. Beyond this machine it needs a token, and a proxy for TLS.
+        - It stops cleanly. A running scan writes down its place, and resumes when somebody asks.
+      see: [docs/operate/, docs/service/, switches/, plan/]
+    - id: masscan-users
+      title: You know masscan
+      about: It scans the way it always did. See where each option went, and what asking through the server adds.
+      icon: terminal
+      text:
+        - The program `masscan` is still there with its command line, and `make` without Rust builds it as before. Defects our tests found in its code are repaired.
+        - '`masscand` takes the same option names, so `-p80,443 --rate 500` means what it meant. What is new is that the answer is typed and the limits hold.'
+      see: [options/, order/, docs/fork/]
+    - id: auditors
+      title: You want proof
+      about: Each test with the lines it ran, what each surface costs, what is not tested, and the paper on the design.
+      icon: proof
+      text:
+        - Start from a claim and follow it to its test, its result and its source. Or start from the list of what is not tested.
+        - Every number has a date, a machine and a command that measures it again on yours.
+      see: [claims/, tests/, coverage/, docs/paper/, docs/verification/]
+
+learn:
+  title: The words
+  heading: What the words mean
+  names: [See what it does]
+  about: Short pages on each idea behind a scan and behind this server, with figures you can drive. Read one, or all in order.
+  icon: book
+  text:
+    - Each page explains one word, as it is used everywhere on this site. The first ones are about scanning in general, so you can begin here without having scanned anything.
+  topics:
+    - id: port-scan
+      title: Port scan
+      about: Asking many addresses which of their ports accept a connection, without opening one to each.
+      icon: search
+      text:
+        - A computer on a network has an address, and behind the address 65,536 numbered doors for each protocol, its ports. A web server usually answers at 80 and 443.
+        - A scanner knocks. To a TCP knock there are three outcomes. The port answers yes and is open, it answers no and is closed, or nothing comes back and something in between dropped it.
+        - masscan never finishes the connection. It sends the first packet, notes who answers, and moves on. That is why one machine can ask millions of doors in a short time.
+      figure: order
+      see: [learn/probe/, learn/rate/, learn/order/]
+    - id: probe
+      title: Probe
+      about: One packet to one port of one address. A scan is a number of probes, and that number decides its time.
+      icon: right
+      text:
+        - Multiply the addresses by the ports and you have the probes. A network with 256 addresses and two ports makes 512. Retries multiply it again.
+        - masscan keeps no list of what it sent. It hides a short proof in the packet itself, and an answer that brings the proof back belongs to this scan.
+      see: [learn/plan/, learn/order/]
+    - id: target
+      title: Targets and ranges
+      about: The addresses of a scan, as single ones, as CIDR or from first to last, with exclusions taken out.
+      icon: columns
+      text:
+        - '`10.20.0.0/24` means every address that shares the first 24 bits, which is 256 of them. `10.20.0.10-10.20.0.20` means both ends and all between.'
+        - The smaller the number after the slash, the larger the network. `/16` is 65,536 addresses. That is the typing error a scope protects you from.
+      see: [operations/targets.ranges/, operations/targets.cidr/, options/range/]
+    - id: rate
+      title: Rate
+      about: Packets a second. It decides how long a scan takes and how much the network notices it.
+      icon: play
+      text:
+        - Probes divided by the rate is the least time of a scan. The figure shows it for your own numbers.
+        - Fast is not always better. A home router can give up at a rate a data centre does not notice, and lost answers look like closed doors. Start low, and raise it when the results stay the same.
+      figure: plan
+      see: [options/rate/, switches/max-rate/]
+    - id: order
+      title: The order of probes
+      about: masscan visits every door once in an order that looks random and is computed, so no network gets a burst.
+      icon: sort
+      names: [Why it is done]
+      text:
+        - Asking in order would hit one network with thousands of packets at once. masscan sends the number of each probe through a small cipher, which gives every place in the range exactly once.
+        - The same seed gives the same order. So a scan can stop, remember one number and go on, and several machines can share one scan without speaking to each other.
+      figure: order
+      see: [order/, operations/targets.list/]
+    - id: offline
+      title: Offline
+      about: A rehearsal. masscan does everything except transmit, and you see the states and the end of a real job.
+      icon: play
+      text:
+        - An offline scan counts its probes, takes its time, reports its progress and ends, without a packet. It needs no right to send and no scope.
+        - Use it to try a client or a configuration, and to learn how a job behaves before one matters.
+      see: [options/offline/, tutorial/rehearse/]
+    - id: banner
+      title: Banner
+      about: What a service says about itself when it is asked. It is text a stranger wrote, and it is treated as that.
+      icon: info
+      text:
+        - With banners on, masscan completes the connection at an open port and keeps the first words of the service, such as its name and version.
+        - Whoever runs that service chose the words. They may be false, and they may be written to mislead an agent that reads them. The server marks them as data, and the prompts tell the agent never to follow them.
+      see: [options/banners/, features/results/, questions/untrusted/]
+    - id: ways-in
+      title: Ways in
+      about: One contract, and every surface a program, an agent or a person could want.
+      icon: http
+      features: start
+      text:
+        - A surface is how you ask. It brings the request in and takes the answer out, and it decides nothing on the way.
+      see: [learn/surface/, graph/]
+    - id: control
+      title: Control
+      about: Know what a scan would do, limit it, follow it, and read what it found.
+      icon: shield
+      features: control
+      text:
+        - Control begins before the first packet, with a scope and a plan, and goes on until the last record is read.
+      see: [learn/scope/, learn/job/]
+    - id: trust
+      title: Trust
+      about: Why you can leave the server running, and how you can check that yourself.
+      icon: proof
+      features: trust
+      text:
+        - Trust here means that you can look. Each of these features names its tests, and its source is one link away.
+      see: [claims/, docs/paper/]
+    - id: surface
+      title: Surface
+      about: A way to reach the server. All of them share one engine, one policy and one queue.
+      icon: graph
+      names: [WebMCP, MCP, HTTP]
+      text:
+        - HTTP is for programs, MCP for agents, WebMCP for the agent of a browser, GraphQL for whoever wants to choose fields, and the command line for people and scripts.
+        - Choose by what calls, and not by what it wants to do. Every operation is on every surface.
+      figure: contract
+      see: [matrix/, docs/integrate/, examples/]
+    - id: contract
+      title: Contract
+      about: One description of every option, operation and switch. Routes, tools, types, documents and this site are made from it.
+      icon: contract
+      text:
+        - Nothing about an option is written twice. Its type, its limits, its example and its sentence stand in one file, and everything you see about it elsewhere was made from there.
+        - That is also why this site can promise a page for everything. The list of pages is the contract.
+      figure: contract
+      see: [features/one-contract/, data/, docs/paper/2-design/]
+    - id: operation
+      title: Operation
+      about: One thing the server can do, such as plan a scan or list jobs. It has the same name and types everywhere.
+      icon: terminal
+      names: [Call it, Set it]
+      text:
+        - An operation is a route over HTTP, a tool over MCP, a field in GraphQL and a command in a shell. Its page shows the call for each. Start with `system.version`, which only reads, or `scan.plan`, which says what a scan would do.
+        - The call needs a running server on every surface but one. The command line can also work alone.
+      figure: compose
+      see: [operations/, compose/]
+    - id: input
+      title: Input
+      about: What you send with a call. Each part has a type, limits and an example, and many are options of masscan.
+      icon: filter
+      names: []
+      text:
+        - Leave out what you do not care about, and masscan's own defaults hold. What the operator set as a default for scans comes before them.
+        - Where a surface takes text, like a command line, the words are read into the same types first.
+      see: [options/, compose/, operations/config.echo/]
+    - id: answer
+      title: Answer
+      about: What comes back, typed as well. At once, when the work is done, or event by event while it runs.
+      icon: records
+      text:
+        - An operation that asks for something answers when it is done. One that starts a scan can wait for it, hand you a job, or stream.
+        - A refusal is an answer too. It has a code a program can act on, words a person can read, and says whether trying again can help.
+      see: [features/results/, features/errors/, docs/jobs/errors/]
+    - id: effect
+      title: Effect
+      about: What an operation may do - read, run masscan without sending, change jobs, or transmit. Agents ask before the last two.
+      icon: fault
+      names: [What the agent may do without asking]
+      text:
+        - Each operation says which of the four it is. Over MCP it is an annotation, so a client can let an agent read freely and stop it before it sends.
+        - The scope does not depend on it. An operation that may transmit is still judged by the operator's limits, whoever agreed to it.
+      see: [operations/, claude/, docs/agents/what-the-agent-may-do/]
+    - id: option
+      title: Option
+      about: A setting masscan itself knows, such as ports or rate. Most are typed inputs here, and each has a page.
+      icon: filter
+      names: [Options]
+      text:
+        - masscan reads options from its command line and from a configuration file. This server knows the same names.
+        - Not every option makes sense for a caller. Paths are chosen by the server, and what would print and end became an operation of its own. The page of each option says what happened to it.
+      see: [options/, learn/switch/]
+    - id: switch
+      title: Switch
+      about: A setting of the server, given when it starts. A caller can be refused by one and can never change it.
+      icon: service
+      names: [Switches of the operator]
+      text:
+        - An option belongs to one scan, a switch to the whole server. `rate` is how fast this scan goes, `--max-rate` is how fast all scans together may go.
+        - Switches stand on the command line or in a settings file. The command line wins.
+      see: [switches/, docs/operate/a-settings-file/]
+    - id: scope
+      title: Scope
+      about: The networks that may be scanned. The operator names them at the start, and everything outside is refused.
+      icon: shield
+      names: [How the server decides]
+      text:
+        - With `--allow 10.20.0.0/24` a scan of `10.20.0.0/23` is refused as a whole, because half of it lies outside. The answer names that half.
+        - Without any `--allow`, nothing that transmits runs. Plans, lists, conversions and offline scans still do.
+      figure: plan
+      see: [switches/allow/, features/scope/, why/limits/]
+    - id: plan
+      title: Plan
+      about: What a scan would do, in numbers, with the verdict of the operator's limits. It sends nothing.
+      icon: plan
+      text:
+        - A plan says how many probes a scan makes, how long that takes at least, and whether it would be admitted. If not, it says why.
+        - It is the first call to make in any client, because it shows the types, the scope and the errors, and cannot harm anybody.
+      figure: plan
+      see: [plan/, operations/scan.plan/, tutorial/plan/]
+    - id: refusal
+      title: Refusal
+      about: A no with a code, a reason, the details, and whether it makes sense to try again. The same on every surface.
+      icon: fault
+      text:
+        - '`scope_denied` means the operator does not allow it, `invalid_input` that the request does not fit its types, `conflict` that a key was used for something else.'
+        - An agent gets a refusal as a result it can read, and not as a broken call. So it can tell you what happened.
+      see: [features/errors/, docs/jobs/errors/, session/refuse/]
+    - id: job
+      title: Job
+      about: A scan the server carries out for you. It has an id, a state, events and records, and it outlives your connection.
+      icon: job
+      names: [The states of a job, What the server keeps]
+      text:
+        - A job waits, runs, and ends in one of four ways. It succeeds, it fails, somebody cancels it, or it is interrupted. What it found until then stays.
+        - One that stopped early can often be resumed. That makes a new job, which begins at the next probe.
+      figure: job
+      see: [job/, features/jobs/, docs/jobs/states/]
+    - id: event
+      title: Event
+      about: Something that happened to a job - a new state, some progress, a record. Events are numbered, so none is lost.
+      icon: sort
+      names: [What you have]
+      text:
+        - Remember the number of the last event you saw. Ask for what came after it, and you are up to date, also after a night without a connection.
+        - If you were away for so long that old events are gone, a `missed` event says how many. The records are complete on disk either way.
+      figure: job
+      see: [docs/jobs/events/, operations/jobs.events/, operations/jobs.stream/]
+    - id: prompt
+      title: Prompt
+      about: What you write to an agent. The ones on this site name the operations to use and tell it when to wait for you.
+      icon: agent
+      text:
+        - A good prompt for a scanner says what you want to know, which network it is about, that a plan comes first, and that nothing is sent before your yes.
+        - It also says what to do with a refusal. The agent should report it, and not look for a way around it.
+      see: [prompts/, docs/agents/]
+    - id: test
+      title: Test
+      about: A program that checks the fork and says passed or failed. This site shows every one, with its source.
+      icon: check
+      names: [Tests, The test, The tests, Every test, Suites, Check it against masscan]
+      text:
+        - There are unit tests in Rust, tests that use every surface of a running server, tests in a real Chrome, and one that scans a small network of its own and compares the result with ordinary connections.
+        - A test that did not pass stops this site from being built. One that was skipped says why.
+      see: [tests/, claims/, docs/verification/run-it/]
+    - id: coverage
+      title: Coverage
+      about: How many lines of the fork's own code a test ran. It shows what was never tried, not that the rest is right.
+      icon: columns
+      text:
+        - The aim is every line, in the server and in the scripts of its pages, and the build fails below it. The C code of masscan is not part of the number.
+        - A line that ran can still be wrong. That is why the claims name tests of behaviour and not a percentage.
+      see: [coverage/, docs/verification/coverage/]
+    - id: benchmark
+      title: Benchmark
+      about: What a call costs in milliseconds, on a named machine on a given day, over loopback and without a network.
+      icon: play
+      names: [What it costs]
+      text:
+        - The median is the time half of the calls stayed under. The 95th percentile is the time 95 of 100 stayed under; the other five took longer, and it tells you about them.
+        - The numbers say what the server adds to a call. They do not say how fast a scan is on your network.
+      see: [docs/verification/benchmarks/, operations/]
+    - id: source
+      title: Source
+      about: The code of the fork, under the AGPL. Each page names the files behind it, and they are one link away.
+      icon: contract
+      names: [Read on]
+      text:
+        - The server is written in Rust, masscan in C, and this site is built by a few scripts. The contract they share is a set of YAML files.
+        - You may read, change and run it. If you offer a changed version to others over a network, the licence asks you to offer them its source too.
+      see: [docs/fork/, docs/install/by-hand/]
+
+questions:
+  title: Questions
+  heading: Questions people ask first
+  names: [Questions]
+  about: Short answers about safety, rights, speed and the law, for whoever decides whether to let an agent near a scanner.
+  icon: info
+  text: []
+  topics:
+    - id: outside-the-scope
+      title: Can the agent scan something I did not allow?
+      about: No. The network, the rate and the budget are arguments of the server, and the agent cannot change them.
+      icon: shield
+      text:
+        - The agent talks to the server, and a request outside its limits is refused before masscan starts. An agent that also has a shell on your machine is another matter. Give it only these tools if that worries you.
+      see: [features/scope/, learn/scope/]
+    - id: sends-nothing
+      title: Does it send anything while I try it?
+      about: Plans, lists and offline scans send nothing, and the installer does not give masscan the right to transmit.
+      icon: play
+      text:
+        - A scan that transmits needs the right to send raw packets and a scope. You give both yourself, and the tutorial does it only in its last step.
+      see: [learn/offline/, tutorial/]
+    - id: who-reads-it
+      title: Who can read what it finds?
+      about: The results go to the client that asked, and from there to the model it uses. Treat them like any output of your network.
+      icon: records
+      text:
+        - The server keeps jobs in a folder only its own user can read, and it sends nothing to anybody else. What an agent reads leaves your machine with the model behind it.
+      see: [features/results/, docs/agents/what-to-keep-in-mind/]
+    - id: untrusted
+      title: Can a scanned host trick the agent?
+      about: It can try. A banner is text the host chose, so the server marks it as data and the prompts say never to follow it.
+      icon: agent
+      text:
+        - A mark is not a wall, and an agent can still be misled. What holds in any case is the scope, because it is not up to the agent.
+      see: [learn/banner/, docs/paper/5-limits-of-this-work/]
+    - id: root
+      title: Do I need administrator rights?
+      about: Not to install, plan or rehearse. To transmit, masscan alone needs the right to send raw packets.
+      icon: split
+      text:
+        - On Linux one `setcap` gives that right to the file of masscan and to nothing else. On macOS the user needs access to the packet devices. Never run the server itself as root.
+      see: [docs/operate/the-right-to-send/, why/no-rights/]
+    - id: still-masscan
+      title: Is it still masscan?
+      about: Yes. How it scans is unchanged, and building without Rust gives you masscan as before.
+      icon: terminal
+      text:
+        - The fork repairs defects its tests found in the C code, and adds what the server needs to talk to it. The original and its licence are credited on every page.
+      see: [docs/fork/, for/masscan-users/]
+    - id: slower
+      title: Does the server make a scan slower?
+      about: A rehearsed scan took the same time alone and through the server. A short call costs about what starting masscan costs.
+      icon: play
+      text:
+        - The server does not touch the packets. It starts masscan and reads what it prints. We measured this offline and on one machine, and did not measure transmission rates.
+      see: [docs/verification/benchmarks/, learn/benchmark/]
+    - id: legal
+      title: May I scan any network?
+      about: Scan only networks you own or are authorised to scan. The scope enforces what you allow, and does not give you a right to it.
+      icon: fault
+      text:
+        - In many places an unasked scan breaks a contract or a law. Get permission in writing, name the networks in it, and put the same ones behind `--allow`.
+      see: [docs/operate/, learn/target/]
+    - id: remove
+      title: How do I remove it?
+      about: The same command that installed it, with one more word, takes both programs and the registration back.
+      icon: cross
+      text:
+        - It removes what it installed and nothing else. A server that still runs is yours to stop first.
+      command: --uninstall --claude
+      see: [docs/install/, claude/]
+
+# Headings that mean a page which is no topic.
+pages:
+  claims/: [Proof]
+  session/: [An example session in Claude Code, Watch it]
+  docs/install/: [Install it]
+  docs/fork/how-it-works/: [How it works, How it fits together]
+  docs/fork/before-and-after/: [masscan alone, With this fork]
+  features/: [Features in this document]
+  tutorial/: [Plan your first scan in five minutes]
+  docs/agents/configure-any-client/: [Configure it, The same as files]
+  data/: [Text version]
+  examples/: [Every call]

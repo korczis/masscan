@@ -9,8 +9,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, before, test } from 'node:test';
 import { TraceMap, originalPositionFor } from '../../web/node_modules/@jridgewell/trace-mapping/dist/trace-mapping.mjs';
-import { gaps, naming, operations } from '../../web/existence.mjs';
-import { build, old, read } from '../../web/site/build.mjs';
+import { answers, everywhere, gaps, naming, operations, options } from '../../web/existence.mjs';
+import { build, old, read, short } from '../../web/site/build.mjs';
 import { leaks } from '../../web/site/leaks.mjs';
 import { judge as audited } from '../../web/site/audit.mjs';
 import { model } from '../../web/site/client/job.mjs';
@@ -19,6 +19,10 @@ import { clients, usual } from '../../web/site/clients.mjs';
 import { flow } from '../../web/site/flow.mjs';
 import { document as described } from '../../web/site/parts.mjs';
 import { bars, limits, mastheads, sections, unstated } from '../../web/site/mastheads.mjs';
+import { astray, leading, meanings } from '../../web/site/topics.mjs';
+import { serialize } from '../../web/site/tree.mjs';
+import { feature } from '../../web/site/ui.mjs';
+import { filled, named } from '../../web/src/webmcp.js';
 import { connections, islands } from '../../web/site/connections.mjs';
 import { routes } from '../../web/site/pages.mjs';
 import { judge, pages, wired } from '../../web/site/published.mjs';
@@ -70,7 +74,8 @@ test('every entity of the contract has its page, and every page its entity', () 
   const routes = readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('index.html')).map((f) => f.slice(0, -10));
   const { matrix } = data;
   for (const [kind, all] of [['operations', matrix.operations.map((o) => o.id)], ['options', matrix.options.map((o) => o.name)], ['switches', matrix.switches.map((s) => s.name)], ['examples', data.samples.map((s) => s.name)], ['docs', data.documents.map((d) => d.name)], ['tests', data.suites.map((s) => s.id)], ['features', data.features.map((f) => f.id)]]) {
-    assert.deepEqual(routes.filter((r) => r.startsWith(`${kind}/`) && r !== `${kind}/`).sort(), all.map((id) => `${kind}/${id}/`).sort(), kind);
+    // A part of a document stands one step below it.
+    assert.deepEqual(routes.filter((r) => r.startsWith(`${kind}/`) && r.split('/').length === 3).sort(), all.map((id) => `${kind}/${id}/`).sort(), kind);
   }
   assert.equal(data.samples.length, 7);
 });
@@ -101,12 +106,13 @@ test('a page of each kind is drawn without an error, in light and dark, and axe 
 });
 
 test('every page shows its subject at its top, from its own data', async () => {
-  const all = routes({ ...data, existence: operations({ ...data, graphql: data.schema, reference: '', pages: new Set() }) });
+  const d = { ...data, existence: operations({ ...data, graphql: data.schema, reference: '', pages: new Set() }) };
+  const all = routes(d);
   assert.deepEqual(all.faults(), []);
   for (const p of all.filter(({ route }) => route)) {
     const html = readFileSync(join(dir, p.route, 'index.html'), 'utf8');
     assert.match(html, new RegExp(`<header data-kind="${p.kind}"`), p.route);
-    const why = typeof mastheads[p.kind].figure(p.subject, data, '') !== 'string';
+    const why = typeof mastheads[p.kind].figure(p.subject, d, '') !== 'string';
     assert.equal(html.includes('<figure data-shape'), !why, `${p.route}: a figure, or a reason for none`);
   }
   const page = { route: 'x/', kind: 'option', subject: data.matrix.options[0] };
@@ -140,6 +146,34 @@ test('an option page says what masscan understood, and never more than it said',
   await close();
 });
 
+test('a heading leads to the page of what it names, and one that leads nowhere stops the build', () => {
+  const lookup = { known: new Map([['scope', 'learn/scope/'], ['here', 'a/']]), sections: new Map([['operate#state', 'docs/operate/state/']]) };
+  const read = (html, route = 'a/') => { const lost = []; return { html: serialize(leading(`<main>${html}</main>`, { route, root: '../' }, lookup, lost)), lost }; };
+  assert.match(read('<h2>Scope</h2>').html, /<h2><a href="..\/learn\/scope\/"[^>]*>Scope<\/a><\/h2>/);
+  assert.match(read('<h2 id="state">State</h2>', 'docs/operate/').html, /href="..\/docs\/operate\/state\/"/, 'a part of a document has a page');
+  assert.match(read('<h3 id="x">No page</h3>').html, /href="#x"/, 'a heading below another leads to itself');
+  assert.match(read('<h2 id="here">Here</h2>').html, /href="#here"/, 'a page does not lead to itself');
+  assert.deepEqual(read('<h2>Here</h2>').lost, []);
+  assert.deepEqual(read('<h2><a href="b/">Unknown</a></h2><a href="c/"><h2>Unknown</h2></a>').lost, [], 'what is a link already stays one');
+  assert.deepEqual(read('<h2 id="y">Unknown</h2>').lost, ['a/: the heading "Unknown" leads to no page']);
+  const opens = (inner) => `<h2 id="q"><button>More</button></h2><div aria-labelledby="q">${inner}</div>`;
+  assert.deepEqual([read(opens('<a href="b/">b</a>')).lost, read(opens('words')).lost], [[], ['a/: what "More" opens leads nowhere']]);
+});
+
+test('a topic that names what does not exist stops the build, and no heading means two pages', () => {
+  const paths = new Set(routes({ ...data, existence: [] }).map((p) => p.route));
+  assert.deepEqual(astray(data, paths), []);
+  const topics = structuredClone(data.topics);
+  Object.assign(topics.why.topics[0], { see: ['none/'], figure: 'none', proofs: ['rust: none'] });
+  delete topics.why.topics[1].proofs;
+  topics.pages['gone/'] = ['Gone'];
+  const { id } = topics.why.topics[0];
+  assert.deepEqual(astray({ ...data, topics }, paths), [`the topic why/${id} leads to none/, which is no page`, `the topic why/${id} has no figure none`,
+    `the topic why/${id} names a test that did not pass or does not exist: rust: none`, `the reason ${topics.why.topics[1].id} names no test`, 'topics.yaml gives names to gone/, which is no page']);
+  topics.learn.names = topics.why.names;
+  assert.throws(() => meanings({ topics }, []), /two pages are meant by the heading/);
+});
+
 test('a page names the pages that speak of it, and none stands alone', async () => {
   const link = (to) => (root) => `<a href="${root}${to}">x</a>`;
   const some = [
@@ -151,7 +185,7 @@ test('a page names the pages that speak of it, and none stands alone', async () 
   const { page, close } = await visit('switches/allow/');
   const mentioned = page.locator('section', { has: page.locator('#mentions') });
   assert.ok(await mentioned.getByRole('link').count() > 2);
-  await mentioned.getByRole('link').first().click();
+  await mentioned.locator('li').getByRole('link').first().click();
   await page.waitForLoadState();
   assert.ok(await page.locator('main a[href*="switches/allow/"]').count() > 0, 'the page it names does speak of it');
   await close();
@@ -242,8 +276,9 @@ test('every figure of the README is a picture a browser shows', async () => {
     return image.decode().then(() => image.naturalWidth, () => 0);
   }, src);
   const files = readdirSync(join(root, 'docs/figures'));
-  for (const file of files) assert.equal(await width(`${base}figures/${file}`), 880, file);
-  const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.svg)/g)].map(([, file]) => file);
+  // What is drawn has the width of a README, and what is photographed that of the window.
+  for (const file of files) assert.equal(await width(`${base}figures/${file}`), file.endsWith('.png') ? 1280 : 880, file);
+  const named = [...readFileSync(join(root, 'README.md'), 'utf8').matchAll(/docs\/figures\/([\w-]+\.(?:svg|png))/g)].map(([, file]) => file);
   assert.ok(named.length > 0);
   for (const file of named) assert.ok(files.includes(file), `the README shows ${file}, which does not exist`);
   // A chart of ECharts, which writes its font into attributes.
@@ -514,7 +549,7 @@ test('every request a page shows stands with the command that starts the server'
   let asking = 0;
   for (const [file, html] of pages) {
     const code = [...html.matchAll(/<pre[\s\S]*?<\/pre>/g)].map(([text]) => text).join('\n');
-    assert.equal(code.replaceAll(/<span data-server>[^<]*<\/span>/g, '').includes('127.0.0.1:8642'), false, `${file} has a command that does not follow the address`);
+    assert.equal(code.replaceAll(/<span data-server(?:="")?>[^<]*<\/span>/g, '').includes('127.0.0.1:8642'), false, `${file} has a command that does not follow the address`);
     if (!code.includes('data-server')) continue;
     asking += 1;
     assert.match(code.replace(/<[^>]+>/g, ''), /masscand --(api|server-config)/, `${file} shows a request and not how to start the server`);
@@ -617,11 +652,16 @@ test('a table is searched, narrowed, sorted, turned, reduced to some columns and
   await menu('Columns', (list) => list.getByLabel('Also').uncheck());
   const [name, csv] = await save('CSV');
   assert.equal(name, 'masscan-options.csv');
-  assert.equal(csv.split('\n')[0], 'Option,Group,Reached as,Meaning');
+  assert.equal(csv.split('\n')[0], 'Option,Group,Reached as,Meaning,Surfaces,"Its operation, ms"');
   assert.equal(csv.trim().split('\n').length, http.length + 1);
   await menu('Columns', (list) => list.getByLabel('Also').check());
   const [, json] = await save('JSON');
   assert.deepEqual(JSON.parse(json).map((o) => o.Option).sort(), [...http].sort());
+  await go('options/');
+  // The table of where they went leads to exactly the options it counts.
+  const refused = data.matrix.options.filter((o) => o.use === 'refused').length;
+  await page.getByRole('table', { name: 'Where the options went' }).getByRole('link', { name: 'refused by masscan itself' }).click();
+  await says(`1 to ${refused} of ${refused}, from ${all} in all`);
   await go('options/');
   await says(`1 to 25 of ${all}`);
   await button('Next').click();
@@ -772,21 +812,21 @@ test('a call is put together, checked, told for every surface, and kept in the a
   const form = page.getByRole('form', { name: 'The input' });
   const call = page.getByLabel('The call');
   const says = (hasText) => call.filter({ hasText }).waitFor();
-  await says('"ports":"80"');
+  await says('"ports": "80"');
   assert.ok(!(await call.textContent()).includes('nonsense'));
   const write = async (name, value) => { await form.getByLabel(name, { exact: true }).fill(value); await form.getByLabel(name, { exact: true }).blur(); };
   const add = (name) => form.getByLabel('Add an input').selectOption(name);
   await add('range');
   await write('range', '10.20.0.0/24, 10.20.1.0/24');
-  await says('"range":["10.20.0.0/24","10.20.1.0/24"]');
+  await says('"range": [ "10.20.0.0/24", "10.20.1.0/24" ]');
   await add('rate');
   await write('rate', 'fast');
   await form.getByRole('alert').filter({ hasText: 'The server would refuse it' }).waitFor();
   await write('rate', '500');
-  await says('"rate":500');
+  await says('"rate": 500');
   await add('offline');
   await form.getByLabel('offline', { exact: true }).selectOption('true');
-  await says('"offline":true');
+  await says('"offline": true');
   await form.getByRole('button', { name: 'Remove rate' }).click();
   assert.match(decodeURIComponent(page.url()), /"offline":true/);
   for (const [surface, hasText] of [['MCP', 'masscan_scan_plan'], ['WebMCP', 'modelContext'], ['GraphQL', 'scanPlan'], ['Command line', 'scan plan']]) {
@@ -906,9 +946,10 @@ test('a job is followed, cut, joined again without a gap, cancelled and resumed'
 });
 
 test('Swagger UI and GraphiQL show the published contract and send nothing', async () => {
-  const { page, asked, close } = await visit('swagger/#/default/scan.run');
+  const { page, asked, close } = await visit('swagger/#/scan/scan.run');
   await page.locator('#tool[data-ready] .opblock').first().waitFor();
   assert.equal(await page.locator('.opblock').count(), data.matrix.operations.length);
+  await page.locator('.opblock.is-open', { hasText: '/api/v1/scans/run' }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Try it out' }).count(), 0);
   await page.getByRole('button', { name: 'Dark mode' }).click();
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains('dark-mode') === document.documentElement.classList.contains('dark')));
@@ -930,6 +971,47 @@ test('Swagger UI and GraphiQL show the published contract and send nothing', asy
   await close();
 });
 
+test('a number on a card leads to the list it counts, and one that leads nowhere is refused', async () => {
+  const { page, close } = await visit('features/');
+  const scope = data.features.find((f) => f.id === 'scope');
+  const card = page.locator('article', { has: page.getByRole('link', { name: scope.title, exact: true }) });
+  await card.getByRole('link', { name: `${scope.switches.length} switches` }).click();
+  await page.waitForURL(/features\/scope\/#switches$/);
+  assert.equal(await page.getByRole('table', { name: 'Switches of this feature' }).getByRole('link').count(), scope.switches.length);
+  await close();
+  assert.throws(() => feature('', { ...scope, facts: [{ text: '3 things' }] }), /the fact "3 things" leads nowhere/);
+});
+
+test('a call opens in Swagger UI with its values, and from there at the reader\'s own server', async () => {
+  // Every input the site puts into an address arrives whole: in the body, or as a parameter.
+  const read = () => JSON.parse(readFileSync(join(root, 'docs/generated/openapi.json'), 'utf8'));
+  const at = (spec, id) => Object.values(spec.paths).flatMap((p) => Object.values(p)).find((o) => o.operationId === id);
+  const links = [...readFileSync(join(dir, 'examples/index.html'), 'utf8').matchAll(/href="\.\.\/swagger\/(\?call=[^"#]+)#\/([^"]+)"/g)].map(([, search, id]) => [search.replaceAll('&amp;', '&'), id.split('/')]);
+  assert.ok(links.length > data.matrix.operations.length + 50, `${links.length} calls`);
+  for (const [search, [group, id]] of links) {
+    const { input } = named(search);
+    assert.deepEqual(at(read(), id).tags, [group], `${id} opens under its group`);
+    const { parameters = [], requestBody } = at(filled(read(), search), id);
+    const held = { ...requestBody?.content['application/json'].example, ...Object.fromEntries(parameters.filter((p) => Object.hasOwn(input, p.name)).map((p) => [p.name, p.example])) };
+    if (Object.keys(input).length) assert.deepEqual(held, input, id);
+  }
+  assert.deepEqual(filled(read(), '?call=none&input={"a":1}'), read(), 'an operation nobody knows');
+  for (const input of ['nonsense', 'null', '5', '[1]', '"abc"', '{"bogus":1}', '{"__proto__":{"a":1}}']) {
+    for (const id of ['scan.plan', 'targets.cidr']) assert.deepEqual(filled(read(), `?call=${id}&input=${encodeURIComponent(input)}`), read(), `${id} keeps its example at ${input}`);
+  }
+  assert.deepEqual(at(filled(read(), '?call=scan.plan&input={"ports":"1","evil":2}'), 'scan.plan').requestBody.content['application/json'].example, { ports: '1' });
+
+  const { page, close } = await visit('examples/');
+  await page.getByRole('searchbox').or(page.getByLabel('Search this table')).first().fill('--top-ports');
+  await page.locator('tr:visible', { hasText: '--top-ports' }).getByRole('link', { name: 'Swagger UI' }).click();
+  await page.locator('#tool[data-ready] .opblock.is-open').getByText('"top-ports"').first().waitFor();
+  const own = page.getByRole('link', { name: 'Open this at your own server' });
+  await own.hover();
+  const to = new URL(await own.getAttribute('href'));
+  assert.deepEqual([to.host, to.pathname, to.hash, Object.keys(named(to.search).input)], ['127.0.0.1:8642', '/swagger', '#/config/config.echo', ['range', 'top-ports']]);
+  await close();
+});
+
 test('a gap, a failed test, old figures and a private word each stop the build', async () => {
   const facts = { ...data, graphql: data.schema, reference: readFileSync(join(root, 'docs/generated/operations.md'), 'utf8'), pages: new Set(data.matrix.operations.map((o) => `operations/${o.id}/`)) };
   assert.deepEqual(gaps(operations(facts)), []);
@@ -940,6 +1022,21 @@ test('a gap, a failed test, old figures and a private word each stop the build',
   assert.deepEqual(without({ bench: { ...data.bench, operations: { ...data.bench.operations, [op.id]: {} } } }), [`${op.id} has no Benchmark on every surface`]);
   assert.deepEqual(without({ verified: { ...data.verified, 'by-operation': { ...data.verified['by-operation'], [op.id]: { surfaces: ['http'] } } } }), [`${op.id} has no Called by a test on every surface`]);
   assert.deepEqual(without({ named: { ...data.named, [op.id]: [] } }), [`${op.id} has no Tests of its own`]);
+  // Each option of masscan is held to the same, whether a caller sets it or not.
+  assert.deepEqual(gaps(options(facts)).filter((g) => !g.endsWith('Public page')), []);
+  assert.equal(everywhere(data).length, data.matrix.options.length);
+  const some = (use) => data.matrix.options.find((o) => o.use === use);
+  assert.deepEqual([some('input'), some('operation'), some('refused')].map(answers), ['config.echo', some('operation').operation, 'config.parse']);
+  assert.deepEqual(gaps(options({ ...facts, verified: { ...data.verified, placed: { ...data.verified.placed, [some('refused').name]: 4 } } })).filter((g) => !g.endsWith('Public page')), [`${some('refused').name} has no Called by a test on every surface`]);
+  assert.deepEqual(gaps(options({ ...facts, bench: { ...data.bench, operations: { ...data.bench.operations, 'config.parse': {} } } })).filter((g) => g.endsWith('Benchmark on every surface')).length, data.matrix.options.filter((o) => answers(o) === 'config.parse').length);
+  // A count short of the whole reads as work left undone, unless it says what the others are.
+  assert.deepEqual(short('', '<dd>88 of 149</dd><p>all 149 of 149, 1,024 of 1,024</p><pre>1 of 2</pre>'), ['the page / says "88 of 149" and nothing of the rest']);
+  for (const said of ['<b>84</b> of masscan’s <b>149 options</b> are typed inputs', 'only 88 of 149 options', '88 of 149 options on the other surfaces', '88 of <a href="x">149</a>', '88 out of 149']) assert.equal(short('x/', `<p>${said}</p>`).length, 1, said);
+  for (const said of ['340 of 368; the others are listed', '82 of 84; only accepted: <code>x</code>', '420 of 421 tests passed, 0 failed and 1 were skipped', '149 of 149', 'port 80 of 10.0.0.1']) assert.deepEqual(short('x/', `<td>${said}</td>`), [], said);
+  // A test that was skipped is published as one, on the pages that count tests too.
+  const lame = data.suites.map((s, i) => (i ? s : { ...s, tests: s.tests.map((t, n) => (n ? t : { ...t, state: 'skipped', why: 'needs a network' })) }));
+  for (const p of routes({ ...data, suites: lame, existence: [] }).filter(({ route }) => ['', 'tests/'].includes(route))) assert.deepEqual(short(p.route, serialize(p.render([]))), [], p.route);
+  assert.match(serialize(routes({ ...data, existence: [] }).find((p) => p.route === 'options/debug/').render([])), /the time of the refusal/);
   assert.deepEqual(naming({ 'a.test.mjs': "test('one', () => {\n  call('scan.run');\n});\ntest('two', () => {});\n" }, data.matrix)['scan.run'], [{ file: 'a.test.mjs', line: 1, name: 'one' }]);
   const refuses = (change, says) => assert.rejects(build({ out: join(dir, '../never-written'), data: { ...data, ...change } }), says);
   await refuses({ bench: { ...data.bench, measured: '2020-01-01' } }, /the benchmarks are from 2020-01-01/);
@@ -1060,8 +1157,10 @@ test('the audit refuses a finding nobody allowed, an allowance nobody needs, and
   const known = { id: 'a11y.axe-light', status: 'FAIL', evidence: [line], evidenceTotal: 1 };
   assert.deepEqual(audited(report([known, { id: 'seo.title', status: 'PASS' }]), allowed), []);
   assert.deepEqual(audited(report([known]), []), [`a11y.axe-light ${line}`]);
+  assert.deepEqual(audited({ ...report([known]), capped: true }, allowed), ['not finished: pages the audit never opened']);
   assert.match(audited(report([]), allowed).join(), /passes now, so take it off the list/);
   assert.deepEqual(audited(report([{ id: 'runtime.console', status: 'ERROR', summary: 'no answer' }]), []), ['runtime.console no answer']);
+  assert.deepEqual(audited(report([{ ...known, status: 'ERROR', summary: 'Target crashed' }]), allowed), ['a11y.axe-light did not finish: Target crashed']);
   assert.deepEqual(audited(report([], ['axe: stopped']), []), ['not finished: axe: stopped']);
   assert.deepEqual(audited(report([{ ...known, evidenceTotal: 9 }]), allowed), ['a11y.axe-light has more findings than it lists']);
 });

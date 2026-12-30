@@ -40,4 +40,28 @@ run '0.0.0.0/0' --readrange 0.0.0.0/0
 run 'rate' 192.0.2.0/28 -p80,U:53,U:161,S:36412 --ping $offline -oB "$work/scan.mass"
 # shellcheck disable=SC2086
 run 'rate' 192.0.2.0/28 -p80 --banners $offline -oJ "$work/scan.json"
+# How many probes a scan takes: every repeat once, and a part of a scan ends by itself.
+probes() {
+  want=$1
+  shift
+  # shellcheck disable=SC2086
+  run "\"sent\":$want,\"total\":$want,\"remaining\":0" 192.0.2.1 -p1-20 $offline --status-ndjson "$@"
+}
+probes 20
+probes 60 --retries 2
+probes 6 --resume-count 6
+probes 12 --resume-count 6 --retries 1
+probes 15 --resume-index 5
+probes 10 --shard 2/2
+probes 0 --shard 21/21 --resume-index 5
+run 'ports = U:123' 192.0.2.1 --vuln ntp-monlist --echo
+# A capture of one datagram to UDP port 9999: file header, record header, Ethernet, IPv4, UDP, "hi".
+{
+  printf '\324\303\262\241\002\000\004\000\000\000\000\000\000\000\000\000\377\377\000\000\001\000\000\000'
+  printf '\000\000\000\000\000\000\000\000\054\000\000\000\054\000\000\000'
+  printf '\000\000\000\000\000\000\000\000\000\000\000\000\010\000'
+  printf '\105\000\000\036\000\000\000\000\100\021\000\000\300\000\002\001\300\000\002\002'
+  printf '\023\210\047\017\000\012\000\000hi'
+} >"$work/payload.pcap"
+run "payloads:.*imported 1 unique payloads" 192.0.2.1 -pU:9999 --pcap-payloads "$work/payload.pcap" -vv --echo
 run '' --readscan "$work/scan.mass" -oX "$work/scan.xml"

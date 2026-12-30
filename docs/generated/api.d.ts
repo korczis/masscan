@@ -524,6 +524,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bpf/compile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compile a filter
+         * @description Turns a filter expression as tcpdump takes it, or bytecode, into a program, with each instruction in words and the part of the expression it came from.
+         */
+        post: operations["bpf.compile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bpf/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Try a filter on a capture
+         * @description Runs a filter over a pcap file and says which packets it lets through; trace follows one packet through the program. Nothing is captured.
+         */
+        post: operations["bpf.run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bpf/derive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * The filter that fits a scan
+         * @description Writes the filter that lets through the answers to a scan, to be given to it as the option bpf. It may pass too much, never too little.
+         */
+        post: operations["bpf.derive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bpf/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The words of a filter
+         * @description Every word a filter expression can use, with the number it stands for, and the words of tcpdump this compiler refuses.
+         */
+        get: operations["bpf.language"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scripts/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a script
+         * @description Runs a Rhai script whose functions are these operations, and answers with its value, what it printed and what it called. Closing the request ends it.
+         */
+        post: operations["script.run"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scripts/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a script and stream
+         * @description Runs a Rhai script and streams what it prints and calls while it runs. Closing the stream ends it.
+         */
+        post: operations["script.stream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scripts/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a script
+         * @description Says what is wrong with a Rhai script and which operations it names, without running it.
+         */
+        post: operations["script.check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scripts/functions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A script's functions
+         * @description Every function a script can call, with the operation behind it and what it takes.
+         */
+        get: operations["script.functions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scripts/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The server's scripts
+         * @description The scripts that come with the server, ready to run or to change.
+         */
+        get: operations["script.library"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/contract/options": {
         parameters: {
             query?: never;
@@ -694,17 +874,17 @@ export interface components {
             /** @description Untrusted text sent by the scanned host. */
             banner?: string;
         };
-        /** @description One step of a job. */
+        /** @description One step of a job or of a script. */
         Event: {
-            /** @description Its number; a job counts from 1. */
+            /** @description Its number; each job and each script counts from 1. */
             seq: number;
             /** @description Unix milliseconds. */
             time: number;
             /**
-             * @description What happened; missed says that older events are gone.
+             * @description What happened; missed says that older events are gone, print and call come from a script.
              * @enum {string}
              */
-            type: "state" | "progress" | "record" | "log" | "missed";
+            type: "state" | "progress" | "record" | "log" | "missed" | "print" | "call";
             /** @description What the type calls for, such as a record or the progress. */
             data: Record<string, never>;
         };
@@ -819,6 +999,90 @@ export interface components {
                 /** @description Each part of it, such as each wrong field. */
                 details: string[];
             };
+        };
+        /** @description A filter as tcpdump takes it, such as tcp src port 80. */
+        Expression: string;
+        /** @description The program as numbers, as tcpdump -ddd writes it and as iptables -m bpf takes it. */
+        Bytecode: string;
+        /**
+         * @description What the packets start with; raw is an IP header.
+         * @default ethernet
+         * @enum {string}
+         */
+        Link: "ethernet" | "raw";
+        /** @description A filter as a kernel loads it. */
+        Program: {
+            link: components["schemas"]["Link"];
+            /** @description In the order of the program. */
+            instructions: components["schemas"]["Instruction"][];
+            bytecode: components["schemas"]["Bytecode"];
+        };
+        /** @description One instruction of a filter. */
+        Instruction: {
+            /** @description Its number, from 0. */
+            pc: number;
+            /** @description Its name. */
+            op: string;
+            /** @description What it works on. */
+            arg: string;
+            /** @description The line as tcpdump -d writes it. */
+            text: string;
+            /** @description Where the program may go on; of two the first is for yes. */
+            next: number[];
+            /** @description Its code. */
+            code: number;
+            /** @description Instructions to skip if it holds. */
+            jt: number;
+            /** @description Instructions to skip if not. */
+            jf: number;
+            /** @description Its constant. */
+            k: number;
+            /** @description First character of the part of the expression it came from, from 0. */
+            from?: number;
+            /** @description The character after that part. */
+            to?: number;
+        };
+        /** @description The script, in Rhai. */
+        Source: string;
+        /** @description What the script finds in its constant params. */
+        Params: Record<string, never>;
+        /** @description A script that ended. */
+        Ran: {
+            /**
+             * @description How it ended; interrupted means that its deadline passed.
+             * @enum {string}
+             */
+            state: "succeeded" | "failed" | "interrupted";
+            /** @description The value of its last expression, any JSON. */
+            value: unknown;
+            /** @description Why it did not succeed. */
+            error: {
+                /** @description What went wrong. */
+                message: string;
+                /** @description The refusal's code when an operation refused. */
+                code: string | null;
+                /** @description From 1. */
+                line: number | null;
+                /** @description From 1. */
+                column: number | null;
+            } | null;
+            /** @description The lines it printed. */
+            output: string[];
+            /** @description It printed more than is kept. */
+            truncated: boolean;
+            /** @description The operations it carried out, in order. */
+            calls: {
+                /** @description The operation. */
+                operation: string;
+                /** @description Whether it was carried out. */
+                ok: boolean;
+                /** @description The code of its refusal. */
+                error: string | null;
+                /** @description Milliseconds it took. */
+                ms: number;
+            }[];
+            /** @description Milliseconds the script took. */
+            ms: number;
         };
     };
     responses: never;
@@ -1015,11 +1279,6 @@ export interface operations {
                      */
                     "output-show-open"?: boolean;
                     /**
-                     * @description Keep the reason a port was judged open or closed.
-                     * @example true
-                     */
-                    reason?: boolean;
-                    /**
                      * Format: uri
                      * @description Stylesheet reference written into XML output.
                      * @example https://example.org/style.xsl
@@ -1201,16 +1460,6 @@ export interface operations {
                      */
                     badsum?: boolean;
                     /**
-                     * @description Random bytes appended to each packet.
-                     * @example 8
-                     */
-                    "data-length"?: number;
-                    /**
-                     * @description Smallest frame to send.
-                     * @example 60
-                     */
-                    "min-packet"?: number;
-                    /**
                      * @description TCP MSS option: a value, or true/false to add or remove it.
                      * @example 1460
                      */
@@ -1236,7 +1485,7 @@ export interface operations {
                      */
                     noreset?: boolean;
                     /**
-                     * @description BPF filter for PF_RING.
+                     * @description BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
                      * @example tcp
                      */
                     bpf?: string;
@@ -1318,11 +1567,6 @@ export interface operations {
                      * @example udp 9999 "x"
                      */
                     "nmap-payloads"?: string;
-                    /**
-                     * @description The content of an nmap-service-probes file.
-                     * @example Probe TCP NULL q||
-                     */
-                    "nmap-service-probes"?: string;
                     /**
                      * @description Base64 of a capture whose UDP payloads are used.
                      * @example 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
@@ -1565,11 +1809,6 @@ export interface operations {
                      */
                     "output-show-open"?: boolean;
                     /**
-                     * @description Keep the reason a port was judged open or closed.
-                     * @example true
-                     */
-                    reason?: boolean;
-                    /**
                      * Format: uri
                      * @description Stylesheet reference written into XML output.
                      * @example https://example.org/style.xsl
@@ -1751,16 +1990,6 @@ export interface operations {
                      */
                     badsum?: boolean;
                     /**
-                     * @description Random bytes appended to each packet.
-                     * @example 8
-                     */
-                    "data-length"?: number;
-                    /**
-                     * @description Smallest frame to send.
-                     * @example 60
-                     */
-                    "min-packet"?: number;
-                    /**
                      * @description TCP MSS option: a value, or true/false to add or remove it.
                      * @example 1460
                      */
@@ -1786,7 +2015,7 @@ export interface operations {
                      */
                     noreset?: boolean;
                     /**
-                     * @description BPF filter for PF_RING.
+                     * @description BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
                      * @example tcp
                      */
                     bpf?: string;
@@ -1868,11 +2097,6 @@ export interface operations {
                      * @example udp 9999 "x"
                      */
                     "nmap-payloads"?: string;
-                    /**
-                     * @description The content of an nmap-service-probes file.
-                     * @example Probe TCP NULL q||
-                     */
-                    "nmap-service-probes"?: string;
                     /**
                      * @description Base64 of a capture whose UDP payloads are used.
                      * @example 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
@@ -2113,11 +2337,6 @@ export interface operations {
                      */
                     "output-show-open"?: boolean;
                     /**
-                     * @description Keep the reason a port was judged open or closed.
-                     * @example true
-                     */
-                    reason?: boolean;
-                    /**
                      * Format: uri
                      * @description Stylesheet reference written into XML output.
                      * @example https://example.org/style.xsl
@@ -2299,16 +2518,6 @@ export interface operations {
                      */
                     badsum?: boolean;
                     /**
-                     * @description Random bytes appended to each packet.
-                     * @example 8
-                     */
-                    "data-length"?: number;
-                    /**
-                     * @description Smallest frame to send.
-                     * @example 60
-                     */
-                    "min-packet"?: number;
-                    /**
                      * @description TCP MSS option: a value, or true/false to add or remove it.
                      * @example 1460
                      */
@@ -2334,7 +2543,7 @@ export interface operations {
                      */
                     noreset?: boolean;
                     /**
-                     * @description BPF filter for PF_RING.
+                     * @description BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
                      * @example tcp
                      */
                     bpf?: string;
@@ -2416,11 +2625,6 @@ export interface operations {
                      * @example udp 9999 "x"
                      */
                     "nmap-payloads"?: string;
-                    /**
-                     * @description The content of an nmap-service-probes file.
-                     * @example Probe TCP NULL q||
-                     */
-                    "nmap-service-probes"?: string;
                     /**
                      * @description Base64 of a capture whose UDP payloads are used.
                      * @example 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
@@ -2660,11 +2864,6 @@ export interface operations {
                      */
                     "output-show-open"?: boolean;
                     /**
-                     * @description Keep the reason a port was judged open or closed.
-                     * @example true
-                     */
-                    reason?: boolean;
-                    /**
                      * Format: uri
                      * @description Stylesheet reference written into XML output.
                      * @example https://example.org/style.xsl
@@ -2846,16 +3045,6 @@ export interface operations {
                      */
                     badsum?: boolean;
                     /**
-                     * @description Random bytes appended to each packet.
-                     * @example 8
-                     */
-                    "data-length"?: number;
-                    /**
-                     * @description Smallest frame to send.
-                     * @example 60
-                     */
-                    "min-packet"?: number;
-                    /**
                      * @description TCP MSS option: a value, or true/false to add or remove it.
                      * @example 1460
                      */
@@ -2881,7 +3070,7 @@ export interface operations {
                      */
                     noreset?: boolean;
                     /**
-                     * @description BPF filter for PF_RING.
+                     * @description BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
                      * @example tcp
                      */
                     bpf?: string;
@@ -2963,11 +3152,6 @@ export interface operations {
                      * @example udp 9999 "x"
                      */
                     "nmap-payloads"?: string;
-                    /**
-                     * @description The content of an nmap-service-probes file.
-                     * @example Probe TCP NULL q||
-                     */
-                    "nmap-service-probes"?: string;
                     /**
                      * @description Base64 of a capture whose UDP payloads are used.
                      * @example 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
@@ -3242,11 +3426,6 @@ export interface operations {
                      */
                     "output-show-open"?: boolean;
                     /**
-                     * @description Keep the reason a port was judged open or closed.
-                     * @example true
-                     */
-                    reason?: boolean;
-                    /**
                      * Format: uri
                      * @description Stylesheet reference written into XML output.
                      * @example https://example.org/style.xsl
@@ -3428,16 +3607,6 @@ export interface operations {
                      */
                     badsum?: boolean;
                     /**
-                     * @description Random bytes appended to each packet.
-                     * @example 8
-                     */
-                    "data-length"?: number;
-                    /**
-                     * @description Smallest frame to send.
-                     * @example 60
-                     */
-                    "min-packet"?: number;
-                    /**
                      * @description TCP MSS option: a value, or true/false to add or remove it.
                      * @example 1460
                      */
@@ -3463,7 +3632,7 @@ export interface operations {
                      */
                     noreset?: boolean;
                     /**
-                     * @description BPF filter for PF_RING.
+                     * @description BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
                      * @example tcp
                      */
                     bpf?: string;
@@ -3545,11 +3714,6 @@ export interface operations {
                      * @example udp 9999 "x"
                      */
                     "nmap-payloads"?: string;
-                    /**
-                     * @description The content of an nmap-service-probes file.
-                     * @example Probe TCP NULL q||
-                     */
-                    "nmap-service-probes"?: string;
                     /**
                      * @description Base64 of a capture whose UDP payloads are used.
                      * @example 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
@@ -3791,11 +3955,6 @@ export interface operations {
                      */
                     "output-show-open"?: boolean;
                     /**
-                     * @description Keep the reason a port was judged open or closed.
-                     * @example true
-                     */
-                    reason?: boolean;
-                    /**
                      * Format: uri
                      * @description Stylesheet reference written into XML output.
                      * @example https://example.org/style.xsl
@@ -3977,16 +4136,6 @@ export interface operations {
                      */
                     badsum?: boolean;
                     /**
-                     * @description Random bytes appended to each packet.
-                     * @example 8
-                     */
-                    "data-length"?: number;
-                    /**
-                     * @description Smallest frame to send.
-                     * @example 60
-                     */
-                    "min-packet"?: number;
-                    /**
                      * @description TCP MSS option: a value, or true/false to add or remove it.
                      * @example 1460
                      */
@@ -4012,7 +4161,7 @@ export interface operations {
                      */
                     noreset?: boolean;
                     /**
-                     * @description BPF filter for PF_RING.
+                     * @description BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
                      * @example tcp
                      */
                     bpf?: string;
@@ -4094,11 +4243,6 @@ export interface operations {
                      * @example udp 9999 "x"
                      */
                     "nmap-payloads"?: string;
-                    /**
-                     * @description The content of an nmap-service-probes file.
-                     * @example Probe TCP NULL q||
-                     */
-                    "nmap-service-probes"?: string;
                     /**
                      * @description Base64 of a capture whose UDP payloads are used.
                      * @example 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
@@ -4337,11 +4481,6 @@ export interface operations {
                      */
                     "output-show-open"?: boolean;
                     /**
-                     * @description Keep the reason a port was judged open or closed.
-                     * @example true
-                     */
-                    reason?: boolean;
-                    /**
                      * Format: uri
                      * @description Stylesheet reference written into XML output.
                      * @example https://example.org/style.xsl
@@ -4523,16 +4662,6 @@ export interface operations {
                      */
                     badsum?: boolean;
                     /**
-                     * @description Random bytes appended to each packet.
-                     * @example 8
-                     */
-                    "data-length"?: number;
-                    /**
-                     * @description Smallest frame to send.
-                     * @example 60
-                     */
-                    "min-packet"?: number;
-                    /**
                      * @description TCP MSS option: a value, or true/false to add or remove it.
                      * @example 1460
                      */
@@ -4558,7 +4687,7 @@ export interface operations {
                      */
                     noreset?: boolean;
                     /**
-                     * @description BPF filter for PF_RING.
+                     * @description BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
                      * @example tcp
                      */
                     bpf?: string;
@@ -4640,11 +4769,6 @@ export interface operations {
                      * @example udp 9999 "x"
                      */
                     "nmap-payloads"?: string;
-                    /**
-                     * @description The content of an nmap-service-probes file.
-                     * @example Probe TCP NULL q||
-                     */
-                    "nmap-service-probes"?: string;
                     /**
                      * @description Base64 of a capture whose UDP payloads are used.
                      * @example 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
@@ -4887,11 +5011,6 @@ export interface operations {
                      */
                     "output-show-open"?: boolean;
                     /**
-                     * @description Keep the reason a port was judged open or closed.
-                     * @example true
-                     */
-                    reason?: boolean;
-                    /**
                      * Format: uri
                      * @description Stylesheet reference written into XML output.
                      * @example https://example.org/style.xsl
@@ -5073,16 +5192,6 @@ export interface operations {
                      */
                     badsum?: boolean;
                     /**
-                     * @description Random bytes appended to each packet.
-                     * @example 8
-                     */
-                    "data-length"?: number;
-                    /**
-                     * @description Smallest frame to send.
-                     * @example 60
-                     */
-                    "min-packet"?: number;
-                    /**
                      * @description TCP MSS option: a value, or true/false to add or remove it.
                      * @example 1460
                      */
@@ -5108,7 +5217,7 @@ export interface operations {
                      */
                     noreset?: boolean;
                     /**
-                     * @description BPF filter for PF_RING.
+                     * @description BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
                      * @example tcp
                      */
                     bpf?: string;
@@ -5190,11 +5299,6 @@ export interface operations {
                      * @example udp 9999 "x"
                      */
                     "nmap-payloads"?: string;
-                    /**
-                     * @description The content of an nmap-service-probes file.
-                     * @example Probe TCP NULL q||
-                     */
-                    "nmap-service-probes"?: string;
                     /**
                      * @description Base64 of a capture whose UDP payloads are used.
                      * @example 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
@@ -5360,11 +5464,6 @@ export interface operations {
                      */
                     "output-show-open"?: boolean;
                     /**
-                     * @description Keep the reason a port was judged open or closed.
-                     * @example true
-                     */
-                    reason?: boolean;
-                    /**
                      * Format: uri
                      * @description Stylesheet reference written into XML output.
                      * @example https://example.org/style.xsl
@@ -5380,11 +5479,6 @@ export interface operations {
                      * @example false
                      */
                     webxml?: boolean;
-                    /**
-                     * @description Complete the connection and read what the service says.
-                     * @example true
-                     */
-                    banners?: boolean;
                     /**
                      * @description Only these banner protocols.
                      * @example [
@@ -5983,6 +6077,963 @@ export interface operations {
                         parsed: boolean;
                         /** @description What masscan made of it. */
                         text: string;
+                    };
+                };
+            };
+            /** @description A refusal or a failure. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "bpf.compile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                /**
+                 * @example {
+                 *       "expression": "tcp src port 80 and src net 10.0.0.0/30"
+                 *     }
+                 */
+                "application/json": {
+                    expression?: components["schemas"]["Expression"];
+                    bytecode?: components["schemas"]["Bytecode"];
+                    link?: components["schemas"]["Link"];
+                };
+            };
+        };
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Program"];
+                };
+            };
+            /** @description A refusal or a failure. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "bpf.run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "expression": "tcp src port 80",
+                 *       "data": "1MOyoQIABAAAAAAAAAAAAP//AAABAAAAx0slawAAAAA2AAAANgAAAAICAgICAgQEBAQEBAgARQAAKAABAABABgAACgAAAQoAAAkAUO5IAAAAAAAAAABQEgQAAAAAAMdLJWsAAAAANgAAADYAAAACAgICAgIEBAQEBAQIAEUAACgAAQAAQAYAAAoAAAIKAAAJAbvuSAAAAAAAAAAAUBQEAAAAAAA=",
+                 *       "trace": 0
+                 *     }
+                 */
+                "application/json": {
+                    expression?: components["schemas"]["Expression"];
+                    bytecode?: components["schemas"]["Bytecode"];
+                    /** @description Base64 of a pcap file of Ethernet or raw IP packets. */
+                    data: string;
+                    /**
+                     * @description Most packets to describe; all of them are counted.
+                     * @default 100
+                     */
+                    limit?: number;
+                    /** @description Number of the packet to follow, from 0. */
+                    trace?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        link: components["schemas"]["Link"];
+                        /** @description The program that ran. */
+                        instructions: components["schemas"]["Instruction"][];
+                        bytecode: components["schemas"]["Bytecode"];
+                        /** @description Packets in the capture. */
+                        packets: number;
+                        /** @description Packets the filter lets through. */
+                        matched: number;
+                        /** @description Instructions executed over all packets. */
+                        steps: number;
+                        /** @description The capture has more packets than results. */
+                        truncated: boolean;
+                        /** @description The packets in their order. */
+                        results: {
+                            /** @description Number of the packet, from 0. */
+                            index: number;
+                            /** @description Whether it passes. */
+                            matched: boolean;
+                            /** @description Its length on the wire. */
+                            length: number;
+                            /** @description Instructions it took. */
+                            steps: number;
+                            /** @description Who sent it to whom. */
+                            summary: string;
+                        }[];
+                        /** @description The way of the packet asked for, step by step. */
+                        trace: {
+                            /** @description The instruction. */
+                            pc: number;
+                            /** @description The accumulator after it. */
+                            a: number;
+                            /** @description The index register after it. */
+                            x: number;
+                        }[];
+                    };
+                };
+            };
+            /** @description A refusal or a failure. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "bpf.derive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                /**
+                 * @example {
+                 *       "range": [
+                 *         "10.0.0.0/30"
+                 *       ],
+                 *       "ports": "80,443",
+                 *       "adapter-port": [
+                 *         "61000"
+                 *       ]
+                 *     }
+                 */
+                "application/json": {
+                    /**
+                     * @description Addresses to scan: single, CIDR or first-last, IPv4 or IPv6.
+                     * @example [
+                     *       "10.0.0.0/30"
+                     *     ]
+                     */
+                    range?: string[];
+                    /**
+                     * @description Ports to scan; U: and S: prefixes select UDP and SCTP.
+                     * @example 80,443,U:53
+                     */
+                    ports?: string;
+                    /**
+                     * @description TCP ports to scan.
+                     * @example 22,80
+                     */
+                    "tcp-ports"?: string;
+                    /**
+                     * @description UDP ports to scan.
+                     * @example 53,161
+                     */
+                    "udp-ports"?: string;
+                    /**
+                     * @description Other IP protocol numbers to scan.
+                     * @example 47
+                     */
+                    oprotos?: string;
+                    /**
+                     * @description The N most common ports; true means 20.
+                     * @example 20
+                     */
+                    "top-ports"?: number | boolean;
+                    /**
+                     * @description Addresses never to scan, whatever the targets say.
+                     * @example [
+                     *       "10.0.0.1"
+                     *     ]
+                     */
+                    exclude?: string[];
+                    /**
+                     * @description Ports never to scan.
+                     * @example 25
+                     */
+                    "exclude-ports"?: string;
+                    /**
+                     * @description The content of a target file, one range per line.
+                     * @example 10.0.0.0/31
+                     */
+                    includefile?: string;
+                    /**
+                     * @description The content of an exclusion file, one range per line.
+                     * @example 10.0.0.1
+                     */
+                    excludefile?: string;
+                    /**
+                     * @description What an unprefixed port means: tcp, udp, sctp or another IP protocol.
+                     * @example [
+                     *       "udp"
+                     *     ]
+                     */
+                    "scan-types"?: ("tcp" | "udp" | "sctp" | "oproto")[];
+                    /**
+                     * @description Send ICMP echo requests too.
+                     * @example true
+                     */
+                    ping?: boolean;
+                    /**
+                     * @description ARP-scan the local segment instead of scanning ports.
+                     * @example false
+                     */
+                    arpscan?: boolean;
+                    /**
+                     * @description Run one built-in vulnerability check.
+                     * @example ntp-monlist
+                     * @enum {string}
+                     */
+                    vuln?: "heartbleed" | "ticketbleed" | "poodle" | "sslv3" | "ntp-monlist";
+                    /**
+                     * @description Check TLS servers for Heartbleed.
+                     * @example false
+                     */
+                    heartbleed?: boolean;
+                    /**
+                     * @description Check TLS servers for Ticketbleed.
+                     * @example false
+                     */
+                    ticketbleed?: boolean;
+                    /**
+                     * @description Packets per second; the server's budget is the upper bound.
+                     * @example 100
+                     */
+                    rate?: number;
+                    /**
+                     * @description Seconds to listen after the last packet; `forever` until the deadline.
+                     * @example 0
+                     */
+                    wait?: number | "forever";
+                    /**
+                     * @description How often to repeat each probe.
+                     * @example 0
+                     */
+                    retries?: number;
+                    /**
+                     * @description Seed of the scan order and the SYN cookies; `time` for the clock.
+                     * @example 7
+                     */
+                    seed?: number | "time";
+                    /**
+                     * @description This scan's part of the whole, as 1/4.
+                     * @example 1/2
+                     */
+                    shard?: string;
+                    /**
+                     * @description Start at this position of the permuted order.
+                     * @example 0
+                     */
+                    "resume-index"?: number;
+                    /**
+                     * @description Stop after this many probes.
+                     * @example 10
+                     */
+                    "resume-count"?: number;
+                    /**
+                     * @description Repeat the scan until the deadline or a cancel.
+                     * @example false
+                     */
+                    infinite?: boolean;
+                    /**
+                     * @description Rounds of the permutation that orders the scan.
+                     * @example 14
+                     */
+                    "blackrock-rounds"?: number;
+                    /**
+                     * @description Do everything except transmit.
+                     * @example true
+                     */
+                    offline?: boolean;
+                    /**
+                     * @description Result format. `ndjson` is streamed as records; any other is kept as an artifact.
+                     * @example ndjson
+                     * @enum {string}
+                     */
+                    "output-format"?: "ndjson" | "json" | "xml" | "binary" | "grepable" | "list" | "unicornscan" | "certs" | "hostonly" | "none";
+                    /**
+                     * @description Port states to report.
+                     * @example [
+                     *       "open",
+                     *       "closed"
+                     *     ]
+                     */
+                    "output-show"?: ("open" | "closed" | "host" | "all")[];
+                    /**
+                     * @description Port states to leave out.
+                     * @example [
+                     *       "closed"
+                     *     ]
+                     */
+                    "output-noshow"?: ("open" | "closed" | "host" | "all")[];
+                    /**
+                     * @description Report open ports only.
+                     * @example true
+                     */
+                    "output-show-open"?: boolean;
+                    /**
+                     * Format: uri
+                     * @description Stylesheet reference written into XML output.
+                     * @example https://example.org/style.xsl
+                     */
+                    stylesheet?: string;
+                    /**
+                     * @description Write no stylesheet reference into XML output.
+                     * @example false
+                     */
+                    "no-stylesheet"?: boolean;
+                    /**
+                     * @description Refer to nmap's public stylesheet in XML output.
+                     * @example false
+                     */
+                    webxml?: boolean;
+                    /**
+                     * @description Start a new result file at this interval; needs a file format.
+                     * @example hourly
+                     */
+                    rotate?: string;
+                    /**
+                     * @description Offset of the rotation from the hour.
+                     * @example 5min
+                     */
+                    "rotate-offset"?: string;
+                    /**
+                     * @description Start a new result file at this size.
+                     * @example 10m
+                     */
+                    "rotate-size"?: string;
+                    /**
+                     * @description Send results to a Redis server, IPv4 with an optional port; it must be inside the allowed scope.
+                     * @example 10.0.0.9:6379
+                     */
+                    redis?: string;
+                    /** @description Password of the Redis server; never stored in a record or a log. */
+                    "redis-pwd"?: string;
+                    /**
+                     * @description Complete the connection and read what the service says.
+                     * @example true
+                     */
+                    banners?: boolean;
+                    /**
+                     * @description Do not grab banners.
+                     * @example false
+                     */
+                    nobanners?: boolean;
+                    /**
+                     * @description Report unparsed UDP answers as banners.
+                     * @example false
+                     */
+                    rawudp?: boolean;
+                    /**
+                     * @description Only these banner protocols.
+                     * @example [
+                     *       "http"
+                     *     ]
+                     */
+                    "banner-types"?: ("ssh1" | "ssh2" | "ssh" | "http" | "ftp" | "dns-ver" | "snmp" | "nbtstat" | "ssl" | "smtp" | "smb" | "pop" | "imap" | "x509" | "zeroaccess" | "title" | "html" | "ntp" | "vuln" | "heartbleed" | "ticketbleed" | "vnc-old" | "safe" | "memcached" | "scripting" | "versioning" | "coap" | "telnet" | "rdp" | "minecraft" | "vnc" | "vnc-info" | "isakmp")[];
+                    /**
+                     * @description Banner parts to keep.
+                     * @example [
+                     *       "html"
+                     *     ]
+                     */
+                    capture?: ("cert" | "servername" | "html" | "heartbleed" | "ticketbleed")[];
+                    /**
+                     * @description Banner parts to drop.
+                     * @example [
+                     *       "cert"
+                     *     ]
+                     */
+                    nocapture?: ("cert" | "servername" | "html" | "heartbleed" | "ticketbleed")[];
+                    /**
+                     * @description Seconds a banner connection may last.
+                     * @example 30
+                     */
+                    "connection-timeout"?: number;
+                    /**
+                     * @description What to say first on every port.
+                     * @example http
+                     * @enum {string}
+                     */
+                    hello?: "ssl" | "smbv1" | "http";
+                    /**
+                     * @description Base64 of what to say first, per TCP port.
+                     * @example [
+                     *       {
+                     *         "port": 80,
+                     *         "data": "R0VUIC8gSFRUUC8xLjANCg0K"
+                     *       }
+                     *     ]
+                     */
+                    "hello-string"?: {
+                        /** @description The TCP port that gets these bytes. */
+                        port: number;
+                        /** @description The bytes, in base64. */
+                        data: string;
+                    }[];
+                    /**
+                     * @description Base64 content of a file to send first, per TCP port.
+                     * @example [
+                     *       {
+                     *         "port": 80,
+                     *         "data": "R0VUIC8gSFRUUC8xLjANCg0K"
+                     *       }
+                     *     ]
+                     */
+                    "hello-file"?: {
+                        /** @description The TCP port that gets these bytes. */
+                        port: number;
+                        /** @description The bytes, in base64. */
+                        data: string;
+                    }[];
+                    /**
+                     * @description Seconds to wait for the server to speak first.
+                     * @example 2
+                     */
+                    "hello-timeout"?: number;
+                    /**
+                     * @description HTTP method.
+                     * @example HEAD
+                     */
+                    "http-method"?: string;
+                    /**
+                     * @description HTTP request target.
+                     * @example /status
+                     */
+                    "http-url"?: string;
+                    /**
+                     * @description HTTP version text.
+                     * @example HTTP/1.1
+                     */
+                    "http-version"?: string;
+                    /**
+                     * @description HTTP Host header.
+                     * @example example.org
+                     */
+                    "http-host"?: string;
+                    /**
+                     * @description HTTP User-Agent header.
+                     * @example masscan-example
+                     */
+                    "http-user-agent"?: string;
+                    /**
+                     * @description Further HTTP headers, each `Name:value`.
+                     * @example [
+                     *       "Accept:text/html"
+                     *     ]
+                     */
+                    "http-header"?: string[];
+                    /**
+                     * @description Names of HTTP headers to leave out; each removes the first field with that name.
+                     * @example [
+                     *       "User-Agent"
+                     *     ]
+                     */
+                    "http-field-remove"?: string[];
+                    /**
+                     * @description HTTP cookies.
+                     * @example [
+                     *       "a=b"
+                     *     ]
+                     */
+                    "http-cookie"?: string[];
+                    /**
+                     * @description HTTP request body.
+                     * @example q=1
+                     */
+                    "http-payload"?: string;
+                    /**
+                     * @description IP time to live.
+                     * @example 64
+                     */
+                    ttl?: number;
+                    /**
+                     * @description Send wrong checksums.
+                     * @example false
+                     */
+                    badsum?: boolean;
+                    /**
+                     * @description TCP MSS option: a value, or true/false to add or remove it.
+                     * @example 1460
+                     */
+                    "tcp-mss"?: number | boolean;
+                    /**
+                     * @description TCP window scale option: a value, or true/false.
+                     * @example 3
+                     */
+                    "tcp-wscale"?: number | boolean;
+                    /**
+                     * @description TCP timestamp option: a value, or true/false.
+                     * @example true
+                     */
+                    "tcp-tsecho"?: number | boolean;
+                    /**
+                     * @description TCP SACK-permitted option.
+                     * @example true
+                     */
+                    "tcp-sackok"?: boolean;
+                    /**
+                     * @description Do not reset connections after a SYN-ACK.
+                     * @example false
+                     */
+                    noreset?: boolean;
+                    /**
+                     * @description BPF filter for what is received, as tcpdump takes it; bpf.derive writes the one that fits a scan. Needs libpcap, not PF_RING.
+                     * @example tcp
+                     */
+                    bpf?: string;
+                    /**
+                     * @description Network interfaces to send from.
+                     * @example [
+                     *       "eth0"
+                     *     ]
+                     */
+                    adapter?: string[];
+                    /**
+                     * @description Source addresses, one entry per adapter.
+                     * @example [
+                     *       "10.0.0.9"
+                     *     ]
+                     */
+                    "adapter-ip"?: string[];
+                    /**
+                     * @description Source port or a power-of-two range, one entry per adapter.
+                     * @example [
+                     *       "40000"
+                     *     ]
+                     */
+                    "adapter-port"?: string[];
+                    /**
+                     * @description Source MAC addresses, one entry per adapter.
+                     * @example [
+                     *       "00-11-22-33-44-55"
+                     *     ]
+                     */
+                    "adapter-mac"?: string[];
+                    /**
+                     * @description VLAN tags, one entry per adapter.
+                     * @example [
+                     *       10
+                     *     ]
+                     */
+                    vlan?: number[];
+                    /**
+                     * @description Gateway MAC addresses, one entry per adapter.
+                     * @example [
+                     *       "66-55-44-33-22-11"
+                     *     ]
+                     */
+                    "router-mac"?: string[];
+                    /**
+                     * @description Gateway MAC addresses for IPv4.
+                     * @example [
+                     *       "66-55-44-33-22-11"
+                     *     ]
+                     */
+                    "router-mac-ipv4"?: string[];
+                    /**
+                     * @description Gateway MAC addresses for IPv6.
+                     * @example [
+                     *       "66-55-44-33-22-11"
+                     *     ]
+                     */
+                    "router-mac-ipv6"?: string[];
+                    /**
+                     * @description Gateway IPv4 addresses whose MAC is resolved by ARP.
+                     * @example [
+                     *       "10.0.0.1"
+                     *     ]
+                     */
+                    "router-ip"?: string[];
+                    /**
+                     * @description Use the PF_RING driver.
+                     * @example false
+                     */
+                    pfring?: boolean;
+                    /**
+                     * @description Use the Windows send queue.
+                     * @example false
+                     */
+                    sendq?: boolean;
+                    /**
+                     * @description The content of an nmap-payloads file.
+                     * @example udp 9999 "x"
+                     */
+                    "nmap-payloads"?: string;
+                    /**
+                     * @description Base64 of a capture whose UDP payloads are used.
+                     * @example 1MOyoQIABAAAAAAAAAAAAP//AAABAAAA
+                     */
+                    "pcap-payloads"?: string;
+                    /**
+                     * @description Keep the received packets as the artifact capture.pcap.
+                     * @example false
+                     */
+                    "pcap-filename"?: boolean;
+                    /**
+                     * @description The content of a Lua script; it runs as the server's user, so the operator enables it with --allow-scripts.
+                     * @example -- nothing
+                     */
+                    script?: string;
+                    /**
+                     * @description Log level; the lines arrive as log events.
+                     * @example 1
+                     */
+                    verbosity?: number;
+                    /**
+                     * @description Log every packet.
+                     * @example false
+                     */
+                    "packet-trace"?: boolean;
+                    /**
+                     * @description Log the user-mode TCP stack.
+                     * @example false
+                     */
+                    "debug-tcp"?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        expression: components["schemas"]["Expression"];
+                        /** @description What else passes, and why. */
+                        notes: string[];
+                        program: components["schemas"]["Program"];
+                    };
+                };
+            };
+            /** @description A refusal or a failure. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "bpf.language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description By kind. */
+                        words: {
+                            /** @description The word. */
+                            name: string;
+                            /**
+                             * @description A left-out word is refused, not ignored.
+                             * @enum {string}
+                             */
+                            kind: "keyword" | "protocol" | "number" | "left-out";
+                            /** @description The protocol number, or the number the word stands for. */
+                            value: number | null;
+                        }[];
+                    };
+                };
+            };
+            /** @description A refusal or a failure. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "script.run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "source": "let plan = scan_plan(#{ range: params.range, ports: \"80\" });\nprint(`${plan.probes} probes`);\nplan.admitted",
+                 *       "params": {
+                 *         "range": [
+                 *           "10.0.0.0/30"
+                 *         ]
+                 *       }
+                 *     }
+                 */
+                "application/json": {
+                    source: components["schemas"]["Source"];
+                    params?: components["schemas"]["Params"];
+                    "deadline-seconds"?: components["schemas"]["Deadline"];
+                };
+            };
+        };
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Ran"];
+                };
+            };
+            /** @description A refusal or a failure. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "script.stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "source": "for rate in [100, 1000] {\n  print(scan_plan(#{ range: [\"10.0.0.0/24\"], ports: \"80\", rate: rate }).seconds);\n}"
+                 *     }
+                 */
+                "application/json": {
+                    source: components["schemas"]["Source"];
+                    params?: components["schemas"]["Params"];
+                    "deadline-seconds"?: components["schemas"]["Deadline"];
+                };
+            };
+        };
+        responses: {
+            /** @description Events named state, progress, record and log, then `done` with this value. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["Ran"];
+                };
+            };
+            /** @description A refusal or a failure. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "script.check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "source": "scan_plan(#{ rnage: [\"10.0.0.0/30\"] })"
+                 *     }
+                 */
+                "application/json": {
+                    source: components["schemas"]["Source"];
+                };
+            };
+        };
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description Whether it parses. A warning does not make it invalid. */
+                        valid: boolean;
+                        /** @description What to look at. */
+                        findings: {
+                            /**
+                             * @description An error keeps the script from running.
+                             * @enum {string}
+                             */
+                            severity: "error" | "warning";
+                            /** @description What is wrong. */
+                            message: string;
+                            /** @description From 1. */
+                            line: number;
+                            /** @description From 1. */
+                            column: number;
+                        }[];
+                        /** @description The operations it names. */
+                        operations: {
+                            /** @description The operation. */
+                            id: string;
+                            /**
+                             * @description The most it may do.
+                             * @enum {string}
+                             */
+                            effect: "read" | "process" | "state" | "network";
+                        }[];
+                    };
+                };
+            };
+            /** @description A refusal or a failure. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "script.functions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description The operations first, in the order of the contract. */
+                        functions: {
+                            /** @description Its name in a script. */
+                            name: string;
+                            /** @description The operation it carries out; null for one of the language. */
+                            operation: string | null;
+                            /**
+                             * @description The most it may do.
+                             * @enum {string}
+                             */
+                            effect: "read" | "process" | "state" | "network";
+                            /** @description How it is called. */
+                            signature: string;
+                            /** @description What it does. */
+                            description: string;
+                            /** @description Keys of the map it takes; a dash may be written as an underscore. */
+                            inputs: {
+                                /** @description The key. */
+                                name: string;
+                                /** @description JSON type of its value. */
+                                type: string;
+                                /** @description What it means. */
+                                description: string;
+                                /** @description Whether a call needs it. */
+                                required: boolean;
+                            }[];
+                        }[];
+                    };
+                };
+            };
+            /** @description A refusal or a failure. */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    "script.library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The answer. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @description From simple to longer. */
+                        scripts: {
+                            /** @description Its file name without the ending. */
+                            name: string;
+                            /** @description What it does. */
+                            title: string;
+                            /** @description How it goes about it. */
+                            summary: string;
+                            params: components["schemas"]["Params"];
+                            source: components["schemas"]["Source"];
+                        }[];
                     };
                 };
             };

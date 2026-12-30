@@ -133,6 +133,40 @@ async fn a_secret_is_used_and_not_kept() {
     }
 }
 
+/// From one source port they would take answers from each other. The caller's own port is kept, and
+/// the plan names none, so two equal plans still have one fingerprint.
+#[tokio::test(flavor = "multi_thread")]
+async fn scans_at_once_use_source_ports_of_their_own() {
+    let s = Server::offline().await;
+    let scan = |port: Option<&str>| {
+        let mut input = json!({"range": ["10.0.0.0/22"], "ports": "1-100", "offline": true, "rate": 500, "wait": 0, "seed": 7});
+        if let Some(port) = port {
+            input["adapter-port"] = json!([port]);
+        }
+        s.call("scan.start", input)
+    };
+    for own in [None, Some("41000")] {
+        let (a, b) = tokio::join!(scan(own), scan(own));
+        assert_eq!((a.status, b.status), (202, 202), "{a:?} {b:?}");
+        let (a, b) = (a.json(), b.json());
+        assert_eq!(a["plan"]["fingerprint"], b["plan"]["fingerprint"]);
+        let mut ports = Vec::new();
+        for id in [&a["id"], &b["id"]].map(|id| id.as_str().unwrap()) {
+            s.until(id, "running").await;
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            s.call("jobs.cancel", json!({"job": id})).await;
+            let paused = s.engine.store.get(id).unwrap().work().join("paused.conf");
+            let paused = std::fs::read_to_string(paused).unwrap();
+            let port = paused.lines().find_map(|l| l.strip_prefix("adapter-port = "));
+            ports.push(port.expect(&paused).to_owned());
+        }
+        match own {
+            Some(own) => assert_eq!(ports, [own, own]),
+            None => assert_ne!(ports[0], ports[1]),
+        }
+    }
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_paused_scan_is_resumed_where_it_stopped() {
     let s = Server::offline().await;
@@ -166,6 +200,28 @@ async fn a_paused_scan_is_resumed_where_it_stopped() {
         s.raw("GET", &format!("/api/v1/jobs/{id}/artifacts/..%2Fjob.json"), &[], "").await.status,
         400
     );
+}
+
+/// The plan is judged against the operator's budget, so it has to be what masscan sends.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_plan_counts_the_probes_masscan_sends() {
+    let s = Server::offline().await;
+    for (change, probes) in [
+        (json!({}), 20),
+        (json!({"retries": 2}), 60),
+        (json!({"resume-count": 6, "retries": 1}), 12),
+        (json!({"resume-index": 5}), 15),
+        (json!({"shard": "2/3", "seed": 7}), 7),
+    ] {
+        let mut input = json!({"range": ["10.0.0.0/30"], "ports": "1-5", "offline": true, "rate": 1000, "wait": 0});
+        input.as_object_mut().unwrap().extend(change.as_object().unwrap().clone());
+        let job = s.call("scan.run", input).await.json()["job"].clone();
+        assert_eq!(job["plan"]["probes"], probes.to_string(), "{change}: {job}");
+        assert_eq!(job["progress"]["sent"], probes, "{change}: {job}");
+    }
+    let none = json!({"range": ["10.0.0.0/30"], "ports": "80", "offline": true, "shard": "9/9", "seed": 7});
+    let plan = s.call("scan.plan", none).await.json();
+    assert_eq!((&plan["probes"], &plan["admitted"]), (&json!("0"), &json!(false)), "{plan}");
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -302,6 +358,10 @@ async fn records_are_read_as_they_come_and_paged() {
     let page = s.call("jobs.results", json!({"job": id, "ip": "10.0.0.2"})).await.json();
     assert_eq!((&page["records"][0]["ip"], &page["total"]), (&json!("10.0.0.2"), &json!(1)));
     assert_eq!(s.call("jobs.results", json!({"job": id, "port": 81})).await.json()["total"], 0);
+    let one = json!({"job": id, "port": 80, "offset": 1, "limit": 1});
+    let page = s.call("jobs.results", one).await.json();
+    let ips: Vec<_> = page["records"].as_array().unwrap().iter().map(|r| &r["ip"]).collect();
+    assert_eq!((ips, &page["total"]), (vec![&json!("10.0.0.2")], &json!(3)), "{page}");
     let events = s.call("jobs.stream", json!({"job": id})).await.events();
     assert!(events.iter().any(|(k, e)| k == "log" && e["data"]["line"] == "odd line"));
 }
@@ -384,9 +444,10 @@ async fn a_masscan_that_answers_oddly_is_a_fault_not_an_answer() {
     let e = engine(&dir, fake, policy(&["10.0.0.0/24"])).await;
     let fault = e.call("system.adapters", json!({}), "test", None).await.unwrap_err();
     assert_eq!((fault.code.name(), fault.details[0].as_str()), ("failed", "FAIL: odd"));
-    let checked =
-        e.call("system.adapter_check", json!({"adapter": "eth0"}), "test", None).await.unwrap();
-    assert_eq!(checked["text"], "checked\n");
+    for input in [json!({"adapter": "eth0"}), json!({})] {
+        let checked = e.call("system.adapter_check", input, "test", None).await.unwrap();
+        assert_eq!(checked["text"], "checked\n");
+    }
     let said = masscand::masscan::Masscan::probe(&dir.fake("")).await.unwrap();
     let slow = masscand::masscan::Masscan { path: dir.fake("sleep 9"), ..said };
     let fault = slow.ask(&["x".into()], &dir.0, 10, 1).await.unwrap_err();

@@ -1,10 +1,14 @@
 // Swagger UI over this server's own OpenAPI document. Its "Execute" sends real requests from this
 // tab, with the tab's token, and the server admits or refuses them like any other.
 import '/swagger-ui.js';
-import { token } from '/webmcp.js';
+import { filled, token } from '/webmcp.js';
+
+// A server with a token gives its contract to nobody without one; then Swagger UI says what it was told.
+const contract = await fetch('/openapi.json', { headers: token.get() ? { authorization: `Bearer ${token.get()}` } : {} });
 
 globalThis.SwaggerUIBundle({
-  url: '/openapi.json',
+  // An address with ?call=ID&input=JSON brings the values of a call along; sending it is a click.
+  ...(contract.ok ? { spec: filled(await contract.json(), location.search) } : { url: '/openapi.json' }),
   domNode: document.getElementById('tool'),
   deepLinking: true,
   docExpansion: 'list',

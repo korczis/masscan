@@ -86,7 +86,7 @@ export const offered = (page, count) => page.evaluate(async (n) => {
   }
 }, count);
 
-const counted = ['app.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js'];
+const counted = ['app.js', 'ide.js', 'webmcp.js', 'theme.js', 'swagger.js', 'graphiql.js'];
 const ran = new Map(counted.map((name) => [name, null]));
 
 /** Marks the bytes one load ran. Ranges nest, and an inner one overrides the outer. */
@@ -104,8 +104,8 @@ function merge(entries) {
 }
 
 /** Lines holding code no load ran, as `file:line: from the first character that did not run`. */
-export function unrun() {
-  return counted.flatMap((name) => {
+export function unrun(files) {
+  return files.flatMap((name) => {
     const bytes = ran.get(name);
     const source = readFileSync(join(root, 'web/src', name), 'utf8');
     let at = 0;
@@ -119,11 +119,11 @@ export function unrun() {
   });
 }
 
-/** How many lines of each script ran, and those that did not. */
-export function coverage() {
-  const missed = unrun();
+/** How many lines of each script ran, and those that did not. Each suite answers for its own. */
+export function coverage(files) {
+  const missed = unrun(files);
   const lines = (name) => readFileSync(join(root, 'web/src', name), 'utf8').split('\n').filter((l) => l.trim() && !/^\s*(\/\/|\/?\*)/.test(l)).length;
-  return { missed, files: counted.map((name) => ({ file: `web/src/${name}`, lines: lines(name), covered: lines(name) - missed.filter((m) => m.startsWith(`${name}:`)).length })) };
+  return { missed, files: files.map((name) => ({ file: `web/src/${name}`, lines: lines(name), covered: lines(name) - missed.filter((m) => m.startsWith(`${name}:`)).length })) };
 }
 
 /** A browser; `webmcp: false` is the browser most people have today. */
@@ -158,6 +158,40 @@ export async function open(chrome, url, options = {}) {
     page, faults, reload: () => page.reload(),
     close,
   };
+}
+
+const widths = [360, 390, 768, 1024, 1280, 1568, 1920];
+
+/**
+ * What does not fit the window at any width from a phone to a wide screen: a page wider than it, a box
+ * that scrolls sideways, a bar for a pixel or two, and a button that lies over text.
+ */
+export async function misfits(page) {
+  const before = page.viewportSize();
+  const found = [];
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    found.push(...await page.evaluate(async (w) => {
+      await new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); });
+      const name = (e) => `${w}: ${e.tagName.toLowerCase()} "${(e.ariaLabel ?? e.textContent).trim().slice(0, 40)}"`;
+      const bars = (e, axis) => /auto|scroll/.test(getComputedStyle(e)[`overflow${axis}`]);
+      const shown = [...document.querySelectorAll('main, main *')].filter((e) => e.checkVisibility());
+      const inside = (text, button) => [...text.getClientRects()].some((r) => r.right > button.left && r.left < button.right && r.bottom > button.top && r.top < button.bottom);
+      const covered = (button) => [...button.parentElement.querySelectorAll('pre')].some((pre) => {
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        return inside(range, button.getBoundingClientRect());
+      });
+      return [
+        ...(document.documentElement.scrollWidth > innerWidth ? [`${w}: the page is ${document.documentElement.scrollWidth} wide`] : []),
+        ...shown.filter((e) => bars(e, 'X') && e.scrollWidth > e.clientWidth).map((e) => `${name(e)} scrolls sideways`),
+        ...shown.filter((e) => bars(e, 'Y') && e.scrollHeight > e.clientHeight && e.scrollHeight - e.clientHeight < 8).map((e) => `${name(e)} scrolls for nothing`),
+        ...shown.filter((e) => e.tagName === 'BUTTON' && covered(e)).map((e) => `${name(e)} lies over text`),
+      ];
+    }, width));
+  }
+  await page.setViewportSize(before);
+  return found;
 }
 
 export function shot(page, name) {
