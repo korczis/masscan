@@ -68,7 +68,7 @@
 
 ## Coverage
 
-- [Coverage](https://korczis.github.io/masscan/coverage/): 6,599 of 6,599 lines of the fork's own code were run by a test (100 %).
+- [Coverage](https://korczis.github.io/masscan/coverage/): 6,628 of 6,628 lines of the fork's own code were run by a test (100 %).
 
 ## Machine-readable
 
@@ -525,7 +525,7 @@
 
 ## Test results
 
-- [Test results](https://korczis.github.io/masscan/tests/): 426 of 426 tests passed, 0 failed and 0 were skipped, on 2026-12-30.
+- [Test results](https://korczis.github.io/masscan/tests/): 456 of 456 tests passed, 0 failed and 0 were skipped, on 2026-12-30.
 - [A checkout to work in](https://korczis.github.io/masscan/tests/checkout/): Entering the checkout puts its own masscan first, and make doctor says what is missing or stale and what to run next.
 - [Every endpoint and every parameter](https://korczis.github.io/masscan/tests/endpoints/): Each operation does its real work over HTTP, MCP, WebMCP, GraphQL and the command line, and each parameter of the OpenAPI document changes a real scan as it says, seen…
 - [The results themselves](https://korczis.github.io/masscan/tests/evidence/): What this site says of tests and coverage is what the tools said: a failed or skipped test stays one, and a line counts once.
@@ -535,6 +535,7 @@
 - [The editor](https://korczis.github.io/masscan/tests/ide/): Scripts and packet filters are written, checked, run and followed in a real Chrome, by mouse, keyboard and phone.
 - [The install command, for real](https://korczis.github.io/masscan/tests/install/): The command every page shows fetches the script, builds both programs from source and installs them; they run, the server registered with Claude Code offers its tools…
 - [A real network](https://korczis.github.io/masscan/tests/lan/): A real scan finds the open ports that ordinary TCP connections find, and no other.
+- [The site in other languages](https://korczis.github.io/masscan/tests/languages/): A page exists in another language only when every text of it is translated, and a missing, an unused or a stale translation stops the build.
 - [The web page and native WebMCP](https://korczis.github.io/masscan/tests/page/): The server's page works in a real Chrome, by mouse, keyboard and phone, and registers every tool with the browser itself.
 - [One answer on every surface](https://korczis.github.io/masscan/tests/parity/): Every operation and every option, sent through HTTP, the official MCP client, native WebMCP, GraphQL and the command line, gives one answer.
 - [The README and the wiki](https://korczis.github.io/masscan/tests/readme/): The banner, the terminal and the map lose nothing of the data they are drawn from, move in a real Chrome and stand still for whoever asked for less motion, and every…
@@ -567,6 +568,10 @@
 - [Every claim names its test](https://korczis.github.io/masscan/why/proven/): This site is built from test results. A claim without a passing test stops the build, and so does an old number.
 - [A scan outlives the connection](https://korczis.github.io/masscan/why/survives/): A long scan is a job with numbered events. Close the laptop, come back, and read on from the last number.
 - [Types instead of text](https://korczis.github.io/masscan/why/typed/): Each input has a type, a range and an example, and a wrong one is refused before masscan starts.
+
+## In other languages
+
+- [masscan pro programy a agenty: HTTP, MCP, WebMCP](https://korczis.github.io/masscan/cs/): masscan s HTTP API, MCP, WebMCP, GraphQL a jednou příkazovou řádkou. Všechno je odvozené z jediného typovaného kontraktu.
 
 ## Optional
 

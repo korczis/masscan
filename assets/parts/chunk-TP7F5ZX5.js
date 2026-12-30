@@ -1,0 +1,2 @@
+import{e as r}from"./chunk-ZYNWO4XE.js";r();var s=globalThis.document,u=JSON.parse(s?.getElementById("words")?.textContent??"{}"),c=s?.documentElement.lang??"en",m=t=>t.toLocaleString(c,{maximumFractionDigits:20}),i=t=>t;function f(t,...o){let n=u[t]??t;return(typeof n=="string"?n:n[new Intl.PluralRules(c).select(Number(o[0]))]).replace(/<n(\d)\/>|\{(\d)\}/g,(p,l,a)=>{let e=o[(l??a)-1];return typeof e=="number"?m(e):e})}export{m as a,i as b,f as c};
+//# sourceMappingURL=chunk-TP7F5ZX5.js.map
