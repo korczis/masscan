@@ -138,3 +138,24 @@ export async function register(tools, { signal, onCall = () => {} }) {
   }
   return { api, registered: tools.length - failed.length, failed };
 }
+
+/** The operation and the input that an address names, as `?call=ID&input=JSON`. */
+export function named(search) {
+  const asked = new URLSearchParams(search);
+  try { return { id: asked.get('call'), input: JSON.parse(asked.get('input') ?? '{}') ?? {} }; } catch { return { id: asked.get('call'), input: {} }; }
+}
+
+/** An OpenAPI document whose examples of one operation are the values an address gives. What the
+    operation does not know is left out, so an address can say nothing the contract does not have. */
+export function filled(spec, search) {
+  const { id, input } = named(search);
+  const operation = Object.values(spec.paths).flatMap((path) => Object.values(path)).find((o) => o.operationId === id);
+  if (!operation || !Object.keys(input).length) return spec;
+  for (const parameter of operation.parameters ?? []) if (Object.hasOwn(input, parameter.name)) parameter.example = input[parameter.name];
+  const body = operation.requestBody?.content['application/json'];
+  if (body) {
+    delete body.examples;
+    body.example = Object.fromEntries(Object.entries(input).filter(([name]) => Object.hasOwn(body.schema.properties, name)));
+  }
+  return spec;
+}

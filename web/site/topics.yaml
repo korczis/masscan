@@ -516,3 +516,4 @@ pages:
   tutorial/: [Plan your first scan in five minutes]
   docs/agents/configure-any-client/: [Configure it, The same as files]
   data/: [Text version]
+  examples/: [Every call]

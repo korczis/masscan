@@ -4,7 +4,7 @@
 import { columns, gaps } from '../existence.mjs';
 import { number, reach, surfaces } from '../figures.mjs';
 import { connections, islands, neighbours } from './connections.mjs';
-import { alone, calls as said, needs, switched, usual } from './calls.mjs';
+import { alone, calls as said, needs, opened, switched, usual } from './calls.mjs';
 import { a, badge, card, chart, code, css, esc, markdown, mono, page, properties, quote, repository, rich, search, serving, slug, table, type } from './html.mjs';
 import * as play from './play.mjs';
 import { limits, masthead, unstated } from './mastheads.mjs';
@@ -37,6 +37,8 @@ export function routes(d) {
     path, home, name, root, routes: files, matrix, figures, leads: d.leads, shown: { features: `<div class="my-6 grid gap-4 md:grid-cols-2">${d.features.map((f) => feature(root, { ...f, ...facts(f, d) })).join('')}</div>` },
   });
   const calls = (t, input, first = '', more = '') => `${needs(t, input) ? `${serving('true', first ? '' : 'Then call it')}${first}` : ''}${tabs('Surface', said(t, input, usual, more).map(([name, language, text]) => [name, code(text, language)]), needs(t, input) ? '' : serving(`chosen !== '${alone}'`, 'Then call it', more))}`;
+  // The same values, ready in the two tools that take them from an address.
+  const ways = (root, id, input) => { const to = opened(root, id, input); return `Open it ${a(esc(to.compose), 'in the form')} or ${a(esc(to.swagger), 'in Swagger UI')}, with these values filled in.`; };
   // A question about one job needs a job first, and its example can only show the form of an id.
   const before = (root, o) => {
     const start = { range: ['10.0.0.0/30'], ports: '80', offline: true, ...(o.id === 'jobs.artifact' && { 'output-format': 'binary' }) };
@@ -72,7 +74,7 @@ export function routes(d) {
       kind: 'operation', subject: o, route: `operations/${o.id}/`, title: o.title, lead: o.summary, trail: [['operations/', 'Operations']], html: (root) => `
 ${table('Names', ['Surface', 'Name'], [['Operation', mono(o.id)], ['HTTP', mono(o.http)], ['MCP and WebMCP tool', mono(o.mcp)], ['GraphQL', mono(o.graphql)], ['Command', mono(o.cli)], ...(o.resource ? [['MCP resource', mono(o.resource)]] : []),
     ['Effect', `${badge(o.effect)} ${{ read: 'answers from the server’s own state', process: 'runs masscan here and transmits nothing', state: 'changes the server’s jobs', network: 'may transmit, within what the operator allows' }[o.effect]}`], ['Answers', { sync: 'when it is done', job: 'at once, with a job to follow', stream: 'event by event, then with the result' }[o.mode]]])}
-<h2 class="${css.h2}" id="call">Call it</h2><p class="max-w-3xl">The same call on every surface. ${a(`${root}swagger/#/default/${o.id}`, 'Read it in Swagger UI')} or ${a(`${root}graphiql/#query=${encodeURIComponent(t.route.graphql.query)}`, 'in GraphiQL')}.</p>${calls(t, input, input.job ? before(root, o) : '')}
+<h2 class="${css.h2}" id="call">Call it</h2><p class="max-w-3xl">The same call on every surface. ${ways(root, o.id, input)} Its query stands ${a(`${root}graphiql/#query=${encodeURIComponent(t.route.graphql.query)}`, 'in GraphiQL')}.</p>${calls(t, input, input.job ? before(root, o) : '')}
 <h2 class="${css.h2}" id="input">Input</h2>${properties(t.inputSchema).length ? table('Input', ['Name', 'Type', 'Meaning', 'Default'], properties(t.inputSchema, toOption(root)), properties(t.inputSchema).length > 12) : '<p>None.</p>'}
 <h2 class="${css.h2}" id="answer">Answer</h2>${seen?.answer === undefined ? '' : `<p class="max-w-3xl">${seen.refused ? `Refused with ${mono(seen.refused)} by the server of the test, which allows no network. The same on every surface.` : 'What the test below received, the same on every surface.'}${seen.cut ? ' Long lists are cut to three entries.' : ''}</p>${code(JSON.stringify(seen.answer, null, 2), 'json')}`}${table('Answer', ['Name', 'Type', 'Meaning', ''], properties(t.outputSchema))}
 <h2 class="${css.h2}" id="proof">Tests</h2><p class="max-w-3xl">One call with the same input on ${seen.surfaces.map((s) => surfaces[s]).join(', ')} gives one answer, which ${a(`${root}tests/parity/`, 'the parity test')} checks. These tests name the operation as well, and ${a(`${root}coverage/`, 'every line of its handler')} is run by one of them.</p>
@@ -97,7 +99,7 @@ ${table('Benchmark', ['Surface', 'Median', '95th percentile', 'Longest'], ['http
 ${definitions('Facts', [['Names', [o.name, ...(o.aliases ?? [])].map((n) => mono(`--${n}`)).concat((o.short ?? []).map(mono)).join(' ')], ['Reached as', uses[o.use]], ['Group', `<span translate="no">${esc(o.group)}: ${matrix.options.filter((x) => x.group === o.group && x !== o).map((x) => a(`${root}options/${x.name}/`, esc(x.name))).join(', ')}</span>`],
     ...(target ? [['Operation', toOperation(root, target.id)]] : []), ...(o.reason ? [['Why', esc(o.reason)]] : []), ...(o.requires ? [['Needs', esc(o.requires)]] : []), ...(o.secret ? [['Secret', 'never shown again by any surface']] : []),
     ...(set ? [['Type', [type(o.schema), ...limits(o.schema)].join(', ')], ['Taken by', matrix.operations.filter((x) => tool.get(x.id).inputSchema.properties?.[o.name]).map((x) => a(`${root}operations/${x.id}/`, mono(x.id))).join(' ')], ['Understood the same by', `${verified['by-option'][o.name]} surfaces in ${a(`${root}tests/parity/`, 'the parity test')}`]] : [])])}
-${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOperation(root, 'config.echo')} says what masscan understood and transmits nothing.</p>${calls(echo, input, '', o.requires && `--${o.requires}`)}` : ''}`,
+${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOperation(root, 'config.echo')} says what masscan understood and transmits nothing. ${ways(root, 'config.echo', input)}</p>${calls(echo, input, '', o.requires && `--${o.requires}`)}` : ''}`,
     });
   }
 
@@ -109,9 +111,21 @@ ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOpe
     add({ kind: 'switch', subject: s, route: `switches/${s.name}/`, title: `Switch --${s.name}`, lead: s.summary, trail: [['switches/', 'Switches']], html: (root) => `${code(switched(s), 'sh')}${s.name === 'server-config' ? `<p>${a(`${repository}/blob/master/examples/surfaces/masscand.yaml`, 'An example of the file', 'row')}</p>` : ''}${definitions('Facts', [['Takes', s.value ? [type(s.schema), ...limits(s.schema)].join(', ') : 'nothing'], ['Default', s.default ? mono(s.default) : 'none'], ['More than once', s.repeat ? 'yes' : 'no'], ['Said', roles[s.role]]])}<p class="mt-6">${a(`${root}docs/${s.role === 'setting' ? 'operate' : 'service'}/`, s.role === 'setting' ? 'Operate the server' : 'Run it as a service', 'row')}</p>` });
   }
 
+  // Every call the contract has an example for, in one table. Nobody lists them.
+  const directory = (root) => {
+    const rows = [
+      ...matrix.operations.map((o) => ({ o, name: o.title, about: o.summary, of: 'an operation', to: `operations/${o.id}/`, input: tool.get(o.id).inputSchema.examples[0] })),
+      ...settable.map((x) => ({ o: operation.get('config.echo'), name: `--${x.name}`, about: x.summary, of: `an option: ${x.group}`, to: `options/${x.name}/`, input: { range: ['10.0.0.0/30'], [x.name]: x.example } })),
+    ];
+    return `<h2 class="${css.h2}" id="calls">Every call</h2><p class="max-w-3xl leading-7">Open one with its values filled in and change them. This site sends nothing: from Swagger UI the same call opens at your own server, whose scope decides.</p>${grid('Every call', ['Example', 'What it shows', { name: 'Shows', facet: true }, { name: 'Operation', facet: true }, { name: 'Effect', facet: true }, 'Open it'], rows.map(({ o, name, about, of, to, input }) => {
+      const at = opened(root, o.id, input);
+      return { cells: [{ html: a(`${root}${to}`, esc(name), 'row'), value: name }, rich(about), of, { html: toOperation(root, o.id), value: o.id }, badge(o.effect, o.effect === 'network' ? 'bad' : 'none'), `${a(esc(at.compose), 'Form', 'row')} ${a(esc(at.swagger), 'Swagger UI', 'row')}`],
+        more: code(JSON.stringify(input, null, 2), 'json') };
+    }), { size: 25, file: 'masscan-examples' })}`;
+  };
   add({
-    kind: 'examples', route: 'examples/', title: 'Examples', lead: `${samples.length} examples, from one synchronous request to a streamed scan. A test runs each one as it stands.`,
-    html: (root) => `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${samples.map((s) => card(a(`${root}examples/${s.name}/`, esc(s.title), 'row'), `<p>${sentence(esc(s.waits))}.</p>`)).join('\n')}</div>`,
+    kind: 'examples', route: 'examples/', title: 'Examples', lead: `${samples.length} programs, from one synchronous request to a streamed scan, and a call for each of ${matrix.operations.length} operations and ${settable.length} options, to open with its values filled in.`,
+    html: (root) => `<div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">${samples.map((s) => card(a(`${root}examples/${s.name}/`, esc(s.title), 'row'), `<p>${sentence(esc(s.waits))}.</p>`)).join('\n')}</div>${directory(root)}`,
   });
   for (const s of samples) add({ kind: 'example', subject: s, route: `examples/${s.name}/`, title: s.title, lead: `${sentence(s.waits)}. The file ${s.path} as a test runs it.`, trail: [['examples/', 'Examples']], html: (root) => `${s.about ? written(root, { path: 'docs/surfaces/integrate.md', text: s.about }) : ''}${s.text.includes(usual) ? serving('true', 'Then run the example') : ''}${code(s.text, s.language)}<p>${a(`${repository}/blob/master/${s.path}`, 'The file on GitHub', 'row')}</p>` });
 
@@ -122,7 +136,7 @@ ${set ? `<h2 class="${css.h2}" id="call">Set it</h2><p class="max-w-3xl">${toOpe
   } });
 
   const names = { swagger: ['Swagger UI', 'Every HTTP operation with its types, limits and an example, from the OpenAPI document of the server.'], graphiql: ['GraphiQL', 'The GraphQL schema with its documentation and an editor that completes and checks queries.'] };
-  for (const [id, [title, lead]] of Object.entries(names)) add({ kind: 'tool', route: `${id}/`, title, lead, wide: true, html: () => `<p class="mb-4 max-w-3xl">This page has no server behind it, so nothing is sent. ${mono(`masscand`)} serves the same at ${mono(`/${id}`)}, where it works.</p><div id="tool" data-tool="${id}" class="min-h-[70vh]${id === 'graphiql' ? ' h-[70vh]' : ''} rounded-base border border-default">Loading</div>` });
+  for (const [id, [title, lead]] of Object.entries(names)) add({ kind: 'tool', route: `${id}/`, title, lead, wide: true, html: (root) => `<p class="mb-4 max-w-3xl">This page has no server behind it, so nothing is sent. ${mono(`masscand`)} serves the same at ${mono(`/${id}`)}, where it works.</p><p class="mb-4"><a id="own" data-at="/${id}" href="${root}docs/operate/" class="${css.row}">Open this at your own server</a></p><div id="tool" data-tool="${id}" class="min-h-[70vh]${id === 'graphiql' ? ' h-[70vh]' : ''} rounded-base border border-default">Loading</div>` });
 
   add({
     kind: 'simulator', route: 'graph/', title: 'The contract as a graph', lead: 'Which surface leads to which operation, what each may do, and what it answers.', wide: true, html: (root) => `${play.contract(d)}<h2 class="${css.h2}">Text version</h2>${grid('The graph', ['Operation', 'Reached through', { name: 'Effect', facet: true }, { name: 'Answers', facet: true }], matrix.operations.map((o) => [{ html: toOperation(root, o.id), value: o.id }, Object.values(surfaces).join(', '), o.effect, mono(d.answers[o.id])]), { size: 50, file: 'masscan-contract' })}`,

@@ -359,6 +359,12 @@ test('Swagger UI shows every operation with its example, and sends a real reques
   await page.getByRole('button', { name: 'Switch between light and dark' }).click();
   assert.equal(await page.evaluate(() => document.documentElement.classList.contains('dark-mode') === document.documentElement.classList.contains('dark')), true);
   await shot(page, 'swagger');
+  // An address brings a call along: it opens under its group with those values, and a click sends them.
+  await page.goto(`${server.url}/swagger?call=targets.cidr&input=${encodeURIComponent('{"range":["10.0.0.4-10.0.0.7"]}')}#/targets/targets.cidr`);
+  const brought = page.locator('.opblock.is-open', { hasText: '/api/v1/targets/cidr' });
+  await brought.getByRole('button', { name: 'Try it out' }).click();
+  await brought.getByRole('button', { name: 'Execute' }).click();
+  await brought.locator('.live-responses-table .response-col_description', { hasText: '10.0.0.4/30' }).waitFor();
   assert.deepEqual(faults, []);
   await close();
 });

@@ -30,6 +30,7 @@ in one component, and no ornament.
 - Code in a text that names an operation, an option, a switch or a suite leads to its page.
 - A heading leads to the page of what it names. A word, a reason or a question that headings use is an entry of
   `topics.yaml`, which has a page. Each claim, each part of a document and each step has a page too.
+- A number on a card leads to the list it counts, and a call the site shows opens with its values filled in.
 - Which pages mention a page is read from the links. Nobody writes such a list.
 
 # Failure behaviour

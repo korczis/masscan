@@ -1,10 +1,11 @@
 // Swagger UI over this server's own OpenAPI document. Its "Execute" sends real requests from this
 // tab, with the tab's token, and the server admits or refuses them like any other.
 import '/swagger-ui.js';
-import { token } from '/webmcp.js';
+import { filled, token } from '/webmcp.js';
 
 globalThis.SwaggerUIBundle({
-  url: '/openapi.json',
+  // An address with ?call=ID&input=JSON brings the values of a call along; sending it is a click.
+  spec: filled(await (await fetch('/openapi.json')).json(), location.search),
   domNode: document.getElementById('tool'),
   deepLinking: true,
   docExpansion: 'list',

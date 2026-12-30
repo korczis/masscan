@@ -78,12 +78,18 @@ export function definitions(caption, rows) {
   return `<dl aria-label="${esc(caption)}" class="my-6 flex flex-wrap gap-3">${shown.map((row) => `<div class="min-w-0 grow rounded-base border border-default bg-neutral-primary-soft p-4 shadow-xs ${long(row) ? 'basis-full' : 'basis-full sm:basis-64'}"><dt class="mb-1 text-sm font-semibold text-body">${row[0]}</dt><dd class="wrap-anywhere text-heading">${row[1]}</dd></div>`).join('')}</dl>`;
 }
 
+/** A number on a card is a question, so it leads to what it counts; one that leads nowhere is refused. */
+const fact = (root, { text, to }) => {
+  if (!to) throw new Error(`the fact "${text}" leads nowhere`);
+  return `<a href="${root}${esc(to)}" class="relative z-10 inline-flex min-h-11 items-center rounded-base bg-neutral-tertiary px-3 text-heading underline-offset-4 hover:text-fg-brand hover:underline focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-medium">${esc(text)}</a>`;
+};
+
 /** A card that leads somewhere, its whole face the target of its link. */
 export const feature = (root, f) => `<article class="group relative flex flex-col ${css.card} transition hover:border-brand hover:shadow-md motion-reduce:transition-none">
 <span class="mb-4 inline-flex size-11 items-center justify-center rounded-base bg-brand-softer text-fg-brand-strong">${icon(f.icon, 'size-6')}</span>
 <h3 class="mb-2 text-xl font-bold tracking-tight text-heading"><a href="${root}features/${f.id}/" class="inline-flex min-h-11 items-center after:absolute after:inset-0 group-hover:text-fg-brand focus:outline-none focus-visible:after:rounded-base focus-visible:after:ring-4 focus-visible:after:ring-brand-medium">${esc(f.title)}</a></h3>
 <p class="mb-4 flex-1 text-base leading-7">${esc(f.about)}</p>
-<p class="flex flex-wrap gap-2 text-sm">${f.facts.map((fact) => `<span class="rounded-sm bg-neutral-tertiary px-2 py-0.5 text-heading">${esc(fact)}</span>`).join('')}</p></article>`;
+<p class="flex flex-wrap gap-2 text-sm">${f.facts.map((said) => fact(root, said)).join('')}</p></article>`;
 
 /** Flowbite's vertical stepper. `steps` are { id, title, html, next }; the reader ticks them off. */
 export const stepper = (steps) => `<ol x-data="steps" class="relative ms-5 border-s-2 border-default">${steps.map((s, i) => `<li class="mb-12 ms-9 last:mb-0"><span class="absolute -start-[1.35rem] flex size-10 items-center justify-center rounded-full border-4 border-neutral-primary bg-neutral-tertiary text-base font-bold text-heading" :class="done.includes('${s.id}') && 'bg-success-soft! text-fg-success-strong!'">${i + 1}</span>

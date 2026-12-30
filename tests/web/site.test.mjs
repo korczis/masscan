@@ -21,6 +21,8 @@ import { document as described } from '../../web/site/parts.mjs';
 import { bars, limits, mastheads, sections, unstated } from '../../web/site/mastheads.mjs';
 import { astray, leading, meanings } from '../../web/site/topics.mjs';
 import { serialize } from '../../web/site/tree.mjs';
+import { feature } from '../../web/site/ui.mjs';
+import { filled, named } from '../../web/src/webmcp.js';
 import { connections, islands } from '../../web/site/connections.mjs';
 import { routes } from '../../web/site/pages.mjs';
 import { judge, pages, wired } from '../../web/site/published.mjs';
@@ -939,9 +941,10 @@ test('a job is followed, cut, joined again without a gap, cancelled and resumed'
 });
 
 test('Swagger UI and GraphiQL show the published contract and send nothing', async () => {
-  const { page, asked, close } = await visit('swagger/#/default/scan.run');
+  const { page, asked, close } = await visit('swagger/#/scan/scan.run');
   await page.locator('#tool[data-ready] .opblock').first().waitFor();
   assert.equal(await page.locator('.opblock').count(), data.matrix.operations.length);
+  await page.locator('.opblock.is-open', { hasText: '/api/v1/scans/run' }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Try it out' }).count(), 0);
   await page.getByRole('button', { name: 'Dark mode' }).click();
   assert.ok(await page.evaluate(() => document.documentElement.classList.contains('dark-mode') === document.documentElement.classList.contains('dark')));
@@ -960,6 +963,45 @@ test('Swagger UI and GraphiQL show the published contract and send nothing', asy
   await page.getByRole('button', { name: 'Dark mode' }).click();
   await shot(page, 'site-graphiql');
   assert.deepEqual(asked.filter((url) => !url.startsWith(base) && !url.startsWith('data:') && !url.startsWith('blob:')), []);
+  await close();
+});
+
+test('a number on a card leads to the list it counts, and one that leads nowhere is refused', async () => {
+  const { page, close } = await visit('features/');
+  const scope = data.features.find((f) => f.id === 'scope');
+  const card = page.locator('article', { has: page.getByRole('link', { name: scope.title, exact: true }) });
+  await card.getByRole('link', { name: `${scope.switches.length} switches` }).click();
+  await page.waitForURL(/features\/scope\/#switches$/);
+  assert.equal(await page.getByRole('table', { name: 'Switches of this feature' }).getByRole('link').count(), scope.switches.length);
+  await close();
+  assert.throws(() => feature('', { ...scope, facts: [{ text: '3 things' }] }), /the fact "3 things" leads nowhere/);
+});
+
+test('a call opens in Swagger UI with its values, and from there at the reader\'s own server', async () => {
+  // Every input the site puts into an address arrives whole: in the body, or as a parameter.
+  const read = () => JSON.parse(readFileSync(join(root, 'docs/generated/openapi.json'), 'utf8'));
+  const at = (spec, id) => Object.values(spec.paths).flatMap((p) => Object.values(p)).find((o) => o.operationId === id);
+  const links = [...readFileSync(join(dir, 'examples/index.html'), 'utf8').matchAll(/href="\.\.\/swagger\/(\?call=[^"#]+)#\/([^"]+)"/g)].map(([, search, id]) => [search.replaceAll('&amp;', '&'), id.split('/')]);
+  assert.ok(links.length > data.matrix.operations.length + 50, `${links.length} calls`);
+  for (const [search, [group, id]] of links) {
+    const { input } = named(search);
+    assert.deepEqual(at(read(), id).tags, [group], `${id} opens under its group`);
+    const { parameters = [], requestBody } = at(filled(read(), search), id);
+    const held = { ...requestBody?.content['application/json'].example, ...Object.fromEntries(parameters.filter((p) => Object.hasOwn(input, p.name)).map((p) => [p.name, p.example])) };
+    if (Object.keys(input).length) assert.deepEqual(held, input, id);
+  }
+  assert.deepEqual(filled(read(), '?call=none&input={"a":1}'), read(), 'an operation nobody knows');
+  assert.deepEqual(filled(read(), '?call=scan.plan&input=nonsense'), read(), 'an input that is none');
+  assert.deepEqual(at(filled(read(), '?call=scan.plan&input={"ports":"1","evil":2}'), 'scan.plan').requestBody.content['application/json'].example, { ports: '1' });
+
+  const { page, close } = await visit('examples/');
+  await page.getByRole('searchbox').or(page.getByLabel('Search this table')).first().fill('--top-ports');
+  await page.locator('tr:visible', { hasText: '--top-ports' }).getByRole('link', { name: 'Swagger UI' }).click();
+  await page.locator('#tool[data-ready] .opblock.is-open').getByText('"top-ports"').first().waitFor();
+  const own = page.getByRole('link', { name: 'Open this at your own server' });
+  await own.hover();
+  const to = new URL(await own.getAttribute('href'));
+  assert.deepEqual([to.host, to.pathname, to.hash, Object.keys(named(to.search).input)], ['127.0.0.1:8642', '/swagger', '#/config/config.echo', ['range', 'top-ports']]);
   await close();
 });
 

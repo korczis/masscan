@@ -1,6 +1,8 @@
 // Swagger UI and GraphiQL over the published documents. No server stands behind a public page, so
 // neither sends anything: Swagger UI has no "Try it out", GraphiQL answers questions about the
 // schema here and says so for the rest.
+import { filled } from '../../src/webmcp.js';
+
 const add = (tag, props) => new Promise((resolve) => { document.head.append(Object.assign(document.createElement(tag), props, { onload: resolve })); });
 // What `selector` names in `box` once it holds text. React draws after render() returns and
 // GraphiQL's editors later still; a click on Execute before the query editor held its query ran
@@ -13,10 +15,19 @@ const drawn = (box, selector) => new Promise((resolve) => {
   watch.observe(box, { childList: true, subtree: true, characterData: true });
 });
 
+/** The same call at the reader's own server, where it can be sent and that server's scope decides. */
+const own = () => {
+  const link = document.getElementById('own');
+  const follow = () => { link.href = `http://${globalThis.Alpine.store('server').address}${link.dataset.at}${location.search}${location.hash}`; };
+  for (const change of ['hashchange', 'focusin', 'pointerover']) addEventListener(change, follow);
+  follow();
+};
+
 const tools = {
   async swagger(box, root) {
     await Promise.all([add('link', { rel: 'stylesheet', href: `${root}assets/swagger-ui.css` }), add('script', { src: `${root}assets/swagger-ui.js` })]);
-    globalThis.SwaggerUIBundle({ url: `${root}data/openapi.json`, domNode: box, deepLinking: true, docExpansion: 'list', filter: true, showExtensions: true, supportedSubmitMethods: [], validatorUrl: null });
+    const spec = filled(await (await fetch(`${root}data/openapi.json`)).json(), location.search);
+    globalThis.SwaggerUIBundle({ spec, domNode: box, deepLinking: true, docExpansion: 'list', filter: true, showExtensions: true, supportedSubmitMethods: [], validatorUrl: null });
     // Swagger UI has its own name for the dark theme.
     const paint = () => document.documentElement.classList.toggle('dark-mode', document.documentElement.classList.contains('dark'));
     paint();
@@ -43,6 +54,7 @@ const tools = {
 export async function open(box, root, dark) {
   box.inert = true;
   await tools[box.dataset.tool](box, root, dark);
+  own();
   box.inert = false;
   box.dataset.ready = '';
 }

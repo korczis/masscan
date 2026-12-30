@@ -28,10 +28,13 @@ export function proof(name, { suites }) {
     of a Rust test has no apostrophe. */
 export const proved = (root, { title, test, to }) => `<a href="${root}${esc(to)}" class="group flex min-h-11 items-start gap-2 py-2 text-fg-brand">${badge(test.state, 'good')}<span class="underline-offset-4 group-hover:underline">${quote(title.charAt(0).toUpperCase() + title.slice(1).replace(/ s (?=\w)/g, '’s '))}</span></a>`;
 
-/** What a feature touches, resolved: nothing here is typed, so nothing here can be wrong. */
+/** What a feature touches, resolved: nothing here is typed, so nothing here can be wrong. Each fact
+    leads to the list it counts. */
 export function facts(f, { matrix, named }) {
   const tests = [...new Map((f.operations ?? []).flatMap((id) => named[id]).map((t) => [`${t.file}:${t.line}`, t])).values()];
-  return { tests, facts: [f.operations?.length && plural(f.operations.length, 'operation'), f.switches?.length && plural(f.switches.length, 'switch').replace('switchs', 'switches'), f.options?.length && `${f.options.length} of ${matrix.options.length} options`, tests.length && plural(tests.length, 'test')].filter(Boolean) };
+  const found = [['operations', f.operations, plural(f.operations?.length, 'operation')], ['switches', f.switches, plural(f.switches?.length, 'switch').replace('switchs', 'switches')],
+    ['read', f.options, `${f.options?.length} of ${matrix.options.length} options`], ['proof', tests, plural(tests.length, 'test')]];
+  return { tests, facts: found.filter(([, all]) => all?.length).map(([part, , text]) => ({ text, to: `features/${f.id}/#${part}` })) };
 }
 
 /** The page of its own that each figure has. */
