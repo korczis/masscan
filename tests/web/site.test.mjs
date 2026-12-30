@@ -1093,6 +1093,7 @@ test('the audit refuses a finding nobody allowed, an allowance nobody needs, and
   const known = { id: 'a11y.axe-light', status: 'FAIL', evidence: [line], evidenceTotal: 1 };
   assert.deepEqual(audited(report([known, { id: 'seo.title', status: 'PASS' }]), allowed), []);
   assert.deepEqual(audited(report([known]), []), [`a11y.axe-light ${line}`]);
+  assert.deepEqual(audited({ ...report([known]), capped: true }, allowed), ['not finished: pages the audit never opened']);
   assert.match(audited(report([]), allowed).join(), /passes now, so take it off the list/);
   assert.deepEqual(audited(report([{ id: 'runtime.console', status: 'ERROR', summary: 'no answer' }]), []), ['runtime.console no answer']);
   assert.deepEqual(audited(report([], ['axe: stopped']), []), ['not finished: axe: stopped']);
