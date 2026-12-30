@@ -287,7 +287,7 @@ function form(t, query = new URLSearchParams(), usual = {}) {
     name();
     return fold;
   });
-  const el = h('div', {}, grid(groups.get('')), h('div', { className: 'mt-3 grid gap-2 empty:hidden sm:grid-cols-2 2xl:grid-cols-3' }, folds));
+  const el = h('div', {}, grid(groups.get('')), h('div', { className: 'mt-3 grid grid-cols-2 gap-1.5 empty:hidden sm:grid-cols-4 2xl:grid-cols-6' }, folds));
   const read = async () => {
     const pairs = await Promise.all(controls.map(async (c) => [c.name, await c.read()]));
     return Object.fromEntries(pairs.filter(([, v]) => v !== undefined));
@@ -395,11 +395,13 @@ const pages = {
     const s = state.status;
     const { api, registered, failed } = state.webmcp;
     const secret = h('input', { id: 'token', type: 'password', autocomplete: 'off', className: field });
-    const text = (value) => (typeof value === 'number' ? count(value) : [value].flat().join(', ') || 'none');
+    const text = (value) => (typeof value === 'number' ? count(value) : typeof value === 'boolean' ? (value ? 'yes' : 'no') : value.join(', ') || 'none');
+    // Without its token a server tells neither its tools nor its limits.
+    const says = (name) => tool('system.status').outputSchema.properties.policy.properties[name].description.replace(/\.$/, '');
     const { fingerprint, ...limits } = s.policy ?? {};
     main.append(h('div', { className: 'grid items-start gap-x-2 lg:grid-cols-2 2xl:grid-cols-3' },
       ui.panel('This server', [], h('ul', { className: 'list-inside list-disc p-3 text-sm empty:hidden' }, s.missing.map((m) => h('li', {}, m))),
-        fingerprint ? ui.rows([['Version', s.version], ['masscan', s.masscan], ...Object.entries(limits).map(([name, value]) => [name, text(value)])]) : null),
+        fingerprint ? ui.rows([['Version', s.version], ['masscan', s.masscan], ...Object.entries(limits).map(([name, value]) => [[`${says(name)} `, h('code', {}, name)], text(value)])]) : null),
       ui.card('Access', h('label', { htmlFor: 'token', className: 'mb-1 block text-sm font-medium text-heading' }, "The operator's token, kept in this tab"), secret,
         h('div', { className: 'mt-3 flex gap-2' }, ui.button('Use', () => { token.set(secret.value); boot(); }, 'brand'), ui.button('Forget', () => { token.set(''); boot(); }))),
       ui.card('WebMCP', h('p', { id: 'webmcp', className: 'text-sm' }, api === 'none' ? 'This browser has no WebMCP. The page, the HTTP API and MCP work without it.'

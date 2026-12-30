@@ -213,7 +213,7 @@ export async function misfits(page) {
         ...shown.filter((e) => bars(e, 'X') && e.scrollWidth > e.clientWidth).map((e) => `${name(e)} scrolls sideways`),
         ...shown.filter((e) => bars(e, 'Y') && e.scrollHeight > e.clientHeight && e.scrollHeight - e.clientHeight < 8).map((e) => `${name(e)} scrolls for nothing`),
         // A state, a number, a time and the name of a network are read at one glance: none is broken in two, and no head runs into the next.
-        ...shown.filter((e) => (e.matches('td.n, td .ui-badge') || (e.matches('.branch > :not(.more, button)') && !e.textContent.includes(':'))) && broken(e)).map((e) => `${name(e)} is broken in two`),
+        ...shown.filter((e) => (e.matches('td.n, td .ui-badge') || (e.matches('dd') && /^\d{1,3}(,\d{3})*$/.test(e.textContent)) || (e.matches('.branch > :not(.more, button)') && !e.textContent.includes(':'))) && broken(e)).map((e) => `${name(e)} is broken in two`),
         ...shown.filter((e) => e.matches('th') && !e.closest('thead').matches('.sr-only') && wide(e)).map((e) => `${name(e)} is wider than its column`),
         // A desk has room for columns, and no word is torn.
         ...shown.filter((e) => w >= 1280 && e.matches('thead:not(.sr-only)') && getComputedStyle(e).position === 'absolute').map((e) => `${name(e)} has no columns on a desk`),

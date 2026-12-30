@@ -517,7 +517,7 @@ Measured on 2026-12-30: `Apple M5 Pro`, 18 cores, 64 GiB, `Darwin arm64`, Node `
 | Options sent through all 5 surfaces with one result | 84 of 84 | the same |
 | Tools a native WebMCP browser registered | 38 of 38 | `tests/web/page.test.mjs`, Chrome 159 |
 | Lines of `rust/masscand/src` that a test ran | 5,128 of 5,128 | cargo llvm-cov, 145 tests |
-| Lines of the server's page that a test ran | 1,250 of 1,250 | `tests/web/page.test.mjs`, 36 tests |
+| Lines of the server's page that a test ran | 1,251 of 1,251 | `tests/web/page.test.mjs`, 36 tests |
 | Lines of its editor that a test ran | 257 of 257 | `tests/web/ide.test.mjs`, 12 tests |
 | Lines of the public site that a test ran | 702 of 702 | `tests/web/site.test.mjs`, 40 tests |
 | Tools that did their real work in a successful call over HTTP, MCP on both transports, WebMCP, GraphQL and the command line | 38 of 38 | `tests/lan/endpoints.test.mjs`, against the lists the running server gives |

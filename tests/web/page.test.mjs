@@ -1091,6 +1091,30 @@ test('on a phone nothing overflows, targets are large and the menu opens', async
   await close();
 });
 
+test('a form shows its button without scrolling, and the server says its limits in words', async () => {
+  const { page, faults, close } = await open(chrome, server.url);
+  await ready(page);
+  await visit(page, '#/operations/scan.start');
+  const end = () => page.getByRole('button', { name: 'Run', exact: true }).evaluate((el) => el.getBoundingClientRect().bottom + scrollY);
+  for (const [width, height, most] of [[1280, 640, 600], [390, 844, 950]]) {
+    await page.setViewportSize({ width, height });
+    assert.ok(await end() <= most, `at ${width} the button ends at ${await end()}`);
+  }
+  await shot(page, 'phone-form');
+  await visit(page, '#/status');
+  // The words are the contract's own, with the unit in them; the name of the switch stands beside.
+  const { policy } = contract.tools.find((t) => t.name === 'masscan_system_status').outputSchema.properties;
+  const said = await page.locator('main dt').allTextContents();
+  for (const [name, { description }] of Object.entries(policy.properties)) {
+    assert.equal(said.includes(`${description.replace(/\.$/, '')} ${name}`), name !== 'fingerprint', name);
+  }
+  assert.equal(await page.locator('main dd', { hasText: /^(true|false)$/ }).count(), 0);
+  assert.deepEqual(await misfits(page), []);
+  await shot(page, 'phone-status');
+  assert.deepEqual(faults, []);
+  await close();
+});
+
 test('every page fits every window, and what is copied is what is shown', async () => {
   const { page, close } = await open(chrome, server.url, { permissions: ['clipboard-read', 'clipboard-write'] });
   await ready(page);

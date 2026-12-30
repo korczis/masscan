@@ -61,9 +61,11 @@
   .ui-facts dt { @apply text-xs text-body; }
   .ui-facts dd { @apply text-lg leading-6 font-semibold tabular-nums text-heading wrap-anywhere; }
   .ui-rows-of > div { @apply flex justify-between gap-4 border-b border-default px-3 py-1 text-xs last:border-b-0; }
-  .ui-rows-of dd { @apply text-right font-medium tabular-nums text-heading wrap-anywhere; }
+  .ui-rows-of dt { @apply min-w-0; }
+  .ui-rows-of dt code { @apply whitespace-nowrap; }
+  .ui-rows-of dd { @apply max-w-3/5 shrink-0 text-right font-medium tabular-nums text-heading wrap-anywhere; }
   .ui-fields { @apply grid items-start gap-x-3 gap-y-2 sm:grid-cols-2 2xl:grid-cols-3; }
-  .ui-fold { @apply mb-2 rounded-base border border-default bg-neutral-primary-soft px-3 py-1.5 open:col-span-full; }
+  .ui-fold { @apply mb-2 rounded-base border border-default bg-neutral-primary-soft px-2 py-1 open:col-span-full; }
   .ui-fields + div > .ui-fold { @apply mb-0; }
   .ui-fold > summary { @apply min-h-8 cursor-pointer py-1.5 text-sm font-medium text-heading lg:min-h-6 lg:py-0.5; }
   .ui-bar { @apply block h-1 overflow-hidden bg-neutral-tertiary; }
