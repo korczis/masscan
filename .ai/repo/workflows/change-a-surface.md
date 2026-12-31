@@ -18,7 +18,10 @@ each file holds.
    A new operation is a script's function at once. A new word of the filter language also goes into
    `tests/fixtures/filters.mjs`, which asks the real libpcap.
 4. If the page changed: `yarn --cwd web build`, then `make surfaces` again, because the binary
-   contains the page.
+   contains the page. A thing the page names has a page of its own (rule
+   `project.every-result-has-a-page`): add its kind to `pages` in `web/src/found.js` or `app.js`, link it
+   with `to()`, and the walk in `tests/web/page.test.mjs` finds it. What `web/src/tree.js` computes is
+   changed together with its model: `cd proofs && lake build && lake exe vectors > ../tests/fixtures/tree.json`.
 5. Measure it: `node tests/bench/bench.mjs`, alone on the machine. It benchmarks every operation on every
    surface.
 6. A new parameter needs a check of what it does, in `shows` or in a journey of

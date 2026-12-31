@@ -26,6 +26,16 @@ gates:
     always: true
     runs: EVIDENCE=/tmp/evidence sh tests/suites.sh
     summary: every wait has an end, every operation and option gives one answer on every surface, the page and native WebMCP work in Chrome, the examples run, and every public C function is reached or listed
+  - id: proofs
+    job: proofs
+    always: true
+    runs: node --test tests/surfaces/proofs.test.mjs tests/web/tree.test.mjs
+    summary: Lean accepts every proof of proofs/ without a gap, and the page's code gives the proved model's answers
+  - id: leads
+    job: surfaces
+    always: true
+    runs: node --test tests/web/page.test.mjs
+    summary: every line of the server's page leads to a page of its own, every link arrives, axe finds nothing, and no line of its code is unrun
   - id: service
     job: network
     always: true

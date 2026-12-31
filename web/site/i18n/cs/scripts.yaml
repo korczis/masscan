@@ -69,3 +69,4 @@
 "median": "medián"
 "a typed option of an operation": "typovaný vstup operace"
 "refused or without effect, with the reason": "odmítnuto nebo bez účinku, s důvodem"
+"Scans a network and compares it with the last complete scan of it that the server kept: which open ports are new, and which are gone.": "Proskenuje síť a porovná ji s jejím posledním úplným skenem, který server uchoval: které otevřené porty přibyly a které zmizely."

@@ -124,7 +124,7 @@
       J --> A
       N --> A
   figure: compose
-  operations: [scan.stream, scan.plan, system.status]
+  operations: [scan.plan, scan.stream, system.status]
   documents: [integrate]
   examples: ['06-mcp']
   source: [rust/masscand/src/mcp.rs]
@@ -329,6 +329,47 @@
   documents: [jobs]
   examples: ['03-job']
   source: [rust/masscand/src/masscan.rs]
+
+- id: tree
+  group: control
+  icon: records
+  title: Results you can walk
+  claim: Network, scan, address, port. Each has its page.
+  about: The server's page shows what scans found as one tree, and every network, scan, address, port, operation and option in it leads to a page of its own.
+  problem: A flat list shows the same network five times and says nothing of what changed between the scans.
+  answer:
+    - Scans of one network stand under it, their addresses under the scan, and the ports under the address. A line opens in place, and its name leads to a page with an address you can keep or send.
+    - The page of a network puts its scans side by side and says what the last complete one changed. An empty mark says that no answer was recorded; it never says a port is closed.
+  points:
+    - [One tree, of networks with their scans and addresses]
+    - [A page for every thing, with an address of its own and links that arrive]
+    - [What changed, only of ports that both scans asked]
+    - [Nothing twice, each open port counts once and none is lost]
+    - [Large results stay quick, ten thousand addresses are counted while a page of them is drawn]
+  proofs:
+    One tree:
+      - 'page: the jobs are a tree: a network, its scans, what they found'
+    A page for every thing:
+      - "page: every line of the server's page leads somewhere, and every link arrives"
+      - 'page: a network, an address and a port have a page each, and every line leads to one'
+      - 'tree: every thing has one address, whatever its name holds'
+    What changed:
+      - 'tree: two scans differ as the proved model says, and a port one of them never asked is not called gone'
+    Nothing twice:
+      - 'proofs: Lean accepts every proof, and none leaves a gap'
+      - 'tree: what is found is what the proved model finds: each open port once, none lost'
+    Large results stay quick:
+      - 'page: a plan of many blocks lists them; ten thousand addresses stay quick'
+  flow: |
+    flowchart LR
+      N["network<br>what changed"] --> S["scan<br>state, records"]
+      S --> A["address<br>its ports over time"]
+      A --> P["port<br>who has it open"]
+      P -->|"every address"| A
+  figure: job
+  operations: [jobs.list, jobs.get, jobs.results]
+  documents: [page]
+  source: [web/src/tree.js, web/src/found.js, web/src/job.js, proofs/Tree.lean]
 
 - id: separation
   group: trust

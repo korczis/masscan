@@ -7,6 +7,7 @@
 #   network    a real scan between two network namespaces, and the service under a real systemd;
 #              the only job that transmits, installs or starts anything
 #   install    the command every page shows: a real build from source, three times, then used and removed
+#   proofs     Lean accepts what is proved of the page's tree, and the page is held to it
 #   bench      what every operation costs on every surface, on a machine that does nothing else
 #   site       the public site, built from the results of this very run and used in a real Chrome
 #   deploy     master only, and only after all of them: the branch gh-pages
@@ -175,6 +176,26 @@ jobs:
           name: evidence-install
           path: evidence
 
+  proofs:
+    name: The proofs of the page's tree
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: proofs
+          use-github-cache: false
+      - run: sh tests/suites.sh proofs tree
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: evidence-proofs
+          path: evidence/suite-proofs.json
+
   bench:
     name: What each operation costs on each surface
     needs: build
@@ -191,7 +212,7 @@ jobs:
 
   site:
     name: The public site, from these results
-    needs: [rust, surfaces, network, install, bench]
+    needs: [rust, surfaces, network, install, bench, proofs]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

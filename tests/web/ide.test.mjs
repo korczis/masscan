@@ -36,7 +36,8 @@ test('a script is checked as it is written, run, and shown at work', async () =>
   // The calls are drawn over time; a choice there leads to the row.
   const bars = page.getByRole('img', { name: /^3 calls over time, 0 of them refused/ }).locator('path[fill="#2a78d6"]');
   await bars.nth(2).waitFor();
-  await bars.nth(1).click();
+  // A short call is drawn wider than it was, so the next may cover its middle; its beginning is always seen.
+  await bars.nth(1).click({ position: { x: 0.5, y: 4 } });
   await page.locator('#main tbody tr:nth-child(2).bg-brand-softer').waitFor();
   await page.getByText('2. scan.plan').waitFor();
   await shot(page, 'ide-script');
@@ -200,8 +201,18 @@ test('the editor says what went wrong, whatever it was, and a late answer change
   await page.getByRole('button', { name: 'Run', exact: true }).click();
   await page.locator('#ended', { hasText: 'failed' }).waitFor();
   await page.getByRole('button', { name: 'Go to line 2' }).waitFor();
+  await page.getByText('parses', { exact: true }).waitFor();
   await type(page, 'Script', '');
-  await page.locator('.cm-placeholder, .cm-line').first().waitFor();
+  await page.getByText('parses', { exact: true }).waitFor({ state: 'detached' });
+  await page.route('**/scripts/check', (route) => route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"code":"internal","message":"broken by this test","retry":false,"details":[]}}' }));
+  await type(page, 'Script', '1');
+  await page.getByText('not checked: broken by this test').waitFor();
+  await page.unroute('**/scripts/check');
+  // Left while its check is on the way, the editor complains to nobody.
+  let asked;
+  await page.route('**/scripts/check', (route) => { asked = route; });
+  await type(page, 'Script', '2');
+  await until('the check is on the way', () => asked);
 
   await page.evaluate(() => { location.hash = '#/ide/filter'; });
   await compiled(page, /compiles/);
@@ -209,7 +220,7 @@ test('the editor says what went wrong, whatever it was, and a late answer change
   let held;
   await page.route('**/bpf/compile', async (route) => {
     const { expression } = route.request().postDataJSON();
-    if (expression === 'udp') { held = route; return; }
+    if (expression === 'udp' || expression === 'sctp') { held = route; return; }
     if (expression === 'icmp') { await route.fulfill({ status: 500, contentType: 'application/json', body: '{"error":{"code":"internal","message":"broken by this test","retry":false,"details":[]}}' }); return; }
     await route.continue();
   });
@@ -220,6 +231,18 @@ test('the editor says what went wrong, whatever it was, and a late answer change
   const answered = page.waitForResponse((r) => r.request().postDataJSON()?.expression === 'udp');
   await held.continue();
   await answered;
+  // A refusal that comes late is no refusal of what stands there now.
+  held = undefined;
+  await type(page, 'Filter', 'sctp');
+  await until('another check', () => held);
+  await type(page, 'Filter', 'tcp port 81');
+  await compiled(page, /^compiles/);
+  const refused = page.waitForResponse((r) => r.request().postDataJSON()?.expression === 'sctp');
+  await held.fulfill({ status: 400, contentType: 'application/json', body: '{"error":{"code":"invalid_input","message":"late","retry":false,"details":["1:1: late"]}}' });
+  await refused;
+  await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
+  await compiled(page, /^compiles/);
+  await type(page, 'Filter', 'tcp prot 80');
   await page.evaluate(() => new Promise((resolve) => { requestAnimationFrame(() => requestAnimationFrame(resolve)); }));
   await compiled(page, 'does not compile');
 

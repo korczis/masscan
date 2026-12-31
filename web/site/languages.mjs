@@ -98,8 +98,9 @@ export function charted({ options, coverage, costs, flow }, say, to) {
     flow: { nodes: flow.nodes.map((n) => ({ ...n, name: say(n.name) })), links: flow.links.map((l) => ({ ...l, source: say(l.source), target: say(l.target) })) } };
 }
 
-/** The pages of one language, from the finished English ones: [{ route, kind, title, lead, html }]. */
-export function speak(language, pages, { client, graph, maps, names: called = new Set() }) {
+/** The pages of one language, from the finished English ones: [{ route, kind, title, lead, html }].
+ *  `either` are the texts of which the results choose one, so that all of them have a translation. */
+export function speak(language, pages, { client, graph, maps, names: called = new Set(), either = [] }) {
   const { id, pending } = language;
   const words = { ...language.words, names: called };
   const kinds = new Set(pages.map((p) => p.kind));
@@ -109,6 +110,7 @@ export function speak(language, pages, { client, graph, maps, names: called = ne
   const all = new Set(pages.map((p) => p.route));
   const lost = new Set();
   const say = (text) => { const found = said(words, text); if (found === undefined) lost.add(`no translation of "${text}"`); return found ?? text; };
+  either.forEach(say);
   // Where a script leads, as seen from the folder of the language.
   const to = (href) => (has.has(href.replace(/[?#].*$/, '')) ? href : `../${href}`);
   const phrases = new Set([...client, ...own.flatMap((p) => spoken(p.html.replaceAll('&apos;', "'").replaceAll('&#39;', "'")))]);

@@ -15,6 +15,7 @@ import { document, plain } from './parts.mjs';
 import { figures } from '../figures.mjs';
 import { clients, usual } from './clients.mjs';
 import { background, maps } from './maps.mjs';
+import { either } from './mastheads.mjs';
 import { installer } from './installer.mjs';
 import { languages, names, offer, speak, spoken } from './languages.mjs';
 import { leaks } from './leaks.mjs';
@@ -142,7 +143,7 @@ export async function build({ out = join(root, 'web/public'), commit, data = rea
   }
   const client = [...readdirSync(join(here, 'client')).map((file) => join(here, 'client', file)), join(here, 'clients.mjs'), join(here, '../figures.mjs')].flatMap((file) => spoken(readFileSync(file, 'utf8')));
   const named = names(data.matrix, data.suites, [...Object.keys(data.data), ...clients(usual, data.matrix.operations).map(({ name }) => name), ...data.samples.map(({ path }) => path.split('/').pop()), ...data.documents.map(({ path }) => path.split('/').pop())]);
-  const others = languages().map((language) => ({ ...language, ...speak(language, pages, { client, names: named, graph: JSON.parse(data.data['graph.json'][1]), maps: JSON.parse(data.data['maps.json'][1]) }) }));
+  const others = languages().map((language) => ({ ...language, ...speak(language, pages, { client, names: named, either: Object.values(either), graph: JSON.parse(data.data['graph.json'][1]), maps: JSON.parse(data.data['maps.json'][1]) }) }));
   lost.push(...others.flatMap(({ faults: found }) => found));
   for (const p of pages) {
     const { site } = data.config;

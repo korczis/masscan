@@ -64,6 +64,10 @@ export const called = (text, { operations }) => operations.map((o) => {
   return { o, at };
 }).filter(({ at }) => at >= 0).sort((x, y) => x.at - y.at).map(({ o }) => o);
 
+/** What the page of an option says when masscan wrote nothing: which of them depends on the machine that
+ *  ran the tests, so a build may use one and never the other. Each language has them all. */
+export const either = { blocked: 'The machine of the last test could not ask.', same: 'Its configuration reads the same as without it: it is the default already, or masscan does not write it down.' };
+
 const optionFigure = (o, { matrix, verified, webmcp }, root) => {
   const target = matrix.operations.find((x) => x.id === o.operation);
   const flag = `--${o.name}`;
@@ -74,7 +78,7 @@ const optionFigure = (o, { matrix, verified, webmcp }, root) => {
   const blocked = heard === undefined;
   return pair('What masscan understands', { name: 'You send', lines: [shorten(sent)] }, {
     name: heard?.length ? 'masscan’s own configuration then says' : 'masscan takes it', tone: heard?.length ? 'good' : 'none',
-    ...(heard?.length ? { lines: heard } : { html: `<p class="text-heading">${blocked ? 'The machine of the last test could not ask.' : 'Its configuration reads the same as without it: it is the default already, or masscan does not write it down.'}</p>` }),
+    ...(heard?.length ? { lines: heard } : { html: `<p class="text-heading">${blocked ? either.blocked : either.same}</p>` }),
   }, `Recorded by ${a(`${root}tests/parity/?filter=${encodeURIComponent('every option of a scan')}`, 'the parity test')} on ${esc(verified.date)}.`);
 };
 

@@ -1564,6 +1564,10 @@ type Plan {
 	"""
 	transmits: Boolean!
 	"""
+	Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say.
+	"""
+	whole: Boolean
+	"""
 	Whether this server would run it.
 	"""
 	admitted: Boolean!

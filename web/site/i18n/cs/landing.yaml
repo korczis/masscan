@@ -55,7 +55,6 @@
 "Give an agent a scanner, and keep the limits yourself.": "Dejte agentovi skener a limity si nechte."
 "An MCP server over HTTP or standard streams, with one typed tool for each operation and annotations that say what each may do.": "Server MCP přes HTTP nebo standardní vstup a výstup. Každá operace je typovaný nástroj a jeho anotace říkají, co smí."
 "See MCP for agents": "Otevřít: MCP pro agenty"
-"scan.stream, GraphQL": { same: true }
 "Open a page, and the browser's own agent can scan too.": "Otevřete stránku a skenovat může i agent v prohlížeči."
 "The server's web page has a form for every operation, and it offers the same operations as tools to the agent built into the browser.": "Webová stránka serveru má formulář pro každou operaci a tytéž operace nabízí jako nástroje agentovi vestavěnému v prohlížeči."
 "See WebMCP and a web page": "Otevřít: WebMCP a webová stránka"
@@ -82,7 +81,6 @@
 "The part that listens cannot send. The part that sends does not listen.": "Část, která naslouchá, neumí vysílat. Část, která vysílá, nenaslouchá."
 "The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets.": "Server běží bez zvláštních oprávnění a masscan spouští jako samostatný proces. Jen ten posílá surové pakety."
 "See Two processes": "Otevřít: Dva procesy"
-"system.status, Command line": "system.status, příkazová řádka"
 "Start it once. systemd keeps it running.": "Spusťte ji jednou. V chodu ji udrží systemd."
 "One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit.": "Jeden proces na popředí obsluhuje na jedné adrese rozhraní, která si zvolíte. Zastaví se bez ztráty skenu a sám vypíše svou jednotku pro systemd."
 "See One service": "Otevřít: Jedna služba"
@@ -94,11 +92,9 @@
 "Keep the noise out before masscan sees it.": "Odfiltrujte šum dřív, než se dostane k masscanu."
 "The server writes the filter that lets only the answers to a scan through, shows what it does to a packet, and masscan applies it.": "Server napíše filtr, který propustí jen odpovědi na sken, ukáže, co udělá s paketem, a masscan ho použije."
 "See Packet filters": "Otevřít: Filtry paketů"
-"bpf.compile, Command line": "bpf.compile, příkazová řádka"
 "Write it, see it checked, watch it run.": "Napište ho, nechte zkontrolovat a sledujte, jak běží."
 "The server's page has an editor for scripts and packet filters, which completes what is typed, marks mistakes and draws what happened.": "Stránka serveru má editor skriptů a filtrů paketů. Doplňuje, co píšete, označí chyby a nakreslí, co se stalo."
 "See The editor": "Otevřít: Editor"
-"script.check, Command line": "script.check, příkazová řádka"
 "A code to act on, and words to read.": "Kód pro program, slova pro člověka."
 "Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details.": "Každé rozhraní hlásí odmítnutí i selhání stejně: kód, zpráva, zda to zkusit znovu, a podrobnosti."
 "See One kind of error": "Otevřít: Jeden druh chyby"
@@ -106,7 +102,6 @@
 "Every result on this site was measured.": "Každý výsledek na tomto webu je změřený."
 "Tests, coverage, benchmarks and a real scan run for every change, and this site is built from their results or not at all.": "Testy, pokrytí, měření výkonu a skutečný sken běží při každé změně. Web se sestaví z jejich výsledků, nebo vůbec."
 "See Proof, not promises": "Otevřít: Důkazy místo slibů"
-"system.selftest, GraphQL": { same: true }
 "Previous feature": "Předchozí funkce"
 "Next feature": "Další funkce"
 "<n1/> of <n2/>: One contract": "<n1/> z <n2/>: Jeden kontrakt"
@@ -243,3 +238,8 @@
 "Plan your first scan in five minutes": "Naplánujte první sken za pět minut"
 "The first steps of the tutorial send nothing. You see the plan, the refusal and the rehearsal before a single packet leaves.": "První kroky průvodce nic neposílají. Uvidíte plán, odmítnutí i zkoušku dřív, než odejde jediný paket."
 "Star it on GitHub": "Dejte hvězdu na GitHubu"
+"See Results you can walk": "Otevřít: Výsledky, kterými se dá procházet"
+"system.status, GraphQL": { same: true }
+"bpf.compile, GraphQL": { same: true }
+"script.check, WebMCP": { same: true }
+"system.selftest, Command line": "system.selftest, příkazová řádka"
