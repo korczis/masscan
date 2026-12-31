@@ -8,7 +8,7 @@
 
 ## What we claim, and what proves it
 
-- [What we claim, and what proves it](https://korczis.github.io/masscan/claims/): 48 claims of the feature pages, each with the tests that prove it and what they did on 2026-12-31. The site is not built when one has no test, or when its test did not…
+- [What we claim, and what proves it](https://korczis.github.io/masscan/claims/): 53 claims of the feature pages, each with the tests that prove it and what they did on 2026-12-31. The site is not built when one has no test, or when its test did not…
 - [A graph](https://korczis.github.io/masscan/claims/editor-a-graph/): Of the filter and the way of a packet. A claim of the feature The editor, with the tests that prove it.
 - [A time line](https://korczis.github.io/masscan/claims/editor-a-time-line/): Of every call with its result. A claim of the feature The editor, with the tests that prove it.
 - [Completion](https://korczis.github.io/masscan/claims/editor-completion/): From the server it talks to. A claim of the feature The editor, with the tests that prove it.
@@ -54,6 +54,11 @@
 - [A clean stop](https://korczis.github.io/masscan/claims/service-a-clean-stop/): No scan outlives the service and no place is lost. A claim of the feature One service, with the tests that prove it.
 - [Any mix of surfaces](https://korczis.github.io/masscan/claims/service-any-mix-of-surfaces/): On one address. A claim of the feature One service, with the tests that prove it.
 - [Health and readiness](https://korczis.github.io/masscan/claims/service-health-and-readiness/): At /healthz and /readyz without a token. A claim of the feature One service, with the tests that prove it.
+- [A page for every thing](https://korczis.github.io/masscan/claims/tree-a-page-for-every-thing/): With an address of its own and links that arrive. A claim of the feature Results you can walk, with the tests that prove it.
+- [Large results stay quick](https://korczis.github.io/masscan/claims/tree-large-results-stay-quick/): Ten thousand addresses are counted while a page of them is drawn. A claim of the feature Results you can walk, with the tests that prove it.
+- [Nothing twice](https://korczis.github.io/masscan/claims/tree-nothing-twice/): Each open port counts once and none is lost. A claim of the feature Results you can walk, with the tests that prove it.
+- [One tree](https://korczis.github.io/masscan/claims/tree-one-tree/): Of networks with their scans and addresses. A claim of the feature Results you can walk, with the tests that prove it.
+- [What changed](https://korczis.github.io/masscan/claims/tree-what-changed/): Only of ports that both scans asked. A claim of the feature Results you can walk, with the tests that prove it.
 - [No imitation](https://korczis.github.io/masscan/claims/webmcp-no-imitation/): The native interface or none. A claim of the feature WebMCP and a web page, with the tests that prove it.
 - [Nothing to install](https://korczis.github.io/masscan/claims/webmcp-nothing-to-install/): The server holds the page. A claim of the feature WebMCP and a web page, with the tests that prove it.
 - [Same checks](https://korczis.github.io/masscan/claims/webmcp-same-checks/): A tool can do nothing the API refuses. A claim of the feature WebMCP and a web page, with the tests that prove it.
@@ -68,7 +73,7 @@
 
 ## Coverage
 
-- [Coverage](https://korczis.github.io/masscan/coverage/): 6,628 of 6,628 lines of the fork's own code were run by a test (100 %).
+- [Coverage](https://korczis.github.io/masscan/coverage/): 7,377 of 7,377 lines of the fork's own code were run by a test (100 %).
 
 ## Machine-readable
 
@@ -133,6 +138,10 @@
 - [The right to send](https://korczis.github.io/masscan/docs/operate/the-right-to-send/): The right to send, a part of the document Operate. Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right to it.
 - [When something is wrong](https://korczis.github.io/masscan/docs/operate/when-something-is-wrong/): When something is wrong, a part of the document Operate. Scan only networks you are authorised to scan. masscand makes the scope explicit, it does not give you a right…
 - [Who may ask](https://korczis.github.io/masscan/docs/operate/who-may-ask/): By default the service listens on 127.0.0.1:8642 and takes requests from programs on that machine. It refuses a foreign Host (DNS rebinding) and a foreign Origin (other…
+- [The page of the server](https://korczis.github.io/masscan/docs/page/): The server's page shows what scans found as a tree, and everything in it has an address of its own. Open http://127.0.0.1:8642/ while masscand --webmcp runs.
+- [How it is held to that](https://korczis.github.io/masscan/docs/page/how-it-is-held-to-that/): How it is held to that, a part of the document The page of the server. The server's page shows what scans found as a tree, and everything in it has an address of its…
+- [The same from a script](https://korczis.github.io/masscan/docs/page/the-same-from-a-script/): The same from a script, a part of the document The page of the server. The server's page shows what scans found as a tree, and everything in it has an address of its…
+- [What it says, and what it does not](https://korczis.github.io/masscan/docs/page/what-it-says-and-what-it-does-not/): What it says, and what it does not, a part of the document The page of the server. The server's page shows what scans found as a tree, and everything in it has an…
 - [One contract, five surfaces](https://korczis.github.io/masscan/docs/paper/): A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical report of the maintainers of korczis/masscan. It has not been peer…
 - [Introduction](https://korczis.github.io/masscan/docs/paper/1-introduction/): Introduction, a part of the document One contract, five surfaces. A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical…
 - [Design](https://korczis.github.io/masscan/docs/paper/2-design/): Design, a part of the document One contract, five surfaces. A typed and bounded interface to an Internet-scale port scanner for programs and agents. A technical report…
@@ -178,7 +187,7 @@
 
 ## Features
 
-- [Features](https://korczis.github.io/masscan/features/): What the fork adds to masscan, in 16 features, each with a page of its own.
+- [Features](https://korczis.github.io/masscan/features/): What the fork adds to masscan, in 17 features, each with a page of its own.
 - [The editor](https://korczis.github.io/masscan/features/editor/): The server's page has an editor for scripts and packet filters, which completes what is typed, marks mistakes and draws what happened.
 - [One kind of error](https://korczis.github.io/masscan/features/errors/): Every surface reports a refusal or a failure in the same way, with a code, a message, whether to try again, and the details.
 - [GraphQL](https://korczis.github.io/masscan/features/graphql/): One typed schema in which reading is a query, acting is a mutation and streaming is a subscription, with GraphiQL to explore it.
@@ -194,6 +203,7 @@
 - [Scripts](https://korczis.github.io/masscan/features/scripts/): Work of several steps runs in one request, in a small language whose functions are the operations.
 - [Two processes](https://korczis.github.io/masscan/features/separation/): The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets.
 - [One service](https://korczis.github.io/masscan/features/service/): One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit.
+- [Results you can walk](https://korczis.github.io/masscan/features/tree/): The server's page shows what scans found as one tree, and every network, scan, address, port, operation and option in it leads to a page of its own.
 - [WebMCP and a web page](https://korczis.github.io/masscan/features/webmcp/): The server's web page has a form for every operation, and it offers the same operations as tools to the agent built into the browser.
 
 ## Start from what you are working on
@@ -525,7 +535,7 @@
 
 ## Test results
 
-- [Test results](https://korczis.github.io/masscan/tests/): 456 of 456 tests passed, 0 failed and 0 were skipped, on 2026-12-31.
+- [Test results](https://korczis.github.io/masscan/tests/): 481 of 481 tests passed, 0 failed and 0 were skipped, on 2026-12-31.
 - [A checkout to work in](https://korczis.github.io/masscan/tests/checkout/): Entering the checkout puts its own masscan first, and make doctor says what is missing or stale and what to run next.
 - [Every endpoint and every parameter](https://korczis.github.io/masscan/tests/endpoints/): Each operation does its real work over HTTP, MCP, WebMCP, GraphQL and the command line, and each parameter of the OpenAPI document changes a real scan as it says, seen…
 - [The results themselves](https://korczis.github.io/masscan/tests/evidence/): What this site says of tests and coverage is what the tools said: a failed or skipped test stays one, and a line counts once.
@@ -538,10 +548,12 @@
 - [The site in other languages](https://korczis.github.io/masscan/tests/languages/): A page exists in another language only when every text of it is translated, and a missing, an unused or a stale translation stops the build.
 - [The web page and native WebMCP](https://korczis.github.io/masscan/tests/page/): The server's page works in a real Chrome, by mouse, keyboard and phone, and registers every tool with the browser itself.
 - [One answer on every surface](https://korczis.github.io/masscan/tests/parity/): Every operation and every option, sent through HTTP, the official MCP client, native WebMCP, GraphQL and the command line, gives one answer.
+- [The proofs](https://korczis.github.io/masscan/tests/proofs/): Lean accepts every proof about the tree of what was found, none leaves a gap, and the answers the page's code is held to are the proved model's.
 - [The README and the wiki](https://korczis.github.io/masscan/tests/readme/): The banner, the terminal and the map lose nothing of the data they are drawn from, move in a real Chrome and stand still for whoever asked for less motion, and every…
 - [Server, contract and protocols](https://korczis.github.io/masscan/tests/rust/): The contract closes over masscan's C source, and the engine, HTTP, MCP, GraphQL and the command line behave, refusals included.
 - [This site](https://korczis.github.io/masscan/tests/site/): Every kind of page works in a real Chrome, nothing is missing or leaked, and the order of probes is masscan's own.
 - [A real systemd service](https://korczis.github.io/masscan/tests/systemd/): The service installs, starts, scans, stops in the middle of a scan, recovers from a kill and is removed, under a real systemd, for the machine and for a user.
+- [The tree of what was found](https://korczis.github.io/masscan/tests/tree/): The page's code answers like the model Lean proves things of: each open port once, none lost, every address on its page, and no port called gone that was not asked.
 - [Types for a client](https://korczis.github.io/masscan/tests/types/): The generated TypeScript types describe the running HTTP API, and the compiler refuses a wrong use of them.
 - [No wait without an end](https://korczis.github.io/masscan/tests/waits/): Every job of CI has a time limit, and every loop that pauses in a test, a benchmark, an example, a script or a workflow ends.
 
