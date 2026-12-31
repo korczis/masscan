@@ -170,13 +170,13 @@
     "state": "passed"
    },
    {
-    "name": "every operation is on every surface once",
+    "name": "a contract that contradicts itself is refused",
     "part": false,
     "file": "rust/masscand/tests/closure.rs",
     "state": "passed"
    },
    {
-    "name": "a contract that contradicts itself is refused",
+    "name": "every operation is on every surface once",
     "part": false,
     "file": "rust/masscand/tests/closure.rs",
     "state": "passed"
@@ -290,25 +290,25 @@
     "state": "passed"
    },
    {
-    "name": "the operator s limits refuse before anything runs",
-    "part": false,
-    "file": "rust/masscand/tests/engine.rs",
-    "state": "passed"
-   },
-   {
     "name": "small questions have known answers",
     "part": false,
     "file": "rust/masscand/tests/engine.rs",
     "state": "passed"
    },
    {
-    "name": "two equal requests with one key make one job",
+    "name": "the operator s limits refuse before anything runs",
     "part": false,
     "file": "rust/masscand/tests/engine.rs",
     "state": "passed"
    },
    {
     "name": "saved results are converted only when they are masscan s",
+    "part": false,
+    "file": "rust/masscand/tests/engine.rs",
+    "state": "passed"
+   },
+   {
+    "name": "two equal requests with one key make one job",
     "part": false,
     "file": "rust/masscand/tests/engine.rs",
     "state": "passed"
@@ -327,6 +327,12 @@
    },
    {
     "name": "a plan counts the probes masscan sends",
+    "part": false,
+    "file": "rust/masscand/tests/engine.rs",
+    "state": "passed"
+   },
+   {
+    "name": "scans at once use source ports of their own",
     "part": false,
     "file": "rust/masscand/tests/engine.rs",
     "state": "passed"
@@ -596,6 +602,12 @@
     "state": "passed"
    },
    {
+    "name": "a word of a unit is quoted for systemd",
+    "part": false,
+    "file": "rust/masscand/tests/service.rs",
+    "state": "passed"
+   },
+   {
     "name": "a unit starts what it was printed for",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
@@ -603,12 +615,6 @@
    },
    {
     "name": "a service starts beside a masscan that an mcp client started",
-    "part": false,
-    "file": "rust/masscand/tests/service.rs",
-    "state": "passed"
-   },
-   {
-    "name": "a word of a unit is quoted for systemd",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
@@ -656,13 +662,13 @@
     "state": "passed"
    },
    {
-    "name": "readiness says what is missing and nothing private",
+    "name": "stdio is for one client and speaks nothing but mcp",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
    },
    {
-    "name": "stdio is for one client and speaks nothing but mcp",
+    "name": "readiness says what is missing and nothing private",
     "part": false,
     "file": "rust/masscand/tests/service.rs",
     "state": "passed"
@@ -734,7 +740,7 @@
     "state": "passed"
    },
    {
-    "name": "a directory somebody else named is neither used nor taken",
+    "name": "a directory is removed only when all its jobs were taken",
     "part": false,
     "file": "rust/masscand/tests/units.rs",
     "state": "passed"
@@ -746,7 +752,7 @@
     "state": "passed"
    },
    {
-    "name": "a directory is removed only when all its jobs were taken",
+    "name": "a directory somebody else named is neither used nor taken",
     "part": false,
     "file": "rust/masscand/tests/units.rs",
     "state": "passed"
@@ -910,8 +916,8 @@
    },
    {
     "file": "rust/masscand/src/engine.rs",
-    "lines": 682,
-    "covered": 682
+    "lines": 683,
+    "covered": 683
    },
    {
     "file": "rust/masscand/src/fault.rs",
@@ -977,7 +983,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 14543,
+    "ms": 14429,
     "state": "passed"
    },
    {
@@ -985,7 +991,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 71,
+    "ms": 45,
     "state": "passed"
    },
    {
@@ -993,7 +999,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 20513,
+    "ms": 20119,
     "state": "passed"
    },
    {
@@ -1001,7 +1007,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 60,
+    "ms": 37,
     "state": "passed"
    },
    {
@@ -1009,7 +1015,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 14514,
+    "ms": 14406,
     "state": "passed"
    },
    {
@@ -1017,7 +1023,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 114,
+    "ms": 42,
     "state": "passed"
    },
    {
@@ -1025,7 +1031,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 88,
+    "ms": 32,
     "state": "passed"
    },
    {
@@ -1033,7 +1039,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 77,
+    "ms": 34,
     "state": "passed"
    },
    {
@@ -1041,7 +1047,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 72,
+    "ms": 33,
     "state": "passed"
    },
    {
@@ -1049,7 +1055,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 23,
+    "ms": 21,
     "state": "passed"
    },
    {
@@ -1057,7 +1063,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 80,
+    "ms": 32,
     "state": "passed"
    },
    {
@@ -1065,7 +1071,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 36,
+    "ms": 31,
     "state": "passed"
    },
    {
@@ -1073,7 +1079,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 14548,
+    "ms": 14407,
     "state": "passed"
    },
    {
@@ -1081,7 +1087,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 14743,
+    "ms": 14411,
     "state": "passed"
    },
    {
@@ -1089,7 +1095,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 14660,
+    "ms": 14409,
     "state": "passed"
    },
    {
@@ -1097,7 +1103,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 14511,
+    "ms": 14425,
     "state": "passed"
    },
    {
@@ -1105,7 +1111,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 14528,
+    "ms": 14410,
     "state": "passed"
    },
    {
@@ -1113,7 +1119,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 14517,
+    "ms": 14409,
     "state": "passed"
    },
    {
@@ -1121,7 +1127,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 14528,
+    "ms": 14411,
     "state": "passed"
    },
    {
@@ -1129,7 +1135,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 23,
+    "ms": 21,
     "state": "passed"
    },
    {
@@ -1137,7 +1143,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 74,
+    "ms": 224,
     "state": "passed"
    },
    {
@@ -1145,7 +1151,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 22,
+    "ms": 19,
     "state": "passed"
    },
    {
@@ -1153,7 +1159,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 57,
+    "ms": 25,
     "state": "passed"
    },
    {
@@ -1161,7 +1167,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 10481,
+    "ms": 3736,
     "state": "passed"
    },
    {
@@ -1169,7 +1175,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 34468,
+    "ms": 6921,
     "state": "passed"
    },
    {
@@ -1177,7 +1183,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 49,
+    "ms": 25,
     "state": "passed"
    },
    {
@@ -1185,7 +1191,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 50,
+    "ms": 24,
     "state": "passed"
    },
    {
@@ -1193,7 +1199,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 33,
+    "ms": 24,
     "state": "passed"
    },
    {
@@ -1201,7 +1207,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 48,
+    "ms": 26,
     "state": "passed"
    },
    {
@@ -1209,7 +1215,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 106,
+    "ms": 51,
     "state": "passed"
    },
    {
@@ -1217,7 +1223,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 34,
+    "ms": 22,
     "state": "passed"
    },
    {
@@ -1225,7 +1231,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 81,
+    "ms": 36,
     "state": "passed"
    },
    {
@@ -1233,7 +1239,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 116,
+    "ms": 124,
     "state": "passed"
    },
    {
@@ -1241,7 +1247,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 35,
+    "ms": 24,
     "state": "passed"
    },
    {
@@ -1249,7 +1255,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 167,
+    "ms": 112,
     "state": "passed"
    },
    {
@@ -1257,7 +1263,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 48,
+    "ms": 21,
     "state": "passed"
    },
    {
@@ -1265,7 +1271,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 33,
+    "ms": 19,
     "state": "passed"
    },
    {
@@ -1273,7 +1279,7 @@
     "part": true,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 69,
-    "ms": 64,
+    "ms": 27,
     "state": "passed"
    },
    {
@@ -1281,7 +1287,7 @@
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 65,
-    "ms": 201083,
+    "ms": 168339,
     "state": "passed"
    },
    {
@@ -1289,7 +1295,7 @@
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 108,
-    "ms": 3656,
+    "ms": 1505,
     "state": "passed"
    },
    {
@@ -1297,7 +1303,7 @@
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 141,
-    "ms": 59,
+    "ms": 34,
     "state": "passed"
    },
    {
@@ -1305,7 +1311,7 @@
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 156,
-    "ms": 60,
+    "ms": 9,
     "state": "passed"
    },
    {
@@ -1313,7 +1319,7 @@
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 164,
-    "ms": 250,
+    "ms": 81,
     "state": "passed"
    },
    {
@@ -1337,7 +1343,7 @@
     "part": false,
     "file": "tests/surfaces/parity.test.mjs",
     "line": 194,
-    "ms": 3406,
+    "ms": 3042,
     "state": "passed"
    }
   ]
@@ -1348,197 +1354,332 @@
     "name": "every tool of the contract is registered natively, and only those",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 30,
-    "ms": 648,
+    "line": 32,
+    "ms": 731,
     "state": "passed"
    },
    {
     "name": "a native call runs the operation, streams it and reports a refusal as an answer",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 45,
-    "ms": 3198,
+    "line": 47,
+    "ms": 3285,
     "state": "passed"
    },
    {
     "name": "aborting a native call cancels its scan; a server that is gone is an error",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 58,
-    "ms": 3626,
+    "line": 60,
+    "ms": 3729,
     "state": "passed"
    },
    {
     "name": "a form becomes a plan, a job, progress and events",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 94,
-    "ms": 5621,
+    "line": 97,
+    "ms": 11360,
     "state": "passed"
    },
    {
     "name": "a job is cancelled, read and resumed",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 120,
-    "ms": 5076,
+    "line": 134,
+    "ms": 4773,
     "state": "passed"
    },
    {
-    "name": "records are tabled and charted; the chart is fetched only then",
+    "name": "what a scan found is a table of addresses by port, to be filtered, sorted, read and copied",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 142,
-    "ms": 3428,
+    "line": 157,
+    "ms": 53708,
+    "state": "passed"
+   },
+   {
+    "name": "a plan of many blocks lists them; ten thousand addresses stay quick",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 308,
+    "ms": 3631,
+    "state": "passed"
+   },
+   {
+    "name": "the page of a job follows it while it runs",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 334,
+    "ms": 4594,
+    "state": "passed"
+   },
+   {
+    "name": "a row, its focus and the text chosen in it stay while answers arrive",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 362,
+    "ms": 323,
+    "state": "passed"
+   },
+   {
+    "name": "a job in the tree says once how it ended, and why when that is more",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 401,
+    "ms": 986,
+    "state": "passed"
+   },
+   {
+    "name": "a network, an address and a port have a page each, and every line leads to one",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 416,
+    "ms": 5016,
+    "state": "passed"
+   },
+   {
+    "name": "every line of the server's page leads somewhere, and every link arrives",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 477,
+    "ms": 4212,
+    "state": "passed"
+   },
+   {
+    "name": "what one scan did not see is looked for in the others, and a part of a network speaks for none",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 512,
+    "ms": 764,
+    "state": "passed"
+   },
+   {
+    "name": "a scan of days with thousands of events is drawn while it runs",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 552,
+    "ms": 4730,
+    "state": "passed"
+   },
+   {
+    "name": "the tree follows a long queue, and a job that is gone leaves it",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 597,
+    "ms": 2497,
+    "state": "passed"
+   },
+   {
+    "name": "a plan that comes late says nothing of the form as it is now",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 619,
+    "ms": 779,
+    "state": "passed"
+   },
+   {
+    "name": "scans that cannot be compared say nothing about what changed",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 638,
+    "ms": 456,
+    "state": "passed"
+   },
+   {
+    "name": "the pictures of the documents are the pages themselves, light and dark",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 654,
+    "ms": 2888,
+    "state": "passed"
+   },
+   {
+    "name": "an option has a page: what it means, what it takes, and who has it",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 686,
+    "ms": 3886,
+    "state": "passed"
+   },
+   {
+    "name": "the jobs are a tree: a network, its scans, what they found",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 703,
+    "ms": 12935,
     "state": "passed"
    },
    {
     "name": "every operation has a page whose form runs it and shows it on each surface",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 169,
-    "ms": 12535,
+    "line": 785,
+    "ms": 12876,
     "state": "passed"
    },
    {
     "name": "a form reads files, choices, lists and typed values",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 195,
-    "ms": 857,
+    "line": 815,
+    "ms": 1037,
     "state": "passed"
    },
    {
     "name": "names become GraphQL names, and the keys of a map stay data",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 217,
-    "ms": 262,
+    "line": 837,
+    "ms": 215,
     "state": "passed"
    },
    {
     "name": "options are searched, the theme is kept, an unknown page says so",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 227,
-    "ms": 602,
+    "line": 847,
+    "ms": 754,
     "state": "passed"
    },
    {
     "name": "a browser without WebMCP keeps the whole page and is told the truth",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 246,
-    "ms": 537,
+    "line": 871,
+    "ms": 583,
     "state": "passed"
    },
    {
     "name": "the page alone is the whole product: no API, and no link to one",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 257,
-    "ms": 3409,
+    "line": 882,
+    "ms": 3468,
     "state": "passed"
    },
    {
     "name": "registration is closed by its signal, and a failed one is reported",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 286,
-    "ms": 455,
+    "line": 911,
+    "ms": 451,
     "state": "passed"
    },
    {
     "name": "a stream that breaks off or ends in an error is not a result",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 316,
-    "ms": 340,
+    "line": 941,
+    "ms": 325,
     "state": "passed"
    },
    {
     "name": "a server with a token asks for it, uses it and forgets it",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 329,
-    "ms": 576,
+    "line": 954,
+    "ms": 1281,
     "state": "passed"
    },
    {
     "name": "Swagger UI shows every operation with its example, and sends a real request",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 350,
-    "ms": 3774,
+    "line": 982,
+    "ms": 15122,
     "state": "passed"
    },
    {
     "name": "GraphiQL knows the schema, asks it, and follows and stops a subscription",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 366,
-    "ms": 6315,
+    "line": 1010,
+    "ms": 6409,
     "state": "passed"
    },
    {
     "name": "both tools use the token of the tab, and say so when it is missing",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 405,
-    "ms": 4169,
+    "line": 1049,
+    "ms": 6442,
     "state": "passed"
    },
    {
     "name": "on a phone nothing overflows, targets are large and the menu opens",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 428,
-    "ms": 634,
+    "line": 1076,
+    "ms": 662,
+    "state": "passed"
+   },
+   {
+    "name": "a form shows its button without scrolling, and the server says its limits in words",
+    "part": false,
+    "file": "tests/web/page.test.mjs",
+    "line": 1094,
+    "ms": 1053,
     "state": "passed"
    },
    {
     "name": "every page fits every window, and what is copied is what is shown",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 446,
-    "ms": 5699,
+    "line": 1118,
+    "ms": 8792,
     "state": "passed"
    },
    {
     "name": "the way to call an operation is chosen once, by mouse, key or thumb",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 473,
-    "ms": 651,
+    "line": 1150,
+    "ms": 693,
     "state": "passed"
    },
    {
     "name": "axe finds nothing on any page, light or dark",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 500,
-    "ms": 5904,
+    "line": 1177,
+    "ms": 5460,
     "state": "passed"
    },
    {
     "name": "every line of the page was run by a test above",
     "part": false,
     "file": "tests/web/page.test.mjs",
-    "line": 517,
-    "ms": 7,
+    "line": 1192,
+    "ms": 14,
     "state": "passed"
    }
   ],
   "coverage": [
    {
     "file": "web/src/app.js",
-    "lines": 320,
-    "covered": 320
+    "lines": 451,
+    "covered": 451
+   },
+   {
+    "file": "web/src/job.js",
+    "lines": 422,
+    "covered": 422
+   },
+   {
+    "file": "web/src/tree.js",
+    "lines": 82,
+    "covered": 82
+   },
+   {
+    "file": "web/src/found.js",
+    "lines": 111,
+    "covered": 111
    },
    {
     "file": "web/src/webmcp.js",
-    "lines": 106,
-    "covered": 106
+    "lines": 124,
+    "covered": 124
    },
    {
     "file": "web/src/theme.js",
@@ -1547,13 +1688,73 @@
    },
    {
     "file": "web/src/swagger.js",
-    "lines": 16,
-    "covered": 16
+    "lines": 17,
+    "covered": 17
    },
    {
     "file": "web/src/graphiql.js",
     "lines": 36,
     "covered": 36
+   }
+  ]
+ },
+ "tree": {
+  "tests": [
+   {
+    "name": "what is found is what the proved model finds: each open port once, none lost",
+    "part": false,
+    "file": "tests/web/tree.test.mjs",
+    "line": 16,
+    "ms": 6,
+    "state": "passed"
+   },
+   {
+    "name": "two scans differ as the proved model says, and a port one of them never asked is not called gone",
+    "part": false,
+    "file": "tests/web/tree.test.mjs",
+    "line": 25,
+    "ms": 13,
+    "state": "passed"
+   },
+   {
+    "name": "the lines and pages of the tree are those of the proved model",
+    "part": false,
+    "file": "tests/web/tree.test.mjs",
+    "line": 41,
+    "ms": 2,
+    "state": "passed"
+   },
+   {
+    "name": "a record changes only what it says, and what a host says stays text",
+    "part": false,
+    "file": "tests/web/tree.test.mjs",
+    "line": 51,
+    "ms": 0,
+    "state": "passed"
+   },
+   {
+    "name": "a network is its ranges in one order, and only a whole scan that sent speaks for it",
+    "part": false,
+    "file": "tests/web/tree.test.mjs",
+    "line": 63,
+    "ms": 0,
+    "state": "passed"
+   },
+   {
+    "name": "ports and ranges are read as masscan writes them",
+    "part": false,
+    "file": "tests/web/tree.test.mjs",
+    "line": 72,
+    "ms": 19,
+    "state": "passed"
+   },
+   {
+    "name": "every thing has one address, whatever its name holds",
+    "part": false,
+    "file": "tests/web/tree.test.mjs",
+    "line": 87,
+    "ms": 0,
+    "state": "passed"
    }
   ]
  },
@@ -1564,95 +1765,95 @@
     "part": false,
     "file": "tests/web/ide.test.mjs",
     "line": 29,
-    "ms": 17332,
+    "ms": 17179,
     "state": "passed"
    },
    {
     "name": "a script that fails says where, one that does not parse is not run, one that waits is stopped",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 52,
-    "ms": 2661,
+    "line": 53,
+    "ms": 2714,
     "state": "passed"
    },
    {
     "name": "the editor completes functions, their keys and the words of a filter, and explains them",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 79,
-    "ms": 4620,
+    "line": 80,
+    "ms": 4723,
     "state": "passed"
    },
    {
     "name": "a filter becomes a program, a graph and a verdict on packets",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 115,
-    "ms": 55576,
+    "line": 116,
+    "ms": 54461,
     "state": "passed"
    },
    {
     "name": "a filter is derived from a scan, refused where it is wrong, and taken along to the scan",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 167,
-    "ms": 3724,
+    "line": 168,
+    "ms": 3826,
     "state": "passed"
    },
    {
     "name": "the editor says what went wrong, whatever it was, and a late answer changes nothing",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 197,
-    "ms": 3942,
+    "line": 198,
+    "ms": 7729,
     "state": "passed"
    },
    {
     "name": "a link opens the same work and runs nothing; a card fills the window and gives it back",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 245,
-    "ms": 1317,
+    "line": 268,
+    "ms": 1287,
     "state": "passed"
    },
    {
     "name": "CodeMirror and the graph are fetched only by the page that draws with them",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 263,
-    "ms": 1125,
+    "line": 286,
+    "ms": 1218,
     "state": "passed"
    },
    {
     "name": "a phone shows it without overflow, with large targets, and scrolls past the graph",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 277,
-    "ms": 1768,
+    "line": 300,
+    "ms": 1738,
     "state": "passed"
    },
    {
     "name": "both views fit every window, with their answers on them",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 311,
-    "ms": 1710,
+    "line": 334,
+    "ms": 2484,
     "state": "passed"
    },
    {
     "name": "axe finds nothing on either view, light or dark",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 325,
-    "ms": 6403,
+    "line": 348,
+    "ms": 6437,
     "state": "passed"
    },
    {
     "name": "every line of the editor page was run by a test above",
     "part": false,
     "file": "tests/web/ide.test.mjs",
-    "line": 354,
-    "ms": 4,
+    "line": 377,
+    "ms": 5,
     "state": "passed"
    }
   ],
@@ -1664,6 +1865,26 @@
    }
   ]
  },
+ "proofs": {
+  "tests": [
+   {
+    "name": "Lean accepts every proof, and none leaves a gap",
+    "part": false,
+    "file": "tests/surfaces/proofs.test.mjs",
+    "line": 16,
+    "ms": 530,
+    "state": "passed"
+   },
+   {
+    "name": "the answers the page is held to are those of the proved model",
+    "part": false,
+    "file": "tests/surfaces/proofs.test.mjs",
+    "line": 33,
+    "ms": 151,
+    "state": "passed"
+   }
+  ]
+ },
  "examples": {
   "tests": [
    {
@@ -1671,7 +1892,7 @@
     "part": false,
     "file": "tests/surfaces/examples.test.mjs",
     "line": 36,
-    "ms": 1108,
+    "ms": 52,
     "state": "passed"
    },
    {
@@ -1679,7 +1900,7 @@
     "part": false,
     "file": "tests/surfaces/examples.test.mjs",
     "line": 39,
-    "ms": 57,
+    "ms": 19,
     "state": "passed"
    },
    {
@@ -1687,7 +1908,7 @@
     "part": false,
     "file": "tests/surfaces/examples.test.mjs",
     "line": 39,
-    "ms": 3033,
+    "ms": 2937,
     "state": "passed"
    },
    {
@@ -1695,7 +1916,7 @@
     "part": false,
     "file": "tests/surfaces/examples.test.mjs",
     "line": 39,
-    "ms": 4360,
+    "ms": 3573,
     "state": "passed"
    },
    {
@@ -1703,7 +1924,7 @@
     "part": false,
     "file": "tests/surfaces/examples.test.mjs",
     "line": 39,
-    "ms": 3244,
+    "ms": 3713,
     "state": "passed"
    },
    {
@@ -1711,7 +1932,7 @@
     "part": false,
     "file": "tests/surfaces/examples.test.mjs",
     "line": 39,
-    "ms": 4356,
+    "ms": 3991,
     "state": "passed"
    },
    {
@@ -1719,7 +1940,7 @@
     "part": false,
     "file": "tests/surfaces/examples.test.mjs",
     "line": 39,
-    "ms": 4632,
+    "ms": 4030,
     "state": "passed"
    },
    {
@@ -1727,7 +1948,7 @@
     "part": false,
     "file": "tests/surfaces/examples.test.mjs",
     "line": 39,
-    "ms": 17396,
+    "ms": 3989,
     "state": "passed"
    },
    {
@@ -1735,7 +1956,7 @@
     "part": false,
     "file": "tests/surfaces/examples.test.mjs",
     "line": 47,
-    "ms": 61,
+    "ms": 45,
     "state": "passed"
    },
    {
@@ -1743,7 +1964,7 @@
     "part": false,
     "file": "tests/surfaces/examples.test.mjs",
     "line": 58,
-    "ms": 47,
+    "ms": 19,
     "state": "passed"
    }
   ]
@@ -1755,7 +1976,7 @@
     "part": false,
     "file": "tests/surfaces/types.test.mjs",
     "line": 40,
-    "ms": 1152,
+    "ms": 1197,
     "state": "passed"
    },
    {
@@ -1763,7 +1984,7 @@
     "part": false,
     "file": "tests/surfaces/types.test.mjs",
     "line": 46,
-    "ms": 2098,
+    "ms": 2107,
     "state": "passed"
    }
   ]
@@ -1775,7 +1996,7 @@
     "part": false,
     "file": "tests/surfaces/functions.test.mjs",
     "line": 50,
-    "ms": 2669,
+    "ms": 2720,
     "state": "passed"
    },
    {
@@ -1783,7 +2004,7 @@
     "part": false,
     "file": "tests/surfaces/functions.test.mjs",
     "line": 60,
-    "ms": 83,
+    "ms": 88,
     "state": "passed"
    }
   ]
@@ -1803,7 +2024,7 @@
     "part": false,
     "file": "tests/surfaces/checkout.test.mjs",
     "line": 47,
-    "ms": 36,
+    "ms": 37,
     "state": "passed"
    },
    {
@@ -1811,7 +2032,7 @@
     "part": false,
     "file": "tests/surfaces/checkout.test.mjs",
     "line": 63,
-    "ms": 58,
+    "ms": 59,
     "state": "passed"
    },
    {
@@ -1819,7 +2040,7 @@
     "part": false,
     "file": "tests/surfaces/checkout.test.mjs",
     "line": 74,
-    "ms": 37,
+    "ms": 36,
     "state": "passed"
    },
    {
@@ -1879,7 +2100,7 @@
     "part": false,
     "file": "tests/surfaces/waits.test.mjs",
     "line": 150,
-    "ms": 17,
+    "ms": 21,
     "state": "passed"
    },
    {
@@ -1887,7 +2108,7 @@
     "part": false,
     "file": "tests/surfaces/waits.test.mjs",
     "line": 166,
-    "ms": 5,
+    "ms": 6,
     "state": "passed"
    }
   ]
@@ -1898,95 +2119,111 @@
     "name": "every entity of the contract has its page, and every page its entity",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 69,
-    "ms": 30307,
+    "line": 74,
+    "ms": 27585,
     "state": "passed"
    },
    {
     "name": "a page of each kind is drawn without an error, in light and dark, and axe finds nothing",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 78,
-    "ms": 120730,
+    "line": 84,
+    "ms": 169653,
     "state": "passed"
    },
    {
     "name": "every page shows its subject at its top, from its own data",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 103,
-    "ms": 193,
+    "line": 114,
+    "ms": 1018,
     "state": "passed"
    },
    {
     "name": "an option page says what masscan understood, and never more than it said",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 126,
-    "ms": 1035,
+    "line": 138,
+    "ms": 1018,
+    "state": "passed"
+   },
+   {
+    "name": "a heading leads to the page of what it names, and one that leads nowhere stops the build",
+    "part": false,
+    "file": "tests/web/site.test.mjs",
+    "line": 155,
+    "ms": 3,
+    "state": "passed"
+   },
+   {
+    "name": "a topic that names what does not exist stops the build, and no heading means two pages",
+    "part": false,
+    "file": "tests/web/site.test.mjs",
+    "line": 169,
+    "ms": 5,
     "state": "passed"
    },
    {
     "name": "a page names the pages that speak of it, and none stands alone",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 143,
-    "ms": 438,
+    "line": 183,
+    "ms": 603,
     "state": "passed"
    },
    {
     "name": "on a phone nothing is wider than the screen and the menu opens",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 160,
-    "ms": 18028,
+    "line": 200,
+    "ms": 23249,
     "state": "passed"
    },
    {
     "name": "the command every page shows fetches the script of this build",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 180,
-    "ms": 376,
+    "line": 220,
+    "ms": 556,
     "state": "passed"
    },
    {
     "name": "nothing scrolls sideways and no button lies over a text, on a phone, a tablet and a desk",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 190,
-    "ms": 27079,
+    "line": 230,
+    "ms": 25893,
     "state": "passed"
    },
    {
     "name": "charts are live, follow the theme and the width, fill the screen and close on Escape",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 214,
-    "ms": 1513,
+    "line": 261,
+    "ms": 2631,
     "state": "passed"
    },
    {
     "name": "every figure of the README is a picture a browser shows",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 236,
-    "ms": 475,
+    "line": 283,
+    "ms": 969,
     "state": "passed"
    },
    {
     "name": "a flow chart of a document is drawn, followed, and has its text",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 256,
-    "ms": 1095,
+    "line": 303,
+    "ms": 1274,
     "state": "passed"
    },
    {
     "name": "a flow chart reads the same as its text, and one it cannot read is refused",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 285,
+    "line": 334,
     "ms": 1,
     "state": "passed"
    },
@@ -1994,215 +2231,239 @@
     "name": "the graph is laid out, filtered, followed, zoomed and moved",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 293,
-    "ms": 1442,
+    "line": 342,
+    "ms": 2936,
     "state": "passed"
    },
    {
     "name": "the graph on a phone is readable, scrolls with one finger and zooms with two",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 344,
-    "ms": 1216,
+    "line": 393,
+    "ms": 2178,
     "state": "passed"
    },
    {
     "name": "the order of probes is masscan's own, for small, odd and large ranges",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 372,
-    "ms": 169,
+    "line": 421,
+    "ms": 450,
     "state": "passed"
    },
    {
     "name": "the simulation plays, stops, steps, restarts and keeps its settings in the address",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 387,
-    "ms": 1021,
+    "line": 436,
+    "ms": 1607,
     "state": "passed"
    },
    {
     "name": "the landing page: the command, the surfaces, the carousel, the menu and the search",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 416,
-    "ms": 1216,
+    "line": 465,
+    "ms": 2626,
     "state": "passed"
    },
    {
     "name": "a surface that was chosen is shown on the next page, as a tab or from a list",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 466,
-    "ms": 717,
+    "line": 515,
+    "ms": 1528,
     "state": "passed"
    },
    {
     "name": "a call that needs a server says how to start one, and every command follows its address",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 483,
-    "ms": 973,
+    "line": 532,
+    "ms": 2381,
     "state": "passed"
    },
    {
     "name": "every request a page shows stands with the command that starts the server",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 513,
-    "ms": 32,
+    "line": 562,
+    "ms": 1511,
     "state": "passed"
    },
    {
     "name": "without scripts the start command, the calls and the results are still there to read",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 526,
-    "ms": 297,
+    "line": 575,
+    "ms": 540,
     "state": "passed"
    },
    {
     "name": "every feature has its page, and its card leads there",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 537,
-    "ms": 320,
+    "line": 586,
+    "ms": 846,
     "state": "passed"
    },
    {
     "name": "every claim leads to the test that proves it, and to its result",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 548,
-    "ms": 1840,
+    "line": 597,
+    "ms": 3553,
+    "state": "passed"
+   },
+   {
+    "name": "a page changes its language, keeps its place, and speaks that language to the end",
+    "part": false,
+    "file": "tests/web/site.test.mjs",
+    "line": 620,
+    "ms": 3578,
     "state": "passed"
    },
    {
     "name": "search finds what was meant and keeps it in the address",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 571,
-    "ms": 283,
+    "line": 674,
+    "ms": 776,
     "state": "passed"
    },
    {
     "name": "a table is searched, narrowed, sorted, turned, reduced to some columns and exported",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 581,
-    "ms": 2587,
+    "line": 684,
+    "ms": 4238,
     "state": "passed"
    },
    {
     "name": "the maps are drawn, say what is under the pointer and lead to its page",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 657,
-    "ms": 1637,
+    "line": 765,
+    "ms": 2553,
     "state": "passed"
    },
    {
     "name": "the tutorial keeps what is done, and the table of contents follows the reader",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 686,
-    "ms": 592,
+    "line": 794,
+    "ms": 1701,
     "state": "passed"
    },
    {
     "name": "the example session plays, stops, is stepped, chosen by address, and stands as text",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 704,
-    "ms": 4081,
+    "line": 812,
+    "ms": 5947,
     "state": "passed"
    },
    {
     "name": "a configuration follows the form, and each published file is the one the page shows",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 743,
-    "ms": 536,
+    "line": 851,
+    "ms": 1385,
     "state": "passed"
    },
    {
     "name": "a call is put together, checked, told for every surface, and kept in the address",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 769,
-    "ms": 886,
+    "line": 877,
+    "ms": 2940,
     "state": "passed"
    },
    {
     "name": "the verdict of the page is the verdict of the server, and it is shown while typing",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 828,
-    "ms": 1232,
+    "line": 936,
+    "ms": 2712,
     "state": "passed"
    },
    {
     "name": "a job is followed, cut, joined again without a gap, cancelled and resumed",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 873,
-    "ms": 12685,
+    "line": 981,
+    "ms": 13756,
     "state": "passed"
    },
    {
     "name": "Swagger UI and GraphiQL show the published contract and send nothing",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 909,
-    "ms": 5282,
+    "line": 1017,
+    "ms": 7056,
+    "state": "passed"
+   },
+   {
+    "name": "a number on a card leads to the list it counts, and one that leads nowhere is refused",
+    "part": false,
+    "file": "tests/web/site.test.mjs",
+    "line": 1043,
+    "ms": 1352,
+    "state": "passed"
+   },
+   {
+    "name": "a call opens in Swagger UI with its values, and from there at the reader's own server",
+    "part": false,
+    "file": "tests/web/site.test.mjs",
+    "line": 1054,
+    "ms": 6341,
     "state": "passed"
    },
    {
     "name": "a gap, a failed test, old figures and a private word each stop the build",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 934,
-    "ms": 27,
+    "line": 1084,
+    "ms": 6208,
     "state": "passed"
    },
    {
     "name": "this fork publishes its site, and each part it would need to stop is noticed",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 980,
-    "ms": 39,
+    "line": 1145,
+    "ms": 425,
     "state": "passed"
    },
    {
     "name": "a map of a script names files of web/ and no folder of the machine that built it",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 1017,
-    "ms": 11,
+    "line": 1182,
+    "ms": 66,
     "state": "passed"
    },
    {
     "name": "a publication is a commit on top of the last one, and only a built site is one",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 1027,
-    "ms": 149,
+    "line": 1192,
+    "ms": 1731,
     "state": "passed"
    },
    {
     "name": "the audit refuses a finding nobody allowed, an allowance nobody needs, and a cut report",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 1057,
-    "ms": 1,
+    "line": 1222,
+    "ms": 1073,
     "state": "passed"
    },
    {
     "name": "a commit is published only on master, served, and tested on production",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 1070,
+    "line": 1240,
     "ms": 1,
     "state": "passed"
    },
@@ -2210,21 +2471,21 @@
     "name": "every line of the site’s scripts was run by a visit above",
     "part": false,
     "file": "tests/web/site.test.mjs",
-    "line": 1092,
-    "ms": 15884,
+    "line": 1262,
+    "ms": 126242,
     "state": "passed"
    }
   ],
   "coverage": [
    {
     "file": "web/site/client/address.mjs",
-    "lines": 33,
-    "covered": 33
+    "lines": 34,
+    "covered": 34
    },
    {
     "file": "web/site/client/app.mjs",
-    "lines": 169,
-    "covered": 169
+    "lines": 173,
+    "covered": 173
    },
    {
     "file": "web/site/client/charts.mjs",
@@ -2233,13 +2494,13 @@
    },
    {
     "file": "web/site/client/compose.mjs",
-    "lines": 31,
-    "covered": 31
+    "lines": 32,
+    "covered": 32
    },
    {
     "file": "web/site/client/graph.mjs",
-    "lines": 110,
-    "covered": 110
+    "lines": 113,
+    "covered": 113
    },
    {
     "file": "web/site/client/graphiql.mjs",
@@ -2253,8 +2514,8 @@
    },
    {
     "file": "web/site/client/judge.mjs",
-    "lines": 51,
-    "covered": 51
+    "lines": 53,
+    "covered": 53
    },
    {
     "file": "web/site/client/maps.mjs",
@@ -2277,9 +2538,14 @@
     "covered": 43
    },
    {
+    "file": "web/site/client/say.mjs",
+    "lines": 11,
+    "covered": 11
+   },
+   {
     "file": "web/site/client/table.mjs",
-    "lines": 62,
-    "covered": 62
+    "lines": 71,
+    "covered": 71
    },
    {
     "file": "web/site/client/theme-color.mjs",
@@ -2288,8 +2554,8 @@
    },
    {
     "file": "web/site/client/tools.mjs",
-    "lines": 33,
-    "covered": 33
+    "lines": 40,
+    "covered": 40
    }
   ]
  },
@@ -2299,135 +2565,135 @@
     "name": "each option of a scan has a check of what it does",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 249,
-    "ms": 16002,
+    "line": 257,
+    "ms": 1415,
     "state": "passed"
    },
    {
     "name": "every option does to a real scan what it says, asked over http",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 254,
-    "ms": 98595,
+    "line": 262,
+    "ms": 98043,
     "state": "passed"
    },
    {
     "name": "every option does to a real scan what it says, asked over mcp",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 254,
-    "ms": 97045,
+    "line": 262,
+    "ms": 97996,
     "state": "passed"
    },
    {
     "name": "every option does to a real scan what it says, asked over webmcp",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 254,
-    "ms": 97946,
+    "line": 262,
+    "ms": 98935,
     "state": "passed"
    },
    {
     "name": "masscan has room for a burst of answers",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 276,
-    "ms": 1645,
+    "line": 284,
+    "ms": 1659,
     "state": "passed"
    },
    {
     "name": "every option reaches every other operation that takes it",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 286,
-    "ms": 244799,
+    "line": 294,
+    "ms": 248229,
     "state": "passed"
    },
    {
     "name": "scan.run",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3655,
+    "line": 350,
+    "ms": 3156,
     "state": "passed"
    },
    {
     "name": "jobs.get, jobs.list, jobs.results",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 8,
+    "line": 350,
+    "ms": 11,
     "state": "passed"
    },
    {
     "name": "scan.start, jobs.events, jobs.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3898,
+    "line": 350,
+    "ms": 3911,
     "state": "passed"
    },
    {
     "name": "scan.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3148,
+    "line": 350,
+    "ms": 3156,
     "state": "passed"
    },
    {
     "name": "jobs.cancel, scan.resume",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 16048,
+    "line": 350,
+    "ms": 15819,
     "state": "passed"
    },
    {
     "name": "jobs.artifact, results.convert, jobs.delete",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3915,
+    "line": 350,
+    "ms": 3190,
     "state": "passed"
    },
    {
     "name": "scan.plan, targets.list, targets.ranges, targets.cidr, config.echo, config.parse",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 14,
+    "line": 350,
+    "ms": 21,
     "state": "passed"
    },
    {
     "name": "system.status, system.adapters, system.adapter_check, system.version, system.selftest, system.benchmark, system.help, system.capture_parse",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 12212,
+    "line": 350,
+    "ms": 12463,
     "state": "passed"
    },
    {
     "name": "bpf.derive, bpf.compile, bpf.run, bpf.language",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3655,
+    "line": 350,
+    "ms": 3418,
     "state": "passed"
    },
    {
     "name": "script.check, script.functions, script.library, script.run, script.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 8065,
+    "line": 350,
+    "ms": 8081,
     "state": "passed"
    },
    {
     "name": "contract.options, contract.operations",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
+    "line": 350,
     "ms": 3,
     "state": "passed"
    },
@@ -2435,127 +2701,31 @@
     "name": "every operation does its real work over http",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 334,
-    "ms": 54624,
+    "line": 342,
+    "ms": 53231,
     "state": "passed"
    },
    {
     "name": "scan.run",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3897,
+    "line": 350,
+    "ms": 3909,
     "state": "passed"
    },
    {
     "name": "jobs.get, jobs.list, jobs.results",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 10,
+    "line": 350,
+    "ms": 13,
     "state": "passed"
    },
    {
     "name": "scan.start, jobs.events, jobs.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3147,
-    "state": "passed"
-   },
-   {
-    "name": "scan.stream",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3895,
-    "state": "passed"
-   },
-   {
-    "name": "jobs.cancel, scan.resume",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 16055,
-    "state": "passed"
-   },
-   {
-    "name": "jobs.artifact, results.convert, jobs.delete",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3921,
-    "state": "passed"
-   },
-   {
-    "name": "scan.plan, targets.list, targets.ranges, targets.cidr, config.echo, config.parse",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 15,
-    "state": "passed"
-   },
-   {
-    "name": "system.status, system.adapters, system.adapter_check, system.version, system.selftest, system.benchmark, system.help, system.capture_parse",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 12327,
-    "state": "passed"
-   },
-   {
-    "name": "bpf.derive, bpf.compile, bpf.run, bpf.language",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3657,
-    "state": "passed"
-   },
-   {
-    "name": "script.check, script.functions, script.library, script.run, script.stream",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 8058,
-    "state": "passed"
-   },
-   {
-    "name": "contract.options, contract.operations",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3,
-    "state": "passed"
-   },
-   {
-    "name": "every operation does its real work over mcp",
-    "part": false,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 334,
-    "ms": 54986,
-    "state": "passed"
-   },
-   {
-    "name": "scan.run",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3152,
-    "state": "passed"
-   },
-   {
-    "name": "jobs.get, jobs.list, jobs.results",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 33,
-    "state": "passed"
-   },
-   {
-    "name": "scan.start, jobs.events, jobs.stream",
-    "part": true,
-    "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
+    "line": 350,
     "ms": 3910,
     "state": "passed"
    },
@@ -2563,255 +2733,351 @@
     "name": "scan.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3901,
+    "line": 350,
+    "ms": 3160,
     "state": "passed"
    },
    {
     "name": "jobs.cancel, scan.resume",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 16080,
+    "line": 350,
+    "ms": 15818,
     "state": "passed"
    },
    {
     "name": "jobs.artifact, results.convert, jobs.delete",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3959,
+    "line": 350,
+    "ms": 3199,
     "state": "passed"
    },
    {
     "name": "scan.plan, targets.list, targets.ranges, targets.cidr, config.echo, config.parse",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 31,
+    "line": 350,
+    "ms": 23,
     "state": "passed"
    },
    {
     "name": "system.status, system.adapters, system.adapter_check, system.version, system.selftest, system.benchmark, system.help, system.capture_parse",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 12244,
+    "line": 350,
+    "ms": 12395,
     "state": "passed"
    },
    {
     "name": "bpf.derive, bpf.compile, bpf.run, bpf.language",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3686,
+    "line": 350,
+    "ms": 3423,
     "state": "passed"
    },
    {
     "name": "script.check, script.functions, script.library, script.run, script.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 8135,
+    "line": 350,
+    "ms": 8074,
     "state": "passed"
    },
    {
     "name": "contract.options, contract.operations",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 3,
+    "state": "passed"
+   },
+   {
+    "name": "every operation does its real work over mcp",
+    "part": false,
+    "file": "tests/lan/endpoints.test.mjs",
     "line": 342,
-    "ms": 14,
+    "ms": 53927,
+    "state": "passed"
+   },
+   {
+    "name": "scan.run",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 3914,
+    "state": "passed"
+   },
+   {
+    "name": "jobs.get, jobs.list, jobs.results",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 51,
+    "state": "passed"
+   },
+   {
+    "name": "scan.start, jobs.events, jobs.stream",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 3918,
+    "state": "passed"
+   },
+   {
+    "name": "scan.stream",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 3163,
+    "state": "passed"
+   },
+   {
+    "name": "jobs.cancel, scan.resume",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 15855,
+    "state": "passed"
+   },
+   {
+    "name": "jobs.artifact, results.convert, jobs.delete",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 3268,
+    "state": "passed"
+   },
+   {
+    "name": "scan.plan, targets.list, targets.ranges, targets.cidr, config.echo, config.parse",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 57,
+    "state": "passed"
+   },
+   {
+    "name": "system.status, system.adapters, system.adapter_check, system.version, system.selftest, system.benchmark, system.help, system.capture_parse",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 12337,
+    "state": "passed"
+   },
+   {
+    "name": "bpf.derive, bpf.compile, bpf.run, bpf.language",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 3463,
+    "state": "passed"
+   },
+   {
+    "name": "script.check, script.functions, script.library, script.run, script.stream",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 8917,
+    "state": "passed"
+   },
+   {
+    "name": "contract.options, contract.operations",
+    "part": true,
+    "file": "tests/lan/endpoints.test.mjs",
+    "line": 350,
+    "ms": 16,
     "state": "passed"
    },
    {
     "name": "every operation does its real work over webmcp",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 334,
-    "ms": 55147,
+    "line": 342,
+    "ms": 54961,
     "state": "passed"
    },
    {
     "name": "scan.run",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3901,
+    "line": 350,
+    "ms": 3909,
     "state": "passed"
    },
    {
     "name": "jobs.get, jobs.list, jobs.results",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 2,
+    "line": 350,
+    "ms": 3,
     "state": "passed"
    },
    {
     "name": "scan.start, jobs.events, jobs.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3896,
+    "line": 350,
+    "ms": 3157,
     "state": "passed"
    },
    {
     "name": "scan.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3151,
+    "line": 350,
+    "ms": 3899,
     "state": "passed"
    },
    {
     "name": "jobs.cancel, scan.resume",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 16055,
+    "line": 350,
+    "ms": 16072,
     "state": "passed"
    },
    {
     "name": "jobs.artifact, results.convert, jobs.delete",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3920,
+    "line": 350,
+    "ms": 3935,
     "state": "passed"
    },
    {
     "name": "scan.plan, targets.list, targets.ranges, targets.cidr, config.echo, config.parse",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 11,
+    "line": 350,
+    "ms": 18,
     "state": "passed"
    },
    {
     "name": "system.status, system.adapters, system.adapter_check, system.version, system.selftest, system.benchmark, system.help, system.capture_parse",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 12212,
+    "line": 350,
+    "ms": 12582,
     "state": "passed"
    },
    {
     "name": "bpf.derive, bpf.compile, bpf.run, bpf.language",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3648,
+    "line": 350,
+    "ms": 3416,
     "state": "passed"
    },
    {
     "name": "script.check, script.functions, script.library, script.run, script.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 8054,
+    "line": 350,
+    "ms": 8082,
     "state": "passed"
    },
    {
     "name": "contract.options, contract.operations",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 2,
+    "line": 350,
+    "ms": 3,
     "state": "passed"
    },
    {
     "name": "every operation does its real work over stdio",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 334,
-    "ms": 54853,
+    "line": 342,
+    "ms": 55077,
     "state": "passed"
    },
    {
     "name": "scan.run",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3155,
+    "line": 350,
+    "ms": 3908,
     "state": "passed"
    },
    {
     "name": "jobs.get, jobs.list, jobs.results",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 12,
+    "line": 350,
+    "ms": 13,
     "state": "passed"
    },
    {
     "name": "scan.start, jobs.events, jobs.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3899,
+    "line": 350,
+    "ms": 3910,
     "state": "passed"
    },
    {
     "name": "scan.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3898,
+    "line": 350,
+    "ms": 3158,
     "state": "passed"
    },
    {
     "name": "jobs.cancel, scan.resume",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 16059,
+    "line": 350,
+    "ms": 16077,
     "state": "passed"
    },
    {
     "name": "jobs.artifact, results.convert, jobs.delete",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3925,
+    "line": 350,
+    "ms": 3947,
     "state": "passed"
    },
    {
     "name": "scan.plan, targets.list, targets.ranges, targets.cidr, config.echo, config.parse",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 14,
+    "line": 350,
+    "ms": 23,
     "state": "passed"
    },
    {
     "name": "system.status, system.adapters, system.adapter_check, system.version, system.selftest, system.benchmark, system.help, system.capture_parse",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 12318,
+    "line": 350,
+    "ms": 12491,
     "state": "passed"
    },
    {
     "name": "bpf.derive, bpf.compile, bpf.run, bpf.language",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3665,
+    "line": 350,
+    "ms": 3422,
     "state": "passed"
    },
    {
     "name": "script.check, script.functions, script.library, script.run, script.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 8073,
+    "line": 350,
+    "ms": 8089,
     "state": "passed"
    },
    {
     "name": "contract.options, contract.operations",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
+    "line": 350,
     "ms": 3,
     "state": "passed"
    },
@@ -2819,119 +3085,119 @@
     "name": "every operation does its real work over graphql",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 334,
-    "ms": 55024,
+    "line": 342,
+    "ms": 55043,
     "state": "passed"
    },
    {
     "name": "scan.run",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3906,
+    "line": 350,
+    "ms": 3925,
     "state": "passed"
    },
    {
     "name": "jobs.get, jobs.list, jobs.results",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 65,
+    "line": 350,
+    "ms": 97,
     "state": "passed"
    },
    {
     "name": "scan.start, jobs.events, jobs.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3170,
+    "line": 350,
+    "ms": 3934,
     "state": "passed"
    },
    {
     "name": "scan.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3902,
+    "line": 350,
+    "ms": 3922,
     "state": "passed"
    },
    {
     "name": "jobs.cancel, scan.resume",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 16093,
+    "line": 350,
+    "ms": 16134,
     "state": "passed"
    },
    {
     "name": "jobs.artifact, results.convert, jobs.delete",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 4015,
+    "line": 350,
+    "ms": 4100,
     "state": "passed"
    },
    {
     "name": "scan.plan, targets.list, targets.ranges, targets.cidr, config.echo, config.parse",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 58,
+    "line": 350,
+    "ms": 95,
     "state": "passed"
    },
    {
     "name": "system.status, system.adapters, system.adapter_check, system.version, system.selftest, system.benchmark, system.help, system.capture_parse",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 12079,
+    "line": 350,
+    "ms": 12282,
     "state": "passed"
    },
    {
     "name": "bpf.derive, bpf.compile, bpf.run, bpf.language",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 3715,
+    "line": 350,
+    "ms": 3513,
     "state": "passed"
    },
    {
     "name": "script.check, script.functions, script.library, script.run, script.stream",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 8096,
+    "line": 350,
+    "ms": 8895,
     "state": "passed"
    },
    {
     "name": "contract.options, contract.operations",
     "part": true,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 342,
-    "ms": 24,
+    "line": 350,
+    "ms": 33,
     "state": "passed"
    },
    {
     "name": "every operation does its real work over cli",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 334,
-    "ms": 55124,
+    "line": 342,
+    "ms": 56933,
     "state": "passed"
    },
    {
     "name": "every resource of the agent's protocol is read, on both of its transports",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 481,
-    "ms": 25,
+    "line": 489,
+    "ms": 31,
     "state": "passed"
    },
    {
     "name": "every address of the server that is no operation answers",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 492,
+    "line": 500,
     "ms": 5,
     "state": "passed"
    },
@@ -2939,8 +3205,8 @@
     "name": "no tool, endpoint or parameter the server shows was left out",
     "part": false,
     "file": "tests/lan/endpoints.test.mjs",
-    "line": 502,
-    "ms": 144,
+    "line": 510,
+    "ms": 209,
     "state": "passed"
    }
   ]
@@ -2952,7 +3218,7 @@
     "part": false,
     "file": "tests/web/guide.test.mjs",
     "line": 46,
-    "ms": 82,
+    "ms": 114,
     "state": "passed"
    },
    {
@@ -2960,7 +3226,7 @@
     "part": false,
     "file": "tests/web/guide.test.mjs",
     "line": 56,
-    "ms": 80,
+    "ms": 79,
     "state": "passed"
    },
    {
@@ -2968,7 +3234,7 @@
     "part": false,
     "file": "tests/web/guide.test.mjs",
     "line": 67,
-    "ms": 80,
+    "ms": 79,
     "state": "passed"
    },
    {
@@ -2976,7 +3242,7 @@
     "part": false,
     "file": "tests/web/guide.test.mjs",
     "line": 78,
-    "ms": 90,
+    "ms": 84,
     "state": "passed"
    },
    {
@@ -2984,7 +3250,7 @@
     "part": false,
     "file": "tests/web/guide.test.mjs",
     "line": 86,
-    "ms": 91,
+    "ms": 83,
     "state": "passed"
    },
    {
@@ -2992,7 +3258,7 @@
     "part": false,
     "file": "tests/web/guide.test.mjs",
     "line": 96,
-    "ms": 262,
+    "ms": 237,
     "state": "passed"
    },
    {
@@ -3000,7 +3266,7 @@
     "part": false,
     "file": "tests/web/guide.test.mjs",
     "line": 109,
-    "ms": 379,
+    "ms": 342,
     "state": "passed"
    },
    {
@@ -3016,7 +3282,7 @@
     "part": false,
     "file": "tests/web/guide.test.mjs",
     "line": 146,
-    "ms": 3021,
+    "ms": 3008,
     "state": "passed"
    },
    {
@@ -3024,7 +3290,7 @@
     "part": false,
     "file": "tests/web/guide.test.mjs",
     "line": 161,
-    "ms": 3013,
+    "ms": 3017,
     "state": "passed"
    },
    {
@@ -3032,7 +3298,7 @@
     "part": false,
     "file": "tests/web/guide.test.mjs",
     "line": 172,
-    "ms": 9535,
+    "ms": 9522,
     "state": "passed"
    }
   ]
@@ -3044,7 +3310,7 @@
     "part": false,
     "file": "tests/web/evidence.test.mjs",
     "line": 29,
-    "ms": 1,
+    "ms": 2,
     "state": "passed"
    },
    {
@@ -3052,7 +3318,7 @@
     "part": false,
     "file": "tests/web/evidence.test.mjs",
     "line": 36,
-    "ms": 113,
+    "ms": 35,
     "state": "passed"
    },
    {
@@ -3068,7 +3334,7 @@
     "part": false,
     "file": "tests/web/evidence.test.mjs",
     "line": 64,
-    "ms": 157,
+    "ms": 99,
     "state": "passed"
    },
    {
@@ -3076,7 +3342,243 @@
     "part": false,
     "file": "tests/web/evidence.test.mjs",
     "line": 77,
-    "ms": 6,
+    "ms": 2,
+    "state": "passed"
+   }
+  ]
+ },
+ "languages": {
+  "tests": [
+   {
+    "name": "a text ends where a block does, and what stands in it is a mark",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 19,
+    "ms": 8,
+    "state": "passed"
+   },
+   {
+    "name": "what is wrapped around a text is no part of it",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 25,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "an icon beside a text stays where it was, and one between words is a mark",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 30,
+    "ms": 2,
+    "state": "passed"
+   },
+   {
+    "name": "code, pictures, scripts, marked words and other languages are no texts",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 35,
+    "ms": 2,
+    "state": "passed"
+   },
+   {
+    "name": "what is read out is a text as well: names, pictures, the description of the page",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 39,
+    "ms": 2,
+    "state": "passed"
+   },
+   {
+    "name": "a template of the page is read too",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 44,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a number is a mark, and a version, an address or a name with digits is not",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 48,
+    "ms": 0,
+    "state": "passed"
+   },
+   {
+    "name": "a translation may move the marks, and keeps what they stand for",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 53,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "the space beside a text stays, and so do its neighbours",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 58,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a number is written as the language does, and a date, a year and an address as they were",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 62,
+    "ms": 15,
+    "state": "passed"
+   },
+   {
+    "name": "the number chooses the form",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 68,
+    "ms": 2,
+    "state": "passed"
+   },
+   {
+    "name": "a version and the number of a heading are no quantity and stay as they are",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 73,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "one of a thing is found under many of it, and has no entry of its own",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 80,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "an attribute is translated, with its numbers",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 86,
+    "ms": 0,
+    "state": "passed"
+   },
+   {
+    "name": "a text without a translation is a finding, with the entry it probably was",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 90,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a catalogue that is wrong is refused, for each reason",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 97,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "what a page tells a search engine is said as the page says it, and the name of the site stays in a title",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 111,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "one text on its own has a translation, is no text, or is missing",
+    "part": false,
+    "file": "tests/web/i18n.test.mjs",
+    "line": 122,
+    "ms": 0,
+    "state": "passed"
+   },
+   {
+    "name": "a language has the pages that are not pending, and its search leads to the English rest",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 23,
+    "ms": 3,
+    "state": "passed"
+   },
+   {
+    "name": "a missing, an unused and a left-over entry each stop the build",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 32,
+    "ms": 2,
+    "state": "passed"
+   },
+   {
+    "name": "a link stays among the pages of its language, and one step up is the rest",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 38,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "the versions of a page name each other, and a page with one version offers none",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 55,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "what a script says is translated with the page, and words it only binds are refused",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 69,
+    "ms": 2,
+    "state": "passed"
+   },
+   {
+    "name": "a drawing speaks the language of its text version, and what names a thing stays",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 83,
+    "ms": 1,
+    "state": "passed"
+   },
+   {
+    "name": "a card is drawn once for each picture, and a broken file is drawn again",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 99,
+    "ms": 46,
+    "state": "passed"
+   },
+   {
+    "name": "the catalogues of the site can be read, and none has a fault",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 120,
+    "ms": 42,
+    "state": "passed"
+   },
+   {
+    "name": "a name from the data needs no translation, and an entry for one is refused",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 129,
+    "ms": 3,
+    "state": "passed"
+   },
+   {
+    "name": "the rows of the charts speak the language, lead to its pages, and keep their numbers",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 141,
+    "ms": 0,
+    "state": "passed"
+   },
+   {
+    "name": "a very short time keeps its digits",
+    "part": false,
+    "file": "tests/web/languages.test.mjs",
+    "line": 152,
+    "ms": 0,
     "state": "passed"
    }
   ]
@@ -3120,7 +3622,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 79,
-    "ms": 895,
+    "ms": 877,
     "state": "passed"
    },
    {
@@ -3128,7 +3630,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 90,
-    "ms": 357,
+    "ms": 335,
     "state": "passed"
    },
    {
@@ -3136,7 +3638,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 100,
-    "ms": 347,
+    "ms": 320,
     "state": "passed"
    },
    {
@@ -3144,7 +3646,7 @@
     "part": false,
     "file": "tests/web/readme.test.mjs",
     "line": 110,
-    "ms": 297,
+    "ms": 299,
     "state": "passed"
    },
    {
@@ -3172,7 +3674,7 @@
     "part": false,
     "file": "tests/lan/lan.test.mjs",
     "line": 63,
-    "ms": 9339,
+    "ms": 9425,
     "state": "passed"
    },
    {
@@ -3180,7 +3682,7 @@
     "part": false,
     "file": "tests/lan/lan.test.mjs",
     "line": 72,
-    "ms": 15593,
+    "ms": 15620,
     "state": "passed"
    },
    {
@@ -3188,7 +3690,7 @@
     "part": false,
     "file": "tests/lan/lan.test.mjs",
     "line": 88,
-    "ms": 9501,
+    "ms": 9566,
     "state": "passed"
    },
    {
@@ -3196,7 +3698,7 @@
     "part": false,
     "file": "tests/lan/lan.test.mjs",
     "line": 104,
-    "ms": 12409,
+    "ms": 12414,
     "state": "passed"
    },
    {
@@ -3204,7 +3706,7 @@
     "part": false,
     "file": "tests/lan/lan.test.mjs",
     "line": 109,
-    "ms": 9,
+    "ms": 13,
     "state": "passed"
    }
   ]
@@ -3216,7 +3718,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 59,
-    "ms": 528,
+    "ms": 593,
     "state": "passed"
    },
    {
@@ -3224,7 +3726,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 86,
-    "ms": 393,
+    "ms": 573,
     "state": "passed"
    },
    {
@@ -3232,7 +3734,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 104,
-    "ms": 5395,
+    "ms": 5909,
     "state": "passed"
    },
    {
@@ -3240,7 +3742,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 113,
-    "ms": 3753,
+    "ms": 3820,
     "state": "passed"
    },
    {
@@ -3248,7 +3750,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 130,
-    "ms": 5111,
+    "ms": 5174,
     "state": "passed"
    },
    {
@@ -3256,7 +3758,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 141,
-    "ms": 432,
+    "ms": 806,
     "state": "passed"
    },
    {
@@ -3264,7 +3766,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 153,
-    "ms": 681,
+    "ms": 1183,
     "state": "passed"
    },
    {
@@ -3272,7 +3774,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 179,
-    "ms": 402,
+    "ms": 738,
     "state": "passed"
    },
    {
@@ -3280,7 +3782,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 189,
-    "ms": 13,
+    "ms": 22,
     "state": "passed"
    },
    {
@@ -3288,7 +3790,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 194,
-    "ms": 252,
+    "ms": 418,
     "state": "passed"
    },
    {
@@ -3296,7 +3798,7 @@
     "part": false,
     "file": "tests/service/systemd.test.mjs",
     "line": 216,
-    "ms": 3336,
+    "ms": 3633,
     "state": "passed"
    }
   ]
@@ -3308,7 +3810,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 71,
-    "ms": 16,
+    "ms": 23,
     "state": "passed"
    },
    {
@@ -3316,7 +3818,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 75,
-    "ms": 311816,
+    "ms": 300987,
     "state": "passed"
    },
    {
@@ -3324,7 +3826,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 91,
-    "ms": 32,
+    "ms": 31,
     "state": "passed"
    },
    {
@@ -3332,7 +3834,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 104,
-    "ms": 31,
+    "ms": 29,
     "state": "passed"
    },
    {
@@ -3340,7 +3842,7 @@
     "part": false,
     "file": "tests/service/install.test.mjs",
     "line": 113,
-    "ms": 35,
+    "ms": 33,
     "state": "passed"
    },
    {

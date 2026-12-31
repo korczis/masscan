@@ -18,6 +18,7 @@ doors are derived from it.
 | [service.md](service.md) | choose what it serves, keep it running with systemd, stop it |
 | [operate.md](operate.md) | allow a scope, set limits, give masscan its rights, find out what is wrong |
 | [jobs.md](jobs.md) | follow a scan: states, events, cursors, cancelling, resuming, errors |
+| [page.md](page.md) | read results on the server's page: networks, scans, addresses and ports, each with an address of its own |
 | [scripting.md](scripting.md) | do several steps in one request, and use the editor |
 | [bpf.md](bpf.md) | keep packets that are no answer out of a scan |
 | [agents.md](agents.md) | use it from Claude Code, another MCP client or the browser's agent |

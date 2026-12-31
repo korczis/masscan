@@ -12,6 +12,7 @@ and what a script may do.
 | [The filter for a scan](filter-for-a-scan.rhai) | Derives the filter that lets only a scan's answers through, and scans with it. |
 | [Follow a job](follow-a-job.rhai) | Starts a scan that goes on by itself, reads its events until it ends, then its records. |
 | [Scan in two steps](two-steps.rhai) | Looks for open ports first, then asks only the hosts that answered for their banners. |
+| [What changed](what-changed.rhai) | Scans a network and compares it with the last complete scan of it that the server kept: which open ports are new, and which are gone. |
 <!-- end scripts -->
 
 Start a server, and run one through it:

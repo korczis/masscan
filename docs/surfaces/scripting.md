@@ -95,6 +95,7 @@ A script that fails answers with `state: "failed"` and the line and column. One 
 | [The filter for a scan](../../examples/scripts/filter-for-a-scan.rhai) | Derives the filter that lets only a scan's answers through, and scans with it. |
 | [Follow a job](../../examples/scripts/follow-a-job.rhai) | Starts a scan that goes on by itself, reads its events until it ends, then its records. |
 | [Scan in two steps](../../examples/scripts/two-steps.rhai) | Looks for open ports first, then asks only the hosts that answered for their banners. |
+| [What changed](../../examples/scripts/what-changed.rhai) | Scans a network and compares it with the last complete scan of it that the server kept: which open ports are new, and which are gone. |
 <!-- end scripts -->
 
 Each is a file in [`examples/scripts/`](../../examples/scripts/README.md), and a test runs it as it stands.

@@ -789,6 +789,8 @@ export interface components {
             seconds: number;
             /** @description Whether packets would leave this host. */
             transmits: boolean;
+            /** @description Whether it covers every address and port named here. A shard, a part of the sequence and a resumed scan do not. Jobs of older servers do not say. */
+            whole?: boolean;
             /** @description Whether this server would run it. */
             admitted: boolean;
             /** @description Why not. */

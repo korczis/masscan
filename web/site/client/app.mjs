@@ -5,19 +5,26 @@ import Alpine from 'alpinejs';
 import { boot } from '../kit/ui/theme.mjs';
 import { alone, listens, usual as ours } from '../calls.mjs';
 import { clients } from '../clients.mjs';
-import { dark, data, frame, query, root, still } from './address.mjs';
+import { dark, data, files, frame, lang, query, root, still } from './address.mjs';
 import { address, judge, time } from './judge.mjs';
 import { model } from './job.mjs';
 import { player } from './player.mjs';
-import { grid } from './table.mjs';
+import { say } from './say.mjs';
+import { folded, grid } from './table.mjs';
 
 const go = (href) => { location.href = root + href; };
+/** The file of this language: search.json, search.cs.json. */
+const own = (name) => (lang === 'en' ? `${name}.json` : `${name}.${lang}.json`);
 const kept = (name) => JSON.parse(localStorage.getItem(name) ?? '[]');
 const copied = (self, text) => {
   self.done = true;
   setTimeout(() => { self.done = false; }, 2000);
   return navigator.clipboard.writeText(text);
 };
+
+Alpine.magic('say', () => say);
+// The same page in another language, as it is shown now: with its filters, its figure and its place.
+for (const link of document.querySelectorAll('[data-language]')) { const { href } = link; link.addEventListener('click', () => { link.href = href + location.search + location.hash; }); }
 
 Alpine.data('copy', () => ({ done: false, copy() { return copied(this, this.$refs.text.textContent); } }));
 
@@ -26,11 +33,11 @@ Alpine.data('choice', () => ({
   chosen: '',
   init() {
     const said = localStorage.getItem('surface');
-    this.chosen = this.tabs.some((tab) => tab.textContent === said) ? said : this.tabs[0].textContent;
+    this.chosen = this.tabs.some((tab) => tab.dataset.name === said) ? said : this.tabs[0].dataset.name;
     if (document.readyState === 'complete') this.show(); else addEventListener('load', () => this.show());
   },
   get tabs() { return [...this.$root.querySelectorAll('[role=tab]')]; },
-  show() { this.tabs.find((tab) => tab.textContent === this.chosen).click(); },
+  show() { this.tabs.find((tab) => tab.dataset.name === this.chosen).click(); },
   keep(name) { this.chosen = name; localStorage.setItem('surface', name); },
 }));
 
@@ -53,16 +60,16 @@ Alpine.data('search', (page) => ({
   root, all: [], want: page ? query.get('q', '') : '',
   init() { if (page) { this.$watch('want', (want) => query.set('q', want)); this.load(); } },
   async load() {
-    if (!this.all.length) this.all = await data('search.json');
+    if (!this.all.length) this.all = await data(own('search'));
     this.$nextTick(() => this.$refs.words.focus());
   },
   get found() {
-    const words = this.want.toLowerCase().split(/\s+/).filter(Boolean);
-    const rank = (p) => words.filter((w) => p.title.toLowerCase().includes(w)).length;
-    return words.length ? this.all.filter((p) => words.every((w) => `${p.title} ${p.lead} ${p.route}`.toLowerCase().includes(w))).sort((a, b) => rank(b) - rank(a)) : [];
+    const words = folded(this.want).split(/\s+/).filter(Boolean);
+    const rank = (p) => words.filter((w) => folded(p.title).includes(w)).length;
+    return words.length ? this.all.filter((p) => words.every((w) => folded(`${p.title} ${p.lead} ${p.route} ${p.also ?? ''}`).includes(w))).sort((a, b) => rank(b) - rank(a)) : [];
   },
   get hits() { return this.found.slice(0, 30); },
-  get says() { return this.want ? `${this.found.length} of ${this.all.length} pages` : `${this.all.length} pages to search`; },
+  get says() { return this.want ? say('{1} of {2} pages', this.found.length, this.all.length) : say('{1} pages to search', this.all.length); },
 }));
 
 Alpine.data('steps', () => ({
@@ -93,7 +100,7 @@ Alpine.data('map', (name, kind) => ({
     let rows;
     this.start(async () => {
       if (!chart) {
-        const [{ map }, all] = await Promise.all([import('./maps.mjs'), data('maps.json')]);
+        const [{ map }, all] = await Promise.all([import('./maps.mjs'), data(own('maps'))]);
         rows = all[name];
         this.$refs.box.replaceChildren();
         chart = map(this.$refs.box, kind, go);
@@ -110,7 +117,7 @@ const canvas = (nodes, group) => ({
     this.start(async () => {
       if (!this.drawn) {
         const [{ open }, parts] = await Promise.all([import('./graph.mjs'), nodes.call(this)]);
-        this.drawn = Object.assign(open(this.$refs.box, parts, `${root}assets/elk-worker.js`, (node) => { this.chosen = node; }), { __v_skip: true });
+        this.drawn = Object.assign(open(this.$refs.box, parts, `${files}assets/elk-worker.js`, (node) => { this.chosen = node; }), { __v_skip: true });
         this.$watch('group', (chosen) => { query.set('group', chosen); this.drawn.draw(chosen); });
       }
       this.drawn.paint();
@@ -125,7 +132,7 @@ const canvas = (nodes, group) => ({
   drag(event) { this.drawn.drag(event); },
   touch(event) { this.drawn.touch(event, this.full); },
 });
-Alpine.data('graph', () => canvas(() => data('graph.json'), query.get('group', 'scan')));
+Alpine.data('graph', () => canvas(() => data(own('graph')), query.get('group', 'scan')));
 Alpine.data('flow', () => canvas(function () { return JSON.parse(this.$refs.parts.textContent); }, ''));
 
 Alpine.data('order', () => ({
@@ -163,15 +170,15 @@ Alpine.data('plan', () => ({
   paint() { const { probes } = this.said; if (probes) this.chart.show({ probes, rate: this.rate, maxRate: this.maxRate }, dark()); },
   get said() {
     try {
-      if (!(this.rate > 0)) throw new Error('the rate must be above 0');
+      if (!(this.rate > 0)) throw new Error(say('the rate must be above 0'));
       return judge(this, this);
     } catch ({ message }) { return { fault: message }; }
   },
   get facts() {
     const { ranges, addresses, probes, seconds } = this.said;
-    return ranges ? [['Addresses', addresses.toLocaleString('en-US')], ['Probes', probes.toLocaleString('en-US')], ['Least time', time(seconds)]] : [];
+    return ranges ? [[say('Addresses'), addresses.toLocaleString(lang)], [say('Probes'), probes.toLocaleString(lang)], [say('Least time'), time(seconds)]] : [];
   },
-  get outside() { return (this.said.outside ?? []).map((ends) => ends.map(address).join(' to ')).join(', '); },
+  get outside() { return (this.said.outside ?? []).map((ends) => say('{1} to {2}', ...ends.map(address))).join(', '); },
 }));
 
 Alpine.data('job', () => ({
@@ -205,6 +212,7 @@ Alpine.data('compose', (first) => ({
   get fields() { return this.tool ? this.parts.fields(this.tool, this.input) : []; },
   get more() { return this.tool ? Object.keys(this.tool.inputSchema.properties ?? {}).filter((name) => !(name in this.input)) : []; },
   get words() { return this.tool ? this.parts.said(this.tool, this.input, this.$store.server.address) : []; },
+  called: (name) => (name === alone ? say('Command line') : name === 'GraphQL variables' ? say('GraphQL variables') : name),
   get needs() { return this.surface !== alone || Boolean(this.tool && this.parts.needs(this.tool, this.input)); },
   get word() { return this.words.find(([name]) => name === this.surface) ?? ['', '', '']; },
   example() { this.input = JSON.parse(JSON.stringify(this.tool.inputSchema.examples[0])); },
@@ -221,7 +229,7 @@ Alpine.data('compose', (first) => ({
 /** The configurations of every client, for the reader's own network. */
 Alpine.data('setup', (usual, tools) => ({
   ...usual, allow: usual.allow.join(', '), chosen: 'claude-code', done: false,
-  get fault() { return /[^\d.,/\s:a-f-]/i.test(this.allow) ? 'Write addresses, CIDR or first-last ranges, with commas between them.' : ''; },
+  get fault() { return /[^\d.,/\s:a-f-]/i.test(this.allow) ? say('Write addresses, CIDR or first-last ranges, with commas between them.') : ''; },
   get files() { return clients({ command: this.command, url: `http://${this.$store.server.address}/mcp`, rate: this.rate, http: this.http, allow: this.fault ? [] : this.allow.split(/[\s,]+/).filter(Boolean) }, tools); },
   get file() { return this.files.find((f) => f.id === this.chosen); },
   copy() { return copied(this, this.file.text); },
@@ -236,7 +244,7 @@ boot(Alpine, window);
 Alpine.effect(() => { const { address } = Alpine.store('server'); for (const name of document.querySelectorAll('[data-server]')) name.textContent = address; });
 
 const tool = document.getElementById('tool');
-if (tool) import('./tools.mjs').then(({ open }) => open(tool, root, dark));
+if (tool) import('./tools.mjs').then(({ open }) => open(tool, files, dark));
 
 // The table of contents says where the reader is: at the last heading that has passed the top, or at
 // the last of all when the page has no more to scroll.

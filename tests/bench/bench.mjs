@@ -11,6 +11,7 @@ import { arch, cpus, loadavg, totalmem, type } from 'node:os';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { createInterface } from 'node:readline';
+import { block, changes, findings, lines as tree, pageOf, perPort } from '../../web/src/tree.js';
 import { graphql as asked } from '../../web/src/webmcp.js';
 import { browser, masscand, offered, root, serve, until } from '../web/harness.mjs';
 
@@ -249,6 +250,19 @@ const first = await new Promise((resolve, reject) => {
 result.stream = { fixture: true, sent: count, ...first, 'per-second': Math.round(first.records / first.seconds) };
 await played.stop();
 step('records');
+
+// What the page does with a large scan, without the drawing: a hundred thousand records of ten thousand
+// addresses in forty blocks.
+const records = Array.from({ length: quick ? 5000 : 100_000 }, (_, i) => ({ ip: `10.0.${Math.floor((i % 10_000) / 250)}.${(i % 250) + 1}`, port: 1 + Math.floor(i / 10_000), proto: 'tcp', time: 1700000000 + i, status: 'open', reason: 'syn-ack', ttl: 64 }));
+const taken = () => { const { hosts, add } = findings(); records.forEach(add); return [...hosts.values()]; };
+const hosts = taken();
+const [old, now] = [{ hosts: hosts.slice(1), ports: '1-100' }, { hosts, ports: '1-100' }];
+result.tree = {
+  records: records.length, addresses: hosts.length,
+  findings: await measure(turns, taken), ports: await measure(turns, () => perPort(hosts)), changes: await measure(turns, () => changes(old, now)),
+  page: await measure(turns, () => pageOf(tree([...Map.groupBy(hosts, (x) => block(x.ip))], () => true), hosts.length)),
+};
+step('the tree');
 
 const pid = execFileSync('pgrep', ['-f', join(server.dir, 'state')], { encoding: 'utf8' }).trim().split('\n')[0];
 result.size = {

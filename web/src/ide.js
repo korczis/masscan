@@ -14,9 +14,8 @@ function frame({ h, ui }, view, query) {
   const large = (name, title, ...body) => {
     const button = ui.button('Full screen', () => size(query.get('full') !== name));
     const card = ui.card(title, ...body);
-    const heading = card.firstElementChild;
-    heading.classList.remove('mb-4');
-    heading.replaceWith(h('div', { className: 'mb-4 flex flex-wrap items-center justify-between gap-3' }, heading.cloneNode(true), button));
+    button.classList.add('ms-auto');
+    card.firstElementChild.append(button);
     const size = (full) => {
       card.classList.toggle('ide-full', full);
       button.textContent = full ? 'Leave full screen' : 'Full screen';
@@ -27,8 +26,8 @@ function frame({ h, ui }, view, query) {
     if (query.get('full') === name) size(true);
     return card;
   };
-  const tabs = h('nav', { ariaLabel: 'Editors', className: 'mb-4 flex gap-2 border-b border-default' }, [['script', 'Script'], ['filter', 'Filter']].map(([id, label]) => h('a', {
-    href: `#/ide/${id}`, className: `inline-flex min-h-11 items-center border-b-2 px-4 font-medium ${id === view ? 'border-brand text-fg-brand' : 'border-transparent text-body hover:text-heading'}`, ...(id === view ? { ariaCurrent: 'page' } : {}),
+  const tabs = h('nav', { ariaLabel: 'Editors', className: 'mb-2 flex gap-2 border-b border-default' }, [['script', 'Script'], ['filter', 'Filter']].map(([id, label]) => h('a', {
+    href: `#/ide/${id}`, className: `inline-flex min-h-11 items-center border-b-2 px-4 text-sm font-medium lg:min-h-9 ${id === view ? 'border-brand text-fg-brand' : 'border-transparent text-body hover:text-heading'}`, ...(id === view ? { ariaCurrent: 'page' } : {}),
   }, label)));
   return { keep, large, tabs, box: () => h('div', { className: 'ide-editor' }) };
 }
@@ -67,7 +66,7 @@ async function timeline(box, made, began, choose) {
 async function script(kit, query) {
   const { h, ui, ask, attempt, control, tool, main, field } = kit;
   const { keep, large, tabs, box } = frame(kit, 'script', query);
-  const [{ openEditor }, { functions }, { scripts }] = await Promise.all([import('/editor.js'), ask('script.functions', {}), ask('script.library', {})]);
+  const [{ functions }, { scripts }, [{ openEditor }]] = await Promise.all([ask('script.functions', {}), ask('script.library', {}), kit.part('/editor.js')]);
   const named = (name) => scripts.find((s) => s.name === name);
   const start = named(query.get('name')) ?? scripts[0];
   const place = box();
@@ -89,8 +88,11 @@ async function script(kit, query) {
     keep({ source: now.source === known.source ? null : now.source, params: now.params === JSON.stringify(known.params) ? null : now.params });
   };
   const check = async (source) => {
-    if (!source) return [];
-    const { findings, operations, valid } = await ask('script.check', { source });
+    // Nothing written is nothing checked, and what was said of the last text goes with it.
+    if (!source) { uses.replaceChildren(); return []; }
+    // A check that did not come back marks nothing in the text and says why; leaving the page ends it too.
+    const { findings, operations, valid, error } = await ask('script.check', { source }).catch((e) => ({ findings: [], operations: [], error: e }));
+    if (error) { uses.replaceChildren(ui.badge(`not checked: ${error.message}`, 'none')); return findings; }
     uses.replaceChildren(ui.badge(valid ? 'parses' : 'does not parse', valid ? 'good' : 'bad'), ...operations.map(({ id, effect }) => h('span', {}, ui.link(`#/operations/${id}`, id), ` (${effect})`)));
     return findings;
   };
@@ -135,10 +137,10 @@ async function script(kit, query) {
   const about = h('p', { className: 'mt-1 text-sm' }, start.summary);
   const list = h('div', { className: 'mt-4 max-h-96 overflow-y-auto', tabIndex: 0, role: 'region', ariaLabel: 'Functions' });
   const show = (want) => list.replaceChildren(ui.table('Functions', ['Function', 'What it does', 'Takes'], functions.filter((f) => JSON.stringify(f).toLowerCase().includes(want.toLowerCase())).map((f) => [
-    h('div', {}, h('code', { className: 'text-heading' }, f.signature), h('p', {}, ui.badge(f.effect, f.effect === 'network' ? 'bad' : 'none'))), f.description, f.inputs.map((i) => i.name).join(', ')])));
+    h('div', {}, f.operation ? h('a', { href: `#/operations/${f.operation}`, className: 'inline-flex min-h-11 items-center font-mono text-xs font-medium text-fg-brand hover:underline lg:min-h-6' }, f.signature) : h('code', { className: 'text-heading' }, f.signature), h('p', {}, ui.badge(f.effect, f.effect === 'network' ? 'bad' : 'none'))), f.description, f.inputs.map((i) => i.name).join(', ')])));
 
   main.append(tabs, notice,
-    h('div', { className: 'grid gap-4 xl:grid-cols-2' },
+    h('div', { className: 'grid items-start gap-x-2 xl:grid-cols-2' },
       h('div', { className: 'min-w-0' }, large('editor', 'Script',
         h('label', { htmlFor: 'library', className: 'mb-2 block text-sm font-medium text-heading' }, "The server's scripts"), pick, about,
         h('div', { className: 'mt-4' }, place), uses,
@@ -153,7 +155,8 @@ async function script(kit, query) {
 async function filter(kit, query) {
   const { h, ui, ask, attempt, control, tool, main, field, fileText } = kit;
   const { keep, large, tabs, box } = frame(kit, 'filter', query);
-  const [{ openEditor }, { words }] = await Promise.all([import('/editor.js'), ask('bpf.language', {})]);
+  // All at once: were the graph fetched when it is first drawn, the page could be gone by then.
+  const [{ words }, [{ openEditor }, { open }]] = await Promise.all([ask('bpf.language', {}), kit.part('/editor.js', '/flow.js')]);
   const [example] = tool('bpf.run').inputSchema.examples;
   const { properties, examples: [scan] } = tool('bpf.derive').inputSchema;
   const place = box();
@@ -190,7 +193,6 @@ async function filter(kit, query) {
     tooMany.hidden = !many;
     tooMany.textContent = `${program.instructions.length} instructions are too many to draw; the listing has them all.`;
     if (many || !program.instructions.length) return;
-    const { open } = await import('/flow.js');
     const kind = ({ op, k }) => (op === 'ret' ? (k ? 'read' : 'network') : op.startsWith('j') ? 'surface' : 'answer');
     const contract = {
       direction: 'DOWN',
@@ -224,6 +226,8 @@ async function filter(kit, query) {
       await draw();
       return [];
     } catch (error) {
+      // Overtaken by a newer check, or nobody is there any more to be told.
+      if (mine !== turn || !canvas.isConnected) return [];
       if (error.code !== 'invalid_input') throw error;
       const [text = `1:1: ${error.message}`] = error.details;
       const [, line = 1, column = 1, message = text] = text.match(/^(\d+):(\d+): (.*)$/s) ?? [];
@@ -265,10 +269,10 @@ async function filter(kit, query) {
   // The canvas holds the colours it was painted with.
   const repaint = new MutationObserver(() => graph?.paint());
   repaint.observe(document.documentElement, { attributeFilter: ['class'] });
-  kit.state.leave.signal.addEventListener('abort', () => { repaint.disconnect(); canvas.graph?.destroy(); });
+  kit.state.leave.signal.addEventListener('abort', () => { turn += 1; repaint.disconnect(); canvas.graph?.destroy(); });
 
   main.append(tabs, notice,
-    h('div', { className: 'grid gap-4 xl:grid-cols-2' },
+    h('div', { className: 'grid items-start gap-x-2 xl:grid-cols-2' },
       h('div', { className: 'min-w-0' },
         ui.card('Filter', place, status, link.el),
         ui.card('From a scan', h('p', { className: 'mb-4 text-sm' }, 'Writes the filter that lets only the answers to this scan through.'), h('div', { className: 'grid gap-4 md:grid-cols-2' }, about.map((c) => c.el)), h('div', { className: 'mt-4' }, ui.button('Derive the filter', derive, 'brand')), notes),

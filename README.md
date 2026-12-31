@@ -215,6 +215,7 @@ The build fails when one has none:
 | [Plans](https://korczis.github.io/masscan/features/plans/) | A plan says how many probes a scan sends, how long that takes at least and whether the server would admit it, without sending a packet. |
 | [Jobs and streams](https://korczis.github.io/masscan/features/jobs/) | A scan is a job with states, numbered events and records, which can be followed, cancelled and resumed over any surface. |
 | [Typed results](https://korczis.github.io/masscan/features/results/) | Findings arrive as typed records, and a saved scan converts to each of masscan's own formats. |
+| [Results you can walk](https://korczis.github.io/masscan/features/tree/) | The server's page shows what scans found as one tree, and every network, scan, address, port, operation and option in it leads to a page of its own. |
 | [Two processes](https://korczis.github.io/masscan/features/separation/) | The server runs without privilege and starts masscan as a separate process, the only one that sends raw packets. |
 | [One service](https://korczis.github.io/masscan/features/service/) | One foreground process serves the surfaces you choose on one address, stops without losing a scan, and prints its own systemd unit. |
 | [Scripts](https://korczis.github.io/masscan/features/scripts/) | Work of several steps runs in one request, in a small language whose functions are the operations. |
@@ -296,6 +297,22 @@ and replay:
 </tr>
 </table>
 <!-- end live -->
+
+## Read what it found
+
+The server's page shows results as a tree: a network, its scans, their addresses, the ports of each. Every line
+opens in place, and every name leads to a page with an address of its own:
+
+<!-- begin screen jobs -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/page-jobs-dark.png">
+  <img alt="The jobs of the server as a tree: networks, the scans of each, and the addresses and ports the newest one found" src="docs/figures/page-jobs-light.png" width="100%">
+</picture>
+<!-- end screen jobs -->
+
+The page of a network puts its scans side by side and says what the last one changed, of the ports both
+asked. [page.md](docs/surfaces/page.md) explains the pages, what an empty mark means, and what Lean proves
+about the tree.
 
 ## Build on it
 
@@ -417,6 +434,7 @@ let banners = second.records.filter(|r| r.kind == "banner");
 | [The filter for a scan](examples/scripts/filter-for-a-scan.rhai) | Derives the filter that lets only a scan's answers through, and scans with it. |
 | [Follow a job](examples/scripts/follow-a-job.rhai) | Starts a scan that goes on by itself, reads its events until it ends, then its records. |
 | [Scan in two steps](examples/scripts/two-steps.rhai) | Looks for open ports first, then asks only the hosts that answered for their banners. |
+| [What changed](examples/scripts/what-changed.rhai) | Scans a network and compares it with the last complete scan of it that the server kept: which open ports are new, and which are gone. |
 <!-- end scripts -->
 
 The server's page has an editor at `#/ide`. It completes functions and their inputs, marks mistakes while
@@ -451,7 +469,7 @@ their results or not at all:
 <!-- begin figure proof -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/figures/proof-dark.svg">
-  <img alt="Bar chart: the tests of each suite, 421 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
+  <img alt="Bar chart: the tests of each suite, 480 in all, and the lines of code they ran" src="docs/figures/proof-light.svg" width="100%">
 </picture>
 <!-- end figure proof -->
 
@@ -466,18 +484,19 @@ their results or not at all:
 <summary><b>The other measurements</b></summary>
 
 <!-- begin scans -->
-- An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,880 ms as a job.
-- A stream carried 50,000 of 50,000 records at 63,532 per second. A stand-in printed them, so this is the server's pace and not a scan's.
-- The first event of that stream arrived after 3.76 ms.
-- The service answers 55.4 ms after it was started. It ends 4.95 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
-- `--check-server-config` takes 12.8 ms and `--systemd-unit` 9.5 ms.
-- The install command takes 102 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
-- masscand is 23.1 MB and held 47 MB of memory after the run; the page loads 633 KB.
-- The full tool list is 208 KB of JSON, which an agent pays for in its context.
+- An offline scan of 32,768 probes at 100,000 per second takes 2,870 ms in masscan and 2,870 ms as a job.
+- A stream carried 50,000 of 50,000 records at 79,618 per second. A stand-in printed them, so this is the server's pace and not a scan's.
+- The first event of that stream arrived after 3.75 ms.
+- The service answers 58.6 ms after it was started. It ends 5.19 ms after SIGTERM, and 1,250 ms when a scan has to write down its place first.
+- `--check-server-config` takes 12.7 ms and `--systemd-unit` 9.21 ms.
+- The install command takes 97 s, from `curl` to both programs in place: the median of 3 builds from source on 4 cores, Linux x64.
+- The page takes over 100,000 records of 10,000 addresses in 61.4 ms, counts their ports in 4.82 ms, finds a page of them in 1.68 ms and compares two such scans in 115 ms; a browser's drawing is not in it.
+- masscand is 23.2 MB and held 49 MB of memory after the run; the page loads 712 KB.
+- The full tool list is 210 KB of JSON, which an agent pays for in its context.
 <!-- end scans -->
 
 <!-- begin machine -->
-Measured on 2026-12-19: AMD EPYC 7763 64-Core Processor, 4 cores, 16 GiB, Linux x64, Node v26.15.0, Chrome 159. The machine was shared: its load average was 1.26 before and 0.36 after, so read the figures as an upper bound.
+Measured on 2026-12-30: `Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz`, 4 cores, 16 GiB, `Linux x64`, Node `v26.15.0`, Chrome 159. The machine was shared: its load average was 1.99 before and 0.44 after, so read the figures as an upper bound.
 <!-- end machine -->
 
 </details>
@@ -497,18 +516,18 @@ Measured on 2026-12-19: AMD EPYC 7763 64-Core Processor, 4 cores, 16 GiB, Linux 
 | Operations called through a running Command line | 38 of 38 | `tests/surfaces/parity.test.mjs` |
 | Options sent through all 5 surfaces with one result | 84 of 84 | the same |
 | Tools a native WebMCP browser registered | 38 of 38 | `tests/web/page.test.mjs`, Chrome 159 |
-| Lines of `rust/masscand/src` that a test ran | 5,128 of 5,128 | cargo llvm-cov, 145 tests |
-| Lines of the server's page that a test ran | 486 of 486 | `tests/web/page.test.mjs`, 23 tests |
+| Lines of `rust/masscand/src` that a test ran | 5,129 of 5,129 | cargo llvm-cov, 146 tests |
+| Lines of the server's page that a test ran | 1,251 of 1,251 | `tests/web/page.test.mjs`, 38 tests |
 | Lines of its editor that a test ran | 257 of 257 | `tests/web/ide.test.mjs`, 12 tests |
-| Lines of the public site that a test ran | 702 of 702 | `tests/web/site.test.mjs`, 40 tests |
+| Lines of the public site that a test ran | 740 of 740 | `tests/web/site.test.mjs`, 45 tests |
 | Tools that did their real work in a successful call over HTTP, MCP on both transports, WebMCP, GraphQL and the command line | 38 of 38 | `tests/lan/endpoints.test.mjs`, against the lists the running server gives |
 | Parameters of the OpenAPI document that did their work in a real request, over HTTP, MCP and WebMCP alike | 820 of 820 | `tests/lan/endpoints.test.mjs`, where a refusal is a failure |
 | Options of a scan whose effect was seen on the wire or in the answer | 82 of 84; only accepted: `pfring`, `sendq` | the same |
 | Public functions of the C code that the command line reaches | 340 of 368; the others are listed with a reason | `tests/surfaces/functions.test.mjs` |
 | Examples run as written | 7 of 7 | `tests/surfaces/examples.test.mjs` |
 | Open ports that a real scan of two network namespaces of one Linux machine found | 4 of 4, with 120 probes | `tests/lan/lan.test.mjs`, against ordinary TCP connections |
-| As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 235 ms, stopped in 1,996 ms; a real scan through it | `tests/service/systemd.test.mjs` |
-| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 102 s on 4 cores | `tests/service/install.test.mjs` |
+| As a systemd service, for the machine and for a user | installed, started, stopped during a scan, killed, restarted and removed under systemd 259; ready in 435 ms, stopped in 1,992 ms; a real scan through it | `tests/service/systemd.test.mjs` |
+| The install command of every page, with a real build | fetched, built, installed, used, registered with Claude Code and removed; 97 s on 4 cores | `tests/service/install.test.mjs` |
 <!-- end coverage -->
 
 </details>
@@ -566,6 +585,7 @@ Your own settings go into `.envrc.local`, which git ignores.
 | You are | Start with |
 |---|---|
 | **New here** | [the tutorial](https://korczis.github.io/masscan/tutorial/), then [install](docs/surfaces/install.md) |
+| **Reading results** | [the page of the server](docs/surfaces/page.md) |
 | **Connecting an agent** | [agents](docs/surfaces/agents.md) |
 | **Writing a program** | [integrate](docs/surfaces/integrate.md), then [jobs, events and errors](docs/surfaces/jobs.md) |
 | **Running it for others** | [operate](docs/surfaces/operate.md), then [service](docs/surfaces/service.md) |

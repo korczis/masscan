@@ -1,6 +1,7 @@
 // The order of probes, drawn by p5: a column is an address, a row a port.
 import p5 from 'p5';
 import { shuffle } from './order.mjs';
+import { say } from './say.mjs';
 import { color } from './theme-color.mjs';
 
 /** `now` holds what the reader chose: bits, ports, seed, speed, plain, playing. It is told `says`. */
@@ -17,14 +18,14 @@ export function simulate(box, now) {
     const seed = Math.max(0, Math.trunc(now.seed) || 0);
     place = now.plain ? (i) => i : shuffle(total(), seed);
     [sent, due, hit] = [0, 0, new Map()];
-    now.says = `${total().toLocaleString('en-US')} probes to send.`;
+    now.says = say('{1} probes to send.', total());
   };
   const send = () => {
     if (sent >= total()) { now.playing = false; return; }
     const at = place(sent);
     sent += 1;
     hit.set(at, sent);
-    now.says = `Probe ${sent.toLocaleString('en-US')} of ${total().toLocaleString('en-US')}: 10.0.0.${at % ips()}, port ${Math.floor(at / ips()) + 1}`;
+    now.says = say('Probe {1} of {2}: {3}, port {4}', sent, total(), `10.0.0.${at % ips()}`, Math.floor(at / ips()) + 1);
   };
   start();
   const sketch = new p5((s) => {
