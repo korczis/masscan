@@ -9,6 +9,7 @@ import { cached } from '../../web/site/kit/og.mjs';
 import { time } from '../../web/site/client/judge.mjs';
 import { catalogue, parse, serialize } from '../../web/site/i18n.mjs';
 import './i18n.test.mjs';
+import { either } from '../../web/site/mastheads.mjs';
 import { charted, drawing, languages, names, offer, relink, speak, spoken, unsaid } from '../../web/site/languages.mjs';
 
 const page = (body, up = './') => `<!DOCTYPE html><html lang="en" data-root="${up}"><head><title>x</title></head><body>${body}</body></html>`;
@@ -18,7 +19,7 @@ const pages = [
   { route: 'docs/', kind: 'documents', title: 'Docs', lead: 'All of them', html: page('<p>Untranslated</p>', '../') },
 ];
 const words = (more = []) => catalogue([['cs/x.yaml', [['Docs', 'Dokumentace'], ['Home', 'Domů'], ['Why', 'Proč'], ['Reasons', 'Důvody'], ...more].map(([en, cs]) => (en === cs ? { en, cs, same: true } : { en, cs }))]]);
-const czech = (change = {}) => speak({ id: 'cs', pending: ['documents'], words: words(change.more) }, change.pages ?? pages, { client: change.client ?? [], graph: change.graph });
+const czech = (change = {}) => speak({ id: 'cs', pending: ['documents'], words: words(change.more) }, change.pages ?? pages, { client: change.client ?? [], graph: change.graph, either: change.either });
 
 test('a language has the pages that are not pending, and its search leads to the English rest', () => {
   const { made, has, search, faults } = czech();
@@ -33,6 +34,12 @@ test('a missing, an unused and a left-over entry each stop the build', () => {
   assert.deepEqual(czech({ pages: [...pages, { ...pages[1], route: 'b/', html: page('<p>New words</p>', '../') }] }).faults, ['no translation of "New words"']);
   assert.match(czech({ more: [['Gone', 'Pryč']] }).faults.join(), /cs\/x\.yaml: no page says "Gone"/);
   assert.deepEqual(speak({ id: 'cs', pending: ['documents', 'gone'], words: words() }, pages, { client: [] }).faults, ['languages.yaml: no page is of the kind gone, so take it off the list']);
+});
+
+test('a text the results may choose needs its translation, whether this build chose it or not', () => {
+  assert.deepEqual(czech({ either: ['Asked'], more: [['Asked', 'Dotázáno']] }).faults, []);
+  assert.deepEqual(czech({ either: ['Asked'] }).faults, ['no translation of "Asked"']);
+  assert.ok(Object.values(either).length > 1);
 });
 
 test('a link stays among the pages of its language, and one step up is the rest', () => {
