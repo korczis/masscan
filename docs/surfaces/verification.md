@@ -161,17 +161,16 @@ derived filter to the real scan between two namespaces, and then one that fits n
 | Every commit | A change to the contract or a document takes along everything derived from it |
 | Every push | The site builds and passes the site audit, when the push changes it |
 | Every pull request | The whole site is built from that run's own results and used in Chrome |
-| Every push to `master` | The site goes to the branch `gh-pages` only after the real scan, the real installation, the benchmark and all tests passed, then it is tested again on production, its install command included |
+| Every push to `master` | The site goes to GitHub Pages only after the real scan, the real installation, the benchmark and all tests passed, then it is tested again on production, its install command included |
 | Every day | GitHub Pages are on, production serves the trunk, the audit passes there, and its install command installs on Linux and macOS |
 | Finishing a task | Production serves its commit. Nothing less counts as done |
 
 ```sh
 make hooks                                # the first two, on this checkout
 node web/site/published.mjs --wired       # does this repository still publish its site?
-node web/site/published.mjs --pages       # are GitHub Pages on, and do they serve gh-pages?
+node web/site/published.mjs --pages       # are GitHub Pages on, with HTTPS and the install script?
 node web/site/published.mjs               # does production serve this commit?
 node web/site/audit.mjs web/public        # the audit, on a built site or on an address
-sh web/site/deploy.sh web/public          # what the workflow runs to publish; by hand only with its own artifact
 ```
 
 Taking any part away, such as the deployment, the daily check or the link in the README, fails a test

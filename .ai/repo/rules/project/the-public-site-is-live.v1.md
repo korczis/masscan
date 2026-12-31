@@ -4,7 +4,7 @@ version: 1
 kind: rule
 title: This fork publishes its site, and production serves the trunk
 description: https://korczis.github.io/masscan/ is part of the product. GitHub Pages stays on, every push to master publishes the site from its own test results, and a task is finished only when production serves it.
-statement: Keep GitHub Pages on for this fork, publish the site from master on the branch gh-pages with web/site/deploy.sh only, and finish no task whose commit https://korczis.github.io/masscan/ does not serve and prove.
+statement: Keep GitHub Pages on for this fork, publish the site from master with the deploy job of surfaces.yml only, and finish no task whose commit https://korczis.github.io/masscan/ does not serve and prove.
 status: active
 class: blocking
 depends_on: [project.surfaces-are-derived@1, fleet.done-means-deployed-and-verified@1, fleet.public-surfaces-stay-modern@1]
@@ -18,11 +18,11 @@ turns them on, and a site that a person must remember to publish is stale within
 
 # Required behaviour
 
-- GitHub Pages of `korczis/masscan` are on, public, serve the branch `gh-pages` and send a reader to
-  HTTPS. A publication is a commit on top of the last one; the branch is never rewritten.
+- GitHub Pages of `korczis/masscan` are on, public, take the site from GitHub Actions and send a reader
+  to HTTPS (adr-0015).
 - `surfaces.yml` publishes every push to `master`: `deploy` runs only after the real scan and the
-  tests passed, and `verify` tests the served pages in a real Chrome. A publication by hand takes the
-  artifact `site` of a run that passed and runs the same `web/site/deploy.sh`, nothing else.
+  tests passed, takes the artifact `site` that was tested, and refuses one of another commit. `verify`
+  tests the served pages in a real Chrome. A publication by hand runs that job again, nothing else.
 - The install command every page shows is run for real, with a build from source, before a site is
   published (`install`), on the published site after it (`verify`), and every day on Linux and macOS.
   A stand-in for the build proves the refusals only.

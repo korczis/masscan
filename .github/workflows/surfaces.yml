@@ -9,7 +9,7 @@
 #   install    the command every page shows: a real build from source, three times, then used and removed
 #   bench      what every operation costs on every surface, on a machine that does nothing else
 #   site       the public site, built from the results of this very run and used in a real Chrome
-#   deploy     master only, and only after all of them: the branch gh-pages
+#   deploy     master only, and only after all of them: GitHub Pages gets the site that was tested
 #   verify     GitHub Pages serves this commit, the same browser tests pass on it, and its install
 #              command installs
 name: surfaces
@@ -239,31 +239,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
+      contents: read
       pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.published.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           name: site
           path: web/public
-      - name: Publish it on the branch gh-pages
-        env:
-          GIT_AUTHOR_NAME: github-actions[bot]
-          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          GIT_COMMITTER_NAME: github-actions[bot]
-          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-        run: sh web/site/deploy.sh web/public
-      - name: Ask Pages to build it, unless the push did
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          head="$(git ls-remote origin refs/heads/gh-pages | cut -f1)"
-          for _ in 1 2 3 4 5 6; do
-            [ "$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq .commit)" = "$head" ] && exit 0
-            sleep 5
-          done
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+      - name: It is the site of this commit
+        run: test "$(cat web/public/revision.txt)" = "$GITHUB_SHA"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/public
+      - id: published
+        uses: actions/deploy-pages@v4
 
   verify:
     name: What a reader gets

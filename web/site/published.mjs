@@ -11,7 +11,6 @@ import { load } from 'js-yaml';
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const { site } = JSON.parse(readFileSync(new URL('site-kit.json', import.meta.url), 'utf8'));
 const api = 'https://api.github.com/repos/korczis/masscan';
-const raw = 'https://raw.githubusercontent.com/korczis/masscan/gh-pages/';
 const run = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 
 /** Is the commit on master, in what production serves, and did that build's run pass? Its last job
@@ -36,20 +35,18 @@ export async function judge(commit, { git = run, ask = fetch } = {}) {
   }
 }
 
-/** Are Pages on, and do they serve the branch gh-pages? Without a token GitHub shows `has_pages`
- * only; production itself shows HTTPS and which build it serves. */
+/** Are Pages on, and does a reader get HTTPS and the install script? Without a token GitHub shows
+ * `has_pages` only; production itself shows the rest. Which commit it serves is for `judge`. */
 export async function pages({ ask = fetch } = {}) {
   try {
     const answer = await ask(api);
     if (!answer.ok) return [12, `GitHub answers ${answer.status}`];
-    if (!(await answer.json()).has_pages) return [10, 'GitHub Pages are off: gh api -X POST repos/korczis/masscan/pages -f "source[branch]=gh-pages" -f "source[path]=/"'];
+    if (!(await answer.json()).has_pages) return [10, 'GitHub Pages are off: gh api -X POST repos/korczis/masscan/pages -f build_type=workflow'];
     const plain = await ask(site.replace('https:', 'http:'), { redirect: 'manual' });
     if (!plain.headers.get('location')?.startsWith('https:')) return [10, 'GitHub Pages do not send a reader to HTTPS'];
-    const [branch, served] = await Promise.all([`${raw}revision.txt`, `${site}revision.txt`].map(async (url) => (await ask(`${url}?at=${Date.now()}`)).text()));
     const script = await ask(`${site}install.sh`);
     if (!script.ok || !(await script.text()).startsWith('#!/bin/sh')) return [10, `${site}install.sh, the command every page shows, answers ${script.status} and no script`];
-    if (branch !== served) return [10, `the branch gh-pages holds ${branch.trim()}, and production serves ${served.trim()}`];
-    return [0, 'GitHub Pages are on, serve the branch gh-pages and its install script, and send a reader to HTTPS'];
+    return [0, 'GitHub Pages are on, serve the install script, and send a reader to HTTPS'];
   } catch (error) {
     return [12, error.message];
   }
@@ -69,7 +66,9 @@ export function wired(read = (path) => readFileSync(`${root}/${path}`, 'utf8')) 
   want(['current', 'rust', 'surfaces', 'network', 'install', 'bench', 'site'].every((name) => before.has(name)), 'deploy waits for the real scan, the real installation, the benchmark and the tests');
   want(/suites\.sh install/.test(runs(jobs.install)) && jobs.install.steps.some((step) => step.env?.INSTALL), 'the install command is run for real before it is published');
   want(/INSTALL="\$SITE_URL" node --test .*install\.test\.mjs/.test(runs(jobs.verify)), 'verify installs with the published command');
-  want(runs(jobs.deploy).includes('sh web/site/deploy.sh web/public'), 'deploy publishes on the branch gh-pages');
+  const published = jobs.deploy?.steps?.find((step) => /^actions\/upload-pages-artifact@/.test(step.uses));
+  want(published?.with?.path === 'web/public' && /actions\/deploy-pages@/.test(runs(jobs.deploy)), 'deploy gives GitHub Pages the site it was handed');
+  want(/revision\.txt.*GITHUB_SHA/.test(runs(jobs.deploy)), 'deploy publishes only the site of its own commit');
   want(/site\/audit\.mjs web\/public/.test(runs(jobs.site)) && [jobs.site, jobs.deploy].every((job) => job?.steps?.some((step) => step.with?.name === 'site' && step.with.path === 'web/public')), 'the published site is the audited one');
   want(/SITE=web\/public node --test .*reader\.test\.mjs/.test(runs(jobs.site)), 'every shown command is run as a reader runs it before the site is published');
   want([].concat(jobs.verify?.needs).includes('deploy') && /site\.test\.mjs[^]*site\/audit\.mjs "\$SITE_URL"/.test(runs(jobs.verify)), 'verify tests and audits production');

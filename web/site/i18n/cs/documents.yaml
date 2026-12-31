@@ -586,7 +586,7 @@
 "Every pull request": "Každý pull request"
 "The whole site is built from that run's own results and used in Chrome": "Celý web se sestaví z výsledků právě tohoto běhu a vyzkouší v Chromu"
 "Every push to <t1/>": "Každý push do <t1/>"
-"The site goes to the branch <t1/> only after the real scan, the real installation, the benchmark and all tests passed, then it is tested again on production, its install command included": "Web se do větve <t1/> dostane, až když projde skutečný sken, skutečná instalace, měření a všechny testy. Potom se znovu otestuje na produkci, včetně instalačního příkazu"
+"The site goes to GitHub Pages only after the real scan, the real installation, the benchmark and all tests passed, then it is tested again on production, its install command included": "Web se na GitHub Pages dostane, až když projde skutečný sken, skutečná instalace, měření a všechny testy. Potom se znovu otestuje na produkci, včetně instalačního příkazu"
 "Every day": "Každý den"
 "GitHub Pages are on, production serves the trunk, the audit passes there, and its install command installs on Linux and macOS": "GitHub Pages jsou zapnuté, na produkci běží aktuální hlavní větev, audit tam projde a instalační příkaz odtud nainstaluje programy na Linuxu i macOS"
 "Finishing a task": "Dokončení úkolu"
