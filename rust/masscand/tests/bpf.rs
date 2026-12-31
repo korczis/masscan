@@ -254,6 +254,35 @@ fn a_jump_too_long_for_one_instruction_goes_over_another() {
     assert!(!passes(&program, &p));
 }
 
+/// Each question used to be compared with every answer before it, at every instruction: 1,500 ports
+/// took more than a minute, and one request could hold a processor for as long as it liked.
+#[test]
+fn a_long_filter_compiles_at_once() {
+    let ports = |n: u32| (0..n).map(|i| format!("dst port {}", 1 + 2 * i)).collect::<Vec<_>>();
+    let begun = std::time::Instant::now();
+    let program = compile(&format!("tcp and ({})", ports(1000).join(" or ")), Link::Raw).unwrap();
+    // Far above what it takes, and far below what it took.
+    assert!(begun.elapsed().as_secs() < 20, "{:?}", begun.elapsed());
+    let mut p = vec![0x45, 0, 0, 40, 0, 0, 0, 0, 64, 6, 0, 0, 10, 0, 0, 0, 10, 9, 9, 9, 0, 0, 0, 0];
+    for (from, to, kept) in [(2, 1999, true), (2, 1, true), (1, 2, false), (4, 2001, false)] {
+        p[20..22].copy_from_slice(&u16::to_be_bytes(from));
+        p[22..24].copy_from_slice(&u16::to_be_bytes(to));
+        assert_eq!(passes(&program, &p), kept, "{from} to {to}");
+    }
+    // The widest way to write it asks both ends of three protocols; it is refused for its length.
+    let wide = (0..1500).map(|i| format!("port {}", 1 + 2 * i)).collect::<Vec<_>>().join(" or ");
+    assert!(compile(&wide, Link::Ethernet).is_err());
+    // One that would fit without the jumps that carry it past 255 instructions is refused as well.
+    let jumps = compile(&format!("tcp and ({})", ports(1100).join(" or ")), Link::Raw);
+    let jumps = format!("{:?}", jumps.unwrap_err());
+    assert!(jumps.contains(" instructions; a kernel loads 4096"), "{jumps}");
+    assert!(!jumps.contains("more than"), "{jumps}");
+    // One that is longer than a program may be is refused, and that is quick as well.
+    let long = compile(&ports(6000).join(" or "), Link::Raw).unwrap_err();
+    assert!(format!("{long:?}").contains("instructions"), "{long:?}");
+    assert!(begun.elapsed().as_secs() < 60, "{:?}", begun.elapsed());
+}
+
 #[test]
 fn the_machine_does_what_each_instruction_says() {
     let of = |code: u16, jt: u8, jf: u8, k: u32| Insn { code, jt, jf, ..Insn::new(code, k) };
